@@ -10,6 +10,7 @@ import {
   assertProtocolLifecycleMatches,
 } from "./compare.mjs";
 import { binaryRecord, normalizeTrace } from "./normalize.mjs";
+import { liveViewVersionFromEvents } from "./protocol.mjs";
 
 const recorderRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repositoryRoot = resolve(recorderRoot, "../..");
@@ -210,9 +211,7 @@ async function recordScenario(browser, baseUrl, scenario, metadata, expectedLive
   await page.close();
   assert.ok(webSocket.url, "the Phoenix LiveView WebSocket was not opened");
   assert.equal(webSocket.events.at(-1)?.type, "close", "the WebSocket close event was not captured");
-  const reportedLiveViewVersion = webSocket.events.find(
-    (event) => event.direction === "server-to-client" && event.payload?.[3] === "phx_reply",
-  )?.payload?.[4]?.response?.liveview_version;
+  const reportedLiveViewVersion = liveViewVersionFromEvents(webSocket.events);
   assert.equal(
     reportedLiveViewVersion,
     expectedLiveViewVersion,
