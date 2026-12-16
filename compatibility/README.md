@@ -20,12 +20,13 @@ Phoenix LiveView release declared in `liveview.json`.
 The static roadmap validator rejects version or source-checksum drift between
 these inputs and `liveview.json`.
 
-`liveview.json` also publishes the compatibility policy. At present 1.2.12 is
-tested against both the Phoenix oracle and the basic LiveViewJS differential
-target, but is not yet declared fully verified against LiveViewJS. Older clients
-are untested and unlisted clients are rejected. The recorder fails with an
-explicit expected/received version diagnostic when either server's join reply
-omits or reports a different LiveView version.
+`liveview.json` also publishes the compatibility policy. Versions 1.2.12 and
+1.2.16 are tested against both the Phoenix oracle and the basic LiveViewJS
+differential target. The current 1.2.16 target is not yet declared fully verified
+against LiveViewJS. Other older clients are untested and unlisted clients are
+rejected. The recorder fails with an explicit expected/received version
+diagnostic when either server's join reply omits or reports a different LiveView
+version.
 
 ## Scenarios and traces
 
