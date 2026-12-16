@@ -116,10 +116,10 @@
   },
   "metadata": {
     "browser": "chromium",
-    "browserVersion": "156.0.8078.4",
+    "browserVersion": "160.0.8195.19",
     "liveViewJsVersion": "0.10.4",
     "phoenixClientVersion": "1.2.12",
-    "playwrightVersion": "1.64.0",
+    "playwrightVersion": "1.66.0",
     "recorderVersion": "1.0.0",
     "seed": 182
   },
