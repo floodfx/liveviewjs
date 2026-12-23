@@ -4,6 +4,7 @@ import {
   assertBrowserOutcomesMatch,
   assertFixtureMatches,
   assertProtocolLifecycleMatches,
+  liveViewVersionFromEvents,
 } from "../src/compare.mjs";
 
 test("a deliberate protocol regression identifies the failing frame field", () => {
@@ -40,6 +41,20 @@ test("differential comparison ignores implementation DOM while requiring browser
     () => assertBrowserOutcomesMatch(liveViewJs, oracle, "protocol.lifecycle.basic"),
     /browser outcome drift: protocol\.lifecycle\.basic at outcomes\[0\]\.outcome\.count/,
   );
+});
+
+test("LiveView version is read from the joined topic, not Phoenix heartbeat replies", () => {
+  const events = [
+    { direction: "client-to-server", payload: [null, "10", "phoenix", "heartbeat", {}] },
+    { direction: "server-to-client", payload: [null, "10", "phoenix", "phx_reply", { status: "ok", response: {} }] },
+    { direction: "client-to-server", payload: ["JOIN_1", "REF_1", "lv:VIEW_1", "phx_join", {}] },
+    {
+      direction: "server-to-client",
+      payload: ["JOIN_1", "REF_1", "lv:VIEW_1", "phx_reply", { status: "ok", response: { liveview_version: "1.2.12" } }],
+    },
+  ];
+
+  assert.equal(liveViewVersionFromEvents(events), "1.2.12");
 });
 
 test("differential protocol comparison requires correlated lifecycle envelopes", () => {
