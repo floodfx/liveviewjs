@@ -80,3 +80,17 @@ export function assertProtocolLifecycleMatches(actualEvents, oracleEvents, scena
   );
   if (difference) throw new Error(`protocol lifecycle drift: ${scenarioId} at ${difference}`);
 }
+
+export function liveViewVersionFromEvents(events) {
+  const joinTopic = events.find(
+    (event) => event.direction === "client-to-server" && event.payload?.[3] === "phx_join",
+  )?.payload?.[2];
+  if (!joinTopic) return undefined;
+
+  return events.find(
+    (event) =>
+      event.direction === "server-to-client" &&
+      event.payload?.[2] === joinTopic &&
+      event.payload?.[3] === "phx_reply",
+  )?.payload?.[4]?.response?.liveview_version;
+}
