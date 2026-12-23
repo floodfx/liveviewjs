@@ -176,10 +176,8 @@ expect(
   new Set(["target", "verified"]).has(compatibility.target?.status),
   "target status must be target or verified",
 );
-expect(
-  compatibility.target?.phoenixLiveViewVersion === compatibility.target?.phoenixClientVersion,
-  "target Phoenix LiveView and browser client versions must match",
-);
+// The Hex server and npm browser client are independently pinned artifacts and may be updated
+// separately.
 expect(
   compatibility.release?.liveViewJsVersion === corePackage.version,
   "release.liveViewJsVersion must match packages/core/package.json",

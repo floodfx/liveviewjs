@@ -288,7 +288,7 @@ const targets = [
     port: port + 1,
     env: {},
     fixtureVersion: compatibility.target.phoenixClientVersion,
-    expectedLiveViewVersion: compatibility.target.phoenixClientVersion,
+    expectedLiveViewVersion: compatibility.target.phoenixLiveViewVersion,
     metadata: {
       liveViewJsVersion: compatibility.release.liveViewJsVersion,
       ...commonMetadata,
