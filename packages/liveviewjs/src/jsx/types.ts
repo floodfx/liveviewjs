@@ -1,4 +1,4 @@
-import type { HtmlSafeString } from "../server";
+import type { HtmlSafeString, JS } from "../server";
 
 export type JSXChild =
   | HtmlSafeString
@@ -9,7 +9,7 @@ export type JSXChild =
   | undefined
   | JSXChild[];
 
-export type PhxEventAttr = string | { toString(): string } | undefined;
+export type PhxEventAttr = string | JS | undefined;
 
 export interface PhxAttributes {
   "phx-click"?: PhxEventAttr;

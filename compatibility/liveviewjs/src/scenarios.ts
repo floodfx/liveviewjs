@@ -2,6 +2,7 @@ import { createLiveView, html, LiveViewHtmlPageTemplate, LiveViewRouter, LiveTit
 import { asyncOperationsLiveView } from "./asyncOperationsLive";
 import { componentsStatefulLiveView } from "./componentsStatefulLive";
 import { formsValidationLiveView } from "./formsValidationLive";
+import { jsCommandsLiveView } from "./jsCommandsLive";
 import { lifecycleCallbacksLiveView } from "./lifecycleCallbacksLive";
 import { navigationDestinationLiveView, navigationPatchRedirectLiveView } from "./navigationLive";
 import { renderingStaticsLiveView } from "./renderingStaticsLive";
@@ -51,6 +52,7 @@ export const routes: LiveViewRouter = {
   "/scenarios/navigation.destination": navigationDestinationLiveView,
   "/scenarios/collections.streams.lifecycle": streamsLifecycleLiveView,
   "/scenarios/async.operations.lifecycle": asyncOperationsLiveView,
+  "/scenarios/client.js.commands": jsCommandsLiveView,
 };
 
 export const pageTemplate: LiveViewHtmlPageTemplate = (title, csrfToken, liveViewContent) => html`<!DOCTYPE html>
