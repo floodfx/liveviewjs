@@ -18,6 +18,11 @@ defmodule LiveViewOracleWeb.RenderingStaticsLive do
   end
 
   @impl true
+  def handle_event("clear-items", %{}, socket) do
+    {:noreply, assign(socket, items: [])}
+  end
+
+  @impl true
   def handle_event("toggle-details", %{}, socket) do
     {:noreply, assign(socket, show_details: !socket.assigns.show_details)}
   end
@@ -43,8 +48,11 @@ defmodule LiveViewOracleWeb.RenderingStaticsLive do
       </ul>
       <output id="item-count" data-oracle-state="itemCount">{length(@items)}</output>
       <button id="add-item" type="button" phx-click="add-item">Add item</button>
+      <button id="clear-items" type="button" phx-click="clear-items">Clear items</button>
       <button id="toggle-details" type="button" phx-click="toggle-details">Toggle details</button>
-      <section :if={@show_details} id="details" data-oracle-state="details"><p>Details: {@details_summary}</p></section>
+      <section :if={@show_details} id="details" data-oracle-state="details">
+        <p>Details: {@details_summary}</p>
+      </section>
     </main>
     """
   end

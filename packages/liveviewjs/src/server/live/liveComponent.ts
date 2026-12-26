@@ -51,9 +51,10 @@ export interface LiveComponentSocket<
    */
   sendParentInfo(info: Info<TInfo>): void;
   /**
-   * `assign` is used to update the `Context` (i.e. state) of the `LiveComponent`
+   * `assign` is used to update the `Context` (i.e. state) of the `LiveComponent`.
+   * Accepts either a partial context object or a functional updater receiving the current readonly context.
    */
-  assign(context: Partial<TContext>): void;
+  assign(context: Partial<TContext> | ((context: Readonly<TContext>) => Partial<TContext>)): void;
   /**
    * helper method to send events to Hooks on the parent `LiveView`
    */
@@ -77,10 +78,12 @@ abstract class BaseLiveComponentSocket<
     return this._context;
   }
 
-  assign(context: Partial<TContext>) {
+  assign(context: Partial<TContext> | ((context: Readonly<TContext>) => Partial<TContext>)) {
+    const current = this.context;
+    const patch = typeof context === "function" ? context(current) : context;
     this._context = {
-      ...this.context,
-      ...context,
+      ...current,
+      ...patch,
     };
   }
 
@@ -126,11 +129,11 @@ export class WsLiveComponentSocket<
     this.pushEventCallback = pushEventCallback;
   }
 
-  sendParentInfo(info: Info<TInfo>) {
+  override sendParentInfo(info: Info<TInfo>) {
     this.sendParentCallback(info);
   }
 
-  pushEvent(pushEvent: AnyLivePushEvent): void {
+  override pushEvent(pushEvent: AnyLivePushEvent): void {
     this.pushEventCallback(pushEvent);
   }
 }

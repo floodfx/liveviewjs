@@ -10,7 +10,7 @@ import { AnyLiveContext, AnyLiveEvent, AnyLiveInfo, LiveView } from "./liveView"
  * e.g. `"/users/:id": UserLiveView` => `{ id: "123" }`
  */
 export interface LiveViewRouter {
-  [key: string]: LiveView<AnyLiveContext, AnyLiveEvent, AnyLiveInfo>;
+  [key: string]: LiveView<AnyLiveContext, AnyLiveEvent, AnyLiveInfo, any>;
 }
 
 /**
@@ -33,7 +33,7 @@ const matchFns: { [key: string]: MatchFunction<PathParams> } = {};
 export function matchRoute(
   router: LiveViewRouter,
   path: string
-): [LiveView<AnyLiveContext, AnyLiveEvent, AnyLiveInfo>, MatchResult<PathParams>] | undefined {
+): [LiveView<AnyLiveContext, AnyLiveEvent, AnyLiveInfo, any>, MatchResult<PathParams>] | undefined {
   for (const route in router) {
     let matchFn = matchFns[route];
     if (!matchFn) {

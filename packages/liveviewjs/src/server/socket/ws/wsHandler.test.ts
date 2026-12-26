@@ -367,4 +367,84 @@ describe("test NodeWsHandler", () => {
       p: { "0": ['<section id="details"><p>', "</p></section>"] },
     });
   });
+
+  it("handles comprehension grow (2->3), shrink+mutate (3->1), empty (1->0), and refill (0->2)", async () => {
+    const joinId = "lv:phx-comp-lifecycle";
+    const lv = createLiveView<
+      { items: string[] },
+      { type: "grow" } | { type: "shrink" } | { type: "clear" } | { type: "refill" }
+    >({
+      mount(socket) {
+        socket.assign({ items: ["alpha", "beta"] });
+      },
+      handleEvent(event, socket) {
+        if (event.type === "grow") {
+          socket.assign((ctx) => ({ items: [...ctx.items, "gamma"] }));
+        } else if (event.type === "shrink") {
+          socket.assign({ items: ["delta"] });
+        } else if (event.type === "clear") {
+          socket.assign({ items: [] });
+        } else if (event.type === "refill") {
+          socket.assign({ items: ["epsilon", "zeta"] });
+        }
+      },
+      render(ctx) {
+        return html`<ul>${ctx.items.map((item) => html`<li>${item}</li>`)}</ul>`;
+      },
+    });
+
+    wsh = new WsHandler(wsa, {
+      router: { "/comp-lc": lv },
+      fileSysAdaptor: new TestNodeFileSystemAdatptor(),
+      serDe: new JsonSerDe(),
+      flashAdaptor: new SessionFlashAdaptor(),
+      pubSub: new SingleProcessPubSub(),
+    });
+
+    await wsa.sendIncomingMsg(
+      JSON.stringify([
+        "1",
+        "1",
+        joinId,
+        "phx_join",
+        {
+          url: "http://localhost:4001/comp-lc",
+          params: { _csrf_token: "csrf", _mounts: 0 },
+          session: JSON.stringify({ _csrf_token: "csrf" }),
+          static: null,
+          flash: null,
+        },
+      ] as Phx.Msg)
+    );
+    expect(JSON.parse(sentMessages[0])[4].response.rendered).toEqual({
+      "0": { k: { "0": { "0": "alpha" }, "1": { "0": "beta" }, kc: 2 }, s: 0 },
+      p: { "0": ["<li>", "</li>"], "1": ["<ul>", "</ul>"] },
+      r: 1,
+      s: 1,
+    });
+
+    // 2 -> 3
+    await wsa.sendIncomingMsg(JSON.stringify(["1", "2", joinId, "event", { type: "click", event: "grow", value: {} }]));
+    expect(JSON.parse(sentMessages[1])[4].response.diff).toEqual({
+      "0": { k: { "2": { "0": "gamma" }, kc: 3 } },
+    });
+
+    // 3 -> 1 with mutation
+    await wsa.sendIncomingMsg(JSON.stringify(["1", "3", joinId, "event", { type: "click", event: "shrink", value: {} }]));
+    expect(JSON.parse(sentMessages[2])[4].response.diff).toEqual({
+      "0": { k: { "0": { "0": "delta" }, kc: 1 } },
+    });
+
+    // 1 -> 0 (empty)
+    await wsa.sendIncomingMsg(JSON.stringify(["1", "4", joinId, "event", { type: "click", event: "clear", value: {} }]));
+    expect(JSON.parse(sentMessages[3])[4].response.diff).toEqual({
+      "0": { k: { kc: 0 } },
+    });
+
+    // 0 -> 2 (refill without resending s or p)
+    await wsa.sendIncomingMsg(JSON.stringify(["1", "5", joinId, "event", { type: "click", event: "refill", value: {} }]));
+    expect(JSON.parse(sentMessages[4])[4].response.diff).toEqual({
+      "0": { k: { "0": { "0": "epsilon" }, "1": { "0": "zeta" }, kc: 2 } },
+    });
+  });
 });

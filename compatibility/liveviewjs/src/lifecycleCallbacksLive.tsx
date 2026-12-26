@@ -9,16 +9,18 @@ export type LifecycleCallbacksContext = {
 
 export type LifecycleCallbacksEvents = { type: "step"; delta?: string };
 export type LifecycleCallbacksInfos = { type: "sync_score"; score: number };
+export type LifecycleCallbacksParams = { tab?: string };
 
 export const lifecycleCallbacksLiveView = createLiveView<
   LifecycleCallbacksContext,
   LifecycleCallbacksEvents,
-  LifecycleCallbacksInfos
+  LifecycleCallbacksInfos,
+  LifecycleCallbacksParams
 >({
   mount(socket, _session, params) {
     socket.assign({
       connection: socket.connected ? "connected" : "disconnected",
-      tab: String(params.tab ?? "default"),
+      tab: params.tab ?? "default",
       score: 0,
       infoStatus: "idle",
     });
@@ -31,7 +33,8 @@ export const lifecycleCallbacksLiveView = createLiveView<
   },
   handleEvent(event, socket) {
     if (event.type === "step") {
-      const nextScore = socket.context.score + Number.parseInt(String(event.delta ?? "1"), 10);
+      const delta = Number.parseInt(String(event.delta ?? "1"), 10);
+      const nextScore = socket.context.score + delta;
       socket.assign({ score: nextScore });
       socket.sendInfo({ type: "sync_score", score: nextScore });
     }
@@ -46,10 +49,18 @@ export const lifecycleCallbacksLiveView = createLiveView<
       <main id="oracle-root" data-capability-id="lifecycle.callbacks.core">
         <h1>Lifecycle callbacks</h1>
         <p id="connection-state">{ctx.connection}</p>
-        <p id="active-tab" data-oracle-state="tab">{ctx.tab}</p>
-        <output id="score" data-oracle-state="score">{ctx.score}</output>
-        <p id="info-status" data-oracle-state="infoStatus">{ctx.infoStatus}</p>
-        <button id="step-plus-two" type="button" phx-click="step" phx-value-delta="2">Step +2</button>
+        <p id="active-tab" data-oracle-state="tab">
+          {ctx.tab}
+        </p>
+        <output id="score" data-oracle-state="score">
+          {ctx.score}
+        </output>
+        <p id="info-status" data-oracle-state="infoStatus">
+          {ctx.infoStatus}
+        </p>
+        <button id="step-plus-two" type="button" phx-click="step" phx-value-delta="2">
+          Step +2
+        </button>
       </main>
     );
   },

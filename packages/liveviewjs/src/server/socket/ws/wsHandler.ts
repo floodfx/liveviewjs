@@ -16,7 +16,14 @@ import { Phx } from "../../protocol/phx";
 import { PhxReply } from "../../protocol/reply";
 import { PubSub } from "../../pubsub";
 import { SessionData } from "../../session";
-import { deepDiff, encodeTemplateStatics, HtmlSafeString, Parts, safe } from "../../templates";
+import {
+  deepDiff,
+  encodeTemplateStatics,
+  HtmlSafeString,
+  Parts,
+  preserveEmptyComprehensions,
+  safe,
+} from "../../templates";
 import { UploadConfig, UploadEntry } from "../../upload";
 import { ConsumeUploadedEntriesMeta, Info, WsLiveViewSocket } from "../liveSocket";
 import { maybeAddStructuredClone } from "../structuredClone";
@@ -496,7 +503,7 @@ export class WsHandler {
 
     // diff the new view with the old view
     const prevParts = this.#ctx!.parts;
-    const newParts = view.partsTree(true);
+    const newParts = preserveEmptyComprehensions(prevParts, view.partsTree(true));
     let diff = deepDiff(prevParts, newParts);
     // store newParts for future diffs
     this.#ctx!.parts = newParts;

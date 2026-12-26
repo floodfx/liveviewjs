@@ -123,6 +123,31 @@ function convertComprehensions(value: unknown, previous?: unknown): void {
 }
 
 /**
+ * When a slot that previously held a comprehension (`{ d: [...], s: [...] }`)
+ * renders an empty array (`""`), preserves the comprehension shape (`{ d: [], s }`)
+ * so diffs emit Phoenix 1.2.x `{ k: { kc: 0 } }` and subsequent refills reuse
+ * the cached client static template without resending `s` / `p`.
+ */
+export function preserveEmptyComprehensions(prevParts: Parts, newParts: Parts): Parts {
+  const result: Parts = { ...newParts };
+  for (const [key, prevVal] of Object.entries(prevParts)) {
+    if (key === "s" || key === "p" || key === "e" || key === "t" || key === "c" || key === "r") {
+      continue;
+    }
+    const nextVal = result[key];
+    if (prevVal && typeof prevVal === "object" && !Array.isArray(prevVal)) {
+      const prevObj = prevVal as Parts;
+      if (Array.isArray(prevObj.d) && nextVal === "") {
+        result[key] = prevObj.s !== undefined ? { d: [], s: prevObj.s } : { d: [] };
+      } else if (nextVal && typeof nextVal === "object" && !Array.isArray(nextVal)) {
+        result[key] = preserveEmptyComprehensions(prevObj, nextVal as Parts);
+      }
+    }
+  }
+  return result;
+}
+
+/**
  * Encodes statics and comprehensions using the current Phoenix LiveView 1.2.x
  * wire representation (`p` shared template pool and `k`/`kc` keyed comprehensions).
  */

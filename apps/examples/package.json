@@ -41,6 +41,6 @@
     "phoenix_html": "4.3.0",
     "phoenix_live_view": "1.2.18",
     "ts-node": "^10.9.2",
-    "typescript": "^5.7.3"
+    "typescript": "^7.1.2"
   }
 }

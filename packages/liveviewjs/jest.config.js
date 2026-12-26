@@ -1,12 +1,15 @@
-/** @type {import('ts-jest').JestConfigWithTsJest} */
+/** @type {import('jest').Config} */
 module.exports = {
-  preset: "ts-jest",
   testEnvironment: "node",
   collectCoverage: true,
   coverageDirectory: "coverage",
   testPathIgnorePatterns: ["/node_modules/", "/dist/"],
   coveragePathIgnorePatterns: ["/node_modules/", "/dist/"],
   roots: ["<rootDir>/src"],
+  moduleFileExtensions: ["ts", "tsx", "js", "jsx", "mjs", "cjs", "json", "node"],
+  transform: {
+    "^.+\\.[jt]sx?$": "<rootDir>/jest.transform.cjs",
+  },
   moduleNameMapper: {
     "^liveviewjs$": "<rootDir>/src/index.ts",
     "^liveviewjs/jsx-runtime$": "<rootDir>/src/jsx/jsx-runtime.ts",

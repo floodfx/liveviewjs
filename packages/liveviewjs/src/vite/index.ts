@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import ts from "typescript";
+import { parse } from "@babel/parser";
 import { normalizeAttrName, VOID_ELEMENTS } from "../jsx/helpers";
 
 export interface CompileTsxOptions {
@@ -11,6 +11,38 @@ export interface CompileTsxResult {
   transformed: boolean;
 }
 
+type AstNode = {
+  type: string;
+  start?: number | null;
+  end?: number | null;
+  [key: string]: unknown;
+};
+
+/**
+ * Standard JSX whitespace normalization for JSXText nodes:
+ * 1. Split on line breaks (`\r\n`, `\n`, `\r`).
+ * 2. Replace tabs with spaces; trim leading spaces on lines after the first,
+ *    and trailing spaces on lines before the last.
+ * 3. Drop empty lines and join remaining lines with a single space `" "`.
+ */
+export function cleanJsxText(rawText: string): string {
+  const lines = rawText.split(/\r\n|\n|\r/);
+  const cleaned: string[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    let line = lines[i].replace(/\t/g, " ");
+    if (i > 0) {
+      line = line.replace(/^ +/, "");
+    }
+    if (i < lines.length - 1) {
+      line = line.replace(/ +$/, "");
+    }
+    if (line !== "") {
+      cleaned.push(line);
+    }
+  }
+  return cleaned.join(" ");
+}
+
 function escapeTemplateChunk(text: string): string {
   return text.replace(/\\/g, "\\\\").replace(/`/g, "\\`").replace(/\$\{/g, "\\${");
 }
@@ -19,47 +51,73 @@ function escapeStaticAttrValue(value: string): string {
   return value.replace(/"/g, "&quot;");
 }
 
-function isComponentTagName(tagName: ts.JsxTagNameExpression): boolean {
-  if (ts.isIdentifier(tagName)) {
-    const first = tagName.text[0];
+function getJsxTagNameText(nameNode: AstNode, source: string): string {
+  if (nameNode.type === "JSXIdentifier") {
+    return String(nameNode.name);
+  }
+  if (nameNode.type === "JSXMemberExpression") {
+    return `${getJsxTagNameText(nameNode.object as AstNode, source)}.${getJsxTagNameText(nameNode.property as AstNode, source)}`;
+  }
+  if (nameNode.type === "JSXNamespacedName") {
+    return `${getJsxTagNameText(nameNode.namespace as AstNode, source)}:${getJsxTagNameText(nameNode.name as AstNode, source)}`;
+  }
+  return source.slice(nameNode.start!, nameNode.end!);
+}
+
+function isComponentTagName(nameNode: AstNode): boolean {
+  if (nameNode.type === "JSXIdentifier") {
+    const text = String(nameNode.name);
+    const first = text[0];
     return first !== undefined && first === first.toUpperCase() && first !== first.toLowerCase();
   }
-  // PropertyAccessExpression like UI.Card or JsxNamespacedName
-  return true;
-}
-
-function getLineIndentAt(sourceFile: ts.SourceFile, pos: number): number {
-  const { line } = sourceFile.getLineAndCharacterOfPosition(pos);
-  const lineStart = sourceFile.getPositionOfLineAndCharacter(line, 0);
-  const lineText = sourceFile.text.slice(lineStart, pos);
-  const match = lineText.match(/^[ \t]*/);
-  return match ? match[0].length : 0;
-}
-
-function stripIndentMargin(rawText: string, margin: number): string {
-  if (margin <= 0 || !rawText.includes("\n")) {
-    return rawText;
+  if (nameNode.type === "JSXMemberExpression") {
+    return true;
   }
-  const re = new RegExp(`\\n[ \\t]{0,${margin}}`, "g");
-  return rawText.replace(re, "\n");
+  return false;
 }
 
-function collectExistingBindings(sourceFile: ts.SourceFile): Set<string> {
+function collectExistingBindings(programBody: AstNode[]): Set<string> {
   const names = new Set<string>();
-  for (const stmt of sourceFile.statements) {
-    if (ts.isImportDeclaration(stmt) && stmt.importClause?.namedBindings && ts.isNamedImports(stmt.importClause.namedBindings)) {
-      for (const spec of stmt.importClause.namedBindings.elements) {
-        names.add(spec.name.text);
+  for (const stmt of programBody) {
+    if (stmt.type === "ImportDeclaration" && Array.isArray(stmt.specifiers)) {
+      for (const spec of stmt.specifiers as AstNode[]) {
+        if (spec.type === "ImportSpecifier" && spec.local && typeof spec.local === "object") {
+          names.add(String((spec.local as AstNode).name));
+        }
       }
     }
   }
   return names;
 }
 
+const SKIP_KEYS = new Set(["type", "start", "end", "loc", "extra", "tokens", "comments", "leadingComments", "trailingComments", "innerComments"]);
+
+function walkForJsx(node: unknown, onJsx: (jsxNode: AstNode) => void): void {
+  if (!node || typeof node !== "object") return;
+  if (Array.isArray(node)) {
+    for (const item of node) {
+      walkForJsx(item, onJsx);
+    }
+    return;
+  }
+  const astNode = node as AstNode;
+  if (astNode.type === "JSXElement" || astNode.type === "JSXFragment") {
+    onJsx(astNode);
+    return;
+  }
+  for (const [key, val] of Object.entries(astNode)) {
+    if (SKIP_KEYS.has(key)) continue;
+    if (val && typeof val === "object") {
+      walkForJsx(val, onJsx);
+    }
+  }
+}
+
 /**
  * Compiles TypeScript JSX (`.tsx` / `.jsx`) into flat `html\`...\`` tagged
  * template literals with compile-time static hoisting matching Phoenix `~H`
- * template statics.
+ * template statics. Uses `@babel/parser` so it runs synchronously in-process
+ * alongside Go-native TypeScript 7 (`tsc`).
  */
 export function compileTsxToLiveView(
   source: string,
@@ -67,30 +125,27 @@ export function compileTsxToLiveView(
   options: CompileTsxOptions = {}
 ): CompileTsxResult {
   const isJsx = /\.(jsx|mjs|cjs|js)$/i.test(filename);
-  const scriptKind = isJsx ? ts.ScriptKind.JSX : ts.ScriptKind.TSX;
-  const sourceFile = ts.createSourceFile(filename, source, ts.ScriptTarget.Latest, true, scriptKind);
+  const ast = parse(source, {
+    sourceType: "module",
+    plugins: isJsx ? ["jsx", "decorators"] : ["typescript", "jsx", "decorators"],
+  }) as unknown as { program: { body: AstNode[] } };
 
   const usedHelpers = new Set<string>();
   const replacements: Array<{ start: number; end: number; text: string }> = [];
 
-  function transformExpressionText(expr: ts.Node): string {
-    const start = expr.getStart(sourceFile);
-    const end = expr.getEnd();
+  function transformExpressionText(expr: AstNode): string {
+    const start = expr.start!;
+    const end = expr.end!;
     const nested: Array<{ start: number; end: number; text: string }> = [];
 
-    function visitNested(node: ts.Node): void {
-      if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node) || ts.isJsxFragment(node)) {
-        nested.push({
-          start: node.getStart(sourceFile),
-          end: node.getEnd(),
-          text: compileJsxRoot(node),
-        });
-        return;
-      }
-      ts.forEachChild(node, visitNested);
-    }
+    walkForJsx(expr, (jsxNode) => {
+      nested.push({
+        start: jsxNode.start!,
+        end: jsxNode.end!,
+        text: compileJsxRoot(jsxNode),
+      });
+    });
 
-    visitNested(expr);
     if (nested.length === 0) {
       return source.slice(start, end);
     }
@@ -105,36 +160,38 @@ export function compileTsxToLiveView(
     return out;
   }
 
-  function compileComponentProps(
-    attributes: ts.JsxAttributes,
-    children: readonly ts.JsxChild[] | undefined,
-    margin: number
-  ): string {
+  function compileComponentProps(attributes: AstNode[], children: AstNode[] | undefined): string {
     const entries: string[] = [];
 
-    for (const attr of attributes.properties) {
-      if (ts.isJsxSpreadAttribute(attr)) {
-        entries.push(`...(${transformExpressionText(attr.expression)})`);
-      } else if (ts.isJsxAttribute(attr)) {
-        const rawName = attr.name.getText(sourceFile);
+    for (const attr of attributes) {
+      if (attr.type === "JSXSpreadAttribute") {
+        entries.push(`...(${transformExpressionText(attr.argument as AstNode)})`);
+      } else if (attr.type === "JSXAttribute") {
+        const rawName = getJsxTagNameText(attr.name as AstNode, source);
         const keyLiteral = /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(rawName) ? rawName : JSON.stringify(rawName);
-        if (!attr.initializer) {
+        const value = attr.value as AstNode | null;
+        if (value === null) {
           entries.push(`${keyLiteral}: true`);
-        } else if (ts.isStringLiteral(attr.initializer)) {
-          entries.push(`${keyLiteral}: ${JSON.stringify(attr.initializer.text)}`);
-        } else if (ts.isJsxExpression(attr.initializer) && attr.initializer.expression) {
-          entries.push(`${keyLiteral}: ${transformExpressionText(attr.initializer.expression)}`);
+        } else if (value.type === "StringLiteral") {
+          entries.push(`${keyLiteral}: ${JSON.stringify(String(value.value))}`);
+        } else if (value.type === "JSXExpressionContainer") {
+          const expr = value.expression as AstNode;
+          if (expr.type !== "JSXEmptyExpression") {
+            entries.push(`${keyLiteral}: ${transformExpressionText(expr)}`);
+          }
+        } else if (value.type === "JSXElement" || value.type === "JSXFragment") {
+          entries.push(`${keyLiteral}: ${compileJsxRoot(value)}`);
         }
       }
     }
 
     if (children && children.length > 0) {
       const hasMeaningfulChildren = children.some((child) => {
-        if (ts.isJsxText(child)) {
-          return child.getText(sourceFile).trim().length > 0;
+        if (child.type === "JSXText") {
+          return cleanJsxText(source.slice(child.start!, child.end!)).length > 0;
         }
-        if (ts.isJsxExpression(child)) {
-          return child.expression !== undefined;
+        if (child.type === "JSXExpressionContainer") {
+          return (child.expression as AstNode).type !== "JSXEmptyExpression";
         }
         return true;
       });
@@ -142,7 +199,7 @@ export function compileTsxToLiveView(
         usedHelpers.add("html");
         let childBody = "";
         for (const child of children) {
-          childBody += compileNodeIntoTemplate(child, margin);
+          childBody += compileNodeIntoTemplate(child);
         }
         entries.push(`children: html\`${childBody}\``);
       }
@@ -152,88 +209,93 @@ export function compileTsxToLiveView(
   }
 
   function compileComponentCall(
-    tagName: ts.JsxTagNameExpression,
-    attributes: ts.JsxAttributes,
-    children: readonly ts.JsxChild[] | undefined,
-    margin: number
+    nameNode: AstNode,
+    attributes: AstNode[],
+    children: AstNode[] | undefined
   ): string {
     usedHelpers.add("__jsxComponent");
-    const nameText = tagName.getText(sourceFile);
-    const propsText = compileComponentProps(attributes, children, margin);
+    const nameText = getJsxTagNameText(nameNode, source);
+    const propsText = compileComponentProps(attributes, children);
     return `__jsxComponent(${nameText}, ${propsText})`;
   }
 
-  function compileAttributesIntoTemplate(attributes: ts.JsxAttributes): string {
+  function compileAttributesIntoTemplate(attributes: AstNode[]): string {
     let out = "";
-    for (const attr of attributes.properties) {
-      if (ts.isJsxSpreadAttribute(attr)) {
+    for (const attr of attributes) {
+      if (attr.type === "JSXSpreadAttribute") {
         usedHelpers.add("__jsxSpread");
-        out += `\${__jsxSpread(${transformExpressionText(attr.expression)})}`;
+        out += `\${__jsxSpread(${transformExpressionText(attr.argument as AstNode)})}`;
         continue;
       }
-      const rawName = attr.name.getText(sourceFile);
+      if (attr.type !== "JSXAttribute") continue;
+      const rawName = getJsxTagNameText(attr.name as AstNode, source);
       if (rawName === "key") {
         continue;
       }
       const attrName = normalizeAttrName(rawName);
-      if (!attr.initializer) {
+      const value = attr.value as AstNode | null;
+      if (value === null) {
         out += ` ${attrName}`;
-      } else if (ts.isStringLiteral(attr.initializer)) {
-        out += ` ${attrName}="${escapeTemplateChunk(escapeStaticAttrValue(attr.initializer.text))}"`;
-      } else if (ts.isJsxExpression(attr.initializer) && attr.initializer.expression) {
+      } else if (value.type === "StringLiteral") {
+        out += ` ${attrName}="${escapeTemplateChunk(escapeStaticAttrValue(String(value.value)))}"`;
+      } else if (value.type === "JSXExpressionContainer") {
+        const expr = value.expression as AstNode;
+        if (expr.type !== "JSXEmptyExpression") {
+          usedHelpers.add("__jsxAttr");
+          const exprText = transformExpressionText(expr);
+          out += `\${__jsxAttr(${JSON.stringify(attrName)}, ${exprText})}`;
+        }
+      } else if (value.type === "JSXElement" || value.type === "JSXFragment") {
         usedHelpers.add("__jsxAttr");
-        const exprText = transformExpressionText(attr.initializer.expression);
-        out += `\${__jsxAttr(${JSON.stringify(attrName)}, ${exprText})}`;
+        out += `\${__jsxAttr(${JSON.stringify(attrName)}, ${compileJsxRoot(value)})}`;
       }
     }
     return out;
   }
 
-  function compileNodeIntoTemplate(node: ts.JsxChild, margin: number): string {
-    if (ts.isJsxText(node)) {
-      const raw = source.slice(node.pos, node.end);
-      return escapeTemplateChunk(stripIndentMargin(raw, margin));
+  function compileNodeIntoTemplate(node: AstNode): string {
+    if (node.type === "JSXText") {
+      const raw = source.slice(node.start!, node.end!);
+      return escapeTemplateChunk(cleanJsxText(raw));
     }
 
-    if (ts.isJsxExpression(node)) {
-      if (!node.expression) return "";
+    if (node.type === "JSXExpressionContainer") {
+      const expr = node.expression as AstNode;
+      if (expr.type === "JSXEmptyExpression") return "";
       usedHelpers.add("__jsxChild");
-      return `\${__jsxChild(${transformExpressionText(node.expression)})}`;
+      return `\${__jsxChild(${transformExpressionText(expr)})}`;
     }
 
-    if (ts.isJsxFragment(node)) {
+    if (node.type === "JSXFragment") {
       let out = "";
-      for (const child of node.children) {
-        out += compileNodeIntoTemplate(child, margin);
+      for (const child of (node.children as AstNode[]) ?? []) {
+        out += compileNodeIntoTemplate(child);
       }
       return out;
     }
 
-    if (ts.isJsxSelfClosingElement(node)) {
-      if (isComponentTagName(node.tagName)) {
-        return `\${${compileComponentCall(node.tagName, node.attributes, undefined, margin)}}`;
-      }
-      const tag = node.tagName.getText(sourceFile);
-      const attrs = compileAttributesIntoTemplate(node.attributes);
-      if (VOID_ELEMENTS.has(tag)) {
-        return `<${tag}${attrs}>`;
-      }
-      return `<${tag}${attrs}></${tag}>`;
-    }
+    if (node.type === "JSXElement") {
+      const opening = node.openingElement as AstNode;
+      const nameNode = opening.name as AstNode;
+      const attributes = (opening.attributes as AstNode[]) ?? [];
+      const children = (node.children as AstNode[]) ?? [];
+      const selfClosing = Boolean(opening.selfClosing);
 
-    if (ts.isJsxElement(node)) {
-      const opening = node.openingElement;
-      if (isComponentTagName(opening.tagName)) {
-        return `\${${compileComponentCall(opening.tagName, opening.attributes, node.children, margin)}}`;
+      if (isComponentTagName(nameNode)) {
+        return `\${${compileComponentCall(nameNode, attributes, selfClosing ? undefined : children)}}`;
       }
-      const tag = opening.tagName.getText(sourceFile);
-      const attrs = compileAttributesIntoTemplate(opening.attributes);
+
+      const tag = getJsxTagNameText(nameNode, source);
+      const attrs = compileAttributesIntoTemplate(attributes);
       if (VOID_ELEMENTS.has(tag)) {
         return `<${tag}${attrs}>`;
+      }
+      if (selfClosing) {
+        return `<${tag}${attrs}></${tag}>`;
       }
       let inner = "";
-      for (const child of node.children) {
-        inner += compileNodeIntoTemplate(child, margin);
+      for (const child of children) {
+        inner += compileNodeIntoTemplate(child);
       }
       return `<${tag}${attrs}>${inner}</${tag}>`;
     }
@@ -241,36 +303,29 @@ export function compileTsxToLiveView(
     return "";
   }
 
-  function compileJsxRoot(
-    node: ts.JsxElement | ts.JsxSelfClosingElement | ts.JsxFragment
-  ): string {
-    const margin = getLineIndentAt(sourceFile, node.getStart(sourceFile));
-
-    if (ts.isJsxSelfClosingElement(node) && isComponentTagName(node.tagName)) {
-      return compileComponentCall(node.tagName, node.attributes, undefined, margin);
-    }
-    if (ts.isJsxElement(node) && isComponentTagName(node.openingElement.tagName)) {
-      return compileComponentCall(node.openingElement.tagName, node.openingElement.attributes, node.children, margin);
+  function compileJsxRoot(node: AstNode): string {
+    if (node.type === "JSXElement") {
+      const opening = node.openingElement as AstNode;
+      const nameNode = opening.name as AstNode;
+      if (isComponentTagName(nameNode)) {
+        const attributes = (opening.attributes as AstNode[]) ?? [];
+        const children = opening.selfClosing ? undefined : ((node.children as AstNode[]) ?? []);
+        return compileComponentCall(nameNode, attributes, children);
+      }
     }
 
     usedHelpers.add("html");
-    const body = compileNodeIntoTemplate(node, margin);
+    const body = compileNodeIntoTemplate(node);
     return `html\`${body}\``;
   }
 
-  function visitTopLevel(node: ts.Node): void {
-    if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node) || ts.isJsxFragment(node)) {
-      replacements.push({
-        start: node.getStart(sourceFile),
-        end: node.getEnd(),
-        text: compileJsxRoot(node),
-      });
-      return;
-    }
-    ts.forEachChild(node, visitTopLevel);
-  }
-
-  visitTopLevel(sourceFile);
+  walkForJsx(ast.program, (jsxNode) => {
+    replacements.push({
+      start: jsxNode.start!,
+      end: jsxNode.end!,
+      text: compileJsxRoot(jsxNode),
+    });
+  });
 
   if (replacements.length === 0) {
     return { code: source, transformed: false };
@@ -285,7 +340,7 @@ export function compileTsxToLiveView(
   }
   output += source.slice(cursor);
 
-  const existingBindings = collectExistingBindings(sourceFile);
+  const existingBindings = collectExistingBindings(ast.program.body);
   const missingImports = [...usedHelpers].filter((helper) => !existingBindings.has(helper)).sort();
   if (missingImports.length > 0) {
     const importSource = options.importSource ?? "liveviewjs";

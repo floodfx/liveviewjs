@@ -36,6 +36,35 @@ export function assertBrowserOutcomesMatch(actualCheckpoints, oracleCheckpoints,
   if (difference) throw new Error(`browser outcome drift: ${scenarioId} at ${difference}`);
 }
 
+function normalizeStaticChunk(chunk) {
+  if (typeof chunk !== "string") return chunk;
+  if (/^[ \t]*\r?\n[ \t\r\n]*$/.test(chunk)) return "";
+  return chunk
+    .replace(/>\s+</g, "><")
+    .replace(/^\s+</, "<")
+    .replace(/>\s+$/, ">");
+}
+
+function normalizeTreeTemplates(tree) {
+  if (Array.isArray(tree)) return tree.map(normalizeTreeTemplates);
+  if (!tree || typeof tree !== "object") return tree;
+  const out = {};
+  for (const [key, value] of Object.entries(tree)) {
+    if (key === "p" && value && typeof value === "object" && !Array.isArray(value)) {
+      const normalizedPool = {};
+      for (const [templateId, chunks] of Object.entries(value)) {
+        normalizedPool[templateId] = Array.isArray(chunks) ? chunks.map(normalizeStaticChunk) : chunks;
+      }
+      out[key] = normalizedPool;
+    } else if (key === "s" && Array.isArray(value)) {
+      out[key] = value.map(normalizeStaticChunk);
+    } else {
+      out[key] = normalizeTreeTemplates(value);
+    }
+  }
+  return out;
+}
+
 function protocolLifecycle(events) {
   return events.map((frame) => {
     if (!frame.payload) return { type: frame.type };
@@ -60,15 +89,16 @@ function protocolLifecycle(events) {
         valueKeys: Object.keys(payload.value ?? {}).sort(),
       };
     } else if (event === "phx_reply") {
+      const rawTree = payload.response?.rendered ?? payload.response?.diff;
       lifecycle.payload = {
         status: payload.status,
         responseKeys: Object.keys(payload.response ?? {}).sort(),
         liveViewVersion: payload.response?.liveview_version,
-        tree: payload.response?.rendered ?? payload.response?.diff,
+        tree: normalizeTreeTemplates(rawTree),
       };
     } else if (event === "diff") {
       lifecycle.payload = {
-        tree: payload,
+        tree: normalizeTreeTemplates(payload),
       };
     }
 

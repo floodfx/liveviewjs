@@ -166,7 +166,7 @@ interface TestLVContext {
 }
 
 class TestLiveView extends BaseLiveView<TestLVContext> {
-  mount(socket: LiveViewSocket<TestLVContext>, session: Partial<SessionData>, params: LiveViewMountParams) {
+  override mount(socket: LiveViewSocket<TestLVContext>, session: Partial<SessionData>, params: LiveViewMountParams) {
     socket.assign({ foo: "bar" });
   }
 
@@ -180,7 +180,7 @@ interface TestLVPushAndSendContext {
 }
 
 class TestLVPushAndSend extends BaseLiveView<TestLVPushAndSendContext> {
-  mount(socket: LiveViewSocket<TestLVPushAndSendContext>, session: Partial<SessionData>, params: LiveViewMountParams) {
+  override mount(socket: LiveViewSocket<TestLVPushAndSendContext>, session: Partial<SessionData>, params: LiveViewMountParams) {
     socket.pageTitle("new page title");
     socket.pushEvent({ type: "event", data: "blah" });
     socket.pushPatch("path");
@@ -205,14 +205,14 @@ interface TestRedirectingContext {
 }
 
 class TestRedirectingLiveView extends BaseLiveView<TestRedirectingContext> {
-  mount(socket: LiveViewSocket<TestRedirectingContext>, session: Partial<SessionData>, params: LiveViewMountParams) {
+  override mount(socket: LiveViewSocket<TestRedirectingContext>, session: Partial<SessionData>, params: LiveViewMountParams) {
     if (!socket.context.redirectedIn) {
       socket.assign({ redirectedIn: "mount" });
       socket.pushRedirect("/new/path", new URLSearchParams({ param: "mount" }), false);
     }
   }
 
-  handleParams(url: URL, socket: LiveViewSocket<TestRedirectingContext>): void {
+  override handleParams(url: URL, socket: LiveViewSocket<TestRedirectingContext>): void {
     if (socket.context.redirectedIn === "mount") {
       socket.assign({ redirectedIn: "handleParams" });
       socket.pushRedirect("/new/path", new URLSearchParams({ param: "handleParams" }), true);

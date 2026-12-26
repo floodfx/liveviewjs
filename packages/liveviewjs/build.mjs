@@ -8,6 +8,7 @@ const pkgRoot = dirname(fileURLToPath(import.meta.url));
 const distDir = resolve(pkgRoot, "dist");
 
 const EXTERNAL_PACKAGES = [
+  "@babel/parser",
   "deep-object-diff",
   "esbuild",
   "express",
@@ -16,7 +17,6 @@ const EXTERNAL_PACKAGES = [
   "node:*",
   "path-to-regexp",
   "redis",
-  "typescript",
   "vite",
   "ws",
   "zod",

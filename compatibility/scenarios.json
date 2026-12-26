@@ -26,6 +26,16 @@
         },
         {
           "type": "click",
+          "selector": "#clear-items",
+          "checkpoint": "after-clear-items"
+        },
+        {
+          "type": "click",
+          "selector": "#add-item",
+          "checkpoint": "after-refill-item"
+        },
+        {
+          "type": "click",
           "selector": "#toggle-details",
           "checkpoint": "after-toggle-details"
         }

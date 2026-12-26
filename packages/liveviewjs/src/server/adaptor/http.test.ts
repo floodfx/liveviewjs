@@ -213,12 +213,12 @@ class TestLiveView extends BaseLiveView {
     this.redirectHP = redirectHP;
     this.showLiveComponent = showLiveComponent;
   }
-  mount(socket: LiveViewSocket<AnyLiveContext>, session: Partial<SessionData>, params: LiveViewMountParams): void {
+  override mount(socket: LiveViewSocket<AnyLiveContext>, session: Partial<SessionData>, params: LiveViewMountParams): void {
     if (this.redirectM) {
       socket.pushRedirect("/redirectM");
     }
   }
-  handleParams(url: URL, socket: LiveViewSocket<AnyLiveContext>): void {
+  override handleParams(url: URL, socket: LiveViewSocket<AnyLiveContext>): void {
     if (this.redirectHP) {
       socket.pushRedirect("/redirectHP");
     }

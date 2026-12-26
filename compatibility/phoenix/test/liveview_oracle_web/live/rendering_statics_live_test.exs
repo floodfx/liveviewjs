@@ -3,7 +3,7 @@ defmodule LiveViewOracleWeb.RenderingStaticsLiveTest do
 
   import Phoenix.LiveViewTest
 
-  test "renders comprehensions, shared badge templates, and conditional details", %{conn: conn} do
+  test "renders comprehensions, shared badge templates, empty/refill, and conditional details", %{conn: conn} do
     {:ok, view, html} = live(conn, "/scenarios/rendering.statics.comprehensions")
 
     assert html =~ "connected"
@@ -12,6 +12,14 @@ defmodule LiveViewOracleWeb.RenderingStaticsLiveTest do
 
     view |> element("#add-item") |> render_click()
     assert has_element?(view, "#item-count", "3")
+    assert has_element?(view, "#items li", "gamma")
+
+    view |> element("#clear-items") |> render_click()
+    assert has_element?(view, "#item-count", "0")
+    refute has_element?(view, "#items li")
+
+    view |> element("#add-item") |> render_click()
+    assert has_element?(view, "#item-count", "1")
     assert has_element?(view, "#items li", "gamma")
 
     view |> element("#toggle-details") |> render_click()

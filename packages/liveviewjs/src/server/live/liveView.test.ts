@@ -72,7 +72,7 @@ interface TestLVContext {
 }
 
 class TestLiveView extends BaseLiveView<TestLVContext> {
-  mount(socket: LiveViewSocket<TestLVContext>, session: Partial<SessionData>, params: LiveViewMountParams) {
+  override mount(socket: LiveViewSocket<TestLVContext>, session: Partial<SessionData>, params: LiveViewMountParams) {
     socket.assign({ called: 0 });
   }
 

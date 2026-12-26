@@ -892,7 +892,7 @@ class TestLiveViewComponent extends BaseLiveView {
     this.newPageTitle = newPageTitle;
   }
 
-  handleEvent(event: AnyLiveEvent, socket: LiveViewSocket<AnyLiveContext>) {
+  override handleEvent(event: AnyLiveEvent, socket: LiveViewSocket<AnyLiveContext>) {
     if (this.newPageTitle) {
       socket.pageTitle(this.newPageTitle);
     }
@@ -915,14 +915,14 @@ class SendInternalTestLiveViewComponent extends BaseLiveView<SendInternalContext
     super();
     this.useStringInfo = useStringInfo;
   }
-  mount(socket: LiveViewSocket<SendInternalContext>, session: Partial<SessionData>, params: LiveViewMountParams) {
+  override mount(socket: LiveViewSocket<SendInternalContext>, session: Partial<SessionData>, params: LiveViewMountParams) {
     socket.assign({
       handleEventCount: 0,
       handleInfoCount: 0,
     });
   }
 
-  handleEvent(event: AnyLiveEvent, socket: LiveViewSocket<SendInternalContext>) {
+  override handleEvent(event: AnyLiveEvent, socket: LiveViewSocket<SendInternalContext>) {
     this.useStringInfo ? socket.sendInfo("internal") : socket.sendInfo({ type: "internal" });
     socket.assign({
       handleEventCount: socket.context.handleEventCount + 1,
@@ -930,7 +930,7 @@ class SendInternalTestLiveViewComponent extends BaseLiveView<SendInternalContext
     });
   }
 
-  handleInfo(info: SendInternalInfo, socket: LiveViewSocket<SendInternalContext>) {
+  override handleInfo(info: SendInternalInfo, socket: LiveViewSocket<SendInternalContext>) {
     socket.assign({
       handleEventCount: socket.context.handleEventCount,
       handleInfoCount: socket.context.handleInfoCount + 1,
@@ -950,7 +950,7 @@ interface RepeatCtx {
 }
 type RepeatInfo = { type: "add" };
 class Repeat50msTestLiveViewComponent extends BaseLiveView<RepeatCtx, AnyLiveEvent, RepeatInfo> {
-  mount(socket: LiveViewSocket<RepeatCtx>, session: Partial<SessionData>, params: LiveViewMountParams) {
+  override mount(socket: LiveViewSocket<RepeatCtx>, session: Partial<SessionData>, params: LiveViewMountParams) {
     const ref = setInterval(() => {
       socket.sendInfo({ type: "add" });
       socket.sendInfo({ type: "ignore" });
@@ -958,7 +958,7 @@ class Repeat50msTestLiveViewComponent extends BaseLiveView<RepeatCtx, AnyLiveEve
     socket.assign({ count: 0, ignores: 0, intervalRef: ref });
   }
 
-  handleInfo(info: RepeatInfo, socket: LiveViewSocket<RepeatCtx>) {
+  override handleInfo(info: RepeatInfo, socket: LiveViewSocket<RepeatCtx>) {
     // console.log("info", info, socket.context);
     if (info.type === "add") {
       socket.assign({ count: socket.context.count + 1 });
@@ -977,14 +977,14 @@ interface SubscribeCtx {
 }
 type SubscribeInfo = { type: "testTopicReceived" };
 class SubscribeTestLiveViewComponent extends BaseLiveView<SubscribeCtx> {
-  mount(socket: LiveViewSocket<SubscribeCtx>, session: Partial<SessionData>, params: LiveViewMountParams) {
+  override mount(socket: LiveViewSocket<SubscribeCtx>, session: Partial<SessionData>, params: LiveViewMountParams) {
     socket.subscribe("testTopic");
     socket.assign({
       testReceived: 0,
     });
   }
 
-  handleInfo(info: SubscribeInfo, socket: LiveViewSocket<SubscribeCtx>) {
+  override handleInfo(info: SubscribeInfo, socket: LiveViewSocket<SubscribeCtx>) {
     socket.assign({
       testReceived: socket.context.testReceived + 1,
     });
@@ -999,20 +999,20 @@ interface PushPatchCtx {
   pushed: number;
 }
 class PushPatchingTestComponent extends BaseLiveView<PushPatchCtx> {
-  mount(socket: LiveViewSocket<PushPatchCtx>, session: Partial<SessionData>, params: LiveViewMountParams) {
+  override mount(socket: LiveViewSocket<PushPatchCtx>, session: Partial<SessionData>, params: LiveViewMountParams) {
     socket.assign({
       pushed: 0,
     });
   }
 
-  handleParams(url: URL, socket: LiveViewSocket<PushPatchCtx>) {
+  override handleParams(url: URL, socket: LiveViewSocket<PushPatchCtx>) {
     let pushed = Number(socket.context.pushed);
     socket.assign({
       pushed: pushed + 1,
     });
   }
 
-  handleEvent(event: AnyLiveEvent, socket: LiveViewSocket<PushPatchCtx>) {
+  override handleEvent(event: AnyLiveEvent, socket: LiveViewSocket<PushPatchCtx>) {
     if (socket.context.pushed === 0) {
       socket.pushPatch("pushed");
     } else if (socket.context.pushed === 1) {
@@ -1031,20 +1031,20 @@ interface PushRedirectCtx {
   pushed: number;
 }
 class PushRedirectingTestComponent extends BaseLiveView<PushRedirectCtx> {
-  mount(socket: LiveViewSocket<PushRedirectCtx>, session: Partial<SessionData>, params: LiveViewMountParams) {
+  override mount(socket: LiveViewSocket<PushRedirectCtx>, session: Partial<SessionData>, params: LiveViewMountParams) {
     socket.assign({
       pushed: 0,
     });
   }
 
-  handleParams(url: URL, socket: LiveViewSocket<PushRedirectCtx>) {
+  override handleParams(url: URL, socket: LiveViewSocket<PushRedirectCtx>) {
     let pushed = Number(socket.context.pushed);
     socket.assign({
       pushed: pushed + 1,
     });
   }
 
-  handleEvent(event: AnyLiveEvent, socket: LiveViewSocket<PushRedirectCtx>) {
+  override handleEvent(event: AnyLiveEvent, socket: LiveViewSocket<PushRedirectCtx>) {
     if (socket.context.pushed === 0) {
       socket.pushRedirect("pushed");
     } else if (socket.context.pushed === 1) {
@@ -1063,13 +1063,13 @@ interface PushEventCtx {
   pushed: number;
 }
 class PushEventTestComponent extends BaseLiveView<PushEventCtx> {
-  mount(socket: LiveViewSocket<PushEventCtx>, session: Partial<SessionData>, params: LiveViewMountParams) {
+  override mount(socket: LiveViewSocket<PushEventCtx>, session: Partial<SessionData>, params: LiveViewMountParams) {
     socket.assign({
       pushed: 0,
     });
   }
 
-  handleParams(url: URL, socket: LiveViewSocket<PushEventCtx>) {
+  override handleParams(url: URL, socket: LiveViewSocket<PushEventCtx>) {
     let pushed = Number(socket.context.pushed);
     if (url.searchParams.get("go") === "dog") {
       // only increment if passed params.go is dog
@@ -1080,7 +1080,7 @@ class PushEventTestComponent extends BaseLiveView<PushEventCtx> {
     }
   }
 
-  handleEvent(event: AnyLiveEvent, socket: LiveViewSocket<PushEventCtx>) {
+  override handleEvent(event: AnyLiveEvent, socket: LiveViewSocket<PushEventCtx>) {
     socket.pushEvent({ type: "pushed", go: "dog" });
   }
 
@@ -1093,13 +1093,13 @@ interface PutFlashContext {
   called: number;
 }
 class PutFlashComponent extends BaseLiveView<PutFlashContext> {
-  mount(socket: LiveViewSocket<PutFlashContext>, session: Partial<SessionData>, params: LiveViewMountParams) {
+  override mount(socket: LiveViewSocket<PutFlashContext>, session: Partial<SessionData>, params: LiveViewMountParams) {
     socket.assign({
       called: 0,
     });
   }
 
-  handleEvent(event: AnyLiveEvent, socket: LiveViewSocket<PutFlashContext>) {
+  override handleEvent(event: AnyLiveEvent, socket: LiveViewSocket<PutFlashContext>) {
     socket.putFlash("info", "flash test");
     socket.assign({ called: socket.context.called + 1 });
   }
@@ -1141,7 +1141,7 @@ const newPhxJoin = (csrfToken: string, signingSecret: string, options: NewPhxJoi
 };
 
 class SetsPageTitleComponent extends BaseLiveView {
-  mount(socket: LiveViewSocket<{}>, session: Partial<SessionData>, params: LiveViewMountParams) {
+  override mount(socket: LiveViewSocket<{}>, session: Partial<SessionData>, params: LiveViewMountParams) {
     socket.pageTitle("new page title");
   }
   render(): HtmlSafeString {
@@ -1154,7 +1154,7 @@ interface TestLVAndLCContext {
 }
 
 class TestLiveViewAndLiveComponent extends BaseLiveView<TestLVAndLCContext> {
-  mount(socket: LiveViewSocket<TestLVAndLCContext>, session: Partial<SessionData>, params: LiveViewMountParams) {
+  override mount(socket: LiveViewSocket<TestLVAndLCContext>, session: Partial<SessionData>, params: LiveViewMountParams) {
     socket.assign({ called: 0 });
   }
 
@@ -1167,7 +1167,7 @@ class TestLiveViewAndLiveComponent extends BaseLiveView<TestLVAndLCContext> {
     `;
   }
 
-  handleInfo(info: AnyLiveInfo, socket: LiveViewSocket<TestLVAndLCContext>) {
+  override handleInfo(info: AnyLiveInfo, socket: LiveViewSocket<TestLVAndLCContext>) {
     socket.assign({ called: socket.context.called + 1 });
   }
 }

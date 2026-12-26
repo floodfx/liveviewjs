@@ -111,6 +111,12 @@ export function __jsxChild(value: unknown): unknown {
 
 export type FunctionComponent<P = Record<string, unknown>> = (props: P) => HtmlSafeString;
 
+export type LiveViewFC<P = {}> = (
+  props: P & {
+    children?: HtmlSafeString | HtmlSafeString[] | string | number | boolean | null | undefined;
+  }
+) => HtmlSafeString;
+
 function isSingleRootElement(tpl: HtmlSafeString): boolean {
   if (tpl.isLiveComponent || tpl.statics.length === 0) return false;
   const first = tpl.statics[0].trimStart();

@@ -7,7 +7,15 @@ import {
   LiveComponent,
   LiveViewMeta,
 } from "../live";
-import { encodeTemplateStatics, html, htmlFromString, HtmlSafeString, safe } from "./index";
+import {
+  deepDiff,
+  encodeTemplateStatics,
+  html,
+  htmlFromString,
+  HtmlSafeString,
+  preserveEmptyComprehensions,
+  safe,
+} from "./index";
 
 
 describe("test escapeHtml", () => {
@@ -175,6 +183,43 @@ describe("test escapeHtml", () => {
         k: {
           "2": { "0": "gamma" },
           kc: 3,
+        },
+      },
+    });
+
+    // Shrink + mutate (3 -> 1)
+    const shrunk = html`<ul>${["delta"].map((item) => html`<li>${item}</li>`)}</ul>`.partsTree();
+    const shrinkDiff = encodeTemplateStatics(deepDiff(second, shrunk), false, second);
+    expect(shrinkDiff).toEqual({
+      "0": {
+        k: {
+          "0": { "0": "delta" },
+          kc: 1,
+        },
+      },
+    });
+
+    // Empty (1 -> 0) preserves cached statics and emits { k: { kc: 0 } }
+    const emptyRaw = html`<ul>${([] as string[]).map((item) => html`<li>${item}</li>`)}</ul>`.partsTree();
+    const emptyNormalized = preserveEmptyComprehensions(shrunk, emptyRaw);
+    const emptyDiff = encodeTemplateStatics(deepDiff(shrunk, emptyNormalized), false, shrunk);
+    expect(emptyDiff).toEqual({
+      "0": {
+        k: {
+          kc: 0,
+        },
+      },
+    });
+
+    // Refill (0 -> 2) reuses cached statics without resending s or p
+    const refilled = html`<ul>${["epsilon", "zeta"].map((item) => html`<li>${item}</li>`)}</ul>`.partsTree();
+    const refillDiff = encodeTemplateStatics(deepDiff(emptyNormalized, refilled), false, emptyNormalized);
+    expect(refillDiff).toEqual({
+      "0": {
+        k: {
+          "0": { "0": "epsilon" },
+          "1": { "0": "zeta" },
+          kc: 2,
         },
       },
     });

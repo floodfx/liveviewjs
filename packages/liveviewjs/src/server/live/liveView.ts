@@ -54,10 +54,11 @@ export interface AnyLivePushEvent extends LiveEvent {
 }
 
 /**
- * Paramter passed into the `mount` function of a LiveView.
+ * Parameter passed into the `mount` function of a LiveView.
  */
-export type LiveViewMountParams = {
-  [key: string]: string | number;
+export type LiveViewMountParams<
+  TParams extends Record<string, string | number | undefined> = Record<string, string | number | undefined>
+> = TParams & {
   /**
    * The cross site request forgery token from the `LiveView` html page.
    */
@@ -72,13 +73,13 @@ export type LiveViewMountParams = {
  * Interface for `LiveView`s supporting the basic lifecycle of a `LiveView`.
  * The `Context` type is for defining the "shape" of the data / state that is
  * managed (updated, changed, etc) by the `LiveView`.
- * The `Params` type is for defining what URLSearchParams may be added to the
- * `LiveView` URL.
+ * The `Params` type is for defining what route/query params are passed to `mount`.
  */
 export interface LiveView<
   TContext extends LiveContext = AnyLiveContext,
   TEvents extends LiveEvent = AnyLiveEvent,
-  TInfos extends LiveInfo = AnyLiveInfo
+  TInfos extends LiveInfo = AnyLiveInfo,
+  TParams extends Record<string, string | number | undefined> = Record<string, string | number | undefined>
 > {
   /**
    * `mount` is called both when the `LiveView` is rendered for the HTTP request
@@ -92,7 +93,7 @@ export interface LiveView<
   mount(
     socket: LiveViewSocket<TContext, TInfos>,
     session: Partial<SessionData>,
-    params: LiveViewMountParams
+    params: LiveViewMountParams<TParams>
   ): void | Promise<void>;
 
   /**
@@ -181,10 +182,11 @@ export interface LiveViewMeta<TEvents extends LiveEvent = AnyLiveEvent> {
 export abstract class BaseLiveView<
   TContext extends LiveContext = AnyLiveContext,
   TEvents extends LiveEvent = AnyLiveEvent,
-  TInfos extends LiveInfo = AnyLiveInfo
-> implements LiveView<TContext, TEvents, TInfos>
+  TInfos extends LiveInfo = AnyLiveInfo,
+  TParams extends Record<string, string | number | undefined> = Record<string, string | number | undefined>
+> implements LiveView<TContext, TEvents, TInfos, TParams>
 {
-  mount(socket: LiveViewSocket<TContext, TInfos>, session: Partial<SessionData>, params: LiveViewMountParams) {
+  mount(socket: LiveViewSocket<TContext, TInfos>, session: Partial<SessionData>, params: LiveViewMountParams<TParams>) {
     // no-op
   }
   handleEvent(event: TEvents, socket: LiveViewSocket<TContext, TInfos>) {
@@ -211,15 +213,16 @@ export abstract class BaseLiveView<
  * Set of methods that can (or must be) defined when using the `createLiveView` factory function.
  * @see `createLiveView`, `LiveView`, `BaseLiveView`
  */
-interface BaseLiveViewParams<
+export interface BaseLiveViewParams<
   TContext extends LiveContext = AnyLiveContext,
   TEvents extends LiveEvent = AnyLiveEvent,
-  TInfos extends LiveInfo = AnyLiveInfo
+  TInfos extends LiveInfo = AnyLiveInfo,
+  TParams extends Record<string, string | number | undefined> = Record<string, string | number | undefined>
 > {
   mount?: (
     socket: LiveViewSocket<TContext, TInfos>,
     session: Partial<SessionData>,
-    params: LiveViewMountParams
+    params: LiveViewMountParams<TParams>
   ) => void | Promise<void>;
   handleParams?: (url: URL, socket: LiveViewSocket<TContext, TInfos>) => void | Promise<void>;
   handleEvent?: (event: TEvents, socket: LiveViewSocket<TContext, TInfos>) => void | Promise<void>;
@@ -230,6 +233,14 @@ interface BaseLiveViewParams<
 }
 
 /**
+ * Utility types for extracting typed context, events, infos, and event names from a LiveView.
+ */
+export type LiveViewContextOf<T> = T extends LiveView<infer TContext, any, any, any> ? TContext : never;
+export type LiveViewEventOf<T> = T extends LiveView<any, infer TEvents, any, any> ? TEvents : never;
+export type LiveViewInfoOf<T> = T extends LiveView<any, any, infer TInfos, any> ? TInfos : never;
+export type EventName<TEvents extends LiveEvent> = TEvents["type"];
+
+/**
  * Functional `LiveView` factory method for generating a `LiveView`.
  * @param params the BaseLiveViewParams with methods available to implement for a `LiveView`
  * @returns the `LiveView` instance
@@ -237,10 +248,11 @@ interface BaseLiveViewParams<
 export const createLiveView = <
   TContext extends LiveContext = AnyLiveContext,
   TEvents extends LiveEvent = AnyLiveEvent,
-  TInfos extends LiveInfo = AnyLiveInfo
+  TInfos extends LiveInfo = AnyLiveInfo,
+  TParams extends Record<string, string | number | undefined> = Record<string, string | number | undefined>
 >(
-  params: BaseLiveViewParams<TContext, TEvents, TInfos>
-): LiveView<TContext, TEvents, TInfos> => {
+  params: BaseLiveViewParams<TContext, TEvents, TInfos, TParams>
+): LiveView<TContext, TEvents, TInfos, TParams> => {
   const { shutdown, terminate, ...rest } = params;
   const resolvedShutdown = async (id: string, context: TContext) => {
     if (shutdown) {

@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import ts from "typescript";
+import esbuild from "esbuild";
 import {
   __jsxAttr,
   __jsxChild,
@@ -10,24 +10,31 @@ import {
   createLiveView,
   deepDiff,
   encodeTemplateStatics,
+  EventName,
   html,
   HtmlSafeString,
+  HttpLiveComponentSocket,
+  HttpLiveViewSocket,
+  LiveViewContextOf,
+  LiveViewEventOf,
+  LiveViewFC,
+  LiveViewInfoOf,
   LiveViewMeta,
+  LiveViewRouter,
   LiveViewSocket,
 } from "liveviewjs";
 import { Fragment, jsx, jsxDEV, jsxs, JSXChild } from "liveviewjs/jsx-runtime";
-import { compileTsxToLiveView, liveViewEsbuildPlugin, liveViewVitePlugin } from "liveviewjs/vite";
+import { cleanJsxText, compileTsxToLiveView, liveViewEsbuildPlugin, liveViewVitePlugin } from "liveviewjs/vite";
 
 function evaluateCompiledTsx<T>(tsxSource: string, extraScope: Record<string, unknown> = {}): T {
   const { code } = compileTsxToLiveView(tsxSource, "fixture.tsx");
   // Strip the generated liveviewjs import and bind helpers directly for eval
   const withoutImport = code.replace(/^import\s+\{[^}]*\}\s+from\s+"liveviewjs";\n/, "");
-  const js = ts.transpileModule(withoutImport, {
-    compilerOptions: {
-      module: ts.ModuleKind.CommonJS,
-      target: ts.ScriptTarget.ES2022,
-    },
-  }).outputText;
+  const js = esbuild.transformSync(withoutImport, {
+    loader: "ts",
+    format: "cjs",
+    target: "node22",
+  }).code;
 
   const exportsObj: Record<string, unknown> = {};
   const moduleObj = { exports: exportsObj };
@@ -112,9 +119,10 @@ describe("Native TSX / JSX runtime & compile-time static hoisting", () => {
       get context() {
         return currentCtx;
       },
-      assign(next: Partial<CounterCtx>) {
-        assigned.push(next);
-        currentCtx = { ...currentCtx, ...next };
+      assign(next: Partial<CounterCtx> | ((ctx: Readonly<CounterCtx>) => Partial<CounterCtx>)) {
+        const patch = typeof next === "function" ? next(currentCtx) : next;
+        assigned.push(patch);
+        currentCtx = { ...currentCtx, ...patch };
       },
       sendInfo(info: CounterInfos) {
         infos.push(info);
@@ -124,6 +132,68 @@ describe("Native TSX / JSX runtime & compile-time static hoisting", () => {
     await view.handleEvent({ type: "inc", delta: "2" }, mockSocket);
     expect(assigned[0]).toEqual({ count: 3 });
     expect(infos[0]).toEqual({ type: "synced", value: 3 });
+  });
+
+  it("supports functional socket.assign updaters, 4th TParams generic, and utility types", async () => {
+    type ItemCtx = { itemId: string; tab: string; count: number };
+    type ItemEvents = { type: "bump" } | { type: "reset" };
+    type ItemInfos = { type: "sync"; total: number };
+    type ItemParams = { itemId: string; tab?: string };
+
+    const itemView = createLiveView<ItemCtx, ItemEvents, ItemInfos, ItemParams>({
+      mount(socket, _session, params) {
+        const id: string = params.itemId;
+        const tab: string = params.tab ?? "overview";
+        socket.assign({ itemId: id, tab, count: 1 });
+        socket.assign((ctx) => ({ count: ctx.count + 4 }));
+      },
+      handleEvent(event, socket) {
+        if (event.type === "bump") {
+          socket.assign((ctx) => ({ count: ctx.count + 1 }));
+        } else {
+          socket.assign({ count: 0 });
+        }
+      },
+      render(ctx) {
+        return (
+          <section data-id={ctx.itemId} data-tab={ctx.tab}>
+            <output>{ctx.count}</output>
+          </section>
+        );
+      },
+    });
+
+    // Type-level assertions checked by Go-native tsc 7.1.2
+    type ExtractedCtx = LiveViewContextOf<typeof itemView>;
+    type ExtractedEvent = LiveViewEventOf<typeof itemView>;
+    type ExtractedInfo = LiveViewInfoOf<typeof itemView>;
+    const sampleCtx: ExtractedCtx = { itemId: "42", tab: "metrics", count: 5 };
+    const sampleEvent: ExtractedEvent = { type: "bump" };
+    const sampleInfo: ExtractedInfo = { type: "sync", total: 5 };
+    const eventName: EventName<ExtractedEvent> = sampleEvent.type;
+    expect(eventName).toBe("bump");
+    expect(sampleInfo.total).toBe(5);
+
+    // Assignable to LiveViewRouter cleanly with narrow TParams
+    const router: LiveViewRouter = { "/items/:itemId": itemView };
+    expect(router["/items/:itemId"]).toBe(itemView);
+
+    // Runtime verification of functional assign on HttpLiveViewSocket and HttpLiveComponentSocket
+    const lvSocket = new HttpLiveViewSocket<ItemCtx, ItemInfos>("lv-1", new URL("http://localhost/items/42?tab=metrics"));
+    await itemView.mount(lvSocket, {}, { itemId: "42", tab: "metrics", _csrf_token: "csrf", _mounts: -1 });
+    expect(lvSocket.context).toEqual(sampleCtx);
+
+    const lcSocket = new HttpLiveComponentSocket<{ clicks: number }>("lv-1", { clicks: 2 });
+    lcSocket.assign((prev) => ({ clicks: prev.clicks * 3 }));
+    expect(lcSocket.context.clicks).toBe(6);
+
+    // LiveViewFC typed component helper
+    const Badge: LiveViewFC<{ label: string }> = ({ label, children }) => (
+      <span className="badge">
+        {label}: {children}
+      </span>
+    );
+    expect((<Badge label="count">{5}</Badge>).toString()).toBe('<span class="badge">count: 5</span>');
   });
 
   it("escapes XSS in dynamic text and attribute values", () => {
@@ -187,17 +257,30 @@ describe("Native TSX / JSX runtime & compile-time static hoisting", () => {
     );
   });
 
-  it("produces LiveView comprehensions { d, s } for .map() lists in runtime JSX", () => {
+  it("produces flat statics and LiveView comprehensions { d, s } in compiled TSX and runtime jsx-runtime", () => {
     const items = ["alpha", "beta"];
-    const view = (
+    // Compiled by jest.transform.cjs via compileTsxToLiveView
+    const compiledView = (
       <ul id="items">
         {items.map((item) => (
           <li>{item}</li>
         ))}
       </ul>
     );
-    const parts = view.partsTree();
-    expect(parts).toEqual({
+    expect(compiledView.partsTree()).toEqual({
+      "0": {
+        d: [["alpha"], ["beta"]],
+        s: ["<li>", "</li>"],
+      },
+      s: ['<ul id="items">', "</ul>"],
+    });
+
+    // Zero-plugin runtime jsx-runtime
+    const runtimeView = jsx("ul", {
+      id: "items",
+      children: items.map((item) => jsx("li", { children: item })),
+    });
+    expect(runtimeView.partsTree()).toEqual({
       "0": ' id="items"',
       "1": {
         d: [["alpha"], ["beta"]],
@@ -207,17 +290,23 @@ describe("Native TSX / JSX runtime & compile-time static hoisting", () => {
     });
   });
 
-  it("produces minimal deepDiff payloads across re-renders in runtime JSX", () => {
-    const render = (count: number, active: boolean) => (
+  it("produces minimal deepDiff payloads across re-renders in both compiled TSX and runtime JSX", () => {
+    const renderCompiled = (count: number, active: boolean) => (
       <div id="box" className={active ? "on" : "off"}>
         <span id="val">{count}</span>
       </div>
     );
+    expect(deepDiff(renderCompiled(0, false).partsTree(), renderCompiled(1, false).partsTree())).toEqual({
+      "1": "1",
+    });
 
-    const first = render(0, false).partsTree();
-    const second = render(1, false).partsTree();
-    const diff = deepDiff(first, second);
-    expect(diff).toEqual({
+    const renderRuntime = (count: number, active: boolean) =>
+      jsx("div", {
+        id: "box",
+        className: active ? "on" : "off",
+        children: jsx("span", { id: "val", children: count }),
+      });
+    expect(deepDiff(renderRuntime(0, false).partsTree(), renderRuntime(1, false).partsTree())).toEqual({
       "2": {
         "1": "1",
       },
@@ -231,8 +320,36 @@ describe("Native TSX / JSX runtime & compile-time static hoisting", () => {
     expect(f.toString()).toBe("<div><span>one</span><em>two</em></div>");
   });
 
+  describe("Standard JSX whitespace rules (cleanJsxText)", () => {
+    it("strips multi-line indentation between tags while preserving inline spaces and explicit {' '}", () => {
+      expect(cleanJsxText("\n    ")).toBe("");
+      expect(cleanJsxText("\n    Details: ")).toBe("Details: ");
+      expect(cleanJsxText(" ")).toBe(" ");
+      expect(cleanJsxText("\n  Hello\n\tworld\n")).toBe("Hello world");
+
+      const summary = "expanded";
+      const multiline = (
+        <section id="details" data-oracle-state="details">
+          <p>
+            Details: {summary}
+          </p>
+        </section>
+      );
+      expect(multiline.toString()).toBe(
+        '<section id="details" data-oracle-state="details"><p>Details: expanded</p></section>'
+      );
+
+      const inlineSpaced = (
+        <div>
+          <span>A</span> <span>B</span>{" "}<span>C</span>
+        </div>
+      );
+      expect(inlineSpaced.toString()).toBe("<div><span>A</span> <span>B</span> <span>C</span></div>");
+    });
+  });
+
   describe("compileTsxToLiveView static hoisting transform", () => {
-    it("hoists static intrinsic elements & attributes into a single flat statics array matching Phoenix ~H", () => {
+    it("hoists static intrinsic elements & attributes into a single flat statics array", () => {
       const source = `
 export function render(ctx: { connection: string; count: number }) {
   return (
@@ -257,15 +374,14 @@ export function render(ctx: { connection: string; count: number }) {
       const first = mod.render({ connection: "connected", count: 0 });
       const encoded = encodeTemplateStatics(first.partsTree(), true);
 
-      // Exact Phoenix 1.2.18 ~H wire representation byte-for-byte!
       expect(encoded).toEqual({
         "0": "connected",
         "1": "0",
         p: {
           "0": [
-            '<main id="oracle-root" data-capability-id="protocol.lifecycle.basic">\n  <h1>Protocol lifecycle</h1>\n  <p id="connection-state">',
-            '</p>\n  <output id="count">',
-            '</output>\n  <button id="increment" type="button" phx-click="increment">Increment</button>\n</main>',
+            '<main id="oracle-root" data-capability-id="protocol.lifecycle.basic"><h1>Protocol lifecycle</h1><p id="connection-state">',
+            '</p><output id="count">',
+            '</output><button id="increment" type="button" phx-click="increment">Increment</button></main>',
           ],
         },
         r: 1,
@@ -324,7 +440,7 @@ export function render(ctx: { items: string[]; show: boolean; cls: string; extra
       expect(htmlStr).toContain('<span class="badge">count:2</span>');
       expect(htmlStr).toContain('<input type="text" disabled>');
       expect(htmlStr).toContain('<li class="row">alpha</li><li class="row">beta</li>');
-      expect(htmlStr).toContain('<aside id="details">\n  <p>Expanded</p>\n</aside>');
+      expect(htmlStr).toContain('<aside id="details"><p>Expanded</p></aside>');
 
       // Verify comprehension shape inside partsTree
       const parts = rendered.partsTree();
@@ -350,7 +466,9 @@ export function render(ctx: { items: string[]; show: boolean; cls: string; extra
         writeFileSync(tsxPath, "export const A = () => <><div /><span /></>;");
         writeFileSync(jsxPath, "export const B = (p) => <Card {...p} />;");
 
-        let registeredCallback: ((args: { path: string }) => Promise<{ contents: string; loader: "ts" | "js" } | null | undefined>) | undefined;
+        let registeredCallback:
+          | ((args: { path: string }) => Promise<{ contents: string; loader: "ts" | "js" } | null | undefined>)
+          | undefined;
         const plugin = liveViewEsbuildPlugin();
         plugin.setup({
           onLoad(_opts, cb) {

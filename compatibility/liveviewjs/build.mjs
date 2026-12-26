@@ -84,7 +84,7 @@ await build({
   bundle: true,
   format: "esm",
   platform: "node",
-  external: ["typescript", "node:*"],
+  external: ["@babel/parser", "node:*"],
   nodePaths,
 });
 const { liveViewEsbuildPlugin } = await import(pathToFileURL(vitePluginOut).href);

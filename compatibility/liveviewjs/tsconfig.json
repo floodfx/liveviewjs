@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "target": "es2022",
+    "target": "ES2023",
     "module": "esnext",
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
@@ -8,6 +8,7 @@
     "strict": true,
     "strictPropertyInitialization": false,
     "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
     "noEmit": true,
     "paths": {
       "liveviewjs": ["../../packages/liveviewjs/src/index.ts"],

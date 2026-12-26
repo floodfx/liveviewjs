@@ -50,6 +50,6 @@
     "@types/inquirer": "^7.3.1",
     "@types/node": "^22.10.0",
     "ts-node": "^10.9.2",
-    "typescript": "^5.7.3"
+    "typescript": "^7.1.2"
   }
 }

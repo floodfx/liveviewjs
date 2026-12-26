@@ -52,10 +52,11 @@ export interface LiveViewSocket<TContext extends LiveContext = AnyLiveContext, T
    */
   readonly url: URL;
   /**
-   * `assign` is used to update the context (i.e. state) of the `LiveComponent`
-   * @param context a `Partial` of the LiveView's context to update
+   * `assign` is used to update the context (i.e. state) of the `LiveView`.
+   * Accepts either a partial context object or a functional updater receiving the current readonly context.
+   * @param context a `Partial` of the LiveView's context or updater function
    */
-  assign(context: Partial<TContext>): void;
+  assign(context: Partial<TContext> | ((context: Readonly<TContext>) => Partial<TContext>)): void;
   /**
    * Marks any set properties as temporary and will be reset to the given
    * value after the next render cycle.  Typically used to ensure large but
@@ -171,10 +172,12 @@ abstract class BaseLiveViewSocket<TContext extends LiveContext = AnyLiveContext,
     return structuredClone(this._context || ({} as TContext));
   }
 
-  assign(context: Partial<TContext>) {
+  assign(context: Partial<TContext> | ((context: Readonly<TContext>) => Partial<TContext>)) {
+    const current = this.context;
+    const patch = typeof context === "function" ? context(current) : context;
     this._context = {
-      ...this.context,
-      ...context,
+      ...current,
+      ...patch,
     };
   }
 
@@ -269,7 +272,7 @@ export class HttpLiveViewSocket<
     return this._redirect;
   }
 
-  pushRedirect(path: string, params?: URLSearchParams, replaceHistory?: boolean) {
+  override pushRedirect(path: string, params?: URLSearchParams, replaceHistory?: boolean) {
     const to = params ? `${path}?${params}` : path;
     this._redirect = {
       to,
@@ -278,7 +281,7 @@ export class HttpLiveViewSocket<
     return Promise.resolve();
   }
 
-  allowUpload(name: string, options?: UploadConfigOptions | undefined): Promise<void> {
+  override allowUpload(name: string, options?: UploadConfigOptions | undefined): Promise<void> {
     this.uploadConfigs[name] = new UploadConfig(name, options);
     return Promise.resolve();
   }
@@ -348,40 +351,40 @@ export class WsLiveViewSocket<
     this.consumeUploadedEntriesCallback = consumeUploadedEntriesCallback;
     this.uploadedEntriesCallback = uploadedEntriesCallback;
   }
-  async putFlash(key: string, value: string) {
+  override async putFlash(key: string, value: string) {
     await this.putFlashCallback(key, value);
   }
-  pageTitle(newPageTitle: string) {
+  override pageTitle(newPageTitle: string) {
     this.pageTitleCallback(newPageTitle);
   }
-  pushEvent(pushEvent: AnyLivePushEvent) {
+  override pushEvent(pushEvent: AnyLivePushEvent) {
     this.pushEventCallback(pushEvent);
   }
-  async pushPatch(path: string, params?: URLSearchParams, replaceHistory: boolean = false) {
+  override async pushPatch(path: string, params?: URLSearchParams, replaceHistory: boolean = false) {
     await this.pushPatchCallback(path, params, replaceHistory);
   }
-  async pushRedirect(path: string, params?: URLSearchParams, replaceHistory: boolean = false) {
+  override async pushRedirect(path: string, params?: URLSearchParams, replaceHistory: boolean = false) {
     await this.pushRedirectCallback(path, params, replaceHistory);
   }
-  sendInfo(info: Info<TInfo>): void {
+  override sendInfo(info: Info<TInfo>): void {
     this.sendInfoCallback(info);
   }
-  async subscribe(topic: string) {
+  override async subscribe(topic: string) {
     await this.subscribeCallback(topic);
   }
-  async allowUpload(name: string, options?: UploadConfigOptions | undefined): Promise<void> {
+  override async allowUpload(name: string, options?: UploadConfigOptions | undefined): Promise<void> {
     await this.allowUploadCallback(name, options);
   }
-  async cancelUpload(configName: string, ref: string): Promise<void> {
+  override async cancelUpload(configName: string, ref: string): Promise<void> {
     await this.cancelUploadCallback(configName, ref);
   }
-  async consumeUploadedEntries<T>(
+  override async consumeUploadedEntries<T>(
     configName: string,
     fn: (meta: ConsumeUploadedEntriesMeta, entry: UploadEntry) => Promise<T>
   ): Promise<T[]> {
     return await this.consumeUploadedEntriesCallback<T>(configName, fn);
   }
-  async uploadedEntries(configName: string): Promise<{ completed: UploadEntry[]; inProgress: UploadEntry[] }> {
+  override async uploadedEntries(configName: string): Promise<{ completed: UploadEntry[]; inProgress: UploadEntry[] }> {
     return await this.uploadedEntriesCallback(configName);
   }
 }

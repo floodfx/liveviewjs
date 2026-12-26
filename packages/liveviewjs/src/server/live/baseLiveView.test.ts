@@ -37,7 +37,7 @@ interface Ctx {
 }
 
 class LiveViewComponent extends BaseLiveView<Ctx> {
-  mount(socket: LiveViewSocket<Ctx>, session: Partial<SessionData>, params: LiveViewMountParams) {
+  override mount(socket: LiveViewSocket<Ctx>, session: Partial<SessionData>, params: LiveViewMountParams) {
     socket.assign({ foo: "bar" });
   }
 
