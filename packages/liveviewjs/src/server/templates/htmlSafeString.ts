@@ -79,7 +79,8 @@ function convertComprehensions(value: unknown, previous?: unknown): void {
 
   if (Array.isArray(node.d)) {
     const newD = node.d as unknown[][];
-    const oldD = prevNode && Array.isArray(prevNode.d) ? (prevNode.d as unknown[][]) : undefined;
+    const isStream = Array.isArray(node.stream);
+    const oldD = !isStream && prevNode && Array.isArray(prevNode.d) ? (prevNode.d as unknown[][]) : undefined;
     const keyed: Parts = {};
 
     for (let i = 0; i < newD.length; i++) {
@@ -110,14 +111,14 @@ function convertComprehensions(value: unknown, previous?: unknown): void {
     keyed.kc = newD.length;
     delete node.d;
     node.k = keyed;
-    if (node.s === undefined && oldD === undefined) {
+    if (node.s === undefined && oldD === undefined && (!isStream || prevNode === undefined)) {
       node.s = ["", ""];
     }
     return;
   }
 
   for (const [key, entry] of Object.entries(node)) {
-    if (key === "s" || key === "p" || key === "e" || key === "t") continue;
+    if (key === "s" || key === "p" || key === "e" || key === "t" || key === "stream") continue;
     convertComprehensions(entry, prevNode?.[key]);
   }
 }
@@ -127,24 +128,68 @@ function convertComprehensions(value: unknown, previous?: unknown): void {
  * renders an empty array (`""`), preserves the comprehension shape (`{ d: [], s }`)
  * so diffs emit Phoenix 1.2.x `{ k: { kc: 0 } }` and subsequent refills reuse
  * the cached client static template without resending `s` / `p`.
+ *
+ * Also reconciles unchanged stream slots (`{ __streamUnchanged: true }`) against
+ * stored stream slot state so unchanged streams emit nothing in diffs.
  */
 export function preserveEmptyComprehensions(prevParts: Parts, newParts: Parts): Parts {
   const result: Parts = { ...newParts };
-  for (const [key, prevVal] of Object.entries(prevParts)) {
-    if (key === "s" || key === "p" || key === "e" || key === "t" || key === "c" || key === "r") {
+  for (const [key, nextVal] of Object.entries(result)) {
+    if (key === "s" || key === "p" || key === "e" || key === "t" || key === "c" || key === "r" || key === "stream") {
       continue;
     }
-    const nextVal = result[key];
+    const prevVal = prevParts[key];
+    if (nextVal && typeof nextVal === "object" && !Array.isArray(nextVal)) {
+      const nextObj = nextVal as Parts;
+      if (nextObj.__streamUnchanged === true && prevVal && typeof prevVal === "object" && !Array.isArray(prevVal)) {
+        result[key] = prevVal;
+        continue;
+      }
+    }
     if (prevVal && typeof prevVal === "object" && !Array.isArray(prevVal)) {
       const prevObj = prevVal as Parts;
       if (Array.isArray(prevObj.d) && nextVal === "") {
         result[key] = prevObj.s !== undefined ? { d: [], s: prevObj.s } : { d: [] };
-      } else if (nextVal && typeof nextVal === "object" && !Array.isArray(nextVal)) {
+      } else if (nextVal && typeof nextVal === "object" && !Array.isArray(nextVal) && !Array.isArray((nextVal as Parts).stream)) {
         result[key] = preserveEmptyComprehensions(prevObj, nextVal as Parts);
       }
     }
   }
   return result;
+}
+
+/**
+ * Strips rendered stream item payloads (`d`, `stream`) from a stored `Parts` tree
+ * after diffing/rendering so server memory never retains previously streamed items,
+ * while preserving the slot's cached static template `s` and stream ref.
+ */
+export function stripStreamPayloadsForStorage(parts: Parts, prevParts?: Parts): Parts {
+  const out: Parts = {};
+  for (const [key, val] of Object.entries(parts)) {
+    if (key === "s" || key === "p" || key === "e" || key === "t" || key === "c" || key === "r") {
+      out[key] = val;
+      continue;
+    }
+    const prevVal = prevParts?.[key];
+    if (val && typeof val === "object" && !Array.isArray(val)) {
+      const obj = val as Parts;
+      const prevObj = prevVal && typeof prevVal === "object" && !Array.isArray(prevVal) ? (prevVal as Parts) : undefined;
+      if (Array.isArray(obj.stream)) {
+        const ref = String((obj.stream as unknown[])[0]);
+        const s = obj.s ?? prevObj?.s;
+        out[key] = s !== undefined ? { __streamSlot: true, __streamRef: ref, s } : { __streamSlot: true, __streamRef: ref };
+      } else if (obj.__streamSlot === true) {
+        out[key] = obj;
+      } else if (obj.__streamUnchanged === true) {
+        out[key] = prevObj ?? { __streamSlot: true, __streamRef: obj.__streamRef };
+      } else {
+        out[key] = stripStreamPayloadsForStorage(obj, prevObj);
+      }
+    } else {
+      out[key] = val;
+    }
+  }
+  return out;
 }
 
 /**
@@ -170,7 +215,7 @@ export function encodeTemplateStatics(parts: Parts, root: boolean, previousParts
       // in Phoenix LiveView 1.2.x, integer `s` on `c[cid]` refers to a sibling CID
       // (positive for current diff, negative for previously rendered), and component
       // subtrees render without the root `p` pool.
-      if (key !== "s" && key !== "c") visit(entry);
+      if (key !== "s" && key !== "c" && key !== "stream") visit(entry);
     }
 
     if (Array.isArray(node.s)) {
@@ -227,7 +272,12 @@ export class HtmlSafeString {
 
     // otherwise walk the dynamics and build the parts tree
     const parts = this.dynamics.reduce((acc: Parts, cur: unknown, index: number) => {
-      if (cur instanceof HtmlSafeString) {
+      if (cur instanceof StreamHtmlSafeString) {
+        return {
+          ...acc,
+          [`${index}`]: cur.partsTree(),
+        };
+      } else if (cur instanceof HtmlSafeString) {
         // handle isLiveComponent case
         if (cur.isLiveComponent) {
           // for live components, we only send back a number which
@@ -338,6 +388,57 @@ export class HtmlSafeString {
       const d = this.dynamics[i - 1];
       return result + escapehtml(d) + s;
     });
+  }
+}
+
+export interface StreamTemplateInfo {
+  readonly ref: string;
+  readonly changed: boolean;
+  wireAnnotation():
+    | [string, Array<[string, number, number | null, boolean | null]>, string[]]
+    | [string, Array<[string, number, number | null, boolean | null]>, string[], true];
+}
+
+/**
+ * Specialized `HtmlSafeString` produced by `LiveStream.map(...)`.
+ * Renders full item HTML on SSR (`toString()`) and emits Phoenix LiveView 1.2.x
+ * `stream` + keyed `k`/`kc` comprehension payloads on WebSocket renders.
+ */
+export class StreamHtmlSafeString extends HtmlSafeString {
+  readonly streamInfo: StreamTemplateInfo;
+  readonly streamItems: readonly HtmlSafeString[];
+
+  constructor(streamInfo: StreamTemplateInfo, items: readonly HtmlSafeString[]) {
+    super([""], [], false, false);
+    this.streamInfo = streamInfo;
+    this.streamItems = items;
+  }
+
+  override toString(): string {
+    return this.streamItems.map((item) => item.toString()).join("");
+  }
+
+  override partsTree(_includeStatics: boolean = true): Parts {
+    if (!this.streamInfo.changed) {
+      return { __streamUnchanged: true, __streamRef: this.streamInfo.ref };
+    }
+    const stream = this.streamInfo.wireAnnotation();
+    if (this.streamItems.length === 0) {
+      return { d: [], stream };
+    }
+    let isLiveComponentArray = false;
+    const d = this.streamItems.map((c) => {
+      if (c.isLiveComponent) {
+        isLiveComponentArray = true;
+        return [Number(c.statics[0])];
+      }
+      return Object.values(c.partsTree(false));
+    });
+    if (isLiveComponentArray) {
+      return { d, stream };
+    }
+    const s = this.streamItems[0].statics;
+    return { d, s, stream };
   }
 }
 

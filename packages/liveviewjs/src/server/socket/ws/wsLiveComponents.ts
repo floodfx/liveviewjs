@@ -9,7 +9,14 @@ import {
   LiveViewTemplate,
   WsLiveComponentSocket,
 } from "../../../server/live";
-import { deepDiff, HtmlSafeString, Parts, preserveEmptyComprehensions } from "../../../server/templates";
+import {
+  deepDiff,
+  HtmlSafeString,
+  Parts,
+  preserveEmptyComprehensions,
+  stripStreamPayloadsForStorage,
+} from "../../../server/templates";
+import { LiveStreamRegistry } from "../../../server/stream";
 import { Info } from "../liveSocket";
 
 /**
@@ -60,6 +67,10 @@ export interface LiveComponentState<TContext extends LiveContext = AnyLiveContex
    * sibling CID static sharing (`s: cid` / `s: -cid`).
    */
   staticFingerprint: string;
+  /**
+   * Component-scoped stream registry (refs prefixed with `${cid}-`).
+   */
+  streams: LiveStreamRegistry;
 }
 
 export interface ComponentDiffFlush {
@@ -246,19 +257,22 @@ export class LiveComponentsContext {
       let socket: WsLiveComponentSocket<TContext>;
       if (state === undefined) {
         // First load: initialize socket with incoming assigns, then run mount
-        socket = this.newSocket(structuredClone(incomingAssigns) as TContext);
+        const cid = this.nextCid();
+        const streamRegistry = new LiveStreamRegistry(`${cid}-`);
+        socket = this.newSocket(structuredClone(incomingAssigns) as TContext, streamRegistry);
         await c.mount(socket);
 
         state = {
           id,
           pid,
-          cid: this.nextCid(),
+          cid,
           hash,
           context: socket.context,
           parts: {},
           dirty: true,
           sent: false,
           staticFingerprint: "",
+          streams: streamRegistry,
         };
       } else {
         // Subsequent parent render: merge incoming parent props into existing context
@@ -266,11 +280,11 @@ export class LiveComponentsContext {
           ...structuredClone(state.context),
           ...structuredClone(incomingAssigns),
         } as TContext;
-        socket = this.newSocket(mergedContext);
+        socket = this.newSocket(mergedContext, state.streams);
       }
 
       await c.update(socket, structuredClone(incomingAssigns) as Partial<TContext>);
-      const newView = await c.render({ ...socket.context }, { myself: state.cid });
+      const newView = await c.render({ ...socket.context }, { myself: state.cid, streams: state.streams.getStreamsObject() });
       let newParts = ensureComponentRoot(newView.partsTree(true));
       if (state.lastSentParts) {
         newParts = preserveEmptyComprehensions(state.lastSentParts, newParts);
@@ -299,7 +313,9 @@ export class LiveComponentsContext {
     const socket = this.newSocket(structuredClone(incomingAssigns) as TContext);
     await c.mount(socket);
     await c.update(socket, structuredClone(incomingAssigns) as Partial<TContext>);
-    return c.render(socket.context, { myself: undefined });
+    const rendered = c.render(socket.context, { myself: undefined, streams: socket.getStreams() });
+    socket.pruneStreams();
+    return rendered;
   }
 
   /**
@@ -334,9 +350,9 @@ export class LiveComponentsContext {
       ...structuredClone(state.context),
       ...structuredClone(incomingAssigns),
     } as TContext;
-    const socket = this.newSocket(mergedContext);
+    const socket = this.newSocket(mergedContext, state.streams);
     await c.update(socket, structuredClone(incomingAssigns) as Partial<TContext>);
-    const newView = await c.render({ ...socket.context }, { myself: state.cid });
+    const newView = await c.render({ ...socket.context }, { myself: state.cid, streams: state.streams.getStreamsObject() });
     let newParts = ensureComponentRoot(newView.partsTree(true));
     if (state.lastSentParts) {
       newParts = preserveEmptyComprehensions(state.lastSentParts, newParts);
@@ -371,7 +387,7 @@ export class LiveComponentsContext {
       throw new Error(`Could not find component for id:${id}, cid:${cid}`);
     }
 
-    const socket = this.newSocket(structuredClone(context) as LiveContext);
+    const socket = this.newSocket(structuredClone(context) as LiveContext, state.streams);
     if (!c.handleEvent) {
       // istanbul ignore next
       console.warn(`LiveComponent with cid:${cid} has not implemented handleEvent() method`);
@@ -379,7 +395,7 @@ export class LiveComponentsContext {
       await c.handleEvent(event, socket);
     }
 
-    const newView = await c.render(socket.context, { myself: cid });
+    const newView = await c.render(socket.context, { myself: cid, streams: state.streams.getStreamsObject() });
     let newParts = ensureComponentRoot(newView.partsTree(true));
     const prevParts = state.lastSentParts ?? state.parts;
     newParts = preserveEmptyComprehensions(prevParts, newParts);
@@ -444,7 +460,7 @@ export class LiveComponentsContext {
         }
       }
 
-      lc.lastSentParts = lc.parts;
+      lc.lastSentParts = stripStreamPayloadsForStorage(lc.parts, lc.lastSentParts);
       lc.sent = true;
       lc.dirty = false;
     }
@@ -453,6 +469,15 @@ export class LiveComponentsContext {
       c: Object.keys(cParts).length > 0 ? cParts : undefined,
       previousComponents,
     };
+  }
+
+  /**
+   * Prunes pending stream mutations across all stateful components after a render cycle.
+   */
+  pruneStreams(): void {
+    for (const state of Object.values(this.#idToState)) {
+      state.streams.pruneAll();
+    }
   }
 
   /**
@@ -492,13 +517,17 @@ export class LiveComponentsContext {
     this.#idToState[id] = state;
   }
 
-  private newSocket<TContext extends LiveContext = AnyLiveContext>(context: TContext) {
+  private newSocket<TContext extends LiveContext = AnyLiveContext>(
+    context: TContext,
+    streamRegistry?: LiveStreamRegistry
+  ) {
     return new WsLiveComponentSocket(
       this.#joinId,
       context,
       (info) => this.#onSendInfo(info),
       (event) => this.#onPushEvent(event),
-      (component, assigns) => this.sendUpdate(component, assigns)
+      (component, assigns) => this.sendUpdate(component, assigns),
+      streamRegistry
     );
   }
 

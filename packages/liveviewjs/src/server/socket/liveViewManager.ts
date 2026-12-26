@@ -1187,6 +1187,7 @@ export class LiveViewManager {
       },
       url: this.url,
       uploads: this.uploadConfigs,
+      streams: this.socket.getStreams(),
     } as LiveViewMeta;
   }
 

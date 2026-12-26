@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { encodeTemplateStatics, HtmlSafeString } from "liveviewjs";
+import { encodeTemplateStatics, HtmlSafeString, LiveStreamRegistry } from "liveviewjs";
 
 const pkgRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const tscBin = resolve(pkgRoot, "../../node_modules/.bin/tsc");
@@ -113,5 +113,27 @@ const navHtml = navTemplate.toString();
 assert.ok(navHtml.includes('data-phx-link="patch"'), "renders patch <Link>");
 assert.ok(navHtml.includes('data-phx-link="redirect"'), "renders navigate <Link>");
 assert.ok(navHtml.includes("Changes saved"), "renders meta.flash.info banner");
+
+const streamRegistry = new LiveStreamRegistry();
+streamRegistry.stream("events", [
+  { id: 1, title: "Deployed release v1.0" },
+  { id: 2, title: "Connected WebSocket clients" },
+]);
+const streamsTemplate = await mod.tsxStreamsLiveView.render(
+  { nextId: 3 },
+  {
+    csrfToken: "csrf-stream-token",
+    url: new URL("http://localhost/streams"),
+    uploads: {},
+    streams: streamRegistry.getStreamsObject(),
+    live_component: async () => {
+      throw new Error("unused");
+    },
+  }
+);
+assert.ok(streamsTemplate instanceof HtmlSafeString, "tsxStreamsLiveView must render HtmlSafeString");
+const streamsHtml = streamsTemplate.toString();
+assert.ok(streamsHtml.includes('id="events" phx-update="stream"'), "renders phx-update=stream container");
+assert.ok(streamsHtml.includes('<li id="events-1">'), "renders stream item DOM ID");
 
 console.log("Verified TSX examples compile, typecheck, and render cleanly.");

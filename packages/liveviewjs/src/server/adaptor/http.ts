@@ -142,16 +142,22 @@ export const handleHttpLiveView = async (
       }
     }
 
+    const cid = isStateful ? myself++ : undefined;
     const lcSocket = new HttpLiveComponentSocket(liveViewId, { ...incomingAssigns });
     await liveComponent.mount(lcSocket);
     await liveComponent.update(lcSocket, { ...incomingAssigns });
 
-    if (isStateful) {
-      const cid = myself++;
-      const newView = await liveComponent.render(lcSocket.context, { myself: cid });
+    if (cid !== undefined) {
+      const newView = await liveComponent.render(lcSocket.context, { myself: cid, streams: lcSocket.getStreams() });
+      lcSocket.pruneStreams();
       return injectPhxComponentAttr(newView, cid);
     }
-    return await liveComponent.render(lcSocket.context, { myself: undefined });
+    const statelessView = await liveComponent.render(lcSocket.context, {
+      myself: undefined,
+      streams: lcSocket.getStreams(),
+    });
+    lcSocket.pruneStreams();
+    return statelessView;
   };
 
   const view = await liveView.render(liveViewSocket.context, {
@@ -190,7 +196,9 @@ export const handleHttpLiveView = async (
     url,
     uploads: liveViewSocket.uploadConfigs,
     flash: liveViewSocket.flash,
+    streams: liveViewSocket.getStreams(),
   });
+  liveViewSocket.pruneStreams();
 
   // now that we've rendered the `LiveView` and its `LiveComponent`s, we can serialize the session data
   // to be passed into the websocket connection

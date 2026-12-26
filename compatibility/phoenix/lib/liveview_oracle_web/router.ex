@@ -24,6 +24,7 @@ defmodule LiveViewOracleWeb.Router do
     live "/scenarios/forms.validation.recovery", FormsValidationLive
     live "/scenarios/navigation.patch.redirect", NavigationPatchRedirectLive
     live "/scenarios/navigation.destination", NavigationDestinationLive
+    live "/scenarios/collections.streams.lifecycle", CollectionsStreamsLive
   end
 
   # Other scopes may use custom stacks.

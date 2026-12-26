@@ -398,6 +398,7 @@ describe("test escapeHtml", () => {
         },
         url,
         uploads: {},
+        streams: {},
       }
     );
     expect(res.partsTree()).toEqual({

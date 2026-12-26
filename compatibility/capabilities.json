@@ -92,12 +92,20 @@
       "id": "collections.streams",
       "area": "Collections",
       "title": "Streams and stream DOM semantics",
-      "status": "missing",
+      "status": "partial",
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.html#module-streams",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/164",
-      "summary": "Phoenix-compatible stream operations and DOM semantics are not implemented.",
-      "gaps": ["Implement stream lifecycle and limits", "Implement insert, delete, reset, and refetch semantics", "Verify DOM behavior in real browsers"],
-      "evidence": {}
+      "summary": "Phoenix 1.2.18 stream lifecycle (streamConfigure, stream, streamInsert with at/limit/updateOnly, streamDelete, streamDeleteByDomId, reset, and post-render server memory pruning) is verified differentially across Node, Bun, and workerd.",
+      "gaps": ["Add streamAsync integration and component-scoped stream browser fixtures"],
+      "evidence": {
+        "types": ["packages/liveviewjs/src/server/stream/liveStream.ts#LiveStream", "packages/liveviewjs/src/server/socket/liveSocket.ts#streamInsert"],
+        "conformance": ["compatibility/fixtures/phoenix-live-view/1.2.18/collections.streams.lifecycle.json#collections.streams.lifecycle", "compatibility/fixtures/liveviewjs/1.2.18/collections.streams.lifecycle.json#collections.streams.lifecycle"],
+        "integration": ["compatibility/phoenix/test/liveview_oracle_web/live/collections_streams_live_test.exs#supports stream mount", "compatibility/liveviewjs/src/streamsLifecycleLive.tsx#streamsLifecycleLiveView", "packages/liveviewjs/src/server/stream/liveStream.test.ts#prunes memory after every render"],
+        "browser": ["compatibility/fixtures/phoenix-live-view/1.2.18/collections.streams.lifecycle.json#after-reset", "compatibility/fixtures/liveviewjs/1.2.18/collections.streams.lifecycle.json#after-reset"],
+        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#WorkerdWebSocketAdaptor"],
+        "documentation": ["apps/liveviewjs.com/docs/13-misc/streams.md#LiveView Streams"],
+        "examples": ["apps/examples/src/liveviews/tsx/streamsTsx.tsx#tsxStreamsLiveView"]
+      }
     },
     {
       "id": "async.operations",

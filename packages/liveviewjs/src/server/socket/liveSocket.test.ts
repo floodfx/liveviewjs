@@ -72,6 +72,7 @@ describe("test LiveViewSocket", () => {
       live_component: jest.fn(),
       url,
       uploads: {},
+      streams: {},
     });
     expect(view.toString()).toEqual("<div>bar</div>");
   });
