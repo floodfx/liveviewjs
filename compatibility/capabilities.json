@@ -166,7 +166,7 @@
     {
       "id": "runtime.adapters",
       "area": "Runtime",
-      "title": "Production adapters for Node, Bun, and Deno",
+      "title": "Production adapters for Node, Bun, and Cloudflare workerd",
       "status": "partial",
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.Socket.html",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/160",
@@ -182,7 +182,7 @@
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.Router.html",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/163",
       "summary": "Routing exists, but typed parameters, layouts, and runtime-neutral discovery are incomplete.",
-      "gaps": ["Type route parameters", "Implement documented layout composition", "Verify Node, Bun, and Deno behavior"],
+      "gaps": ["Type route parameters", "Implement documented layout composition", "Verify Node, Bun, and Cloudflare workerd behavior"],
       "evidence": {}
     },
     {
@@ -192,7 +192,7 @@
       "status": "missing",
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveViewTest.html",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/184",
-      "summary": "The project has unit tests but no required real-browser suite spanning Node, Bun, and Deno servers.",
+      "summary": "The project has unit tests but no required real-browser suite spanning Node, Bun, and Cloudflare workerd servers.",
       "gaps": ["Build the hermetic Playwright reference application", "Exercise all server runtimes", "Collect deterministic failure artifacts"],
       "evidence": {}
     },

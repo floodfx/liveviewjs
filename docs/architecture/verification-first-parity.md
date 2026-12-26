@@ -9,7 +9,7 @@
 LiveViewJS has historically described support through APIs, examples, and unit
 tests spread across multiple packages. Those signals are useful but cannot prove
 that a published package interoperates with the current Phoenix LiveView browser
-client or behaves consistently under Node, Bun, and Deno.
+client or behaves consistently under Node, Bun, and Cloudflare workerd.
 
 Protocol compatibility and framework capability parity are related but distinct:
 
@@ -47,7 +47,7 @@ Evidence becomes progressively more representative:
 3. Protocol and integration tests cross real HTTP and WebSocket boundaries.
 4. Conformance fixtures compare behavior with the pinned Phoenix release.
 5. Package smoke tests install packed artifacts rather than workspace imports.
-6. Playwright drives the pinned real browser client against Node, Bun, and Deno
+6. Playwright drives the pinned real browser client against Node, Bun, and Cloudflare workerd
    server processes.
 7. Nightly browser/runtime and load matrices increase breadth without making
    every pull request prohibitively expensive.
@@ -68,7 +68,7 @@ Required pull-request coverage begins with:
 | --- | --- |
 | Chromium | Node 24 |
 | Chromium | Bun |
-| Chromium | Deno |
+| Chromium | Cloudflare workerd |
 | Firefox | reference Node |
 | WebKit | reference Node |
 

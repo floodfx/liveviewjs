@@ -1,4 +1,4 @@
-import { mkdir } from "node:fs/promises";
+import { copyFile, mkdir, readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
@@ -57,15 +57,19 @@ function nodeBuiltinPrefixPlugin() {
 await mkdir(resolve(appRoot, "build"), { recursive: true });
 await mkdir(resolve(appRoot, "public/assets"), { recursive: true });
 
+// Build the browser client first so Bun and workerd targets can embed it without filesystem access.
+const appJsPath = resolve(appRoot, "public/assets/app.js");
+await build({
+  entryPoints: [resolve(appRoot, "src/client.js")],
+  outfile: appJsPath,
+  bundle: true,
+  format: "esm",
+  platform: "browser",
+  nodePaths,
+});
+const embeddedAppJs = await readFile(appJsPath, "utf8");
+
 await Promise.all([
-  build({
-    entryPoints: [resolve(appRoot, "src/client.js")],
-    outfile: resolve(appRoot, "public/assets/app.js"),
-    bundle: true,
-    format: "esm",
-    platform: "browser",
-    nodePaths,
-  }),
   build({
     entryPoints: [resolve(appRoot, "src/server.ts")],
     outfile: resolve(appRoot, "build/server.cjs"),
@@ -83,19 +87,26 @@ await Promise.all([
     platform: "node",
     nodePaths,
     external: ["node:*"],
+    define: {
+      __EMBEDDED_APP_JS__: JSON.stringify(embeddedAppJs),
+    },
     plugins: [liveViewJsSourcePlugin(), nodeBuiltinPrefixPlugin()],
   }),
   build({
-    entryPoints: [resolve(appRoot, "src/server-deno.ts")],
-    outfile: resolve(appRoot, "build/server-deno.mjs"),
+    entryPoints: [resolve(appRoot, "src/server-workerd.ts")],
+    outfile: resolve(appRoot, "build/server-workerd.mjs"),
     bundle: true,
     format: "esm",
     platform: "node",
     nodePaths,
     external: ["node:*"],
+    define: {
+      __EMBEDDED_APP_JS__: JSON.stringify(embeddedAppJs),
+    },
     banner: {
       js: 'import { Buffer as __NodeBuffer } from "node:buffer"; if (typeof globalThis.Buffer === "undefined") { globalThis.Buffer = __NodeBuffer; }',
     },
     plugins: [liveViewJsSourcePlugin(), nodeBuiltinPrefixPlugin()],
   }),
+  copyFile(resolve(appRoot, "workerd.capnp"), resolve(appRoot, "build/workerd.capnp")),
 ]);

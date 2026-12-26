@@ -2,12 +2,27 @@ import { Buffer } from "node:buffer";
 import type { WsAdaptor, WsCloseListener, WsMsgListener } from "liveviewjs";
 import { createWsHandler, handleHttpRequest } from "./webTarget";
 
-class DenoWebSocketAdaptor implements WsAdaptor {
-  #socket: WebSocket;
+interface WorkerdWebSocket {
+  accept(): void;
+  send(message: string | ArrayBuffer | ArrayBufferView): void;
+  addEventListener(type: "message", listener: (event: { data: string | ArrayBuffer }) => void): void;
+  addEventListener(type: "close" | "error", listener: () => void): void;
+}
+
+declare class WebSocketPair {
+  0: WorkerdWebSocket;
+  1: WorkerdWebSocket;
+}
+
+class WorkerdWebSocketAdaptor implements WsAdaptor {
+  #socket: WorkerdWebSocket;
   #closed = false;
 
-  constructor(socket: WebSocket) {
+  constructor(socket: WorkerdWebSocket) {
     this.#socket = socket;
+    this.#socket.addEventListener("error", () => {
+      this.#closed = true;
+    });
   }
 
   send(message: string, errorHandler?: (err: any) => void): void {
@@ -24,8 +39,6 @@ class DenoWebSocketAdaptor implements WsAdaptor {
         msgListener(Buffer.from(event.data, "utf8"), false);
       } else if (event.data instanceof ArrayBuffer) {
         msgListener(Buffer.from(new Uint8Array(event.data)), true);
-      } else if (event.data instanceof Uint8Array) {
-        msgListener(Buffer.from(event.data), true);
       }
     });
   }
@@ -38,36 +51,21 @@ class DenoWebSocketAdaptor implements WsAdaptor {
   }
 
   isClosed(): boolean {
-    return this.#closed || this.#socket.readyState !== WebSocket.OPEN;
+    return this.#closed;
   }
 }
 
-declare const Deno: {
-  env: { get(key: string): string | undefined };
-  upgradeWebSocket(req: Request): { socket: WebSocket; response: Response };
-  serve(
-    options: { hostname: string; port: number; onListen?: (addr: { hostname: string; port: number }) => void },
-    handler: (req: Request) => Response | Promise<Response>
-  ): unknown;
-};
-
-const port = Number.parseInt(Deno.env.get("PORT") ?? "4105", 10);
-
-Deno.serve(
-  {
-    hostname: "127.0.0.1",
-    port,
-    onListen() {
-      console.log(`LiveViewJS (Deno) compatibility target listening at http://localhost:${port}`);
-    },
-  },
-  (req) => {
+export default {
+  async fetch(req: Request): Promise<Response> {
     const url = new URL(req.url);
     if (url.pathname === "/live/websocket" && req.headers.get("upgrade")?.toLowerCase() === "websocket") {
-      const { socket, response } = Deno.upgradeWebSocket(req);
-      createWsHandler(new DenoWebSocketAdaptor(socket));
-      return response;
+      const pair = new WebSocketPair();
+      const client = pair[0];
+      const server = pair[1];
+      server.accept();
+      createWsHandler(new WorkerdWebSocketAdaptor(server));
+      return new Response(null, { status: 101, webSocket: client } as ResponseInit);
     }
     return handleHttpRequest(req);
-  }
-);
+  },
+};

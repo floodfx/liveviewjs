@@ -258,13 +258,14 @@ export function collectDoctorChecks(repoRoot = root) {
       : { name: "bun", kind: "runtime", status: "MISSING", detail: "bun not found on PATH" },
   );
 
-  // Deno
-  const denoRun = runCapture("deno", ["--version"]);
-  const denoVersion = denoRun.stdout.match(/deno\s+(\d+\.\d+\.\d+)/)?.[1] ?? denoRun.stdout.split("\n")[0];
+  // Cloudflare workerd (installed via compatibility/liveviewjs npm dependencies)
+  const workerdBin = resolve(repoRoot, "compatibility/liveviewjs/node_modules/.bin/workerd");
+  const workerdRun = existsSync(workerdBin) ? runCapture(workerdBin, ["--version"]) : { ok: false, stdout: "" };
+  const workerdVersion = workerdRun.stdout.split("\n")[0]?.trim();
   checks.push(
-    denoRun.ok && denoVersion
-      ? { name: "deno", kind: "runtime", status: "OK", detail: denoVersion }
-      : { name: "deno", kind: "runtime", status: "MISSING", detail: "deno not found on PATH" },
+    workerdRun.ok && workerdVersion
+      ? { name: "workerd", kind: "artifact", status: "OK", detail: workerdVersion }
+      : { name: "workerd", kind: "artifact", status: "MISSING", detail: "compatibility/liveviewjs/node_modules/.bin/workerd not installed" },
   );
 
   // Installed project artifacts
@@ -274,7 +275,8 @@ export function collectDoctorChecks(repoRoot = root) {
     "compatibility/liveviewjs/node_modules",
     "compatibility/liveviewjs/build/server.cjs",
     "compatibility/liveviewjs/build/server-bun.mjs",
-    "compatibility/liveviewjs/build/server-deno.mjs",
+    "compatibility/liveviewjs/build/server-workerd.mjs",
+    "compatibility/liveviewjs/build/workerd.capnp",
     "compatibility/recorder/node_modules",
   ];
 
@@ -337,9 +339,6 @@ function installMissingRuntimes(checks, repoRoot) {
     if (missingNames.has("bun")) {
       formulae.push("oven-sh/bun/bun");
     }
-    if (missingNames.has("deno")) {
-      formulae.push("deno");
-    }
     if (formulae.length > 0) {
       console.log(`Installing missing formulae via Homebrew: ${formulae.join(", ")}`);
       runInherited("brew", ["install", ...formulae], { cwd: repoRoot });
@@ -354,7 +353,6 @@ function installMissingRuntimes(checks, repoRoot) {
       "  - Erlang/OTP 28 & Elixir 1.19 (see .tool-versions or https://elixir-lang.org/install.html)",
       "  - Node.js 24 (https://nodejs.org/)",
       "  - Bun (https://bun.sh/docs/installation)",
-      "  - Deno (https://docs.deno.com/runtime/getting_started/installation/)",
     ].join("\n"),
   );
   process.exit(1);

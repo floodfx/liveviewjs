@@ -23,7 +23,7 @@ const scenarioManifest = readJson(resolve(repositoryRoot, "compatibility/scenari
 const recorderPackage = readJson(resolve(recorderRoot, "package.json"));
 const port = Number.parseInt(process.env.COMPATIBILITY_PORT ?? "4102", 10);
 
-const VALID_RUNTIMES = new Set(["node", "bun", "deno"]);
+const VALID_RUNTIMES = new Set(["node", "bun", "workerd"]);
 const PROTOCOL_WARNING_PATTERN = /LiveView asset version mismatch|unable to join|unmatched topic|phx_error/i;
 
 function parseCliArgs(argv) {
@@ -36,7 +36,7 @@ function parseCliArgs(argv) {
     } else if (arg.startsWith("--runtimes=")) {
       runtimesRaw = arg.slice("--runtimes=".length);
     } else {
-      throw new Error(`unknown argument: ${arg} (usage: node src/record.mjs [--check|--write] [--runtimes=node,bun,deno])`);
+      throw new Error(`unknown argument: ${arg} (usage: node src/record.mjs [--check|--write] [--runtimes=node,bun,workerd])`);
     }
   }
 
@@ -392,12 +392,12 @@ const runtimeTargetSpecs = {
       ...commonMetadata,
     },
   },
-  deno: {
-    id: "liveviewjs-deno",
-    label: "LiveViewJS (Deno)",
+  workerd: {
+    id: "liveviewjs-workerd",
+    label: "LiveViewJS (workerd)",
     cwd: liveViewJsRoot,
-    command: "deno",
-    args: ["run", "--no-config", "--allow-net", "--allow-read", "--allow-env", "build/server-deno.mjs"],
+    command: resolve(liveViewJsRoot, "node_modules/.bin/workerd"),
+    args: ["serve", "--socket-addr", `http=127.0.0.1:${port + 3}`, "build/workerd.capnp"],
     port: port + 3,
     env: {},
     hasFixture: false,
@@ -406,7 +406,7 @@ const runtimeTargetSpecs = {
     expectedLiveViewVersion: compatibility.target.phoenixClientVersion,
     metadata: {
       liveViewJsVersion: compatibility.release.liveViewJsVersion,
-      runtime: "deno",
+      runtime: "workerd",
       ...commonMetadata,
     },
   },

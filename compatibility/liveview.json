@@ -26,7 +26,7 @@
   "runtimePolicy": {
     "node": ["24"],
     "bun": ["1.3.11"],
-    "deno": ["1.45.2"],
+    "workerd": ["1.20261223.1"],
     "browsers": ["chromium", "firefox", "webkit"]
   },
   "implementation": {

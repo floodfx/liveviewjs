@@ -1,8 +1,5 @@
 import { Buffer } from "node:buffer";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
-import { dirname, extname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   FileSystemAdaptor,
   handleHttpLiveView,
@@ -19,19 +16,7 @@ import {
 import { nanoid } from "nanoid";
 import { LIVEVIEW_VERSION, pageTemplate, routes, signingSecret, titleOptions } from "./scenarios";
 
-const currentDir = dirname(fileURLToPath(import.meta.url));
-const publicDir = resolve(currentDir, "../public");
-
-const MIME_TYPES: Record<string, string> = {
-  ".js": "text/javascript; charset=utf-8",
-  ".mjs": "text/javascript; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".html": "text/html; charset=utf-8",
-  ".json": "application/json; charset=utf-8",
-  ".svg": "image/svg+xml",
-  ".png": "image/png",
-  ".ico": "image/x-icon",
-};
+declare const __EMBEDDED_APP_JS__: string;
 
 function signValue(value: string, secret: string): string {
   const sig = createHmac("sha256", secret).update(value).digest("base64url");
@@ -136,23 +121,6 @@ function getOrCreateSession(req: Request): { sessionData: SessionData; setCookie
   };
 }
 
-function tryServeStatic(pathname: string): Response | null {
-  if (!pathname.startsWith("/assets/")) return null;
-  const candidate = resolve(publicDir, `.${pathname}`);
-  if (!candidate.startsWith(publicDir) || !existsSync(candidate)) {
-    return null;
-  }
-  const content = readFileSync(candidate);
-  const contentType = MIME_TYPES[extname(candidate)] ?? "application/octet-stream";
-  return new Response(content, {
-    status: 200,
-    headers: {
-      "content-type": contentType,
-      "cache-control": "public, max-age=0",
-    },
-  });
-}
-
 class WebRequestAdaptor implements HttpRequestAdaptor {
   redirect: string | undefined;
   #url: URL;
@@ -177,8 +145,15 @@ class WebRequestAdaptor implements HttpRequestAdaptor {
 export async function handleHttpRequest(req: Request): Promise<Response> {
   const url = new URL(req.url);
 
-  const staticResponse = tryServeStatic(url.pathname);
-  if (staticResponse) return staticResponse;
+  if (url.pathname === "/assets/app.js") {
+    return new Response(__EMBEDDED_APP_JS__, {
+      status: 200,
+      headers: {
+        "content-type": "text/javascript; charset=utf-8",
+        "cache-control": "public, max-age=0",
+      },
+    });
+  }
 
   const matchResult = matchRoute(routes, url.pathname);
   if (!matchResult) {
