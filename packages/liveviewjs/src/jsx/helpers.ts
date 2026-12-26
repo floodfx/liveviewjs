@@ -1,4 +1,5 @@
 import { escapehtml, HtmlSafeString } from "../server";
+import type { JSXChild } from "./types";
 
 export const VOID_ELEMENTS = new Set([
   "area",
@@ -113,7 +114,7 @@ export type FunctionComponent<P = Record<string, unknown>> = (props: P) => HtmlS
 
 export type LiveViewFC<P = {}> = (
   props: P & {
-    children?: HtmlSafeString | HtmlSafeString[] | string | number | boolean | null | undefined;
+    children?: JSXChild;
   }
 ) => HtmlSafeString;
 

@@ -20,6 +20,7 @@ defmodule LiveViewOracleWeb.Router do
     live "/scenarios/protocol.lifecycle.basic", ProtocolLifecycleLive
     live "/scenarios/rendering.statics.comprehensions", RenderingStaticsLive
     live "/scenarios/lifecycle.callbacks.core", LifecycleCallbacksLive
+    live "/scenarios/components.stateful.lifecycle", ComponentsStatefulLive
   end
 
   # Other scopes may use custom stacks.

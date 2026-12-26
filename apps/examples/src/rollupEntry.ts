@@ -19,4 +19,5 @@ export * from "./liveviews/volume";
 export * from "./liveviews/volunteers";
 export * from "./liveviews/tsx/counterTsx";
 export * from "./liveviews/tsx/checklistTsx";
+export * from "./liveviews/tsx/componentsTsx";
 export * from "./routeDetails";

@@ -54,6 +54,27 @@
           "waitForText": "synced:2"
         }
       ]
+    },
+    {
+      "id": "components.stateful.lifecycle",
+      "capabilityId": "components.stateful-and-stateless",
+      "path": "/scenarios/components.stateful.lifecycle",
+      "actions": [
+        {
+          "type": "click",
+          "selector": "#bump-alpha",
+          "checkpoint": "after-bump-alpha",
+          "waitForSelector": "#clicks-alpha",
+          "waitForText": "1"
+        },
+        {
+          "type": "click",
+          "selector": "#notify-alpha",
+          "checkpoint": "after-notify-alpha",
+          "waitForSelector": "#note-beta",
+          "waitForText": "synced:alpha:1"
+        }
+      ]
     }
   ]
 }

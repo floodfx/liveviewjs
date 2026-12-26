@@ -2,6 +2,7 @@ import {
   AnyLiveContext,
   BaseLiveComponent,
   BaseLiveView,
+  createLiveComponent,
   createLiveView,
   LiveComponentMeta,
   LiveViewMeta,
@@ -172,6 +173,51 @@ describe("test http adaptor", () => {
     });
     expect(seenMetaCsrf).toBe("csrf");
     expect(rendered).toContain('data-phx-static="{&quot;v&quot;:&quot;1.2.18&quot;,&quot;id&quot;:&quot;phx-id&quot;}"');
+  });
+
+  it("injects data-phx-component on stateful components, omits on stateless, and batch-preloads via live_components", async () => {
+    const preloadCalls: Array<Array<Partial<{ label: string; preloaded?: string }>>> = [];
+    const cardComponent = createLiveComponent<{ label: string; preloaded?: string }>({
+      preload(assignsList) {
+        preloadCalls.push(assignsList);
+        return assignsList.map((a) => ({ ...a, preloaded: `loaded:${a.label}` }));
+      },
+      update(socket, assigns) {
+        if (assigns) {
+          socket.assign(assigns);
+        }
+      },
+      render(ctx, meta) {
+        return html`<article class="card">${ctx.preloaded}:${String(meta.myself)}</article>`;
+      },
+    });
+
+    const lv = createLiveView({
+      async render(_ctx, meta) {
+        const cards = await meta.live_components!(cardComponent, [
+          { id: "a", label: "A" },
+          { id: "b", label: "B" },
+        ]);
+        const stateless = await meta.live_component(cardComponent, { label: "S" });
+        return html`<main>${cards}${stateless}</main>`;
+      },
+    });
+
+    const rendered = await handleHttpLiveView(
+      () => "id",
+      () => "csrf",
+      lv,
+      new TestHttpAdaptor(),
+      (title, csrf, content) => html`<main>${content}</main>`,
+      {}
+    );
+
+    expect(preloadCalls).toHaveLength(2);
+    expect(preloadCalls[0]).toEqual([{ label: "A" }, { label: "B" }]);
+    expect(preloadCalls[1]).toEqual([{ label: "S" }]);
+    expect(rendered).toContain('<article data-phx-component="1" class="card">loaded:A:1</article>');
+    expect(rendered).toContain('<article data-phx-component="2" class="card">loaded:B:2</article>');
+    expect(rendered).toContain('<article class="card">loaded:S:undefined</article>');
   });
 });
 

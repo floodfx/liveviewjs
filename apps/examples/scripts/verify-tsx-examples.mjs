@@ -51,4 +51,27 @@ const checklistHtml = checklistTemplate.toString();
 assert.ok(checklistHtml.includes('<label for="item-1">'), "normalizes htmlFor -> for");
 assert.ok(checklistHtml.includes('id="summary">Completed 1 of 2</p>'), "renders conditional summary");
 
+const componentsTemplate = await mod.tsxComponentsLiveView.render(
+  { lastEvent: "alpha:1", betaNote: "synced:alpha:1" },
+  {
+    csrfToken: "test",
+    url: new URL("http://localhost/tsx-components"),
+    uploads: {},
+    live_component: async () => {
+      throw new Error("unused");
+    },
+    live_components: async (comp, items) => {
+      const preloaded = comp.preload ? await comp.preload(items) : items;
+      return preloaded.map((item, idx) =>
+        comp.render({ cardId: item.cardId, title: item.title, clicks: 0, note: item.note ?? "ready" }, { myself: idx + 1 })
+      );
+    },
+  }
+);
+assert.ok(componentsTemplate instanceof HtmlSafeString, "tsxComponentsLiveView must render HtmlSafeString");
+const componentsHtml = componentsTemplate.toString();
+assert.ok(componentsHtml.includes('<span class="badge">alpha:1</span>'), "renders named header slot");
+assert.ok(componentsHtml.includes('phx-target="1"'), "renders first stateful LiveComponent target");
+assert.ok(componentsHtml.includes('id="note-beta">synced:alpha:1</p>'), "renders updated sibling note");
+
 console.log("Verified TSX examples compile, typecheck, and render cleanly.");

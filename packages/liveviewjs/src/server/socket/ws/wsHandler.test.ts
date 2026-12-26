@@ -1,7 +1,7 @@
 import { SessionFlashAdaptor } from "../../adaptor";
 import { JsonSerDe } from "../../adaptor/jsonSerDe";
 import { TestNodeFileSystemAdatptor } from "../../adaptor/testFilesAdatptor";
-import { createLiveView } from "../../live";
+import { createLiveComponent, createLiveView } from "../../live";
 import { Phx } from "../../protocol/phx";
 import { SingleProcessPubSub } from "../../pubsub";
 import { html } from "../../templates";
@@ -446,5 +446,177 @@ describe("test NodeWsHandler", () => {
     expect(JSON.parse(sentMessages[4])[4].response.diff).toEqual({
       "0": { k: { "0": { "0": "epsilon" }, "1": { "0": "zeta" }, kc: 2 } },
     });
+  });
+
+  it("supports LiveComponent sibling static sharing, targeted cid events with comprehensions/pushEvent/title, parent prop updates, preload, sendUpdate, and cids_will_destroy", async () => {
+    const joinId = "lv:phx-lc-full";
+    const preloadBatches: Array<Array<Partial<{ label: string; note?: string; items?: string[] }>>> = [];
+
+    const cardComponent = createLiveComponent<
+      { label: string; note: string; items: string[]; count: number },
+      { type: "add-item" } | { type: "update-sibling"; targetId: string; note: string },
+      { type: "noop" }
+    >({
+      preload(assignsList) {
+        preloadBatches.push(assignsList);
+        return assignsList;
+      },
+      mount(socket) {
+        socket.assign({
+          count: 0,
+          note: socket.context.note ?? "init",
+          items: socket.context.items ?? ["one"],
+        });
+      },
+      update(socket, assigns) {
+        if (assigns?.note !== undefined) {
+          socket.assign({ note: assigns.note });
+        }
+      },
+      async handleEvent(event, socket) {
+        if (event.type === "add-item") {
+          socket.assign((ctx) => ({
+            count: ctx.count + 1,
+            items: [...ctx.items, `item-${ctx.count + 1}`],
+          }));
+          socket.pushEvent({ type: "card_added", count: socket.context.count });
+        } else if (event.type === "update-sibling") {
+          await socket.sendUpdate(cardComponent, { id: event.targetId, note: event.note });
+        }
+      },
+      render(ctx, meta) {
+        return html`<article class="card"><h3>${ctx.label}</h3><p>${ctx.note}</p><span>${ctx.count}</span><ul>${ctx.items.map((item) => html`<li>${item}</li>`)}</ul><button phx-click="add-item" phx-target="${meta.myself}">Add</button></article>`;
+      },
+    });
+
+    const lv = createLiveView<
+      { showThird: boolean; secondNote: string },
+      { type: "add-third" } | { type: "send-update-first" } | { type: "update-second-prop" }
+    >({
+      mount(socket) {
+        socket.assign({ showThird: false, secondNote: "b-init" });
+      },
+      async handleEvent(event, socket) {
+        if (event.type === "add-third") {
+          socket.assign({ showThird: true });
+        } else if (event.type === "send-update-first") {
+          await socket.sendUpdate(cardComponent, { id: "c1", note: "via-send-update" });
+        } else if (event.type === "update-second-prop") {
+          socket.assign({ secondNote: "b-from-parent" });
+        }
+      },
+      async render(ctx, meta) {
+        const initialCards = await meta.live_components!(cardComponent, [
+          { id: "c1", label: "First" },
+          { id: "c2", label: "Second", note: ctx.secondNote },
+        ]);
+        const thirdCard = ctx.showThird ? await meta.live_component(cardComponent, { id: "c3", label: "Third" }) : "";
+        return html`<main><div>${initialCards}</div><section>${thirdCard}</section></main>`;
+      },
+    });
+
+    wsh = new WsHandler(wsa, {
+      router: { "/lc": lv },
+      fileSysAdaptor: new TestNodeFileSystemAdatptor(),
+      serDe: new JsonSerDe(),
+      flashAdaptor: new SessionFlashAdaptor(),
+      pubSub: new SingleProcessPubSub(),
+    });
+
+    // 1. Initial join: batch preload called once for [c1, c2]; c["1"] has full statics + r:1; c["2"] shares statics via s: 1
+    await wsa.sendIncomingMsg(
+      JSON.stringify([
+        "10",
+        "10",
+        joinId,
+        "phx_join",
+        {
+          url: "http://localhost:4001/lc",
+          params: { _csrf_token: "csrf", _mounts: 0 },
+          session: JSON.stringify({ _csrf_token: "csrf" }),
+          static: null,
+          flash: null,
+        },
+      ] as Phx.Msg)
+    );
+    expect(preloadBatches).toHaveLength(1);
+    expect(preloadBatches[0]).toHaveLength(2);
+
+    const joinRendered = JSON.parse(sentMessages[0])[4].response.rendered;
+    expect(joinRendered.c["1"].r).toBe(1);
+    expect(Array.isArray(joinRendered.c["1"].s)).toBe(true);
+    expect(joinRendered.c["1"]["3"]).toEqual({
+      k: { "0": { "0": "one" }, kc: 1 },
+      s: ["<li>", "</li>"],
+    });
+    expect(joinRendered.c["2"].s).toBe(1);
+    expect(joinRendered.c["2"].r).toBeUndefined();
+
+    // 2. Targeted cid=1 event updates comprehension incrementally (k/kc) and attaches pushed event `e`
+    await wsa.sendIncomingMsg(
+      JSON.stringify(["10", "11", joinId, "event", { type: "click", event: "add-item", cid: 1, value: {} }])
+    );
+    const cid1Diff = JSON.parse(sentMessages[1])[4].response.diff;
+    expect(cid1Diff.c["1"]).toEqual({
+      "2": "1",
+      "3": { k: { "1": { "0": "item-1" }, kc: 2 } },
+    });
+    expect(cid1Diff.c["2"]).toBeUndefined();
+    expect(cid1Diff.e).toEqual([["card_added", { count: 1 }]]);
+
+    // 3. Parent handleEvent updates prop passed to c2 -> only c2 is included in diff.c
+    await wsa.sendIncomingMsg(
+      JSON.stringify(["10", "12", joinId, "event", { type: "click", event: "update-second-prop", value: {} }])
+    );
+    const parentPropDiff = JSON.parse(sentMessages[2])[4].response.diff;
+    expect(parentPropDiff.c).toEqual({
+      "2": { "1": "b-from-parent" },
+    });
+
+    // 4. Parent socket.sendUpdate updates c1 cleanly
+    await wsa.sendIncomingMsg(
+      JSON.stringify(["10", "13", joinId, "event", { type: "click", event: "send-update-first", value: {} }])
+    );
+    const sendUpdateDiff = JSON.parse(sentMessages[3])[4].response.diff;
+    expect(sendUpdateDiff.c).toEqual({
+      "1": { "1": "via-send-update" },
+    });
+
+    // 5. Child component socket.sendUpdate updates sibling c2
+    await wsa.sendIncomingMsg(
+      JSON.stringify([
+        "10",
+        "14",
+        joinId,
+        "event",
+        { type: "click", event: "update-sibling", cid: 1, value: { targetId: "c2", note: "from-c1" } },
+      ])
+    );
+    const childSendUpdateDiff = JSON.parse(sentMessages[4])[4].response.diff;
+    expect(childSendUpdateDiff.c).toEqual({
+      "2": { "1": "from-c1" },
+    });
+
+    // 6. Dynamically mounting a 3rd sibling shares statics via negative CID `s: -1`
+    await wsa.sendIncomingMsg(
+      JSON.stringify(["10", "15", joinId, "event", { type: "click", event: "add-third", value: {} }])
+    );
+    const thirdDiff = JSON.parse(sentMessages[5])[4].response.diff;
+    expect(thirdDiff["1"]).toBe(3);
+    expect(thirdDiff.c["3"].s).toBe(-1);
+
+    // 7. cids_will_destroy removes destroyed CIDs and replies { status: "ok", response: {} }
+    await wsa.sendIncomingMsg(
+      JSON.stringify(["10", "16", joinId, "cids_will_destroy", { cids: [3] }])
+    );
+    const willDestroyReply = JSON.parse(sentMessages[6]);
+    expect(willDestroyReply).toEqual(["10", "16", joinId, "phx_reply", { status: "ok", response: {} }]);
+
+    // 8. cids_destroyed replies { status: "ok", response: { cids: [3] } }
+    await wsa.sendIncomingMsg(
+      JSON.stringify(["10", "17", joinId, "cids_destroyed", { cids: [3] }])
+    );
+    const destroyedReply = JSON.parse(sentMessages[7]);
+    expect(destroyedReply).toEqual(["10", "17", joinId, "phx_reply", { status: "ok", response: { cids: [3] } }]);
   });
 });

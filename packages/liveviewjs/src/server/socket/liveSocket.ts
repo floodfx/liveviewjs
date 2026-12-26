@@ -1,5 +1,5 @@
 import { FileSystemAdaptor } from "../adaptor";
-import { AnyLiveContext, AnyLiveInfo, AnyLivePushEvent, LiveContext, LiveInfo } from "../live";
+import { AnyLiveContext, AnyLiveEvent, AnyLiveInfo, AnyLivePushEvent, LiveComponent, LiveContext, LiveEvent, LiveInfo } from "../live";
 import { UploadConfig, UploadEntry } from "../upload";
 import { UploadConfigOptions } from "../upload/uploadConfig";
 
@@ -110,6 +110,18 @@ export interface LiveViewSocket<TContext extends LiveContext = AnyLiveContext, T
    */
   sendInfo(info: Info<TInfos>): void;
   /**
+   * Updates a mounted stateful `LiveComponent`'s assigns and includes its diff
+   * in the outgoing reply/diff.
+   */
+  sendUpdate<
+    TChildContext extends LiveContext = AnyLiveContext,
+    TChildEvent extends LiveEvent = AnyLiveEvent,
+    TChildInfo extends LiveInfo = AnyLiveInfo
+  >(
+    component: LiveComponent<TChildContext, TChildEvent, TChildInfo>,
+    assigns: Partial<TChildContext> & { id: string | number }
+  ): Promise<void>;
+  /**
    * Subscribe to the given topic using pub/sub. Events published to this topic
    * will be delivered to `handleInfo`.
    *
@@ -209,6 +221,18 @@ abstract class BaseLiveViewSocket<TContext extends LiveContext = AnyLiveContext,
   }
   sendInfo(info: Info<TInfo>) {
     // no-op
+  }
+  sendUpdate<
+    TChildContext extends LiveContext = AnyLiveContext,
+    TChildEvent extends LiveEvent = AnyLiveEvent,
+    TChildInfo extends LiveInfo = AnyLiveInfo
+  >(
+    _component: LiveComponent<TChildContext, TChildEvent, TChildInfo>,
+    _assigns: Partial<TChildContext> & { id: string | number }
+  ): Promise<void> {
+    // no-op
+    // istanbul ignore next
+    return Promise.resolve();
   }
   subscribe(topic: string) {
     // no-op
@@ -315,6 +339,10 @@ export class WsLiveViewSocket<
   private uploadedEntriesCallback: (
     configName: string
   ) => Promise<{ completed: UploadEntry[]; inProgress: UploadEntry[] }>;
+  private sendUpdateCallback?: (
+    component: LiveComponent<any, any, any>,
+    assigns: Partial<any> & { id: string | number }
+  ) => Promise<void>;
 
   constructor(
     id: string,
@@ -332,7 +360,11 @@ export class WsLiveViewSocket<
       configName: string,
       fn: (meta: ConsumeUploadedEntriesMeta, entry: UploadEntry) => Promise<T>
     ) => Promise<T[]>,
-    uploadedEntriesCallback: (configName: string) => Promise<{ completed: UploadEntry[]; inProgress: UploadEntry[] }>
+    uploadedEntriesCallback: (configName: string) => Promise<{ completed: UploadEntry[]; inProgress: UploadEntry[] }>,
+    sendUpdateCallback?: (
+      component: LiveComponent<any, any, any>,
+      assigns: Partial<any> & { id: string | number }
+    ) => Promise<void>
   ) {
     super();
     this.id = id;
@@ -348,6 +380,7 @@ export class WsLiveViewSocket<
     this.cancelUploadCallback = cancelUploadCallback;
     this.consumeUploadedEntriesCallback = consumeUploadedEntriesCallback;
     this.uploadedEntriesCallback = uploadedEntriesCallback;
+    this.sendUpdateCallback = sendUpdateCallback;
   }
   override async putFlash(key: string, value: string) {
     await this.putFlashCallback(key, value);
@@ -366,6 +399,18 @@ export class WsLiveViewSocket<
   }
   override sendInfo(info: Info<TInfo>): void {
     this.sendInfoCallback(info);
+  }
+  override async sendUpdate<
+    TChildContext extends LiveContext = AnyLiveContext,
+    TChildEvent extends LiveEvent = AnyLiveEvent,
+    TChildInfo extends LiveInfo = AnyLiveInfo
+  >(
+    component: LiveComponent<TChildContext, TChildEvent, TChildInfo>,
+    assigns: Partial<TChildContext> & { id: string | number }
+  ): Promise<void> {
+    if (this.sendUpdateCallback) {
+      await this.sendUpdateCallback(component, assigns);
+    }
   }
   override async subscribe(topic: string) {
     await this.subscribeCallback(topic);

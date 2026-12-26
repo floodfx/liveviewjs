@@ -2,119 +2,126 @@
 sidebar_position: 2
 ---
 
-# Live Components
+# Live Components & TSX Composition
 
-We've mostly been talking about LiveViews, but **LiveViewJS** also supports `LiveComponents`. Live Components are a way
-to create self-contained, stateful and stateless components that are reusable across multiple LiveViews. Live Components
-are a great way to break up your LiveView into smaller, reusable, more manageable pieces.
+LiveViewJS supports both **stateless TSX function components** (`LiveViewFC`) for pure UI composition and **stateful `LiveComponent`s** (`createLiveComponent`) with isolated state, targeted events, batch `preload`, and `sendUpdate` — matching Phoenix LiveView `1.2.18` wire semantics.
 
-## LiveComponent API
+## Stateless TSX Function Components (`LiveViewFC`)
 
-LiveComponents have a much simpler API than LiveViews. They have the following methods all of which are optional except
-for `render`:
+Use plain TypeScript function components (`LiveViewFC<Props>`) for reusable markup, slots, and layout primitives. Single-root function components automatically participate in Phoenix LiveView `1.2.x` root change tracking (`r: 1`) and static template pooling (`p`).
 
-- `mount`
-- `update`
-- `handleEvent`
-- `render` (required)
+```tsx
+import { JSXChild, LiveViewFC } from "liveviewjs";
 
-### Stateful vs Stateless
-
-LiveComponents can be stateful or stateless. Stateful components are identified by passing an `id` property into the
-`meta.live_component` function in the LiveView. Stateless LiveComponents do not have an `id` property. Stateful
-components are also the only type of LiveComponent that can receive events (and therefore have a `handleEvent` method).
-
-### Lifecycle Differences
-
-Both types of LiveComponents have the same lifecycle methods. Both types initially follow the same execution flow when
-they are first loaded:
-
-`mount => update => render`
-
-With Stateless LiveComponents, the execution flow above is the same for every render cycle. For Stateful LiveComponents,
-after the first render cycle, the execution flow is:
-
-`update => render`
-
-### Stateful LiveComponent `handleEvent`
-
-Targeting a LiveComponent requires the addition of a `phx-target` attribute to a the rendered HTML element. Inside of a
-`render` a LiveComponent can use the `meta.myself` property in the `phx-target` attribute to target itself. For example:
-
-```html
-<button phx-click="my_event" phx-target="${meta.myself}">Click Me</button>
+const Panel: LiveViewFC<{ title: string; header?: JSXChild; footer?: JSXChild }> = ({
+  title,
+  header,
+  footer,
+  children,
+}) => (
+  <section class="panel">
+    <header class="panel-header">
+      <h2>{title}</h2>
+      {header}
+    </header>
+    <div class="panel-body">{children}</div>
+    {footer && <footer>{footer}</footer>}
+  </section>
+);
 ```
 
-Alternatively, you can target another LiveComponent by passing the DOM id or class selector into the `phx-target`
-attribute. For example:
+## Stateful `LiveComponent` API
 
-```html
-<button phx-click="my_event" phx-target="#comp_3">Click Me</button>
+Create a stateful component with `createLiveComponent<TContext, TEvents, TInfos>(...)` and mount it with an `id` via `meta.live_component` (or batch-load sibling instances via `meta.live_components`):
+
+- `preload(assignsList)` (optional) — batch-loads data for sibling instances before `mount` / `update` (solving N+1 queries when used with `meta.live_components`).
+- `mount(socket)` (optional) — runs once when a stateful component first mounts (every render for stateless `LiveComponent`s).
+- `update(socket, assigns)` (optional) — runs on initial mount, subsequent parent re-renders, and `socket.sendUpdate(...)`. Incoming parent assigns (excluding `id`) are merged into `socket.context` and also passed as the second `assigns` argument.
+- `handleEvent(event, socket)` (optional) — handles events targeted at this component via `phx-target={meta.myself}` or a DOM selector.
+- `render(context, meta)` (required) — returns a `LiveViewTemplate` (TSX or `html` tagged template literal) with a single root HTML element.
+
+### Lifecycle
+
+- **First load**: `preload => mount => update(socket, assigns) => render`
+- **Subsequent parent renders / `sendUpdate`**: `preload => update(socket, assigns) => render`
+- **Targeted events (`phx-target={meta.myself}`)**: `handleEvent => render`
+
+### Targeting, Parent Info & `sendUpdate`
+
+```tsx
+import { createLiveComponent, createLiveView } from "liveviewjs";
+
+type CardContext = { cardId: string; title: string; clicks: number; note: string };
+type CardEvents = { type: "bump" } | { type: "notify" };
+type ParentInfo = { type: "card_notified"; cardId: string; clicks: number };
+
+const CounterCard = createLiveComponent<CardContext, CardEvents, ParentInfo>({
+  preload(assignsList) {
+    return assignsList.map((a) => ({ ...a, note: a.note ?? "ready" }));
+  },
+  mount(socket) {
+    socket.assign({ clicks: 0, note: socket.context.note ?? "ready" });
+  },
+  update(socket, assigns) {
+    if (assigns) socket.assign(assigns);
+  },
+  handleEvent(event, socket) {
+    if (event.type === "bump") {
+      socket.assign((ctx) => ({ clicks: ctx.clicks + 1 }));
+    } else if (event.type === "notify") {
+      socket.sendParentInfo({
+        type: "card_notified",
+        cardId: socket.context.cardId,
+        clicks: socket.context.clicks,
+      });
+    }
+  },
+  render(ctx, meta) {
+    return (
+      <article id={`card-${ctx.cardId}`} class="counter-card">
+        <h3>{ctx.title}</h3>
+        <output>{ctx.clicks}</output>
+        <p>{ctx.note}</p>
+        <button type="button" phx-click="bump" phx-target={meta.myself}>
+          Bump
+        </button>
+        <button type="button" phx-click="notify" phx-target={meta.myself}>
+          Notify Parent
+        </button>
+      </article>
+    );
+  },
+});
+
+export const CardsLiveView = createLiveView<{ lastEvent: string }, never, ParentInfo>({
+  mount(socket) {
+    socket.assign({ lastEvent: "none" });
+  },
+  async handleInfo(info, socket) {
+    if (info.type === "card_notified") {
+      const summary = `${info.cardId}:${info.clicks}`;
+      socket.assign({ lastEvent: summary });
+      // Push updated assigns directly to another mounted stateful component
+      await socket.sendUpdate(CounterCard, { id: "beta", note: `synced:${summary}` });
+    }
+  },
+  async render(ctx, meta) {
+    const cards = await meta.live_components!(CounterCard, [
+      { id: "alpha", cardId: "alpha", title: "Alpha" },
+      { id: "beta", cardId: "beta", title: "Beta" },
+    ]);
+    return (
+      <main>
+        <p>{ctx.lastEvent}</p>
+        <div id="cards">{cards}</div>
+      </main>
+    );
+  },
+});
 ```
 
-In either case, the `handleEvent` method will be called with the `my_event` event prompting a re-render of the
-LiveComponent.
+### Wire-Protocol Parity (`1.2.18`)
 
-## Adding a LiveComponent to a LiveView
-
-To add a LiveComponent to a LiveView, you use the `LiveViewMeta` `live_component` function. The `live_component`
-function takes a LiveComponent along with a JSON object with an optional `id` property. If the `id` property is present,
-the LiveComponent will be stateful. If the `id` property is not present, the LiveComponent will be stateless. For
-example:
-
-```ts
-...
-render: (context, meta) => {
-  return html`
-    <div>
-      ${meta.live_component(MyStatefulComponent, {id: "comp_1", bar: "baz"})}
-      ${meta.live_component(MyStatefulComponent, {id: "comp_2"})}
-      ${meta.live_component(MyStatelessComponent, {foo: "bar"})}
-    </div>
-  `
-}
-...
-```
-
-## LiveComponentSocket API
-
-Similar to LiveViews, LiveComponents have a `LiveComponentSocket` API that is the utility belt for LiveComponents. Below
-is the API for LiveComponentSocket:
-
-```ts
-/**
- * Represents the `LiveComponent`'s websocket connectedness along with current
- * state of the component.  Also provides a method for sending messages
- * internally to the parent `LiveView`.
- */
-export interface LiveComponentSocket<
-  TContext extends LiveContext = AnyLiveContext,
-  TInfo extends LiveInfo = AnyLiveInfo
-> {
-  /**
-   * The id of the parent `LiveView`
-   */
-  id: string;
-  /**
-   * Whether the websocket is connected (i.e.,  http request or joined via websocket)
-   * true if connected to a websocket, false for http request
-   */
-  connected: boolean;
-  /**
-   * Read-only, current state of the `LiveComponent`
-   */
-  context: TContext;
-  /**
-   * helper method to send messages to the parent `LiveView` via the `handleInfo`
-   */
-  sendParentInfo(info: Info<TInfo>): void;
-  /**
-   * `assign` is used to update the `Context` (i.e.,  state) of the `LiveComponent`
-   */
-  assign(context: Partial<TContext>): void;
-  /**
-   * helper method to send events to Hooks on the parent `LiveView`
-   */
-  pushEvent(pushEvent: AnyLivePushEvent): void;
-}
-```
+- Stateful `LiveComponent` roots emit `data-phx-component="<cid>"` on disconnected HTTP SSR and `r: 1` inside `c[cid]` on WebSocket joins so Phoenix LiveView `1.2.18` DOM targeting (`phx-target={meta.myself}`) works identically.
+- Sibling instances of the same component share static templates via positive (`s: 1`) and negative (`s: -1`) CID references.
+- Component teardown (`cids_will_destroy` and `cids_destroyed`) prunes destroyed component state on the server.

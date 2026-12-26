@@ -127,9 +127,13 @@ export class WsHandlerContext {
     return {
       csrfToken: this.csrfToken,
       live_component: async <TContext extends LiveContext = AnyLiveContext>(
-        liveComponent: LiveComponent<TContext>,
-        params?: Partial<TContext & { id: string | number }>
+        liveComponent: LiveComponent<TContext, any, any>,
+        params?: Partial<TContext> & { id?: string | number }
       ): Promise<LiveViewTemplate> => await this.components.load(liveComponent, params),
+      live_components: async <TContext extends LiveContext = AnyLiveContext>(
+        liveComponent: LiveComponent<TContext, any, any>,
+        items: Array<Partial<TContext> & { id?: string | number }>
+      ): Promise<LiveViewTemplate[]> => await this.components.loadMany(liveComponent, items),
       url: this.url,
       uploads: this.uploadConfigs,
     } as LiveViewMeta;
@@ -292,13 +296,23 @@ export class WsHandler {
         case "event":
           try {
             const payload = msg[Phx.MsgIdx.payload] as Phx.EventPayload;
-            let diff = await handleEvent(this.#ctx!, payload);
-            // check if diff is a LiveViewTemplate, if so, convert to a diff
+            const result = await handleEvent(this.#ctx!, payload);
+            let diff: Parts;
+            // check if result is a LiveViewTemplate, if so, convert to a diff
             // note: using HtmlSafeString because instanceof requires a class not an interface/alias
-            if (diff instanceof HtmlSafeString) {
-              diff = await this.viewToDiff(diff);
+            if (result instanceof HtmlSafeString) {
+              diff = await this.viewToDiff(result);
+            } else {
+              let compDiff: Parts = result.c ? { c: result.c } : {};
+              compDiff = this.maybeAddEventsToParts(compDiff);
+              compDiff = this.maybeAddTitleToView(compDiff);
+              diff = encodeTemplateStatics(
+                compDiff,
+                false,
+                Object.keys(result.previousComponents).length > 0 ? { c: result.previousComponents } : undefined
+              );
             }
-            this.send(PhxReply.diffReply(msg, diff));
+            this.send(Object.keys(diff).length > 0 ? PhxReply.diffReply(msg, diff) : PhxReply.okReply(msg, {}));
             this.cleanupPostReply();
           } catch (e) {
             console.error("error handling event", e);
@@ -374,7 +388,7 @@ export class WsHandler {
             const payload = msg[Phx.MsgIdx.payload] as Phx.ProgressUploadPayload;
             const view = await onProgressUpload(this.#ctx!, payload);
             const diff = await this.viewToDiff(view);
-            this.send(PhxReply.diffReply(msg, diff));
+            this.send(Object.keys(diff).length > 0 ? PhxReply.diffReply(msg, diff) : PhxReply.okReply(msg, {}));
             this.cleanupPostReply();
           } catch (e) {
             console.error("error handling progress", e);
@@ -391,6 +405,23 @@ export class WsHandler {
           }
           break;
         // End File Upload Events
+        case "cids_will_destroy": {
+          const payload = msg[Phx.MsgIdx.payload] as { cids?: number[] } | undefined;
+          if (this.#ctx && Array.isArray(payload?.cids)) {
+            this.#ctx.components.destroyCids(payload.cids);
+          }
+          this.send(PhxReply.okReply(msg, {}));
+          break;
+        }
+        case "cids_destroyed": {
+          const payload = msg[Phx.MsgIdx.payload] as { cids?: number[] } | undefined;
+          const cids = Array.isArray(payload?.cids) ? payload.cids : [];
+          if (this.#ctx && cids.length > 0) {
+            this.#ctx.components.destroyCids(cids);
+          }
+          this.send(PhxReply.okReply(msg, { cids }));
+          break;
+        }
         case "heartbeat":
           this.#lastHB = Date.now();
           this.send(PhxReply.heartbeat(msg));
@@ -503,34 +534,46 @@ export class WsHandler {
     const prevParts = this.#ctx!.parts;
     const newParts = preserveEmptyComprehensions(prevParts, view.partsTree(true));
     let diff = deepDiff(prevParts, newParts);
-    // store newParts for future diffs
+    // store newParts (without transient c/e/t keys) for future diffs
     this.#ctx!.parts = newParts;
 
-    // now add the components, events, and title parts
-    diff = this.maybeAddLiveComponentsToParts(diff);
+    // now add the changed components, events, and title parts
+    const { c, previousComponents } = this.#ctx!.components.flushDiffs();
+    if (c) {
+      for (const [slotKey, slotVal] of Object.entries(newParts)) {
+        if (typeof slotVal === "number" && c[String(slotVal)] !== undefined) {
+          diff[slotKey] = slotVal;
+        }
+      }
+      diff = { ...diff, c };
+    }
     diff = this.maybeAddEventsToParts(diff);
     diff = this.maybeAddTitleToView(diff);
-    return encodeTemplateStatics(diff, Array.isArray(diff.s), prevParts);
+    const prevForEncoding =
+      Object.keys(previousComponents).length > 0 ? { ...prevParts, c: previousComponents } : prevParts;
+    return encodeTemplateStatics(diff, Array.isArray(diff.s), prevForEncoding);
   }
 
   private async viewToRendered(view: LiveViewTemplate): Promise<Parts> {
     // step 1: if provided, wrap the rendered `LiveView` inside the root template
     view = await this.maybeWrapView(view);
 
-    // step 2: store parts for later diffing after rootTemplate is applied
-    let parts = view.partsTree(true);
+    // step 2: store raw root parts (without transient c/e/t keys) for later diffing
+    const rawParts = view.partsTree(true);
+    this.#ctx!.parts = rawParts;
 
     // step 3: add any `LiveComponent` renderings to the parts tree
-    parts = this.maybeAddLiveComponentsToParts(parts);
+    let parts: Parts = rawParts;
+    const { c } = this.#ctx!.components.flushDiffs();
+    if (c) {
+      parts = { ...parts, c };
+    }
 
     // step 4: add any push events to the parts tree
     parts = this.maybeAddEventsToParts(parts);
 
     // step 5: if set, add the page title to the parts tree
     parts = this.maybeAddTitleToView(parts);
-
-    // set the parts tree on the context
-    this.#ctx!.parts = parts;
 
     return encodeTemplateStatics(parts, true);
   }
@@ -568,24 +611,6 @@ export class WsHandler {
       view = await this.#config.wrapperTemplate(this.#ctx!.sessionData, safe(view));
     }
     return view;
-  }
-
-  private maybeAddLiveComponentsToParts(parts: Parts) {
-    const components = this.#ctx!.components.all();
-    if (components.length === 0) {
-      return parts;
-    }
-    const cParts: Parts = {};
-    // aggregate all the parts from the changed live components
-    Object.values(components).forEach((lc) => {
-      const { cid, parts } = lc;
-      cParts[`${cid}`] = parts;
-    });
-    // update parts tree with the changed live components
-    return {
-      ...parts,
-      c: cParts,
-    };
   }
 
   private async pushNav(
@@ -716,6 +741,10 @@ export class WsHandler {
           completed,
           inProgress,
         };
+      },
+      // sendUpdateCallback
+      async (component, assigns) => {
+        await this.#ctx!.components.sendUpdate(component, assigns);
       }
     );
   }

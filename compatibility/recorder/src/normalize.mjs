@@ -57,7 +57,7 @@ export function normalizeTrace(raw) {
       .replace(/(<meta[^>]+name="csrf-token"[^>]+content=")([^"]+)(")/g, (_all, before, token, after) => `${before}${csrf(token)}${after}`)
       .replace(/(data-phx-session=")([^"]+)(")/g, (_all, before, token, after) => `${before}${sessions(token)}${after}`)
       .replace(/(data-phx-static=")([^"]*)(")/g, (_all, before, token, after) => `${before}${statics(token)}${after}`)
-      .replace(/((?:id|data-phx-root-id)=")(phx-[^"]+)(")/g, (_all, before, token, after) => `${before}${views(token)}${after}`)
+      .replace(/((?:id|data-phx-root-id|data-phx-view)=")(phx-[^"]+)(")/g, (_all, before, token, after) => `${before}${views(token)}${after}`)
       .replace(/(data-phx-id="[mc]\d+-)(phx-[^"]+)(")/g, (_all, before, token, after) => `${before}${views(token)}${after}`);
   }
 

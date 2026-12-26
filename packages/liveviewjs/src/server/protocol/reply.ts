@@ -36,6 +36,9 @@ export namespace PhxReply {
     diff?: { [key: string]: unknown };
     config?: UploadConfigOptions;
     entries?: { [key: string]: unknown };
+    cids?: number[];
+    live_redirect?: { to: string; kind: "push" | "replace"; flash?: string };
+    redirect?: { to: string };
   };
 
   /**
@@ -129,6 +132,22 @@ export namespace PhxReply {
           config,
           entries,
         },
+      },
+    ];
+  }
+
+  /**
+   * okReply builds a generic `phx_reply` with status `"ok"` and an arbitrary response payload.
+   */
+  export function okReply(msg: Phx.Msg, response: Response = {}): Reply {
+    return [
+      msg[Phx.MsgIdx.joinRef],
+      msg[Phx.MsgIdx.msgRef],
+      msg[Phx.MsgIdx.topic],
+      "phx_reply",
+      {
+        status: "ok",
+        response,
       },
     ];
   }

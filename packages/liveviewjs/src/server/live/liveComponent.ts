@@ -59,6 +59,17 @@ export interface LiveComponentSocket<
    * helper method to send events to Hooks on the parent `LiveView`
    */
   pushEvent(pushEvent: AnyLivePushEvent): void;
+  /**
+   * Updates another mounted stateful `LiveComponent` by component reference and `id`.
+   */
+  sendUpdate<
+    TChildContext extends LiveContext = AnyLiveContext,
+    TChildEvent extends LiveEvent = AnyLiveEvent,
+    TChildInfo extends LiveInfo = AnyLiveInfo
+  >(
+    component: LiveComponent<TChildContext, TChildEvent, TChildInfo>,
+    assigns: Partial<TChildContext> & { id: string | number }
+  ): Promise<void>;
 }
 
 abstract class BaseLiveComponentSocket<
@@ -95,6 +106,17 @@ abstract class BaseLiveComponentSocket<
     // no-op
   }
 
+  sendUpdate<
+    TChildContext extends LiveContext = AnyLiveContext,
+    TChildEvent extends LiveEvent = AnyLiveEvent,
+    TChildInfo extends LiveInfo = AnyLiveInfo
+  >(
+    _component: LiveComponent<TChildContext, TChildEvent, TChildInfo>,
+    _assigns: Partial<TChildContext> & { id: string | number }
+  ): Promise<void> {
+    return Promise.resolve();
+  }
+
   abstract connected: boolean;
 }
 
@@ -117,16 +139,25 @@ export class WsLiveComponentSocket<
 
   private sendParentCallback: (info: Info<TInfo>) => void;
   private pushEventCallback: (pushEvent: AnyLivePushEvent) => void;
+  private sendUpdateCallback?: (
+    component: LiveComponent<any, any, any>,
+    assigns: Partial<any> & { id: string | number }
+  ) => Promise<void>;
 
   constructor(
     id: string,
     context: TContext,
     sendParentCallback: (info: Info<TInfo>) => void,
-    pushEventCallback: (pushEvent: AnyLivePushEvent) => void
+    pushEventCallback: (pushEvent: AnyLivePushEvent) => void,
+    sendUpdateCallback?: (
+      component: LiveComponent<any, any, any>,
+      assigns: Partial<any> & { id: string | number }
+    ) => Promise<void>
   ) {
     super(id, context);
     this.sendParentCallback = sendParentCallback;
     this.pushEventCallback = pushEventCallback;
+    this.sendUpdateCallback = sendUpdateCallback;
   }
 
   override sendParentInfo(info: Info<TInfo>) {
@@ -135,6 +166,19 @@ export class WsLiveComponentSocket<
 
   override pushEvent(pushEvent: AnyLivePushEvent): void {
     this.pushEventCallback(pushEvent);
+  }
+
+  override async sendUpdate<
+    TChildContext extends LiveContext = AnyLiveContext,
+    TChildEvent extends LiveEvent = AnyLiveEvent,
+    TChildInfo extends LiveInfo = AnyLiveInfo
+  >(
+    component: LiveComponent<TChildContext, TChildEvent, TChildInfo>,
+    assigns: Partial<TChildContext> & { id: string | number }
+  ): Promise<void> {
+    if (this.sendUpdateCallback) {
+      await this.sendUpdateCallback(component, assigns);
+    }
   }
 }
 
@@ -164,9 +208,9 @@ export interface LiveComponent<
    * `preload` is useful when multiple `LiveComponent`s of the same type are loaded
    * within the same `LiveView` and you want to preload data for all of them in batch.
    * This helps to solve the N+1 query problem.
-   * @param contextsList
+   * @param assignsList list of incoming assigns for each component instance
    */
-  // preload(contextsList: Context[]): Partial<Context>[];
+  preload?(assignsList: Partial<TContext>[]): Partial<TContext>[] | Promise<Partial<TContext>[]>;
 
   /**
    * Mounts the `LiveComponent`'s stateful context.  This is called only once
@@ -184,8 +228,9 @@ export interface LiveComponent<
    * need to change the context (e.g. derive data from or transform) of the `LiveComponentSocket`.
    *
    * @param socket a `LiveComponentSocket` with the context for this `LiveComponent`
+   * @param assigns incoming assigns passed by the parent render or `sendUpdate`
    */
-  update(socket: LiveComponentSocket<TContext, TInfo>): void | Promise<void>;
+  update(socket: LiveComponentSocket<TContext, TInfo>, assigns?: Partial<TContext>): void | Promise<void>;
 
   /**
    * Optional method that handles events from the `LiveComponent` initiated by the end-user. Only
@@ -194,7 +239,7 @@ export interface LiveComponent<
    * @param event the `TEvents` received from client
    * @param socket a `LiveComponentSocket` with the context for this `LiveComponent`
    */
-  handleEvent?: (event: TEvents, socket: LiveComponentSocket<TContext, TInfo>) => void | Promise<void>;
+  handleEvent?(event: TEvents, socket: LiveComponentSocket<TContext, TInfo>): void | Promise<void>;
 
   /**
    * Renders the `LiveComponent` by returning a `LiveViewTemplate`.  Each time a
@@ -220,15 +265,13 @@ export abstract class BaseLiveComponent<
 > implements LiveComponent<TContext, TEvents, TInfo>
 {
   readonly hash: string;
-  // preload(contextsList: Context[]): Partial<Context>[] {
-  //   return contextsList;
-  // }
+  preload?(assignsList: Partial<TContext>[]): Partial<TContext>[] | Promise<Partial<TContext>[]>;
 
   mount(socket: LiveComponentSocket<TContext, TInfo>) {
     // no-op
   }
 
-  update(socket: LiveComponentSocket<TContext, TInfo>) {
+  update(socket: LiveComponentSocket<TContext, TInfo>, _assigns?: Partial<TContext>) {
     // no-op
   }
 
@@ -247,8 +290,9 @@ interface CreateLiveComponentParams<
   TEvents extends LiveEvent = AnyLiveEvent,
   TInfos extends LiveInfo = AnyLiveInfo
 > {
+  preload?(assignsList: Partial<TContext>[]): Partial<TContext>[] | Promise<Partial<TContext>[]>;
   mount?: (socket: LiveComponentSocket<TContext, TInfos>) => void | Promise<void>;
-  update?: (socket: LiveComponentSocket<TContext, TInfos>) => void | Promise<void>;
+  update?: (socket: LiveComponentSocket<TContext, TInfos>, assigns?: Partial<TContext>) => void | Promise<void>;
   handleEvent?: (event: TEvents, socket: LiveComponentSocket<TContext, TInfos>) => void | Promise<void>;
   render(context: TContext, meta: LiveComponentMeta): LiveViewTemplate;
 }
@@ -288,6 +332,7 @@ export function hashLiveComponent<
   TInfos extends LiveInfo = AnyLiveInfo
 >(c: CreateLiveComponentParams<TContext, TEvents, TInfos>): string {
   const code =
+    (c.preload?.toString() ?? "") +
     (c.mount?.toString() ?? "") +
     (c.update?.toString() ?? "") +
     (c.render?.toString() ?? "") +

@@ -166,7 +166,11 @@ export function encodeTemplateStatics(parts: Parts, root: boolean, previousParts
 
     const node = value as Parts;
     for (const [key, entry] of Object.entries(node)) {
-      if (key !== "s") visit(entry);
+      // Never rewrite component (`c`) statics into the root template pool (`p`):
+      // in Phoenix LiveView 1.2.x, integer `s` on `c[cid]` refers to a sibling CID
+      // (positive for current diff, negative for previously rendered), and component
+      // subtrees render without the root `p` pool.
+      if (key !== "s" && key !== "c") visit(entry);
     }
 
     if (Array.isArray(node.s)) {
@@ -217,7 +221,8 @@ export class HtmlSafeString {
       if (this.statics.length !== 1) {
         throw new Error("Expected exactly one static string for HtmlSafeString" + this);
       }
-      return includeStatics ? { s: this.statics } : {};
+      if (!includeStatics) return {};
+      return this.isRoot ? { s: this.statics, r: 1 } : { s: this.statics };
     }
 
     // otherwise walk the dynamics and build the parts tree

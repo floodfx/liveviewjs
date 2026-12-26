@@ -167,6 +167,18 @@ export interface LiveViewMeta<TEvents extends LiveEvent = AnyLiveEvent> {
     params?: Partial<TContext & { id: string | number }>
   ): Promise<LiveViewTemplate>;
   /**
+   * Batch-loads multiple instances of the same `LiveComponent`, invoking `preload`
+   * once for all items before running each component's lifecycle.
+   */
+  live_components?<
+    TContext extends LiveContext = AnyLiveContext,
+    TEvent extends LiveEvent = AnyLiveEvent,
+    TInfo extends LiveInfo = AnyLiveInfo
+  >(
+    liveComponent: LiveComponent<TContext, TEvent, TInfo>,
+    items: Array<Partial<TContext & { id: string | number }>>
+  ): Promise<LiveViewTemplate[]>;
+  /**
    * Get UploadConfig details about given key
    */
   readonly uploads: { [key: string]: UploadConfig };
