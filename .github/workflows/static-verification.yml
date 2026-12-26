@@ -25,13 +25,11 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: package-lock.json
-      - name: Verify roadmap and compatibility contract
-        run: npm run verify:roadmap
       - name: Install workspace dependencies
         run: npm ci
-      - name: Run workspace tests
-        run: npm test
       - name: Build workspace dist outputs
         run: npm run dist
-      - name: Verify committed dist outputs are up to date
-        run: git diff --exit-code -- 'packages/*/dist'
+      - name: Run workspace tests
+        run: npm test
+      - name: Verify roadmap and compatibility contract
+        run: npm run verify:roadmap

@@ -34,7 +34,25 @@ function liveViewJsSourcePlugin() {
     name: "liveviewjs-source",
     setup(context) {
       context.onResolve({ filter: /^liveviewjs$/ }, () => ({
-        path: resolve(repositoryRoot, "packages/core/src/server/index.ts"),
+        path: resolve(repositoryRoot, "packages/liveviewjs/src/index.ts"),
+      }));
+      context.onResolve({ filter: /^liveviewjs\/node$/ }, () => ({
+        path: resolve(repositoryRoot, "packages/liveviewjs/src/node/index.ts"),
+      }));
+      context.onResolve({ filter: /^liveviewjs\/web$/ }, () => ({
+        path: resolve(repositoryRoot, "packages/liveviewjs/src/web/index.ts"),
+      }));
+      context.onResolve({ filter: /^liveviewjs\/bun$/ }, () => ({
+        path: resolve(repositoryRoot, "packages/liveviewjs/src/bun/index.ts"),
+      }));
+      context.onResolve({ filter: /^liveviewjs\/workerd$/ }, () => ({
+        path: resolve(repositoryRoot, "packages/liveviewjs/src/workerd/index.ts"),
+      }));
+      context.onResolve({ filter: /^liveviewjs\/jsx-runtime$/ }, () => ({
+        path: resolve(repositoryRoot, "packages/liveviewjs/src/jsx/jsx-runtime.ts"),
+      }));
+      context.onResolve({ filter: /^liveviewjs\/jsx-dev-runtime$/ }, () => ({
+        path: resolve(repositoryRoot, "packages/liveviewjs/src/jsx/jsx-dev-runtime.ts"),
       }));
     },
   };
@@ -76,6 +94,7 @@ await Promise.all([
     bundle: true,
     format: "cjs",
     platform: "node",
+    external: ["redis"],
     nodePaths,
     plugins: [liveViewJsSourcePlugin()],
   }),

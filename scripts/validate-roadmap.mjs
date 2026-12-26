@@ -163,7 +163,7 @@ Run \`npm run roadmap:write\` after changing it and
 const compatibility = loadJson(compatibilityPath);
 const manifest = loadJson(capabilitiesPath);
 const scenarios = loadJson(scenariosPath);
-const corePackage = loadJson(resolve(root, "packages/core/package.json"));
+const corePackage = loadJson(resolve(root, "packages/liveviewjs/package.json"));
 
 expect(compatibility.schemaVersion === 1, "liveview.json schemaVersion must be 1");
 expect(issueUrl(compatibility.trackingIssue), "liveview.json trackingIssue must be a repository issue URL");
@@ -182,7 +182,7 @@ expect(
 );
 expect(
   compatibility.release?.liveViewJsVersion === corePackage.version,
-  "release.liveViewJsVersion must match packages/core/package.json",
+  "release.liveViewJsVersion must match packages/liveviewjs/package.json",
 );
 expect(
   Array.isArray(compatibility.release?.verifiedPhoenixLiveViewVersions),

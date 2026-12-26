@@ -5,6 +5,11 @@ node_modules
 .DS_Store
 coverage/lcov-report/
 coverage/lcov.info
+packages/*/dist
+packages/*/build
+packages/*/coverage
+apps/examples/dist
+apps/examples/build
 diffs/
 build/
 *.tgz
