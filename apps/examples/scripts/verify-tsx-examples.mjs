@@ -226,4 +226,22 @@ assert.ok(jsDrawerHtml.includes("push_focus"), "renders JS.pushFocus op");
 assert.ok(jsDrawerHtml.includes("focus_first"), "renders JS.focusFirst op");
 assert.ok(jsDrawerHtml.includes("toggle_attr"), "renders JS.toggleAttribute op");
 
+const hooksTemplate = await mod.tsxHooksLiveView.render(
+  { pings: 2, active: true },
+  {
+    csrfToken: "csrf-hooks-token",
+    url: new URL("http://localhost/hooks"),
+    uploads: {},
+    streams: {},
+    live_component: async () => {
+      throw new Error("unused");
+    },
+  }
+);
+assert.ok(hooksTemplate instanceof HtmlSafeString, "tsxHooksLiveView must render HtmlSafeString");
+const hooksHtml = hooksTemplate.toString();
+assert.ok(hooksHtml.includes('phx-hook="TelemetryHook"'), "renders phx-hook binding");
+assert.ok(hooksHtml.includes('phx-update="ignore"'), "renders phx-update=ignore container");
+assert.equal(typeof mod.tsxDemoHooks.TelemetryHook.mounted, "function", "exports typed defineHooks map");
+
 console.log("Verified TSX examples compile, typecheck, and render cleanly.");

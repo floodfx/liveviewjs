@@ -271,6 +271,38 @@
           "waitForText": "applied:fast"
         }
       ]
+    },
+    {
+      "id": "client.hooks.lifecycle",
+      "capabilityId": "client.hooks",
+      "path": "/scenarios/client.hooks.lifecycle",
+      "actions": [
+        {
+          "type": "click",
+          "selector": "#hook-push-btn",
+          "checkpoint": "after-hook-push-reply",
+          "waitForSelector": "#hook-reply",
+          "waitForText": "pong:1"
+        },
+        {
+          "type": "click",
+          "selector": "#trigger-server-push",
+          "checkpoint": "after-server-push-event",
+          "waitForSelector": "#hook-server-event",
+          "waitForText": "hello"
+        },
+        {
+          "type": "reconnect",
+          "checkpoint": "after-hook-reconnect"
+        },
+        {
+          "type": "click",
+          "selector": "#toggle-hook",
+          "checkpoint": "after-hook-destroyed",
+          "waitForSelector": "[data-oracle-state='hookMounted']",
+          "waitForText": "false"
+        }
+      ]
     }
   ]
 }

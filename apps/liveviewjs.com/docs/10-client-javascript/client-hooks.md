@@ -2,92 +2,92 @@
 sidebar_position: 2
 ---
 
-# "Hooks" (not the React kind)
+# Client Hooks & Server Interop
 
-Sometimes you need to do something that is not supported by any of the existing user event bindings or that requires
-hooking into a client-side DOM event. LiveView has "Hooks" for these types of situations.
+Client hooks attach browser JavaScript lifecycle callbacks (`mounted`, `beforeUpdate`, `updated`, `disconnected`, `reconnected`, `destroyed`) to any DOM element with a unique `id` and `phx-hook="HookName"` attribute.
 
-:::caution
+## Defining Typed Hooks with `defineHooks`
 
-The term "Hooks" comes from Phoenix/LiveView which this project is based on and whose client library we are
-utilizing. LiveView "Hooks" are in no way related to React "Hooks". It is unfortunate that "Hooks" is overloaded but we
-don't find it very confusing considering how different LiveView is from React.
-
-:::
-
-## `phx-hook` Attribute
-
-The `phx-hook` attribute is used to attach a LiveView "Hook" to a DOM element. The value of the attribute is the name of
-the hook (which must be registered in the client-side `LiveSocket`). For example, if you wanted to attach a hook named
-`MyHook` to a button, you would do the following:
-
-```html
-<button phx-hook="MyHook">Click Me</button>
-```
-
-## Registering Hooks
-
-As noted above, you must register the hook in the client-side `LiveSocket` before you can use it. You do this by first
-defining the hook and then by adding the hook to the `hooks` option when you create the `LiveSocket`:
+Use `defineHooks` from `liveviewjs` to get full TypeScript typing for `this.el`, `this.pushEvent`, `this.pushEventTo`, `this.handleEvent`, and all lifecycle callbacks:
 
 ```ts
-// Define the hook
-const Hooks = {
-  MyHook: {
+import { Socket } from "phoenix";
+import { LiveSocket } from "phoenix_live_view";
+import { defineHooks } from "liveviewjs";
+
+const hooks = defineHooks({
+  TelemetryHook: {
     mounted() {
-      // do something when the element is mounted
-      console.log("MyHook mounted");
-    }
-  }
-}
-...
-// Add the hook to the LiveSocket
-let liveSocket = new LiveSocket("/live", Socket, {
-  hooks: { MyHook }
+      this.handleEvent<{ note: string }>("server-notify", ({ note }) => {
+        console.log("Server pushed:", note);
+      });
+
+      this.el.addEventListener("click", () => {
+        this.pushEvent("hook-ping", { count: 1 }, (reply) => {
+          console.log("Server replied:", reply);
+        });
+      });
+    },
+    updated() {},
+    disconnected() {},
+    reconnected() {},
+    destroyed() {},
+  },
 });
-...
+
+const csrfToken = document.querySelector("meta[name='csrf-token']")?.getAttribute("content");
+const liveSocket = new LiveSocket("/live", Socket, {
+  params: { _csrf_token: csrfToken },
+  hooks,
+});
+liveSocket.connect();
 ```
 
-This hook will simply print a message to the console when the element is mounted.
+## Server ↔ Client Communication (`socket.reply` & `socket.pushEvent`)
 
-## Hook Lifecycle
+LiveViewJS implements full Phoenix LiveView 1.2.18 bidirectional hook messaging on both `LiveViewSocket` and `LiveComponentSocket`:
 
-Hooks have the following lifecycle methods:
+- **`socket.reply(payload)`** — attaches a JSON reply payload (`r`) onto the outgoing `phx_reply` diff so a client hook's `this.pushEvent(event, data, (reply, ref) => ...)` callback receives the server response directly (matching Phoenix `{:reply, map, socket}`).
+- **`socket.pushEvent({ type, ...payload })`** — emits a server-to-client event tuple (`e: [[type, payload]]`) delivered to `this.handleEvent(type, (payload) => ...)` on mounted hooks and `window.addEventListener("phx:" + type, ...)`.
+- **`phx-update="ignore"`** — tells morphdom to preserve client-managed DOM subtrees (charts, editors, canvas nodes) across server patches.
 
-- `mounted` - the element has been added to the DOM and its server LiveView has finished mounting
-- `beforeUpdate` - the element is about to be updated in the DOM. Note: any call here must be synchronous as the
-  operation cannot be deferred or cancelled.
-- `updated` - the element has been updated in the DOM by the server
-- `destroyed` - the element has been removed from the page, either by a parent update, or by the parent being removed
-  entirely
-- `disconnected` - the element's parent LiveView has disconnected from the server
-- `reconnected` - the element's parent LiveView has reconnected to the server
+```tsx
+import { createLiveView } from "liveviewjs";
 
-## Hook Context
-
-Inside the hook lifecycle methods you can reference many additional properties and methods for the hook including:
-
-- `el` - attribute referencing the bound DOM node liveSocket - the reference to the underlying LiveSocket instance
-- `pushEvent(event, payload, (reply, ref) => ...)` - method to push an event from the client to the LiveView server
-- `pushEventTo(selectorOrTarget, event, payload, (reply, ref) => ...)` - method to push targeted events from the client
-  to LiveViews and LiveComponents. It sends the event to the LiveComponent or LiveView the selectorOrTarget is defined
-  in, where its value can be either a query selector or an actual DOM element. If the query selector returns more than
-  one element it will send the event to all of them, even if all the elements are in the same LiveComponent or LiveView.
-- `handleEvent(event, (payload) => ...)` - method to handle an event pushed from the server
-- `upload(name, files)` - method to inject a list of file-like objects into an uploader.
-- `uploadTo(selectorOrTarget, name, files)` - method to inject a list of file-like objects into an uploader. The hook
-  will send the files to the uploader with name defined by allow_upload/3 on the server-side. Dispatching new uploads
-  triggers an input change event which will be sent to the LiveComponent or LiveView the selectorOrTarget is defined in,
-  where its value can be either a query selector or an actual DOM element. If the query selector returns more than one
-  live file input, an error will be logged.
-
-:::tip
-
-The `@types/phoenix_live_view` package provides a (currently incomplete) type definition for a hook. You can use
-it by importing the `ViewHook` type from the `phoenix_live_view` package.
-
-```ts
-import { ViewHook } from "phoenix_live_view";
+export const hookLiveView = createLiveView<
+  { pings: number },
+  { type: "hook-ping"; count: number } | { type: "notify" }
+>({
+  mount(socket) {
+    socket.assign({ pings: 0 });
+  },
+  handleEvent(event, socket) {
+    if (event.type === "hook-ping") {
+      socket.assign({ pings: event.count });
+      socket.reply({ ack: `pong:${event.count}` });
+    } else if (event.type === "notify") {
+      socket.pushEvent({ type: "server-notify", note: "hello" });
+    }
+  },
+  render(ctx) {
+    return (
+      <main>
+        <div id="ignored-canvas" phx-update="ignore"></div>
+        <div id="hook-el" phx-hook="TelemetryHook">
+          Pings: {ctx.pings}
+        </div>
+        <button type="button" phx-click="notify">Notify hook</button>
+      </main>
+    );
+  },
+});
 ```
 
-:::
+## Hook Lifecycle Callbacks
+
+- `mounted` — element has been added to the DOM and the server LiveView has joined.
+- `beforeUpdate` — synchronous hook immediately before morphdom patches the element.
+- `updated` — element has been patched by the server.
+- `disconnected` — LiveView WebSocket disconnected.
+- `reconnected` — LiveView WebSocket reconnected and rejoined.
+- `destroyed` — element has been removed from the DOM (clean up listeners/timers here).
