@@ -2,6 +2,7 @@ import { createLiveView, html, LiveViewHtmlPageTemplate, LiveViewRouter, LiveTit
 import { componentsStatefulLiveView } from "./componentsStatefulLive";
 import { formsValidationLiveView } from "./formsValidationLive";
 import { lifecycleCallbacksLiveView } from "./lifecycleCallbacksLive";
+import { navigationDestinationLiveView, navigationPatchRedirectLiveView } from "./navigationLive";
 import { renderingStaticsLiveView } from "./renderingStaticsLive";
 
 export const LIVEVIEW_VERSION = "1.2.18";
@@ -44,15 +45,17 @@ export const routes: LiveViewRouter = {
   "/scenarios/lifecycle.callbacks.core": lifecycleCallbacksLiveView,
   "/scenarios/components.stateful.lifecycle": componentsStatefulLiveView,
   "/scenarios/forms.validation.recovery": formsValidationLiveView,
+  "/scenarios/navigation.patch.redirect": navigationPatchRedirectLiveView,
+  "/scenarios/navigation.destination": navigationDestinationLiveView,
 };
 
-export const pageTemplate: LiveViewHtmlPageTemplate = (_title, csrfToken, liveViewContent) => html`<!DOCTYPE html>
+export const pageTemplate: LiveViewHtmlPageTemplate = (title, csrfToken, liveViewContent) => html`<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content="${csrfToken}" />
-    <title data-default="LiveViewOracle" data-suffix=" · Phoenix Framework">LiveViewOracle · Phoenix Framework</title>
+    <title data-default="LiveViewOracle" data-suffix=" · Phoenix Framework">${title.title}${title.suffix ?? ""}</title>
     <script defer phx-track-static type="text/javascript" src="/assets/app.js"></script>
   </head>
   <body>${safe(liveViewContent)}</body>

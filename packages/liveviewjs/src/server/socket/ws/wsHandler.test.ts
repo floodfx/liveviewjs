@@ -2,6 +2,7 @@ import { SessionFlashAdaptor } from "../../adaptor";
 import { JsonSerDe } from "../../adaptor/jsonSerDe";
 import { TestNodeFileSystemAdatptor } from "../../adaptor/testFilesAdatptor";
 import { createLiveComponent, createLiveView } from "../../live";
+import { WsLiveViewSocket } from "../liveSocket";
 import { Phx } from "../../protocol/phx";
 import { SingleProcessPubSub } from "../../pubsub";
 import { html } from "../../templates";
@@ -618,5 +619,230 @@ describe("test NodeWsHandler", () => {
     );
     const destroyedReply = JSON.parse(sentMessages[7]);
     expect(destroyedReply).toEqual(["10", "17", joinId, "phx_reply", { status: "ok", response: { cids: [3] } }]);
+  });
+
+  it("supports Phoenix 1.2.18 live_patch, pushPatch, pushNavigate with signed flash transfer, redirect(to), phx_leave reply, and lv:clear-flash", async () => {
+    const joinId = "lv:phx-nav-1";
+    const sourceLv = createLiveView<
+      { tab: string },
+      | { type: "server-patch" }
+      | { type: "server-patch-info" }
+      | { type: "nav-dest" }
+      | { type: "nav-dest-info" }
+      | { type: "http-redirect" }
+      | { type: "http-redirect-info" },
+      { type: "do-patch" } | { type: "do-nav" } | { type: "do-redirect" }
+    >({
+      mount(socket) {
+        socket.assign({ tab: "overview" });
+      },
+      handleParams(url, socket) {
+        const tab = url.searchParams.get("tab") ?? "overview";
+        socket.assign({ tab });
+        socket.pageTitle(`Nav: ${tab}`);
+      },
+      async handleEvent(event, socket) {
+        if (event.type === "server-patch") {
+          await socket.putFlash("info", "Saved");
+          await socket.pushPatch("/nav", new URLSearchParams({ tab: "saved" }));
+        } else if (event.type === "server-patch-info") {
+          socket.sendInfo({ type: "do-patch" });
+        } else if (event.type === "nav-dest") {
+          await socket.putFlash("info", "Moved");
+          await socket.pushNavigate("/dest");
+        } else if (event.type === "nav-dest-info") {
+          socket.sendInfo({ type: "do-nav" });
+        } else if (event.type === "http-redirect") {
+          if (socket instanceof WsLiveViewSocket) {
+            await socket.redirect("/logout");
+          }
+        } else if (event.type === "http-redirect-info") {
+          socket.sendInfo({ type: "do-redirect" });
+        }
+      },
+      async handleInfo(info, socket) {
+        if (info.type === "do-patch") {
+          await socket.pushPatch("/nav", new URLSearchParams({ tab: "from-info" }), true);
+        } else if (info.type === "do-nav") {
+          await socket.putFlash("info", "InfoMoved");
+          await socket.pushRedirect("/dest", undefined, true);
+        } else if (info.type === "do-redirect") {
+          if (socket instanceof WsLiveViewSocket) {
+            await socket.redirect("/external");
+          }
+        }
+      },
+      render(ctx, meta) {
+        return html`<main><p>${ctx.tab}</p><span>${meta.flash?.info ?? ""}</span></main>`;
+      },
+    });
+
+    let destSocketFlash: Record<string, string> = {};
+    const destLv = createLiveView<{ ok: string }>({
+      mount(socket) {
+        destSocketFlash = socket.flash;
+        socket.assign({ ok: "dest" });
+      },
+      render(ctx, meta) {
+        return html`<main><p>${ctx.ok}</p><span>${meta.flash?.info ?? ""}</span></main>`;
+      },
+    });
+
+    wsh = new WsHandler(wsa, {
+      router: { "/nav": sourceLv, "/dest": destLv },
+      fileSysAdaptor: new TestNodeFileSystemAdatptor(),
+      serDe: new JsonSerDe(),
+      flashAdaptor: new SessionFlashAdaptor(),
+      pubSub: new SingleProcessPubSub(),
+    });
+
+    // 1. Join source view
+    await wsa.sendIncomingMsg(
+      JSON.stringify([
+        "1",
+        "1",
+        joinId,
+        "phx_join",
+        {
+          url: "http://localhost:4001/nav",
+          params: { _csrf_token: "csrf", _mounts: 0 },
+          session: JSON.stringify({ _csrf_token: "csrf" }),
+          static: null,
+          flash: null,
+        },
+      ] as Phx.Msg)
+    );
+    expect(JSON.parse(sentMessages[0])[4].response.rendered.t).toBe("Nav: overview");
+
+    // 2. Server pushPatch + putFlash from handleEvent -> pushes live_patch, then replies diff with flash & title
+    await wsa.sendIncomingMsg(
+      JSON.stringify(["1", "2", joinId, "event", { type: "click", event: "server-patch", value: {} }])
+    );
+    expect(JSON.parse(sentMessages[1])).toEqual([
+      "1",
+      null,
+      joinId,
+      "live_patch",
+      { kind: "push", to: "/nav?tab=saved" },
+    ]);
+    expect(JSON.parse(sentMessages[2])[4].response.diff).toEqual({
+      "0": "saved",
+      "1": "Saved",
+      t: "Nav: saved",
+    });
+
+    // 3. Client live_patch clears active flash, updates url, runs handleParams, and replies diff
+    await wsa.sendIncomingMsg(
+      JSON.stringify(["1", "3", joinId, "live_patch", { url: "http://localhost:4001/nav?tab=details" }])
+    );
+    expect(JSON.parse(sentMessages[3])[4].response.diff).toEqual({
+      "0": "details",
+      "1": "",
+      t: "Nav: details",
+    });
+
+    // 4. Server pushPatch from handleInfo (replace: true) -> pushes live_patch + diff
+    await wsa.sendIncomingMsg(
+      JSON.stringify(["1", "4", joinId, "event", { type: "click", event: "server-patch-info", value: {} }])
+    );
+    await new Promise((r) => setTimeout(r, 10));
+    expect(JSON.parse(sentMessages[4])[4]).toEqual({ status: "ok", response: {} });
+    expect(JSON.parse(sentMessages[5])).toEqual([
+      "1",
+      null,
+      joinId,
+      "live_patch",
+      { kind: "replace", to: "/nav?tab=from-info" },
+    ]);
+    expect(JSON.parse(sentMessages[6])).toEqual([
+      "1",
+      null,
+      joinId,
+      "diff",
+      { "0": "from-info", t: "Nav: from-info" },
+    ]);
+
+    // 5. Server redirect(to) from handleEvent and handleInfo
+    await wsa.sendIncomingMsg(
+      JSON.stringify(["1", "5", joinId, "event", { type: "click", event: "http-redirect", value: {} }])
+    );
+    expect(JSON.parse(sentMessages[7])[4]).toEqual({
+      status: "ok",
+      response: { redirect: { to: "/logout" } },
+    });
+
+    await wsa.sendIncomingMsg(
+      JSON.stringify(["1", "6", joinId, "event", { type: "click", event: "http-redirect-info", value: {} }])
+    );
+    await new Promise((r) => setTimeout(r, 10));
+    expect(JSON.parse(sentMessages[9])).toEqual(["1", null, joinId, "redirect", { to: "/external" }]);
+
+    // 6. Server pushNavigate from handleInfo
+    await wsa.sendIncomingMsg(
+      JSON.stringify(["1", "7", joinId, "event", { type: "click", event: "nav-dest-info", value: {} }])
+    );
+    await new Promise((r) => setTimeout(r, 10));
+    expect(JSON.parse(sentMessages[11])).toEqual([
+      "1",
+      null,
+      joinId,
+      "live_redirect",
+      { kind: "replace", to: "/dest", flash: JSON.stringify({ info: "InfoMoved" }) },
+    ]);
+
+    // 7. Server pushNavigate from handleEvent -> replies live_redirect with signed flash, then phx_leave + destination phx_join
+    await wsa.sendIncomingMsg(
+      JSON.stringify(["1", "8", joinId, "event", { type: "click", event: "nav-dest", value: {} }])
+    );
+    const navReply = JSON.parse(sentMessages[12]);
+    expect(navReply[4]).toEqual({
+      status: "ok",
+      response: {
+        live_redirect: {
+          kind: "push",
+          to: "/dest",
+          flash: JSON.stringify({ info: "Moved" }),
+        },
+      },
+    });
+    const signedFlash = navReply[4].response.live_redirect.flash;
+
+    // Client sends phx_leave -> server replies ok {}
+    await wsa.sendIncomingMsg(JSON.stringify(["1", "9", joinId, "phx_leave", {}]));
+    expect(JSON.parse(sentMessages[13])).toEqual([
+      "1",
+      "9",
+      joinId,
+      "phx_reply",
+      { status: "ok", response: {} },
+    ]);
+
+    // Client joins destination on same WebSocket with redirect + signed flash
+    await wsa.sendIncomingMsg(
+      JSON.stringify([
+        "2",
+        "10",
+        joinId,
+        "phx_join",
+        {
+          redirect: "http://localhost:4001/dest",
+          params: { _csrf_token: "csrf", _mounts: 0 },
+          session: JSON.stringify({ _csrf_token: "csrf" }),
+          static: null,
+          flash: signedFlash,
+        },
+      ] as Phx.Msg)
+    );
+    const destJoinReply = JSON.parse(sentMessages[14]);
+    expect(destJoinReply[4].response.container).toEqual(["div", {}]);
+    expect(destJoinReply[4].response.rendered["0"]).toBe("dest");
+    expect(destJoinReply[4].response.rendered["1"]).toBe("Moved");
+    expect(destSocketFlash).toEqual({ info: "Moved" });
+
+    // lv:clear-flash clears active flash
+    await wsa.sendIncomingMsg(
+      JSON.stringify(["2", "11", joinId, "event", { type: "click", event: "lv:clear-flash", value: { key: "info" } }])
+    );
+    expect(JSON.parse(sentMessages[15])[4].response.diff).toEqual({ "1": "" });
   });
 });

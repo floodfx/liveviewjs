@@ -50,6 +50,10 @@ export interface LiveViewSocket<TContext extends LiveContext = AnyLiveContext, T
    */
   readonly url: URL;
   /**
+   * Active flash messages for the current `LiveView` (e.g. `{ info: "Saved" }`).
+   */
+  readonly flash: Record<string, string>;
+  /**
    * `assign` is used to update the context (i.e. state) of the `LiveView`.
    * Accepts either a partial context object or a functional updater receiving the current readonly context.
    * @param context a `Partial` of the LiveView's context or updater function
@@ -87,10 +91,13 @@ export interface LiveViewSocket<TContext extends LiveContext = AnyLiveContext, T
    */
   pushPatch(path: string, params?: URLSearchParams, replaceHistory?: boolean): Promise<void>;
   /**
-   * Shutdowns the current `LiveView`and loads another `LiveView`in its place
-   * without reloading the whole page (i.e. making a full HTTP request).  Can be
-   * used to remount the current `LiveView`if need be. Use `pushPatch` to update the
-   * current `LiveView`without unloading and remounting.
+   * Shuts down the current `LiveView` and loads another `LiveView` over the existing WebSocket
+   * without a full HTTP page reload. Transfers active flash messages via a signed token.
+   */
+  pushNavigate(path: string, params?: URLSearchParams, replaceHistory?: boolean): Promise<void>;
+  /**
+   * Alias for `pushNavigate`. Shuts down the current `LiveView` and loads another `LiveView`
+   * in its place without reloading the whole page.
    *
    * @param path the path whose query params are being updated
    * @param params the query params to update the path with
@@ -103,6 +110,10 @@ export interface LiveViewSocket<TContext extends LiveContext = AnyLiveContext, T
    * @param value the flash value
    */
   putFlash(key: string, value: string): Promise<void>;
+  /**
+   * Clears a specific flash key or all active flash messages when `key` is omitted.
+   */
+  clearFlash(key?: string): Promise<void>;
   /**
    * Send an internal event (a.k.a "Info") to the LiveView's `handleInfo` method
    *
@@ -178,6 +189,10 @@ abstract class BaseLiveViewSocket<TContext extends LiveContext = AnyLiveContext,
   private _context: TContext;
   private _tempContext: Partial<TContext> = {}; // values to reset the context to post render cycle
 
+  get flash(): Record<string, string> {
+    return {};
+  }
+
   get context(): TContext {
     return structuredClone(this._context || ({} as TContext));
   }
@@ -209,12 +224,20 @@ abstract class BaseLiveViewSocket<TContext extends LiveContext = AnyLiveContext,
     // istanbul ignore next
     return Promise.resolve();
   }
+  pushNavigate(path: string, params?: URLSearchParams, replaceHistory?: boolean) {
+    return this.pushRedirect(path, params, replaceHistory);
+  }
   pushRedirect(path: string, params?: URLSearchParams, replaceHistory?: boolean) {
     // no-op
     // istanbul ignore next
     return Promise.resolve();
   }
   putFlash(key: string, value: string) {
+    // no-op
+    // istanbul ignore next
+    return Promise.resolve();
+  }
+  clearFlash(_key?: string) {
     // no-op
     // istanbul ignore next
     return Promise.resolve();
@@ -284,14 +307,48 @@ export class HttpLiveViewSocket<
   readonly url: URL;
 
   private _redirect: { to: string; replace: boolean } | undefined;
-  constructor(id: string, url: URL) {
+  private _pageTitle: string | undefined;
+  private _flash: Record<string, string>;
+
+  constructor(id: string, url: URL, initialFlash: Record<string, string> = {}) {
     super();
     this.id = id;
     this.url = url;
+    this._flash = { ...initialFlash };
   }
 
   get redirect(): { to: string; replace: boolean } | undefined {
     return this._redirect;
+  }
+
+  get currentPageTitle(): string | undefined {
+    return this._pageTitle;
+  }
+
+  override get flash(): Record<string, string> {
+    return { ...this._flash };
+  }
+
+  override pageTitle(newPageTitle: string) {
+    this._pageTitle = newPageTitle;
+  }
+
+  override putFlash(key: string, value: string) {
+    this._flash[key] = value;
+    return Promise.resolve();
+  }
+
+  override clearFlash(key?: string) {
+    if (key === undefined) {
+      this._flash = {};
+    } else {
+      delete this._flash[key];
+    }
+    return Promise.resolve();
+  }
+
+  override pushNavigate(path: string, params?: URLSearchParams, replaceHistory?: boolean) {
+    return this.pushRedirect(path, params, replaceHistory);
   }
 
   override pushRedirect(path: string, params?: URLSearchParams, replaceHistory?: boolean) {
@@ -320,9 +377,9 @@ export class WsLiveViewSocket<
 > extends BaseLiveViewSocket<TContext, TInfo> {
   readonly id: string;
   readonly connected: boolean = true;
-  readonly url: URL;
+  private _url: URL;
 
-  // callbacks to the ComponentManager
+  // callbacks to the ComponentManager / WsHandler
   private pageTitleCallback: (newPageTitle: string) => void;
   private pushEventCallback: (pushEvent: AnyLivePushEvent) => void;
   private pushPatchCallback: (path: string, params?: URLSearchParams, replaceHistory?: boolean) => void;
@@ -343,6 +400,9 @@ export class WsLiveViewSocket<
     component: LiveComponent<any, any, any>,
     assigns: Partial<any> & { id: string | number }
   ) => Promise<void>;
+  private clearFlashCallback?: (key?: string) => Promise<void> | void;
+  private getFlashCallback?: () => Record<string, string>;
+  private redirectCallback?: (to: string) => Promise<void> | void;
 
   constructor(
     id: string,
@@ -364,11 +424,14 @@ export class WsLiveViewSocket<
     sendUpdateCallback?: (
       component: LiveComponent<any, any, any>,
       assigns: Partial<any> & { id: string | number }
-    ) => Promise<void>
+    ) => Promise<void>,
+    clearFlashCallback?: (key?: string) => Promise<void> | void,
+    getFlashCallback?: () => Record<string, string>,
+    redirectCallback?: (to: string) => Promise<void> | void
   ) {
     super();
     this.id = id;
-    this.url = url;
+    this._url = url;
     this.pageTitleCallback = pageTitleCallback;
     this.pushEventCallback = pushEventCallback;
     this.pushPatchCallback = pushPatchCallback;
@@ -381,10 +444,36 @@ export class WsLiveViewSocket<
     this.consumeUploadedEntriesCallback = consumeUploadedEntriesCallback;
     this.uploadedEntriesCallback = uploadedEntriesCallback;
     this.sendUpdateCallback = sendUpdateCallback;
+    this.clearFlashCallback = clearFlashCallback;
+    this.getFlashCallback = getFlashCallback;
+    this.redirectCallback = redirectCallback;
   }
+
+  get url(): URL {
+    return this._url;
+  }
+
+  /**
+   * Internal helper used by `WsHandler` when `live_patch` updates the active URL.
+   */
+  setUrl(nextUrl: URL): void {
+    this._url = nextUrl;
+  }
+
+  override get flash(): Record<string, string> {
+    return this.getFlashCallback ? { ...this.getFlashCallback() } : {};
+  }
+
   override async putFlash(key: string, value: string) {
     await this.putFlashCallback(key, value);
   }
+
+  override async clearFlash(key?: string) {
+    if (this.clearFlashCallback) {
+      await this.clearFlashCallback(key);
+    }
+  }
+
   override pageTitle(newPageTitle: string) {
     this.pageTitleCallback(newPageTitle);
   }
@@ -394,8 +483,19 @@ export class WsLiveViewSocket<
   override async pushPatch(path: string, params?: URLSearchParams, replaceHistory: boolean = false) {
     await this.pushPatchCallback(path, params, replaceHistory);
   }
+  override async pushNavigate(path: string, params?: URLSearchParams, replaceHistory: boolean = false) {
+    await this.pushRedirectCallback(path, params, replaceHistory);
+  }
   override async pushRedirect(path: string, params?: URLSearchParams, replaceHistory: boolean = false) {
     await this.pushRedirectCallback(path, params, replaceHistory);
+  }
+  /**
+   * Triggers a full HTTP redirect on the connected client (`{ redirect: { to } }`).
+   */
+  async redirect(to: string): Promise<void> {
+    if (this.redirectCallback) {
+      await this.redirectCallback(to);
+    }
   }
   override sendInfo(info: Info<TInfo>): void {
     this.sendInfoCallback(info);

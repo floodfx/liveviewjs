@@ -17,7 +17,7 @@ export namespace PhxReply {
     joinRef: string | null,
     msgRef: string | null,
     topic: string,
-    event: "phx_reply" | "diff" | "live_redirect" | "live_patch",
+    event: "phx_reply" | "diff" | "live_redirect" | "live_patch" | "redirect",
     payload:
       | {
           status?: Status;
@@ -25,6 +25,7 @@ export namespace PhxReply {
         }
       | Parts // for diff
       | Phx.LiveNavPushPayload // for live_redirect and live_patch
+      | { to: string; flash?: string } // for redirect
   ];
 
   /**
@@ -33,6 +34,7 @@ export namespace PhxReply {
   export type Response = {
     rendered?: { [key: string]: unknown };
     liveview_version?: string;
+    container?: [string, Record<string, string>];
     diff?: { [key: string]: unknown };
     config?: UploadConfigOptions;
     entries?: { [key: string]: unknown };
@@ -53,7 +55,12 @@ export namespace PhxReply {
    * @param liveViewVersion optional Phoenix LiveView version advertised to the client
    * @returns the reply message
    */
-  export function renderedReply(msg: Phx.Msg, parts: Parts, liveViewVersion?: string): Reply {
+  export function renderedReply(
+    msg: Phx.Msg,
+    parts: Parts,
+    liveViewVersion?: string,
+    container?: [string, Record<string, string>]
+  ): Reply {
     return [
       msg[Phx.MsgIdx.joinRef],
       msg[Phx.MsgIdx.msgRef],
@@ -64,6 +71,7 @@ export namespace PhxReply {
         response: {
           rendered: parts,
           ...(liveViewVersion ? { liveview_version: liveViewVersion } : {}),
+          ...(container ? { container } : {}),
         },
       },
     ];
@@ -150,6 +158,35 @@ export namespace PhxReply {
         response,
       },
     ];
+  }
+
+  /**
+   * Pushes a server-initiated `live_patch` envelope.
+   */
+  export function livePatch(
+    joinRef: string | null,
+    topic: string,
+    opts: { kind: "push" | "replace"; to: string }
+  ): Reply {
+    return [joinRef, null, topic, "live_patch", opts];
+  }
+
+  /**
+   * Pushes a server-initiated `live_redirect` envelope (e.g. from `handleInfo`).
+   */
+  export function liveRedirect(
+    joinRef: string | null,
+    topic: string,
+    opts: { kind: "push" | "replace"; to: string; flash?: string }
+  ): Reply {
+    return [joinRef, null, topic, "live_redirect", opts];
+  }
+
+  /**
+   * Pushes a server-initiated full HTTP `redirect` envelope (e.g. from `handleInfo`).
+   */
+  export function redirect(joinRef: string | null, topic: string, opts: { to: string; flash?: string }): Reply {
+    return [joinRef, null, topic, "redirect", opts];
   }
 
   /**

@@ -94,6 +94,7 @@ export namespace Phx {
   export interface LiveNavPushPayload {
     kind: "push" | "replace";
     to: string;
+    flash?: string;
   }
 
   /**

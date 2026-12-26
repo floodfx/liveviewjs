@@ -36,7 +36,7 @@ export interface PhxJoinPayload {
   static: string;
   url?: string;
   redirect?: string;
-  flash?: PhxFlash | null;
+  flash?: string | PhxFlash | null;
 }
 
 export type PhxJoinIncoming = PhxIncomingMessage<PhxJoinPayload>;

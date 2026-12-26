@@ -183,6 +183,11 @@ export interface LiveViewMeta<TEvents extends LiveEvent = AnyLiveEvent> {
    */
   readonly uploads: { [key: string]: UploadConfig };
 
+  /**
+   * Active flash messages for the current LiveView render (e.g. `{ info: "Saved" }`).
+   */
+  readonly flash?: Record<string, string>;
+
   // TODO -typesafe way to get an event string for use in 'render'?
   // export type Event<TEvent extends LiveEvent> = TEvent["type"];
   // getEvent(event: Event<TEvents>): string;

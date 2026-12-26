@@ -214,8 +214,8 @@ export async function handleEvent(
   // for "lv:clear-flash" events we don't need to call handleEvent
   if (event === "lv:clear-flash") {
     const clearFlashPayload = payload as LVClearFlashPayload;
-    const key = clearFlashPayload.value.key;
-    ctx.clearFlash(key);
+    const key = clearFlashPayload.value?.key;
+    await ctx.clearFlash(key);
     // render the live view with the cleared flash
     return await ctx.liveView.render(ctx.socket.context, ctx.newMeta());
   } else {
@@ -225,6 +225,10 @@ export async function handleEvent(
     if (!cid) {
       // target is the LiveView
       await ctx.liveView.handleEvent({ type: event, ...value }, ctx.socket);
+      if (ctx.pendingNav) {
+        // Navigation (live_patch / live_redirect / redirect) is finalized by WsHandler
+        return { previousComponents: {} };
+      }
       return await ctx.liveView.render(ctx.socket.context, ctx.newMeta());
     }
     // target is a LiveComponent

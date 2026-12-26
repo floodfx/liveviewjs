@@ -1,5 +1,5 @@
 import { escapehtml, HtmlSafeString } from "../server";
-import type { JSXChild } from "./types";
+import type { HTMLAttributes, JSXChild } from "./types";
 
 export const VOID_ELEMENTS = new Set([
   "area",
@@ -24,12 +24,21 @@ export function normalizeAttrName(name: string): string {
   return name;
 }
 
+function escapeAttrValue(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function renderAttrPair(rawName: string, value: unknown): string {
   if (rawName === "children" || rawName === "key") return "";
   if (value === false || value === null || value === undefined) return "";
   const name = normalizeAttrName(rawName);
   if (value === true) return ` ${name}`;
-  return ` ${name}="${escapehtml(String(value))}"`;
+  return ` ${name}="${escapeAttrValue(String(value))}"`;
 }
 
 /**
@@ -159,4 +168,61 @@ export interface CsrfInputProps {
  */
 export function CsrfInput({ token, name = "_csrf_token" }: CsrfInputProps): HtmlSafeString {
   return new HtmlSafeString([`<input type="hidden" name="${escapehtml(name)}" value="`, '">'], [token]);
+}
+
+export interface LinkProps extends Omit<HTMLAttributes, "href"> {
+  /**
+   * Patches the current LiveView in-place (invoking `handleParams` without remounting).
+   */
+  patch?: string;
+  /**
+   * Navigates to another LiveView over the existing WebSocket connection (preserving layout/flash).
+   */
+  navigate?: string;
+  /**
+   * Standard anchor destination for full HTTP navigation.
+   */
+  href?: string;
+  /**
+   * When `true`, replaces the current browser history entry instead of pushing a new one.
+   */
+  replace?: boolean;
+  children?: JSXChild;
+}
+
+/**
+ * Typed TSX `<Link>` component matching Phoenix LiveView 1.2.x `<.link>` semantics
+ * (`patch`, `navigate`, `replace`, and `href`).
+ */
+export function Link(props: LinkProps): HtmlSafeString {
+  const { patch, navigate, href, replace = false, children, ...rest } = props;
+  const linkState = replace ? "replace" : "push";
+
+  if (patch !== undefined) {
+    return new HtmlSafeString(
+      ["<a", ' data-phx-link="patch"', "", ">", "</a>"],
+      [__jsxAttr("href", patch), __jsxAttr("data-phx-link-state", linkState), __jsxSpread(rest), __jsxChild(children)],
+      false,
+      true
+    );
+  }
+  if (navigate !== undefined) {
+    return new HtmlSafeString(
+      ["<a", ' data-phx-link="redirect"', "", ">", "</a>"],
+      [
+        __jsxAttr("href", navigate),
+        __jsxAttr("data-phx-link-state", linkState),
+        __jsxSpread(rest),
+        __jsxChild(children),
+      ],
+      false,
+      true
+    );
+  }
+  return new HtmlSafeString(
+    ["<a", "", ">", "</a>"],
+    [__jsxAttr("href", href ?? "#"), __jsxSpread(rest), __jsxChild(children)],
+    false,
+    true
+  );
 }
