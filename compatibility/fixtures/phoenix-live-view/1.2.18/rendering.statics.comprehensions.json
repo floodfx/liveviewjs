@@ -2,7 +2,7 @@
   "capabilityId": "rendering.diff-and-statics",
   "domCheckpoints": [
     {
-      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_2\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body>\n    <div id=\"VIEW_2\" data-phx-main=\"\" data-phx-session=\"SESSION_2\" data-phx-static=\"STATIC_2\"><main id=\"oracle-root\" data-capability-id=\"rendering.statics.comprehensions\">\n  <h1>Statics and comprehensions</h1>\n  <p id=\"connection-state\">disconnected</p>\n  <div id=\"badges\">\n    <span class=\"badge\">primary</span>\n    <span class=\"badge\">secondary</span>\n  </div>\n  <ul id=\"items\" data-oracle-state=\"items\">\n    <li class=\"item\">alpha</li><li class=\"item\">beta</li>\n  </ul>\n  <output id=\"item-count\" data-oracle-state=\"itemCount\">2</output>\n  <button id=\"add-item\" type=\"button\" phx-click=\"add-item\">Add item</button>\n  <button id=\"toggle-details\" type=\"button\" phx-click=\"toggle-details\">Toggle details</button>\n  \n</main></div>\n  \n</body></html>",
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_2\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body>\n    <div id=\"VIEW_2\" data-phx-main=\"\" data-phx-session=\"SESSION_2\" data-phx-static=\"STATIC_2\"><main id=\"oracle-root\" data-capability-id=\"rendering.statics.comprehensions\">\n  <h1>Statics and comprehensions</h1>\n  <p id=\"connection-state\">disconnected</p>\n  <div id=\"badges\">\n    <span class=\"badge\">primary</span>\n    <span class=\"badge\">secondary</span>\n  </div>\n  <ul id=\"items\" data-oracle-state=\"items\">\n    <li class=\"item\">alpha</li><li class=\"item\">beta</li>\n  </ul>\n  <output id=\"item-count\" data-oracle-state=\"itemCount\">2</output>\n  <button id=\"add-item\" type=\"button\" phx-click=\"add-item\">Add item</button>\n  <button id=\"clear-items\" type=\"button\" phx-click=\"clear-items\">Clear items</button>\n  <button id=\"toggle-details\" type=\"button\" phx-click=\"toggle-details\">Toggle details</button>\n  \n</main></div>\n  \n</body></html>",
       "name": "before-connection",
       "outcome": {
         "activeElement": "body",
@@ -16,41 +16,10 @@
             "type": "button"
           },
           {
-            "click": "toggle-details",
-            "id": "toggle-details",
+            "click": "clear-items",
+            "id": "clear-items",
             "tagName": "button",
-            "text": "Toggle details",
-            "type": "button"
-          }
-        ],
-        "count": null,
-        "forms": [],
-        "hooks": [],
-        "location": "/scenarios/rendering.statics.comprehensions",
-        "root": {
-          "capabilityId": "rendering.statics.comprehensions",
-          "id": "oracle-root",
-          "tagName": "main"
-        },
-        "state": {
-          "itemCount": "2",
-          "items": "alphabeta"
-        },
-        "title": "LiveViewOracle · Phoenix Framework"
-      }
-    },
-    {
-      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div id=\"VIEW_1\" data-phx-main=\"\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"rendering.statics.comprehensions\">\n  <h1>Statics and comprehensions</h1>\n  <p id=\"connection-state\">connected</p>\n  <div id=\"badges\">\n    <span class=\"badge\" data-phx-id=\"m1-VIEW_1\">primary</span>\n    <span class=\"badge\" data-phx-id=\"m2-VIEW_1\">secondary</span>\n  </div>\n  <ul id=\"items\" data-oracle-state=\"items\">\n    <li class=\"item\">alpha</li><li class=\"item\">beta</li>\n  </ul>\n  <output id=\"item-count\" data-oracle-state=\"itemCount\">2</output>\n  <button id=\"add-item\" type=\"button\" phx-click=\"add-item\">Add item</button>\n  <button id=\"toggle-details\" type=\"button\" phx-click=\"toggle-details\">Toggle details</button>\n  \n</main></div>\n  \n</body></html>",
-      "name": "after-connected-mount",
-      "outcome": {
-        "activeElement": "body",
-        "connectionState": "connected",
-        "controls": [
-          {
-            "click": "add-item",
-            "id": "add-item",
-            "tagName": "button",
-            "text": "Add item",
+            "text": "Clear items",
             "type": "button"
           },
           {
@@ -78,7 +47,52 @@
       }
     },
     {
-      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div id=\"VIEW_1\" data-phx-main=\"\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"rendering.statics.comprehensions\">\n  <h1>Statics and comprehensions</h1>\n  <p id=\"connection-state\">connected</p>\n  <div id=\"badges\">\n    <span class=\"badge\" data-phx-id=\"m1-VIEW_1\">primary</span>\n    <span class=\"badge\" data-phx-id=\"m2-VIEW_1\">secondary</span>\n  </div>\n  <ul id=\"items\" data-oracle-state=\"items\">\n    <li class=\"item\">alpha</li><li class=\"item\">beta</li><li class=\"item\">gamma</li>\n  </ul>\n  <output id=\"item-count\" data-oracle-state=\"itemCount\">3</output>\n  <button id=\"add-item\" type=\"button\" phx-click=\"add-item\">Add item</button>\n  <button id=\"toggle-details\" type=\"button\" phx-click=\"toggle-details\">Toggle details</button>\n  \n</main></div>\n  \n</body></html>",
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div id=\"VIEW_1\" data-phx-main=\"\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"rendering.statics.comprehensions\">\n  <h1>Statics and comprehensions</h1>\n  <p id=\"connection-state\">connected</p>\n  <div id=\"badges\">\n    <span class=\"badge\" data-phx-id=\"m1-VIEW_1\">primary</span>\n    <span class=\"badge\" data-phx-id=\"m2-VIEW_1\">secondary</span>\n  </div>\n  <ul id=\"items\" data-oracle-state=\"items\">\n    <li class=\"item\">alpha</li><li class=\"item\">beta</li>\n  </ul>\n  <output id=\"item-count\" data-oracle-state=\"itemCount\">2</output>\n  <button id=\"add-item\" type=\"button\" phx-click=\"add-item\">Add item</button>\n  <button id=\"clear-items\" type=\"button\" phx-click=\"clear-items\">Clear items</button>\n  <button id=\"toggle-details\" type=\"button\" phx-click=\"toggle-details\">Toggle details</button>\n  \n</main></div>\n  \n</body></html>",
+      "name": "after-connected-mount",
+      "outcome": {
+        "activeElement": "body",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": "add-item",
+            "id": "add-item",
+            "tagName": "button",
+            "text": "Add item",
+            "type": "button"
+          },
+          {
+            "click": "clear-items",
+            "id": "clear-items",
+            "tagName": "button",
+            "text": "Clear items",
+            "type": "button"
+          },
+          {
+            "click": "toggle-details",
+            "id": "toggle-details",
+            "tagName": "button",
+            "text": "Toggle details",
+            "type": "button"
+          }
+        ],
+        "count": null,
+        "forms": [],
+        "hooks": [],
+        "location": "/scenarios/rendering.statics.comprehensions",
+        "root": {
+          "capabilityId": "rendering.statics.comprehensions",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "itemCount": "2",
+          "items": "alphabeta"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div id=\"VIEW_1\" data-phx-main=\"\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"rendering.statics.comprehensions\">\n  <h1>Statics and comprehensions</h1>\n  <p id=\"connection-state\">connected</p>\n  <div id=\"badges\">\n    <span class=\"badge\" data-phx-id=\"m1-VIEW_1\">primary</span>\n    <span class=\"badge\" data-phx-id=\"m2-VIEW_1\">secondary</span>\n  </div>\n  <ul id=\"items\" data-oracle-state=\"items\">\n    <li class=\"item\">alpha</li><li class=\"item\">beta</li><li class=\"item\">gamma</li>\n  </ul>\n  <output id=\"item-count\" data-oracle-state=\"itemCount\">3</output>\n  <button id=\"add-item\" type=\"button\" phx-click=\"add-item\">Add item</button>\n  <button id=\"clear-items\" type=\"button\" phx-click=\"clear-items\">Clear items</button>\n  <button id=\"toggle-details\" type=\"button\" phx-click=\"toggle-details\">Toggle details</button>\n  \n</main></div>\n  \n</body></html>",
       "name": "after-add-item",
       "outcome": {
         "activeElement": "#add-item",
@@ -89,6 +103,13 @@
             "id": "add-item",
             "tagName": "button",
             "text": "Add item",
+            "type": "button"
+          },
+          {
+            "click": "clear-items",
+            "id": "clear-items",
+            "tagName": "button",
+            "text": "Clear items",
             "type": "button"
           },
           {
@@ -116,7 +137,97 @@
       }
     },
     {
-      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div id=\"VIEW_1\" data-phx-main=\"\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"rendering.statics.comprehensions\">\n  <h1>Statics and comprehensions</h1>\n  <p id=\"connection-state\">connected</p>\n  <div id=\"badges\">\n    <span class=\"badge\" data-phx-id=\"m1-VIEW_1\">primary</span>\n    <span class=\"badge\" data-phx-id=\"m2-VIEW_1\">secondary</span>\n  </div>\n  <ul id=\"items\" data-oracle-state=\"items\">\n    <li class=\"item\">alpha</li><li class=\"item\">beta</li><li class=\"item\">gamma</li>\n  </ul>\n  <output id=\"item-count\" data-oracle-state=\"itemCount\">3</output>\n  <button id=\"add-item\" type=\"button\" phx-click=\"add-item\">Add item</button>\n  <button id=\"toggle-details\" type=\"button\" phx-click=\"toggle-details\">Toggle details</button>\n  <section id=\"details\" data-oracle-state=\"details\"><p>Details: expanded</p></section>\n</main></div>\n  \n</body></html>",
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div id=\"VIEW_1\" data-phx-main=\"\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"rendering.statics.comprehensions\">\n  <h1>Statics and comprehensions</h1>\n  <p id=\"connection-state\">connected</p>\n  <div id=\"badges\">\n    <span class=\"badge\" data-phx-id=\"m1-VIEW_1\">primary</span>\n    <span class=\"badge\" data-phx-id=\"m2-VIEW_1\">secondary</span>\n  </div>\n  <ul id=\"items\" data-oracle-state=\"items\">\n    \n  </ul>\n  <output id=\"item-count\" data-oracle-state=\"itemCount\">0</output>\n  <button id=\"add-item\" type=\"button\" phx-click=\"add-item\">Add item</button>\n  <button id=\"clear-items\" type=\"button\" phx-click=\"clear-items\">Clear items</button>\n  <button id=\"toggle-details\" type=\"button\" phx-click=\"toggle-details\">Toggle details</button>\n  \n</main></div>\n  \n</body></html>",
+      "name": "after-clear-items",
+      "outcome": {
+        "activeElement": "#clear-items",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": "add-item",
+            "id": "add-item",
+            "tagName": "button",
+            "text": "Add item",
+            "type": "button"
+          },
+          {
+            "click": "clear-items",
+            "id": "clear-items",
+            "tagName": "button",
+            "text": "Clear items",
+            "type": "button"
+          },
+          {
+            "click": "toggle-details",
+            "id": "toggle-details",
+            "tagName": "button",
+            "text": "Toggle details",
+            "type": "button"
+          }
+        ],
+        "count": null,
+        "forms": [],
+        "hooks": [],
+        "location": "/scenarios/rendering.statics.comprehensions",
+        "root": {
+          "capabilityId": "rendering.statics.comprehensions",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "itemCount": "0",
+          "items": ""
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div id=\"VIEW_1\" data-phx-main=\"\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"rendering.statics.comprehensions\">\n  <h1>Statics and comprehensions</h1>\n  <p id=\"connection-state\">connected</p>\n  <div id=\"badges\">\n    <span class=\"badge\" data-phx-id=\"m1-VIEW_1\">primary</span>\n    <span class=\"badge\" data-phx-id=\"m2-VIEW_1\">secondary</span>\n  </div>\n  <ul id=\"items\" data-oracle-state=\"items\">\n    <li class=\"item\">gamma</li>\n  </ul>\n  <output id=\"item-count\" data-oracle-state=\"itemCount\">1</output>\n  <button id=\"add-item\" type=\"button\" phx-click=\"add-item\">Add item</button>\n  <button id=\"clear-items\" type=\"button\" phx-click=\"clear-items\">Clear items</button>\n  <button id=\"toggle-details\" type=\"button\" phx-click=\"toggle-details\">Toggle details</button>\n  \n</main></div>\n  \n</body></html>",
+      "name": "after-refill-item",
+      "outcome": {
+        "activeElement": "#add-item",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": "add-item",
+            "id": "add-item",
+            "tagName": "button",
+            "text": "Add item",
+            "type": "button"
+          },
+          {
+            "click": "clear-items",
+            "id": "clear-items",
+            "tagName": "button",
+            "text": "Clear items",
+            "type": "button"
+          },
+          {
+            "click": "toggle-details",
+            "id": "toggle-details",
+            "tagName": "button",
+            "text": "Toggle details",
+            "type": "button"
+          }
+        ],
+        "count": null,
+        "forms": [],
+        "hooks": [],
+        "location": "/scenarios/rendering.statics.comprehensions",
+        "root": {
+          "capabilityId": "rendering.statics.comprehensions",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "itemCount": "1",
+          "items": "gamma"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div id=\"VIEW_1\" data-phx-main=\"\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"rendering.statics.comprehensions\">\n  <h1>Statics and comprehensions</h1>\n  <p id=\"connection-state\">connected</p>\n  <div id=\"badges\">\n    <span class=\"badge\" data-phx-id=\"m1-VIEW_1\">primary</span>\n    <span class=\"badge\" data-phx-id=\"m2-VIEW_1\">secondary</span>\n  </div>\n  <ul id=\"items\" data-oracle-state=\"items\">\n    <li class=\"item\">gamma</li>\n  </ul>\n  <output id=\"item-count\" data-oracle-state=\"itemCount\">1</output>\n  <button id=\"add-item\" type=\"button\" phx-click=\"add-item\">Add item</button>\n  <button id=\"clear-items\" type=\"button\" phx-click=\"clear-items\">Clear items</button>\n  <button id=\"toggle-details\" type=\"button\" phx-click=\"toggle-details\">Toggle details</button>\n  <section id=\"details\" data-oracle-state=\"details\">\n    <p>Details: expanded</p>\n  </section>\n</main></div>\n  \n</body></html>",
       "name": "after-toggle-details",
       "outcome": {
         "activeElement": "#toggle-details",
@@ -127,6 +238,13 @@
             "id": "add-item",
             "tagName": "button",
             "text": "Add item",
+            "type": "button"
+          },
+          {
+            "click": "clear-items",
+            "id": "clear-items",
+            "tagName": "button",
+            "text": "Clear items",
             "type": "button"
           },
           {
@@ -148,8 +266,8 @@
         },
         "state": {
           "details": "Details: expanded",
-          "itemCount": "3",
-          "items": "alphabetagamma"
+          "itemCount": "1",
+          "items": "gamma"
         },
         "title": "LiveViewOracle · Phoenix Framework"
       }
@@ -183,7 +301,7 @@
         "date": "TIMESTAMP_1",
         "set-cookie": "_liveview_oracle_key=COOKIE_1; path=/; HttpOnly; SameSite=Lax"
       },
-      "html": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer phx-track-static type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body>\n    <div id=\"VIEW_1\" data-phx-main data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\"><main id=\"oracle-root\" data-capability-id=\"rendering.statics.comprehensions\">\n  <h1>Statics and comprehensions</h1>\n  <p id=\"connection-state\">disconnected</p>\n  <div id=\"badges\">\n    <span class=\"badge\">primary</span>\n    <span class=\"badge\">secondary</span>\n  </div>\n  <ul id=\"items\" data-oracle-state=\"items\">\n    <li class=\"item\">alpha</li><li class=\"item\">beta</li>\n  </ul>\n  <output id=\"item-count\" data-oracle-state=\"itemCount\">2</output>\n  <button id=\"add-item\" type=\"button\" phx-click=\"add-item\">Add item</button>\n  <button id=\"toggle-details\" type=\"button\" phx-click=\"toggle-details\">Toggle details</button>\n  \n</main></div>\n  </body>\n</html>",
+      "html": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer phx-track-static type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body>\n    <div id=\"VIEW_1\" data-phx-main data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\"><main id=\"oracle-root\" data-capability-id=\"rendering.statics.comprehensions\">\n  <h1>Statics and comprehensions</h1>\n  <p id=\"connection-state\">disconnected</p>\n  <div id=\"badges\">\n    <span class=\"badge\">primary</span>\n    <span class=\"badge\">secondary</span>\n  </div>\n  <ul id=\"items\" data-oracle-state=\"items\">\n    <li class=\"item\">alpha</li><li class=\"item\">beta</li>\n  </ul>\n  <output id=\"item-count\" data-oracle-state=\"itemCount\">2</output>\n  <button id=\"add-item\" type=\"button\" phx-click=\"add-item\">Add item</button>\n  <button id=\"clear-items\" type=\"button\" phx-click=\"clear-items\">Clear items</button>\n  <button id=\"toggle-details\" type=\"button\" phx-click=\"toggle-details\">Toggle details</button>\n  \n</main></div>\n  </body>\n</html>",
       "status": 200
     }
   },
@@ -293,7 +411,7 @@
                     "\n    ",
                     "\n  </div>\n  <ul id=\"items\" data-oracle-state=\"items\">\n    ",
                     "\n  </ul>\n  <output id=\"item-count\" data-oracle-state=\"itemCount\">",
-                    "</output>\n  <button id=\"add-item\" type=\"button\" phx-click=\"add-item\">Add item</button>\n  <button id=\"toggle-details\" type=\"button\" phx-click=\"toggle-details\">Toggle details</button>\n  ",
+                    "</output>\n  <button id=\"add-item\" type=\"button\" phx-click=\"add-item\">Add item</button>\n  <button id=\"clear-items\" type=\"button\" phx-click=\"clear-items\">Clear items</button>\n  <button id=\"toggle-details\" type=\"button\" phx-click=\"toggle-details\">Toggle details</button>\n  ",
                     "\n</main>"
                   ]
                 },
@@ -371,7 +489,7 @@
           "lv:VIEW_1",
           "event",
           {
-            "event": "toggle-details",
+            "event": "clear-items",
             "type": "click",
             "value": {
               "value": ""
@@ -390,14 +508,97 @@
           {
             "response": {
               "diff": {
+                "3": {
+                  "k": {
+                    "kc": 0
+                  }
+                },
+                "4": "0"
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_5",
+          "lv:VIEW_1",
+          "event",
+          {
+            "event": "add-item",
+            "type": "click",
+            "value": {
+              "value": ""
+            }
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_5",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "diff": {
+                "3": {
+                  "k": {
+                    "0": {
+                      "0": "gamma"
+                    },
+                    "kc": 1
+                  }
+                },
+                "4": "1"
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_6",
+          "lv:VIEW_1",
+          "event",
+          {
+            "event": "toggle-details",
+            "type": "click",
+            "value": {
+              "value": ""
+            }
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_6",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "diff": {
                 "5": {
                   "0": "expanded",
                   "s": 0
                 },
                 "p": {
                   "0": [
-                    "<section id=\"details\" data-oracle-state=\"details\"><p>Details: ",
-                    "</p></section>"
+                    "<section id=\"details\" data-oracle-state=\"details\">\n    <p>Details: ",
+                    "</p>\n  </section>"
                   ]
                 }
               }

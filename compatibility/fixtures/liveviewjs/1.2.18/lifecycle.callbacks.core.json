@@ -2,7 +2,7 @@
   "capabilityId": "lifecycle.callbacks",
   "domCheckpoints": [
     {
-      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_2\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/app.js\"></script>\n  </head>\n  <body>\n    <div data-phx-main=\"true\" data-phx-session=\"SESSION_2\" data-phx-static=\"STATIC_2\" id=\"VIEW_2\">\n      <main id=\"oracle-root\" data-capability-id=\"lifecycle.callbacks.core\">\n  <h1>Lifecycle callbacks</h1>\n  <p id=\"connection-state\">disconnected</p>\n  <p id=\"active-tab\" data-oracle-state=\"tab\">metrics</p>\n  <output id=\"score\" data-oracle-state=\"score\">0</output>\n  <p id=\"info-status\" data-oracle-state=\"infoStatus\">idle</p>\n  <button id=\"step-plus-two\" type=\"button\" phx-click=\"step\" phx-value-delta=\"2\">Step +2</button>\n</main>\n    </div>\n  \n</body></html>",
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_2\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/app.js\"></script>\n  </head>\n  <body>\n    <div data-phx-main=\"true\" data-phx-session=\"SESSION_2\" data-phx-static=\"STATIC_2\" id=\"VIEW_2\">\n      <main id=\"oracle-root\" data-capability-id=\"lifecycle.callbacks.core\"><h1>Lifecycle callbacks</h1><p id=\"connection-state\">disconnected</p><p id=\"active-tab\" data-oracle-state=\"tab\">metrics</p><output id=\"score\" data-oracle-state=\"score\">0</output><p id=\"info-status\" data-oracle-state=\"infoStatus\">idle</p><button id=\"step-plus-two\" type=\"button\" phx-click=\"step\" phx-value-delta=\"2\">Step +2</button></main>\n    </div>\n  \n</body></html>",
       "name": "before-connection",
       "outcome": {
         "activeElement": "body",
@@ -34,7 +34,7 @@
       }
     },
     {
-      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/app.js\"></script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div data-phx-main=\"true\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" id=\"VIEW_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"lifecycle.callbacks.core\">\n  <h1>Lifecycle callbacks</h1>\n  <p id=\"connection-state\">connected</p>\n  <p id=\"active-tab\" data-oracle-state=\"tab\">metrics</p>\n  <output id=\"score\" data-oracle-state=\"score\">0</output>\n  <p id=\"info-status\" data-oracle-state=\"infoStatus\">idle</p>\n  <button id=\"step-plus-two\" type=\"button\" phx-click=\"step\" phx-value-delta=\"2\">Step +2</button>\n</main></div>\n  \n</body></html>",
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/app.js\"></script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div data-phx-main=\"true\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" id=\"VIEW_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"lifecycle.callbacks.core\"><h1>Lifecycle callbacks</h1><p id=\"connection-state\">connected</p><p id=\"active-tab\" data-oracle-state=\"tab\">metrics</p><output id=\"score\" data-oracle-state=\"score\">0</output><p id=\"info-status\" data-oracle-state=\"infoStatus\">idle</p><button id=\"step-plus-two\" type=\"button\" phx-click=\"step\" phx-value-delta=\"2\">Step +2</button></main></div>\n  \n</body></html>",
       "name": "after-connected-mount",
       "outcome": {
         "activeElement": "body",
@@ -66,7 +66,7 @@
       }
     },
     {
-      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/app.js\"></script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div data-phx-main=\"true\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" id=\"VIEW_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"lifecycle.callbacks.core\">\n  <h1>Lifecycle callbacks</h1>\n  <p id=\"connection-state\">connected</p>\n  <p id=\"active-tab\" data-oracle-state=\"tab\">metrics</p>\n  <output id=\"score\" data-oracle-state=\"score\">2</output>\n  <p id=\"info-status\" data-oracle-state=\"infoStatus\">synced:2</p>\n  <button id=\"step-plus-two\" type=\"button\" phx-click=\"step\" phx-value-delta=\"2\">Step +2</button>\n</main></div>\n  \n</body></html>",
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/app.js\"></script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div data-phx-main=\"true\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" id=\"VIEW_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"lifecycle.callbacks.core\"><h1>Lifecycle callbacks</h1><p id=\"connection-state\">connected</p><p id=\"active-tab\" data-oracle-state=\"tab\">metrics</p><output id=\"score\" data-oracle-state=\"score\">2</output><p id=\"info-status\" data-oracle-state=\"infoStatus\">synced:2</p><button id=\"step-plus-two\" type=\"button\" phx-click=\"step\" phx-value-delta=\"2\">Step +2</button></main></div>\n  \n</body></html>",
       "name": "after-step-and-info",
       "outcome": {
         "activeElement": "#step-plus-two",
@@ -125,7 +125,7 @@
         "date": "TIMESTAMP_1",
         "set-cookie": "connect.sid=COOKIE_1; Path=/; HttpOnly; SameSite=Lax"
       },
-      "html": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    <meta name=\"csrf-token\" content=\"CSRF_1\" />\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer phx-track-static type=\"text/javascript\" src=\"/assets/app.js\"></script>\n  </head>\n  <body>\n    <div\n      data-phx-main=\"true\"\n      data-phx-session=\"SESSION_1\"\n      data-phx-static=\"STATIC_1\"\n      id=\"VIEW_1\">\n      <main id=\"oracle-root\" data-capability-id=\"lifecycle.callbacks.core\">\n  <h1>Lifecycle callbacks</h1>\n  <p id=\"connection-state\">disconnected</p>\n  <p id=\"active-tab\" data-oracle-state=\"tab\">metrics</p>\n  <output id=\"score\" data-oracle-state=\"score\">0</output>\n  <p id=\"info-status\" data-oracle-state=\"infoStatus\">idle</p>\n  <button id=\"step-plus-two\" type=\"button\" phx-click=\"step\" phx-value-delta=\"2\">Step +2</button>\n</main>\n    </div>\n  </body>\n</html>",
+      "html": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    <meta name=\"csrf-token\" content=\"CSRF_1\" />\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer phx-track-static type=\"text/javascript\" src=\"/assets/app.js\"></script>\n  </head>\n  <body>\n    <div\n      data-phx-main=\"true\"\n      data-phx-session=\"SESSION_1\"\n      data-phx-static=\"STATIC_1\"\n      id=\"VIEW_1\">\n      <main id=\"oracle-root\" data-capability-id=\"lifecycle.callbacks.core\"><h1>Lifecycle callbacks</h1><p id=\"connection-state\">disconnected</p><p id=\"active-tab\" data-oracle-state=\"tab\">metrics</p><output id=\"score\" data-oracle-state=\"score\">0</output><p id=\"info-status\" data-oracle-state=\"infoStatus\">idle</p><button id=\"step-plus-two\" type=\"button\" phx-click=\"step\" phx-value-delta=\"2\">Step +2</button></main>\n    </div>\n  </body>\n</html>",
       "status": 200
     }
   },
@@ -198,11 +198,11 @@
                 "3": "idle",
                 "p": {
                   "0": [
-                    "<main id=\"oracle-root\" data-capability-id=\"lifecycle.callbacks.core\">\n  <h1>Lifecycle callbacks</h1>\n  <p id=\"connection-state\">",
-                    "</p>\n  <p id=\"active-tab\" data-oracle-state=\"tab\">",
-                    "</p>\n  <output id=\"score\" data-oracle-state=\"score\">",
-                    "</output>\n  <p id=\"info-status\" data-oracle-state=\"infoStatus\">",
-                    "</p>\n  <button id=\"step-plus-two\" type=\"button\" phx-click=\"step\" phx-value-delta=\"2\">Step +2</button>\n</main>"
+                    "<main id=\"oracle-root\" data-capability-id=\"lifecycle.callbacks.core\"><h1>Lifecycle callbacks</h1><p id=\"connection-state\">",
+                    "</p><p id=\"active-tab\" data-oracle-state=\"tab\">",
+                    "</p><output id=\"score\" data-oracle-state=\"score\">",
+                    "</output><p id=\"info-status\" data-oracle-state=\"infoStatus\">",
+                    "</p><button id=\"step-plus-two\" type=\"button\" phx-click=\"step\" phx-value-delta=\"2\">Step +2</button></main>"
                   ]
                 },
                 "r": 1,
