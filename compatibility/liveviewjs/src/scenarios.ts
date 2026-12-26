@@ -1,0 +1,51 @@
+import { createLiveView, html, LiveViewHtmlPageTemplate, LiveViewRouter, LiveTitleOptions, safe } from "liveviewjs";
+
+export const LIVEVIEW_VERSION = "1.2.18";
+export const signingSecret = "liveviewjs-compatibility-signing-secret";
+export const titleOptions: LiveTitleOptions = {
+  title: "LiveViewOracle",
+  suffix: " · Phoenix Framework",
+};
+
+export type LifecycleContext = {
+  connection: "connected" | "disconnected";
+  count: number;
+};
+
+export const lifecycleLiveView = createLiveView<LifecycleContext>({
+  mount(socket) {
+    socket.assign({
+      connection: socket.connected ? "connected" : "disconnected",
+      count: 0,
+    });
+  },
+  handleEvent(event, socket) {
+    if (event.type === "increment") {
+      socket.assign({ count: socket.context.count + 1 });
+    }
+  },
+  render(context) {
+    return html`<main id="oracle-root" data-capability-id="protocol.lifecycle.basic">
+  <h1>Protocol lifecycle</h1>
+  <p id="connection-state">${context.connection}</p>
+  <output id="count">${context.count}</output>
+  <button id="increment" type="button" phx-click="increment">Increment</button>
+</main>`;
+  },
+});
+
+export const routes: LiveViewRouter = {
+  "/scenarios/protocol.lifecycle.basic": lifecycleLiveView,
+};
+
+export const pageTemplate: LiveViewHtmlPageTemplate = (_title, csrfToken, liveViewContent) => html`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content="${csrfToken}" />
+    <title data-default="LiveViewOracle" data-suffix=" · Phoenix Framework">LiveViewOracle · Phoenix Framework</title>
+    <script defer phx-track-static type="text/javascript" src="/assets/app.js"></script>
+  </head>
+  <body>${safe(liveViewContent)}</body>
+</html>`;

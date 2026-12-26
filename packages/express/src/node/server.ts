@@ -1,5 +1,6 @@
 import { NextFunction, Request, RequestHandler, Response } from "express";
 import {
+  DEFAULT_LIVEVIEW_VERSION,
   FileSystemAdaptor,
   FlashAdaptor,
   handleHttpLiveView,
@@ -71,7 +72,7 @@ export class NodeExpressLiveViewServer implements LiveViewServerAdaptor<RequestH
       wrapperTemplate: this.wrapperTemplate,
       flashAdaptor: this.flashAdapter,
       pubSub: this.pubSub,
-      liveViewVersion: options?.liveViewVersion,
+      liveViewVersion: options?.liveViewVersion ?? DEFAULT_LIVEVIEW_VERSION,
       onError: options?.onError,
       debug: options?.debug,
     };

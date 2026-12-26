@@ -30,7 +30,7 @@ capability must provide applicable evidence for:
 3. HTTP and WebSocket integration behavior.
 4. Upstream-generated conformance fixtures or a documented semantic comparison.
 5. Black-box browser tests using the pinned Phoenix LiveView client.
-6. Node, Bun, and Deno execution for runtime-neutral behavior.
+6. Node, Bun, and Cloudflare workerd execution for runtime-neutral behavior.
 7. Documentation, maintained examples, cleanup, errors, and security behavior.
 8. Packed packages installed outside the workspace.
 

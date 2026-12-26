@@ -15,7 +15,7 @@ jobs:
   roadmap-contract:
     name: ci / static
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -23,5 +23,15 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
       - name: Verify roadmap and compatibility contract
         run: npm run verify:roadmap
+      - name: Install workspace dependencies
+        run: npm ci
+      - name: Run workspace tests
+        run: npm test
+      - name: Build workspace dist outputs
+        run: npm run dist
+      - name: Verify committed dist outputs are up to date
+        run: git diff --exit-code -- 'packages/*/dist'

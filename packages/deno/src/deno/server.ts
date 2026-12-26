@@ -30,6 +30,8 @@ interface DenoOakLiveViewServerOptions {
   flashAdaptor?: FlashAdaptor;
   fileSystemAdaptor?: FileSystemAdaptor;
   wrapperTemplate?: LiveViewWrapperTemplate;
+  /** Phoenix LiveView protocol version advertised in successful join replies. */
+  liveViewVersion?: string;
   onError?: (err: any) => void;
   debug?: (msg: string) => void;
 }
@@ -89,6 +91,7 @@ export class DenoOakLiveViewServer implements LiveViewServerAdaptor<DenoMiddlewa
       wrapperTemplate: this.wrapperTemplate,
       flashAdaptor: this.flashAdapter,
       pubSub: this.pubSub,
+      liveViewVersion: options?.liveViewVersion ?? "1.2.18",
       onError: options?.onError,
       debug: options?.debug,
     };

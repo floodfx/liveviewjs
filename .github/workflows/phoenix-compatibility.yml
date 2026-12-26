@@ -41,6 +41,10 @@ jobs:
             compatibility/phoenix/assets/package-lock.json
             compatibility/liveviewjs/package-lock.json
             compatibility/recorder/package-lock.json
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.11"
       - name: Install oracle and recorder
         run: npm run compatibility:setup
       - name: Install Chromium
@@ -48,7 +52,7 @@ jobs:
       - name: Verify roadmap pins
         run: npm run verify:roadmap
       - name: Verify oracle, LiveViewJS, and differential fixtures
-        run: npm run compatibility:check
+        run: npm run compatibility:check:runtimes
       - name: Upload raw trace
         if: always()
         uses: actions/upload-artifact@v4

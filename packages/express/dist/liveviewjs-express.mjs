@@ -6,7 +6,7 @@ import path from 'path';
 import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
 import { createClient } from 'redis';
-import { SessionFlashAdaptor, SingleProcessPubSub, WsHandler, matchRoute, handleHttpLiveView } from 'liveviewjs';
+import { SessionFlashAdaptor, SingleProcessPubSub, DEFAULT_LIVEVIEW_VERSION, WsHandler, matchRoute, handleHttpLiveView } from 'liveviewjs';
 import { nanoid } from 'nanoid';
 import { WebSocket } from 'ws';
 
@@ -138,7 +138,7 @@ _NodeWsAdaptor_ws = new WeakMap();
 var _NodeExpressLiveViewServer_config;
 class NodeExpressLiveViewServer {
     constructor(router, htmlPageTemplate, signingSecret, liveTitleOptions, options) {
-        var _a, _b, _c, _d;
+        var _a, _b, _c, _d, _e;
         _NodeExpressLiveViewServer_config.set(this, void 0);
         this.router = router;
         this.serDe = (_a = options === null || options === void 0 ? void 0 : options.serDe) !== null && _a !== void 0 ? _a : new NodeJwtSerDe(signingSecret);
@@ -155,7 +155,7 @@ class NodeExpressLiveViewServer {
             wrapperTemplate: this.wrapperTemplate,
             flashAdaptor: this.flashAdapter,
             pubSub: this.pubSub,
-            liveViewVersion: options === null || options === void 0 ? void 0 : options.liveViewVersion,
+            liveViewVersion: (_e = options === null || options === void 0 ? void 0 : options.liveViewVersion) !== null && _e !== void 0 ? _e : DEFAULT_LIVEVIEW_VERSION,
             onError: options === null || options === void 0 ? void 0 : options.onError,
             debug: options === null || options === void 0 ? void 0 : options.debug,
         }, "f");

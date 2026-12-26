@@ -20,7 +20,7 @@ Phoenix LiveView release declared in `liveview.json`.
 The static roadmap validator rejects version or source-checksum drift between
 these inputs and `liveview.json`.
 
-`liveview.json` also publishes the compatibility policy. At present 1.2.12 is
+`liveview.json` also publishes the compatibility policy. At present 1.2.18 is
 tested against both the Phoenix oracle and the basic LiveViewJS differential
 target, but is not yet declared fully verified against LiveViewJS. Older clients
 are untested and unlisted clients are rejected. The recorder fails with an
@@ -56,7 +56,20 @@ sorted because their wire order is not semantically significant.
 
 ## Commands
 
-Install the pinned dependencies and build the local client bundle:
+Check local toolchains, compatibility dependencies, and Playwright Chromium:
+
+```sh
+npm run compatibility:doctor
+```
+
+Bootstrap missing runtimes (via `mise`, `asdf`, or Homebrew), Hex/Rebar,
+pinned dependencies, client bundles, and Playwright Chromium in one command:
+
+```sh
+npm run compatibility:bootstrap
+```
+
+Install only the pinned dependencies and build the local client bundle:
 
 ```sh
 npm run compatibility:setup

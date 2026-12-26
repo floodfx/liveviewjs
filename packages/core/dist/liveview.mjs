@@ -1712,6 +1712,126 @@ class BinaryUploadSerDe {
     }
 }
 
+const DEFAULT_LIVEVIEW_VERSION = "1.2.18";
+/**
+ * PhxReply is a namespace for Phx protocol related types and functions typically send from the server to the client.
+ */
+var PhxReply;
+(function (PhxReply) {
+    /**
+     * renderedReply builds a reply that contains the full rendered HTML for a LiveView.
+     * @param msg the original, incoming message (used to get the joinRef, msgRef, and topic)
+     * @param parts the "tree" of parts that will be used to render the client-side LiveView
+     * @param liveViewVersion optional Phoenix LiveView version advertised to the client
+     * @returns the reply message
+     */
+    function renderedReply(msg, parts, liveViewVersion) {
+        return [
+            msg[Phx.MsgIdx.joinRef],
+            msg[Phx.MsgIdx.msgRef],
+            msg[Phx.MsgIdx.topic],
+            "phx_reply",
+            {
+                status: "ok",
+                response: {
+                    rendered: parts,
+                    ...(liveViewVersion ? { liveview_version: liveViewVersion } : {}),
+                },
+            },
+        ];
+    }
+    PhxReply.renderedReply = renderedReply;
+    /**
+     * diff builds a diff message which only contains the parts of the LiveView that have changed.
+     * As opposed to "diffReply" messages, "diff" messages are sent without an original, incoming message but rather because of
+     * a "server-side" event that triggers a change in the `LiveView`
+     * @param joinRef optional joinRef
+     * @param topic the topic (typically the LiveView's socket id)
+     * @param diff the "diffed" parts of the LiveView that have changed
+     * @returns a diff message
+     */
+    function diff(joinRef, topic, diff) {
+        return [joinRef, null, topic, "diff", diff];
+    }
+    PhxReply.diff = diff;
+    /**
+     * diffReply builds a diff reply message which only contains the parts of the LiveView that have changed.
+     * As opposed to "diff" messages, "diffReply" messages are sent in response to an incoming message from the client.
+     * @param msg the original, incoming message (used to get the joinRef, msgRef, and topic)
+     * @param diff the "diffed" parts of the LiveView that have changed
+     * @returns a diff reply message
+     */
+    function diffReply(msg, diff) {
+        return [
+            msg[Phx.MsgIdx.joinRef],
+            msg[Phx.MsgIdx.msgRef],
+            msg[Phx.MsgIdx.topic],
+            "phx_reply",
+            {
+                status: "ok",
+                response: {
+                    diff,
+                },
+            },
+        ];
+    }
+    PhxReply.diffReply = diffReply;
+    /**
+     * allowUploadReply builds a reply that contains the upload configuration, the entries to be uploaded,
+     * and the "diff" of the LiveView that will be used to render the client-side LiveView.
+     * It is part of the file upload messages flow.
+     * @param msg the original, incoming message (used to get the joinRef, msgRef, and topic)
+     * @param diff the "tree" of parts that will be used to render the client-side LiveView
+     * @param config the upload configuration
+     * @param entries the entries to be uploaded
+     * @returns the reply message
+     */
+    function allowUploadReply(msg, diff, config, entries) {
+        return [
+            msg[Phx.MsgIdx.joinRef],
+            msg[Phx.MsgIdx.msgRef],
+            msg[Phx.MsgIdx.topic],
+            "phx_reply",
+            {
+                status: "ok",
+                response: {
+                    diff,
+                    config,
+                    entries,
+                },
+            },
+        ];
+    }
+    PhxReply.allowUploadReply = allowUploadReply;
+    /**
+     * heartbeat builds a heartbeat reply message which is used to respond to a heartbeat message from the client.
+     * @param msg the original, incoming message (used to get the joinRef, msgRef, and topic)
+     * @returns a heartbeat reply message
+     */
+    function heartbeat(msg) {
+        return [
+            null,
+            msg[Phx.MsgIdx.msgRef],
+            "phoenix",
+            "phx_reply",
+            {
+                status: "ok",
+                response: {},
+            },
+        ];
+    }
+    PhxReply.heartbeat = heartbeat;
+    /**
+     * serialize serializes a reply message to a string.
+     * @param msg the message to serialize
+     * @returns a string representation of the message
+     */
+    function serialize(msg) {
+        return JSON.stringify(msg);
+    }
+    PhxReply.serialize = serialize;
+})(PhxReply || (PhxReply = {}));
+
 /**
  * Phx is a namespace for Phoenix LiveView protocol related types and functions.
  */
@@ -2857,125 +2977,6 @@ class LiveViewManager {
     }
 }
 
-/**
- * PhxReply is a namespace for Phx protocol related types and functions typically send from the server to the client.
- */
-var PhxReply;
-(function (PhxReply) {
-    /**
-     * renderedReply builds a reply that contains the full rendered HTML for a LiveView.
-     * @param msg the original, incoming message (used to get the joinRef, msgRef, and topic)
-     * @param parts the "tree" of parts that will be used to render the client-side LiveView
-     * @param liveViewVersion optional Phoenix LiveView version advertised to the client
-     * @returns the reply message
-     */
-    function renderedReply(msg, parts, liveViewVersion) {
-        return [
-            msg[Phx.MsgIdx.joinRef],
-            msg[Phx.MsgIdx.msgRef],
-            msg[Phx.MsgIdx.topic],
-            "phx_reply",
-            {
-                status: "ok",
-                response: {
-                    rendered: parts,
-                    ...(liveViewVersion ? { liveview_version: liveViewVersion } : {}),
-                },
-            },
-        ];
-    }
-    PhxReply.renderedReply = renderedReply;
-    /**
-     * diff builds a diff message which only contains the parts of the LiveView that have changed.
-     * As opposed to "diffReply" messages, "diff" messages are sent without an original, incoming message but rather because of
-     * a "server-side" event that triggers a change in the `LiveView`
-     * @param joinRef optional joinRef
-     * @param topic the topic (typically the LiveView's socket id)
-     * @param diff the "diffed" parts of the LiveView that have changed
-     * @returns a diff message
-     */
-    function diff(joinRef, topic, diff) {
-        return [joinRef, null, topic, "diff", diff];
-    }
-    PhxReply.diff = diff;
-    /**
-     * diffReply builds a diff reply message which only contains the parts of the LiveView that have changed.
-     * As opposed to "diff" messages, "diffReply" messages are sent in response to an incoming message from the client.
-     * @param msg the original, incoming message (used to get the joinRef, msgRef, and topic)
-     * @param diff the "diffed" parts of the LiveView that have changed
-     * @returns a diff reply message
-     */
-    function diffReply(msg, diff) {
-        return [
-            msg[Phx.MsgIdx.joinRef],
-            msg[Phx.MsgIdx.msgRef],
-            msg[Phx.MsgIdx.topic],
-            "phx_reply",
-            {
-                status: "ok",
-                response: {
-                    diff,
-                },
-            },
-        ];
-    }
-    PhxReply.diffReply = diffReply;
-    /**
-     * allowUploadReply builds a reply that contains the upload configuration, the entries to be uploaded,
-     * and the "diff" of the LiveView that will be used to render the client-side LiveView.
-     * It is part of the file upload messages flow.
-     * @param msg the original, incoming message (used to get the joinRef, msgRef, and topic)
-     * @param diff the "tree" of parts that will be used to render the client-side LiveView
-     * @param config the upload configuration
-     * @param entries the entries to be uploaded
-     * @returns the reply message
-     */
-    function allowUploadReply(msg, diff, config, entries) {
-        return [
-            msg[Phx.MsgIdx.joinRef],
-            msg[Phx.MsgIdx.msgRef],
-            msg[Phx.MsgIdx.topic],
-            "phx_reply",
-            {
-                status: "ok",
-                response: {
-                    diff,
-                    config,
-                    entries,
-                },
-            },
-        ];
-    }
-    PhxReply.allowUploadReply = allowUploadReply;
-    /**
-     * heartbeat builds a heartbeat reply message which is used to respond to a heartbeat message from the client.
-     * @param msg the original, incoming message (used to get the joinRef, msgRef, and topic)
-     * @returns a heartbeat reply message
-     */
-    function heartbeat(msg) {
-        return [
-            null,
-            msg[Phx.MsgIdx.msgRef],
-            "phoenix",
-            "phx_reply",
-            {
-                status: "ok",
-                response: {},
-            },
-        ];
-    }
-    PhxReply.heartbeat = heartbeat;
-    /**
-     * serialize serializes a reply message to a string.
-     * @param msg the message to serialize
-     * @returns a string representation of the message
-     */
-    function serialize(msg) {
-        return JSON.stringify(msg);
-    }
-    PhxReply.serialize = serialize;
-})(PhxReply || (PhxReply = {}));
-
 async function handleEvent(ctx, payload) {
     const { type, event, cid } = payload;
     let value = {};
@@ -4046,4 +4047,4 @@ class WsMessageRouter {
     }
 }
 
-export { BaseLiveComponent, BaseLiveView, HtmlSafeString, HttpLiveComponentSocket, HttpLiveViewSocket, JS, LiveViewManager, Phx, SessionFlashAdaptor, SingleProcessPubSub, UploadConfig, UploadEntry, WsHandler, WsHandlerContext, WsLiveComponentSocket, WsLiveViewSocket, WsMessageRouter, createLiveComponent, createLiveView, deepDiff, diffArrays, diffArrays2, encodeTemplateStatics, error_tag, escapehtml, form_for, handleHttpLiveView, hashLiveComponent, html, htmlFromString, join, live_file_input, live_img_preview, live_patch, live_title_tag, matchRoute, mime, newChangesetFactory, nodeHttpFetch, options_for_select, safe, submit, telephone_input, text_input };
+export { BaseLiveComponent, BaseLiveView, DEFAULT_LIVEVIEW_VERSION, HtmlSafeString, HttpLiveComponentSocket, HttpLiveViewSocket, JS, LiveViewManager, Phx, SessionFlashAdaptor, SingleProcessPubSub, UploadConfig, UploadEntry, WsHandler, WsHandlerContext, WsLiveComponentSocket, WsLiveViewSocket, WsMessageRouter, createLiveComponent, createLiveView, deepDiff, diffArrays, diffArrays2, encodeTemplateStatics, error_tag, escapehtml, form_for, handleHttpLiveView, hashLiveComponent, html, htmlFromString, join, live_file_input, live_img_preview, live_patch, live_title_tag, matchRoute, mime, newChangesetFactory, nodeHttpFetch, options_for_select, safe, submit, telephone_input, text_input };

@@ -771,122 +771,6 @@ declare class LiveViewManager {
     private newLiveComponentSocket;
 }
 
-/**
- * Phx is a namespace for Phoenix LiveView protocol related types and functions.
- */
-declare namespace Phx {
-    /**
-     * MsgIdx is an enum of the indexes of the Phx LiveView message tuple.
-     */
-    enum MsgIdx {
-        joinRef = 0,
-        msgRef = 1,
-        topic = 2,
-        event = 3,
-        payload = 4
-    }
-    /**
-     * Msg are the messages typically send from the client to the server.
-     * The payload type varies based on the message type and,
-     * in some cases, the joinRef and/or msgRef may be null.
-     */
-    type Msg<Payload = unknown> = [
-        joinRef: string | null,
-        msgRef: string | null,
-        topic: string,
-        event: string,
-        payload: Payload
-    ];
-    /**
-     * EventPayload is the payload for a LiveView event (click, form, blur, key, etc)
-     */
-    type EventPayload<T extends string = string, V = any, E extends string = string> = {
-        type: T;
-        event: E;
-        value: V;
-        cid?: number;
-    };
-    /**
-     * AllowUploadPayload is the payload for the allow_upload event
-     * which is initiated during binary file uploads.
-     */
-    type AllowUploadPayload = {
-        /**
-         * ref is a string that is used to identify the upload
-         */
-        ref: string;
-        /**
-         * entries is an array of one or more entries to be uploaded
-         */
-        entries: AllowUploadEntry[];
-    };
-    /**
-     * JoinUploadPayload is the payload for the join_upload event
-     * which is initiated at the start of a binary file upload process.
-     */
-    type JoinUploadPayload = {
-        token: string;
-    };
-    /**
-     * ProgressUploadPayload is the payload for the progress_upload event
-     * which is send (potentially multiple times, depending on the entry size and chunk size)
-     * during a binary file upload process
-     */
-    type ProgressUploadPayload = {
-        event: string | null;
-        ref: string;
-        entry_ref: string;
-        progress: number;
-    };
-    /**
-     * LivePatchPayload is the payload for the live_patch event
-     * which affect the url of the `LiveView`.
-     */
-    type LivePatchPayload = {
-        url: string;
-    };
-    /**
-     * LiveNavPushPayload is the payload for the live_nav_push events
-     * either live_patch or live_redirect, both of which will change
-     * the url of the `LiveView`.
-     */
-    interface LiveNavPushPayload {
-        kind: "push" | "replace";
-        to: string;
-    }
-    /**
-     * UploadMsg is the initial type that we deserialize the binary upload message into.
-     * It is then converted into a Msg<Buffer> which is the type that is used throughout
-     * the rest of the code.
-     */
-    type UploadMsg = {
-        joinRef: string;
-        msgRef: string;
-        topic: string;
-        event: string;
-        payload: Buffer;
-    };
-    /**
-     * parse attempts to parse a string into a Msg.
-     * @param msg the string to parse
-     * @returns the parsed Msg
-     * @throws an error if the message is invalid
-     */
-    function parse(msg: string): Msg;
-    /**
-     * parseBinary attempts to parse a binary buffer into a Msg<Buffer>.
-     * @param raw the binary buffer to parse
-     * @returns a Msg<Buffer>
-     */
-    function parseBinary(raw: Buffer): Phx.Msg<Buffer>;
-    /**
-     * serialize serializes a Msg into a string typically for sending across the socket back to the client.
-     * @param msg the Msg to serialize
-     * @returns the serialized Msg
-     */
-    function serialize(msg: Msg): string;
-}
-
 type AllowUploadEntries = {
     [key: string]: string;
 };
@@ -1244,6 +1128,7 @@ declare class JS {
     toString(): string;
 }
 
+declare const DEFAULT_LIVEVIEW_VERSION = "1.2.18";
 /**
  * PhxReply is a namespace for Phx protocol related types and functions typically send from the server to the client.
  */
@@ -1330,6 +1215,122 @@ declare namespace PhxReply {
      * @returns a string representation of the message
      */
     function serialize(msg: Reply): string;
+}
+
+/**
+ * Phx is a namespace for Phoenix LiveView protocol related types and functions.
+ */
+declare namespace Phx {
+    /**
+     * MsgIdx is an enum of the indexes of the Phx LiveView message tuple.
+     */
+    enum MsgIdx {
+        joinRef = 0,
+        msgRef = 1,
+        topic = 2,
+        event = 3,
+        payload = 4
+    }
+    /**
+     * Msg are the messages typically send from the client to the server.
+     * The payload type varies based on the message type and,
+     * in some cases, the joinRef and/or msgRef may be null.
+     */
+    type Msg<Payload = unknown> = [
+        joinRef: string | null,
+        msgRef: string | null,
+        topic: string,
+        event: string,
+        payload: Payload
+    ];
+    /**
+     * EventPayload is the payload for a LiveView event (click, form, blur, key, etc)
+     */
+    type EventPayload<T extends string = string, V = any, E extends string = string> = {
+        type: T;
+        event: E;
+        value: V;
+        cid?: number;
+    };
+    /**
+     * AllowUploadPayload is the payload for the allow_upload event
+     * which is initiated during binary file uploads.
+     */
+    type AllowUploadPayload = {
+        /**
+         * ref is a string that is used to identify the upload
+         */
+        ref: string;
+        /**
+         * entries is an array of one or more entries to be uploaded
+         */
+        entries: AllowUploadEntry[];
+    };
+    /**
+     * JoinUploadPayload is the payload for the join_upload event
+     * which is initiated at the start of a binary file upload process.
+     */
+    type JoinUploadPayload = {
+        token: string;
+    };
+    /**
+     * ProgressUploadPayload is the payload for the progress_upload event
+     * which is send (potentially multiple times, depending on the entry size and chunk size)
+     * during a binary file upload process
+     */
+    type ProgressUploadPayload = {
+        event: string | null;
+        ref: string;
+        entry_ref: string;
+        progress: number;
+    };
+    /**
+     * LivePatchPayload is the payload for the live_patch event
+     * which affect the url of the `LiveView`.
+     */
+    type LivePatchPayload = {
+        url: string;
+    };
+    /**
+     * LiveNavPushPayload is the payload for the live_nav_push events
+     * either live_patch or live_redirect, both of which will change
+     * the url of the `LiveView`.
+     */
+    interface LiveNavPushPayload {
+        kind: "push" | "replace";
+        to: string;
+    }
+    /**
+     * UploadMsg is the initial type that we deserialize the binary upload message into.
+     * It is then converted into a Msg<Buffer> which is the type that is used throughout
+     * the rest of the code.
+     */
+    type UploadMsg = {
+        joinRef: string;
+        msgRef: string;
+        topic: string;
+        event: string;
+        payload: Buffer;
+    };
+    /**
+     * parse attempts to parse a string into a Msg.
+     * @param msg the string to parse
+     * @returns the parsed Msg
+     * @throws an error if the message is invalid
+     */
+    function parse(msg: string): Msg;
+    /**
+     * parseBinary attempts to parse a binary buffer into a Msg<Buffer>.
+     * @param raw the binary buffer to parse
+     * @returns a Msg<Buffer>
+     */
+    function parseBinary(raw: Buffer): Phx.Msg<Buffer>;
+    /**
+     * serialize serializes a Msg into a string typically for sending across the socket back to the client.
+     * @param msg the Msg to serialize
+     * @returns the serialized Msg
+     */
+    function serialize(msg: Msg): string;
 }
 
 /**
@@ -2059,4 +2060,4 @@ interface LiveViewServerAdaptor<THttpMiddleware, TWsMiddleware> {
     wsMiddleware: TWsMiddleware;
 }
 
-export { AnyLiveContext, AnyLiveEvent, AnyLiveInfo, AnyLivePushEvent, BaseLiveComponent, BaseLiveView, ConsumeUploadedEntriesMeta, CsrfGenerator, FileSystemAdaptor, FlashAdaptor, HtmlSafeString, HttpLiveComponentSocket, HttpLiveViewSocket, HttpRequestAdaptor, IdGenerator, Info, JS, LiveComponent, LiveComponentMeta, LiveComponentSocket, LiveContext, LiveEvent, LiveInfo, LiveTitleOptions, LiveView, LiveViewChangeset, LiveViewChangesetErrors, LiveViewChangesetFactory, LiveViewHtmlPageTemplate, LiveViewManager, LiveViewMeta, LiveViewMountParams, LiveViewRouter, LiveViewServerAdaptor, LiveViewSocket, LiveViewTemplate, LiveViewWrapperTemplate, MimeSource, Parts, PathParams, Phx, PubSub, Publisher, SerDe, SessionData, SessionFlashAdaptor, SingleProcessPubSub, Subscriber, SubscriberFunction, SubscriberId, UploadConfig, UploadConfigOptions, UploadEntry, WsAdaptor, WsCloseListener, WsHandler, WsHandlerConfig, WsHandlerContext, WsLiveComponentSocket, WsLiveViewSocket, WsMessageRouter, WsMsgListener, createLiveComponent, createLiveView, deepDiff, diffArrays, diffArrays2, encodeTemplateStatics, error_tag, escapehtml, form_for, handleHttpLiveView, hashLiveComponent, html, htmlFromString, join, live_file_input, live_img_preview, live_patch, live_title_tag, matchRoute, mime, newChangesetFactory, nodeHttpFetch, options_for_select, safe, submit, telephone_input, text_input };
+export { AnyLiveContext, AnyLiveEvent, AnyLiveInfo, AnyLivePushEvent, BaseLiveComponent, BaseLiveView, ConsumeUploadedEntriesMeta, CsrfGenerator, DEFAULT_LIVEVIEW_VERSION, FileSystemAdaptor, FlashAdaptor, HtmlSafeString, HttpLiveComponentSocket, HttpLiveViewSocket, HttpRequestAdaptor, IdGenerator, Info, JS, LiveComponent, LiveComponentMeta, LiveComponentSocket, LiveContext, LiveEvent, LiveInfo, LiveTitleOptions, LiveView, LiveViewChangeset, LiveViewChangesetErrors, LiveViewChangesetFactory, LiveViewHtmlPageTemplate, LiveViewManager, LiveViewMeta, LiveViewMountParams, LiveViewRouter, LiveViewServerAdaptor, LiveViewSocket, LiveViewTemplate, LiveViewWrapperTemplate, MimeSource, Parts, PathParams, Phx, PubSub, Publisher, SerDe, SessionData, SessionFlashAdaptor, SingleProcessPubSub, Subscriber, SubscriberFunction, SubscriberId, UploadConfig, UploadConfigOptions, UploadEntry, WsAdaptor, WsCloseListener, WsHandler, WsHandlerConfig, WsHandlerContext, WsLiveComponentSocket, WsLiveViewSocket, WsMessageRouter, WsMsgListener, createLiveComponent, createLiveView, deepDiff, diffArrays, diffArrays2, encodeTemplateStatics, error_tag, escapehtml, form_for, handleHttpLiveView, hashLiveComponent, html, htmlFromString, join, live_file_input, live_img_preview, live_patch, live_title_tag, matchRoute, mime, newChangesetFactory, nodeHttpFetch, options_for_select, safe, submit, telephone_input, text_input };

@@ -4,6 +4,7 @@ import {
   assertBrowserOutcomesMatch,
   assertFixtureMatches,
   assertProtocolLifecycleMatches,
+  assertRuntimeHygiene,
 } from "../src/compare.mjs";
 
 test("a deliberate protocol regression identifies the failing frame field", () => {
@@ -56,5 +57,88 @@ test("differential protocol comparison requires correlated lifecycle envelopes",
   assert.throws(
     () => assertProtocolLifecycleMatches(liveViewJs, oracle, "protocol.lifecycle.basic"),
     /protocol lifecycle drift: protocol\.lifecycle\.basic at protocolLifecycle\[2\]\.payload\.tree\.0/,
+  );
+});
+
+function cleanDiagnostics() {
+  return {
+    consoleMessages: [],
+    consoleErrors: [],
+    protocolWarnings: [],
+    pageErrors: [],
+    requestFailures: [],
+    socketErrors: [],
+    unexpectedSocketCloses: 0,
+    webSocketEvents: [
+      { type: "open" },
+      { direction: "server-to-client", payload: ["JOIN_1", "REF_1", "lv:VIEW_1", "phx_reply", { status: "ok", response: {} }] },
+      { type: "close" },
+    ],
+  };
+}
+
+test("assertRuntimeHygiene passes on clean diagnostics", () => {
+  assert.doesNotThrow(() =>
+    assertRuntimeHygiene(cleanDiagnostics(), "protocol.lifecycle.basic", { targetLabel: "LiveViewJS" }),
+  );
+});
+
+test("assertRuntimeHygiene rejects console.error, pageerror, protocol warnings, request failures, premature closes, and protocol error frames", () => {
+  const withConsoleError = cleanDiagnostics();
+  withConsoleError.consoleErrors.push({ type: "error", text: "boom in console" });
+  assert.throws(
+    () => assertRuntimeHygiene(withConsoleError, "protocol.lifecycle.basic", { targetLabel: "LiveViewJS" }),
+    /LiveViewJS \(protocol\.lifecycle\.basic\).*console\.error: boom in console/,
+  );
+
+  const withPageError = cleanDiagnostics();
+  withPageError.pageErrors.push("ReferenceError: bad is not defined");
+  assert.throws(
+    () => assertRuntimeHygiene(withPageError, "protocol.lifecycle.basic"),
+    /protocol\.lifecycle\.basic.*uncaught pageerror: ReferenceError: bad is not defined/,
+  );
+
+  const withVersionWarning = cleanDiagnostics();
+  withVersionWarning.protocolWarnings.push({ type: "warn", text: "LiveView asset version mismatch: expected 1.2.18" });
+  assert.throws(
+    () => assertRuntimeHygiene(withVersionWarning, "protocol.lifecycle.basic"),
+    /protocol warning: LiveView asset version mismatch/,
+  );
+
+  const withRequestFailure = cleanDiagnostics();
+  withRequestFailure.requestFailures.push({ method: "GET", url: "http://localhost:4103/assets/app.js", errorText: "net::ERR_ABORTED" });
+  assert.throws(
+    () => assertRuntimeHygiene(withRequestFailure, "protocol.lifecycle.basic"),
+    /request failed: GET http:\/\/localhost:4103\/assets\/app\.js/,
+  );
+
+  const withPrematureClose = cleanDiagnostics();
+  withPrematureClose.unexpectedSocketCloses = 1;
+  assert.throws(
+    () => assertRuntimeHygiene(withPrematureClose, "protocol.lifecycle.basic"),
+    /unexpected WebSocket close/,
+  );
+
+  const withErrorReply = cleanDiagnostics();
+  withErrorReply.webSocketEvents.push({
+    direction: "server-to-client",
+    payload: ["JOIN_1", "REF_2", "lv:VIEW_1", "phx_reply", { status: "error", response: { reason: "unauthorized" } }],
+  });
+  assert.throws(
+    () => assertRuntimeHygiene(withErrorReply, "protocol.lifecycle.basic"),
+    /phx_reply with status "error"/,
+  );
+  assert.doesNotThrow(() =>
+    assertRuntimeHygiene(withErrorReply, "protocol.lifecycle.basic", { allowProtocolErrors: true }),
+  );
+
+  const withPhxError = cleanDiagnostics();
+  withPhxError.webSocketEvents.push({
+    direction: "server-to-client",
+    payload: ["JOIN_1", null, "lv:VIEW_1", "phx_error", {}],
+  });
+  assert.throws(
+    () => assertRuntimeHygiene(withPhxError, "protocol.lifecycle.basic"),
+    /server sent phx_error frame/,
   );
 });

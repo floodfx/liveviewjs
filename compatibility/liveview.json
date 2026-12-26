@@ -1,70 +1,70 @@
 {
   "schemaVersion": 1,
-  "lastReviewed": "2026-10-21",
+  "lastReviewed": "2026-12-26",
   "trackingIssue": "https://github.com/floodfx/liveviewjs/issues/182",
   "target": {
     "status": "target",
     "phoenixVersion": "1.8.15",
     "phoenixSourceChecksum": "7b83ed6b3d544f24a29277eab7f051be38b76f390bb511bb6ddb7ec6e8e05b95",
-    "phoenixLiveViewVersion": "1.2.12",
-    "phoenixLiveViewSourceChecksum": "656810d716e3369545dd63981196a5d68b77fdb253afe02ef0c6fa14cfd8dc2b",
-    "phoenixClientVersion": "1.2.12",
-    "referenceDocumentation": "https://hexdocs.pm/phoenix_live_view/1.2.12/"
+    "phoenixLiveViewVersion": "1.2.18",
+    "phoenixLiveViewSourceChecksum": "c9f00643b82eb62ffb5c97f2c95ddfb79a1114aebc89d811e04672d2a78a1cbf",
+    "phoenixClientVersion": "1.2.18",
+    "referenceDocumentation": "https://hexdocs.pm/phoenix_live_view/1.2.18/"
   },
   "release": {
     "liveViewJsVersion": "0.10.4",
     "verifiedPhoenixLiveViewVersions": []
   },
   "clientPolicy": {
-    "targetVersion": "1.2.12",
-    "testedAgainstPhoenixOracle": ["1.2.12"],
-    "testedAgainstLiveViewJs": ["1.2.12"],
+    "targetVersion": "1.2.18",
+    "testedAgainstPhoenixOracle": ["1.2.18"],
+    "testedAgainstLiveViewJs": ["1.2.18"],
     "verifiedAgainstLiveViewJs": [],
     "olderVersions": "not-tested",
     "unlistedVersions": "rejected"
   },
   "runtimePolicy": {
     "node": ["24"],
-    "bun": "pinned by CI before runtime verification is enabled",
-    "deno": "pinned by CI before runtime verification is enabled",
+    "bun": ["1.3.11"],
+    "workerd": ["1.20261223.1"],
     "browsers": ["chromium", "firefox", "webkit"]
   },
   "implementation": {
-    "status": "legacy-client-versions-present",
+    "status": "pinned-client-aligned",
     "clientDependencies": [
       {
         "manifest": "compatibility/liveviewjs/package.json",
-        "range": "1.2.12"
+        "range": "1.2.18"
       },
       {
         "manifest": "packages/deno/package.json",
-        "range": "^0.18.0"
+        "range": "1.2.18"
       },
       {
         "manifest": "packages/examples/package.json",
-        "range": "^0.17.6"
+        "range": "1.2.18"
       },
       {
         "manifest": "packages/express/package.json",
-        "range": "^0.18.0"
+        "range": "1.2.18"
       },
       {
         "manifest": "packages/create-liveviewjs/templates/liveviewjs-app/package.json",
-        "range": "^0.17.7"
+        "range": "1.2.18"
       },
       {
         "manifest": "apps/lambda-examples/package.json",
-        "range": "^0.18.0"
+        "range": "1.2.18"
       }
     ],
     "scaffoldClientDependencies": [
       {
         "template": "packages/gen/_templates/node-project/new/package.json.ejs.t",
-        "range": "^0.18.0"
+        "range": "1.2.18"
       },
       {
         "template": "packages/gen/_templates/deno-project/new/package.json.ejs.t",
-        "range": "^0.18.0"
+        "range": "1.2.18"
       }
     ]
   }
