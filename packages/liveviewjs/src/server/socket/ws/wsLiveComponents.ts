@@ -16,6 +16,11 @@ import {
   preserveEmptyComprehensions,
   stripStreamPayloadsForStorage,
 } from "../../../server/templates";
+import {
+  AsyncTaskCompletion,
+  AsyncTaskManager,
+  buildAssignAsyncSettledPatch,
+} from "../../../server/async";
 import { LiveStreamRegistry } from "../../../server/stream";
 import { Info } from "../liveSocket";
 
@@ -71,6 +76,10 @@ export interface LiveComponentState<TContext extends LiveContext = AnyLiveContex
    * Component-scoped stream registry (refs prefixed with `${cid}-`).
    */
   streams: LiveStreamRegistry;
+  /**
+   * Component-scoped async task manager (aborted on CID destroy or parent disconnect).
+   */
+  asyncTasks: AsyncTaskManager;
 }
 
 export interface ComponentDiffFlush {
@@ -156,15 +165,18 @@ export class LiveComponentsContext {
   #joinId: string;
   #onSendInfo: (info: Info<AnyLiveInfo>) => void;
   #onPushEvent: (event: AnyLivePushEvent) => void;
+  #onAsyncComplete?: (cid: number, completion: AsyncTaskCompletion) => void;
 
   constructor(
     joinId: string,
     onSendInfo: (info: Info<AnyLiveInfo>) => void,
-    onPushEvent: (event: AnyLivePushEvent) => void
+    onPushEvent: (event: AnyLivePushEvent) => void,
+    onAsyncComplete?: (cid: number, completion: AsyncTaskCompletion) => void
   ) {
     this.#joinId = joinId;
     this.#onSendInfo = onSendInfo;
     this.#onPushEvent = onPushEvent;
+    this.#onAsyncComplete = onAsyncComplete;
   }
 
   /**
@@ -259,7 +271,10 @@ export class LiveComponentsContext {
         // First load: initialize socket with incoming assigns, then run mount
         const cid = this.nextCid();
         const streamRegistry = new LiveStreamRegistry(`${cid}-`);
-        socket = this.newSocket(structuredClone(incomingAssigns) as TContext, streamRegistry);
+        const asyncTasks = new AsyncTaskManager((completion) => {
+          this.#onAsyncComplete?.(cid, completion);
+        });
+        socket = this.newSocket(structuredClone(incomingAssigns) as TContext, streamRegistry, asyncTasks);
         await c.mount(socket);
 
         state = {
@@ -273,6 +288,7 @@ export class LiveComponentsContext {
           sent: false,
           staticFingerprint: "",
           streams: streamRegistry,
+          asyncTasks,
         };
       } else {
         // Subsequent parent render: merge incoming parent props into existing context
@@ -280,7 +296,7 @@ export class LiveComponentsContext {
           ...structuredClone(state.context),
           ...structuredClone(incomingAssigns),
         } as TContext;
-        socket = this.newSocket(mergedContext, state.streams);
+        socket = this.newSocket(mergedContext, state.streams, state.asyncTasks);
       }
 
       await c.update(socket, structuredClone(incomingAssigns) as Partial<TContext>);
@@ -350,7 +366,7 @@ export class LiveComponentsContext {
       ...structuredClone(state.context),
       ...structuredClone(incomingAssigns),
     } as TContext;
-    const socket = this.newSocket(mergedContext, state.streams);
+    const socket = this.newSocket(mergedContext, state.streams, state.asyncTasks);
     await c.update(socket, structuredClone(incomingAssigns) as Partial<TContext>);
     const newView = await c.render({ ...socket.context }, { myself: state.cid, streams: state.streams.getStreamsObject() });
     let newParts = ensureComponentRoot(newView.partsTree(true));
@@ -387,12 +403,53 @@ export class LiveComponentsContext {
       throw new Error(`Could not find component for id:${id}, cid:${cid}`);
     }
 
-    const socket = this.newSocket(structuredClone(context) as LiveContext, state.streams);
+    const socket = this.newSocket(structuredClone(context) as LiveContext, state.streams, state.asyncTasks);
     if (!c.handleEvent) {
       // istanbul ignore next
       console.warn(`LiveComponent with cid:${cid} has not implemented handleEvent() method`);
     } else {
       await c.handleEvent(event, socket);
+    }
+
+    const newView = await c.render(socket.context, { myself: cid, streams: state.streams.getStreamsObject() });
+    let newParts = ensureComponentRoot(newView.partsTree(true));
+    const prevParts = state.lastSentParts ?? state.parts;
+    newParts = preserveEmptyComprehensions(prevParts, newParts);
+
+    this.saveState(id, {
+      ...state,
+      context: socket.context,
+      parts: newParts,
+      staticFingerprint: extractStaticFingerprint(newParts),
+      dirty: true,
+    });
+
+    return this.flushDiffs();
+  }
+
+  /**
+   * Handles a settled component-scoped `assignAsync` or `startAsync` completion,
+   * re-rendering the component and returning flushed diffs.
+   */
+  async handleAsyncCompletion(cid: number, completion: AsyncTaskCompletion): Promise<ComponentDiffFlush> {
+    const state = this.findState(cid);
+    if (state === undefined) {
+      return { c: undefined, previousComponents: {} };
+    }
+    const { context, id } = state;
+    const c = this.findComponent(id);
+    if (!c) {
+      return { c: undefined, previousComponents: {} };
+    }
+
+    const socket = this.newSocket(structuredClone(context) as LiveContext, state.streams, state.asyncTasks);
+    if (completion.kind === "assign" && completion.keys) {
+      const patch = buildAssignAsyncSettledPatch(socket.context, completion.keys, completion.outcome);
+      socket.assign(patch);
+    } else if (completion.kind === "start") {
+      if (c.handleAsync) {
+        await c.handleAsync(completion.name, completion.outcome, socket);
+      }
     }
 
     const newView = await c.render(socket.context, { myself: cid, streams: state.streams.getStreamsObject() });
@@ -481,6 +538,15 @@ export class LiveComponentsContext {
   }
 
   /**
+   * Aborts all in-flight async tasks across all stateful components (on view disconnect).
+   */
+  abortAllAsync(): void {
+    for (const state of Object.values(this.#idToState)) {
+      state.asyncTasks.abortAll();
+    }
+  }
+
+  /**
    * Removes destroyed component states by CID (handling `cids_will_destroy` / `cids_destroyed`).
    */
   destroyCids(cids: number[]): number[] {
@@ -488,6 +554,7 @@ export class LiveComponentsContext {
     const removed: number[] = [];
     for (const [id, state] of Object.entries(this.#idToState)) {
       if (cidSet.has(state.cid)) {
+        state.asyncTasks.abortAll();
         removed.push(state.cid);
         delete this.#idToState[id];
       }
@@ -519,7 +586,8 @@ export class LiveComponentsContext {
 
   private newSocket<TContext extends LiveContext = AnyLiveContext>(
     context: TContext,
-    streamRegistry?: LiveStreamRegistry
+    streamRegistry?: LiveStreamRegistry,
+    asyncTasks?: AsyncTaskManager
   ) {
     return new WsLiveComponentSocket(
       this.#joinId,
@@ -527,7 +595,8 @@ export class LiveComponentsContext {
       (info) => this.#onSendInfo(info),
       (event) => this.#onPushEvent(event),
       (component, assigns) => this.sendUpdate(component, assigns),
-      streamRegistry
+      streamRegistry,
+      asyncTasks
     );
   }
 

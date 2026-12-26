@@ -1,5 +1,10 @@
 import { FileSystemAdaptor, FlashAdaptor, SerDe, WsAdaptor } from "../../adaptor";
 import {
+  AsyncTaskCompletion,
+  AsyncTaskManager,
+  buildAssignAsyncSettledPatch,
+} from "../../async";
+import {
   AnyLiveContext,
   AnyLiveInfo,
   AnyLivePushEvent,
@@ -60,6 +65,7 @@ export class WsHandlerContext {
   #flash: FlashAdaptor;
   #sessionData: SessionData;
   components: LiveComponentsContext;
+  asyncTasks: AsyncTaskManager;
   url: URL;
   pendingNav?: PendingNavigation;
   pushEvents: AnyLivePushEvent[] = [];
@@ -77,7 +83,9 @@ export class WsHandlerContext {
     sessionData: SessionData,
     flash: FlashAdaptor,
     onSendInfo: (info: Info<AnyLiveInfo>) => void,
-    onPushEvent: (event: AnyLivePushEvent) => void
+    onPushEvent: (event: AnyLivePushEvent) => void,
+    onAsyncComplete: (completion: AsyncTaskCompletion) => void,
+    onComponentAsyncComplete: (cid: number, completion: AsyncTaskCompletion) => void
   ) {
     this.#liveView = liveView;
     this.#socket = socket;
@@ -87,7 +95,9 @@ export class WsHandlerContext {
     this.url = url;
     this.#sessionData = sessionData;
     this.#flash = flash;
-    this.components = new LiveComponentsContext(joinId, onSendInfo, onPushEvent);
+    this.asyncTasks = new AsyncTaskManager(onAsyncComplete);
+    this.#socket.setAsyncManager(this.asyncTasks);
+    this.components = new LiveComponentsContext(joinId, onSendInfo, onPushEvent, onComponentAsyncComplete);
   }
 
   get liveView() {
@@ -291,7 +301,9 @@ export class WsHandler {
               sessionData,
               this.#config.flashAdaptor,
               this.handleSendInfo.bind(this),
-              this.handlePushEvent.bind(this)
+              this.handlePushEvent.bind(this),
+              this.handleAsyncComplete.bind(this),
+              this.handleComponentAsyncComplete.bind(this)
             );
 
             // run initial lifecycle steps for the liveview: mount => handleParams => render
@@ -380,6 +392,64 @@ export class WsHandler {
           } catch (e) {
             /* istanbul ignore next */
             console.error(`Error sending internal info`, e);
+          }
+          break;
+        case "async_result":
+          try {
+            if (!this.#ctx) break;
+            const completion = msg[Phx.MsgIdx.payload] as AsyncTaskCompletion;
+            if (completion.kind === "assign" && completion.keys) {
+              const patch = buildAssignAsyncSettledPatch(
+                this.#ctx.socket.context,
+                completion.keys,
+                completion.outcome
+              );
+              this.#ctx.socket.assign(patch);
+            } else if (completion.kind === "start") {
+              if (this.#ctx.liveView.handleAsync) {
+                await this.#ctx.liveView.handleAsync(completion.name, completion.outcome, this.#ctx.socket);
+              } else {
+                console.warn(`handleAsync not implemented in LiveView for async task "${completion.name}"`);
+              }
+            }
+            if (this.#ctx.pendingNav) {
+              await this.finalizePendingNav(null);
+              break;
+            }
+            const view = await this.#ctx.liveView.render(this.#ctx.socket.context, this.#ctx.newMeta());
+            const diff = await this.viewToDiff(view);
+            if (Object.keys(diff).length > 0) {
+              this.send(PhxReply.diff(this.#ctx.joinRef, this.#ctx.joinId, diff));
+            }
+            this.cleanupPostReply();
+          } catch (e) {
+            /* istanbul ignore next */
+            console.error(`Error handling async_result`, e);
+          }
+          break;
+        case "component_async_result":
+          try {
+            if (!this.#ctx) break;
+            const { cid, completion } = msg[Phx.MsgIdx.payload] as {
+              cid: number;
+              completion: AsyncTaskCompletion;
+            };
+            const result = await this.#ctx.components.handleAsyncCompletion(cid, completion);
+            let compDiff: Parts = result.c ? { c: result.c } : {};
+            compDiff = this.maybeAddEventsToParts(compDiff);
+            compDiff = this.maybeAddTitleToView(compDiff);
+            const diff = encodeTemplateStatics(
+              compDiff,
+              false,
+              Object.keys(result.previousComponents).length > 0 ? { c: result.previousComponents } : undefined
+            );
+            if (Object.keys(diff).length > 0) {
+              this.send(PhxReply.diff(this.#ctx.joinRef, this.#ctx.joinId, diff));
+            }
+            this.cleanupPostReply();
+          } catch (e) {
+            /* istanbul ignore next */
+            console.error(`Error handling component_async_result`, e);
           }
           break;
         case "live_redirect": {
@@ -491,8 +561,10 @@ export class WsHandler {
             console.error("error stopping heartbeat", e);
           }
           try {
-            // shutdown the liveview
+            // abort all in-flight async tasks and shutdown the liveview
             if (this.#ctx) {
+              this.#ctx.asyncTasks.abortAll();
+              this.#ctx.components.abortAllAsync();
               await this.#ctx.liveView.shutdown(this.#ctx.joinId, this.#ctx.socket.context);
               // clear out the context
               this.#ctx = undefined;
@@ -544,6 +616,11 @@ export class WsHandler {
   }
 
   private async close() {
+    // abort in-flight async tasks immediately upon socket close
+    if (this.#ctx) {
+      this.#ctx.asyncTasks.abortAll();
+      this.#ctx.components.abortAllAsync();
+    }
     // redirect this through handleMsg after adding the joinId
     const joinId = this.#ctx?.joinId ?? "unknown";
     this.handleMsg([null, null, joinId, "phx_leave", null]);
@@ -755,6 +832,16 @@ export class WsHandler {
       info = { type: info };
     }
     this.handleMsg([null, null, this.#ctx!.joinId, "info", info] as Phx.Msg);
+  }
+
+  handleAsyncComplete(completion: AsyncTaskCompletion) {
+    if (!this.#ctx) return;
+    this.handleMsg([null, null, this.#ctx.joinId, "async_result", completion] as Phx.Msg);
+  }
+
+  handleComponentAsyncComplete(cid: number, completion: AsyncTaskCompletion) {
+    if (!this.#ctx) return;
+    this.handleMsg([null, null, this.#ctx.joinId, "component_async_result", { cid, completion }] as Phx.Msg);
   }
 
   // liveview socket methods

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { encodeTemplateStatics, HtmlSafeString, LiveStreamRegistry } from "liveviewjs";
+import { AsyncResult, encodeTemplateStatics, HtmlSafeString, LiveStreamRegistry } from "liveviewjs";
 
 const pkgRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const tscBin = resolve(pkgRoot, "../../node_modules/.bin/tsc");
@@ -135,5 +135,34 @@ assert.ok(streamsTemplate instanceof HtmlSafeString, "tsxStreamsLiveView must re
 const streamsHtml = streamsTemplate.toString();
 assert.ok(streamsHtml.includes('id="events" phx-update="stream"'), "renders phx-update=stream container");
 assert.ok(streamsHtml.includes('<li id="events-1">'), "renders stream item DOM ID");
+
+const asyncLoadingTemplate = await mod.tsxAsyncLiveView.render(
+  { profile: AsyncResult.loading(), auditStatus: "idle" },
+  {
+    csrfToken: "csrf-async-token",
+    url: new URL("http://localhost/async"),
+    uploads: {},
+    streams: {},
+    live_component: async () => {
+      throw new Error("unused");
+    },
+  }
+);
+assert.ok(asyncLoadingTemplate instanceof HtmlSafeString, "tsxAsyncLiveView must render HtmlSafeString");
+assert.ok(asyncLoadingTemplate.toString().includes("Loading profile..."), "renders AsyncResult loading branch");
+
+const asyncOkTemplate = await mod.tsxAsyncLiveView.render(
+  { profile: AsyncResult.ok({ name: "Ada Lovelace", role: "Principal Engineer" }), auditStatus: "complete:passed" },
+  {
+    csrfToken: "csrf-async-token",
+    url: new URL("http://localhost/async"),
+    uploads: {},
+    streams: {},
+    live_component: async () => {
+      throw new Error("unused");
+    },
+  }
+);
+assert.ok(asyncOkTemplate.toString().includes("Ada Lovelace — Principal Engineer"), "renders AsyncResult ok branch");
 
 console.log("Verified TSX examples compile, typecheck, and render cleanly.");

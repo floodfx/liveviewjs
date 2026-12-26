@@ -186,7 +186,7 @@ export function compileTsxToLiveView(
     }
 
     if (children && children.length > 0) {
-      const hasMeaningfulChildren = children.some((child) => {
+      const meaningfulChildren = children.filter((child) => {
         if (child.type === "JSXText") {
           return cleanJsxText(source.slice(child.start!, child.end!)).length > 0;
         }
@@ -195,7 +195,10 @@ export function compileTsxToLiveView(
         }
         return true;
       });
-      if (hasMeaningfulChildren) {
+      if (meaningfulChildren.length === 1 && meaningfulChildren[0].type === "JSXExpressionContainer") {
+        const expr = meaningfulChildren[0].expression as AstNode;
+        entries.push(`children: ${transformExpressionText(expr)}`);
+      } else if (meaningfulChildren.length > 0) {
         usedHelpers.add("html");
         let childBody = "";
         for (const child of children) {

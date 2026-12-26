@@ -23,4 +23,5 @@ export * from "./liveviews/tsx/componentsTsx";
 export * from "./liveviews/tsx/formValidationTsx";
 export * from "./liveviews/tsx/navigationTsx";
 export * from "./liveviews/tsx/streamsTsx";
+export * from "./liveviews/tsx/asyncTsx";
 export * from "./routeDetails";
