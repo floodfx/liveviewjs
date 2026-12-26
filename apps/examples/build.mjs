@@ -2,12 +2,14 @@ import { mkdir } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
+import { liveViewEsbuildPlugin } from "liveviewjs/vite";
 
 const pkgRoot = dirname(fileURLToPath(import.meta.url));
 const distDir = resolve(pkgRoot, "dist");
 await mkdir(distDir, { recursive: true });
 
 const external = ["liveviewjs", "liveviewjs/*", "zod", "nanoid", "node-fetch", "node:*"];
+const plugins = [liveViewEsbuildPlugin()];
 
 await Promise.all([
   build({
@@ -18,6 +20,7 @@ await Promise.all([
     platform: "node",
     target: "es2022",
     external,
+    plugins,
   }),
   build({
     entryPoints: [resolve(pkgRoot, "src/rollupEntry.ts")],
@@ -27,5 +30,6 @@ await Promise.all([
     platform: "node",
     target: "es2022",
     external,
+    plugins,
   }),
 ]);

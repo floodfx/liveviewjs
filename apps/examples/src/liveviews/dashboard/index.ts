@@ -1,7 +1,7 @@
 import { createLiveView, html } from "liveviewjs";
 import { numberToCurrency } from "../utils";
 
-const intervalRefs: { [key: string]: NodeJS.Timer[] } = {};
+const intervalRefs: { [key: string]: ReturnType<typeof setInterval>[] } = {};
 
 /**
  * Dashboard that automatically refreshes every second or when a user hits refresh.

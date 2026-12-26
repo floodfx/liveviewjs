@@ -6,8 +6,7 @@ sidebar_position: 3
 
 `render` is responsible for taking the `context` (i.e., state) of the LiveView and generating the HTML/CSS for the
 client. The **LiveViewJS** framework automatically passes the current `context` of the LiveView into `render` along with
-`meta` data (things like the csrfToken, page url, etc.). It uses the `html` method to generate the HTML/CSS for the
-client.
+`meta` data (things like the csrfToken, page url, etc.). You can author templates using either [TSX (native TypeScript JSX)](./tsx-templates) or the `html` tagged template literal.
 
 ## `render` Signature
 

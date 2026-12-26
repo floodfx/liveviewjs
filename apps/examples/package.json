@@ -13,6 +13,7 @@
     "clean": "rm -rf build dist",
     "build": "node build.mjs",
     "dist": "npm run build",
+    "test": "node scripts/verify-tsx-examples.mjs",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write '**/*.{ts,tsx,js,json,html,css}'"
   },
