@@ -74,4 +74,30 @@ assert.ok(componentsHtml.includes('<span class="badge">alpha:1</span>'), "render
 assert.ok(componentsHtml.includes('phx-target="1"'), "renders first stateful LiveComponent target");
 assert.ok(componentsHtml.includes('id="note-beta">synced:alpha:1</p>'), "renders updated sibling note");
 
+const formTemplate = await mod.tsxFormValidationLiveView.render(
+  {
+    changeset: {
+      action: "validate",
+      changes: { name: "A" },
+      data: { name: "A", email: "" },
+      valid: false,
+      errors: { name: "must be at least 2 characters", email: "must be a valid email" },
+    },
+    formParams: { name: "A", _unused_email: "", email: "" },
+  },
+  {
+    csrfToken: "csrf-form-token",
+    url: new URL("http://localhost/tsx-form"),
+    uploads: {},
+    live_component: async () => {
+      throw new Error("unused");
+    },
+  }
+);
+assert.ok(formTemplate instanceof HtmlSafeString, "tsxFormValidationLiveView must render HtmlSafeString");
+const formHtml = formTemplate.toString();
+assert.ok(formHtml.includes('name="_csrf_token" value="csrf-form-token"'), "renders CsrfInput");
+assert.ok(formHtml.includes("must be at least 2 characters"), "renders error for touched field");
+assert.ok(!formHtml.includes("must be a valid email"), "hides error for untouched _unused_email field");
+
 console.log("Verified TSX examples compile, typecheck, and render cleanly.");

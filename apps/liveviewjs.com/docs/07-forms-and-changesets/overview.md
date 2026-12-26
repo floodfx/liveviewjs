@@ -2,34 +2,72 @@
 sidebar_position: 1
 ---
 
-# Overview
+# Forms, Validation & Auto-Recovery
 
-Forms are obviously extremely important for any web application that needs user input. Building, validating, and
-handling form submission is built into **LiveViewJS** forms .
+LiveViewJS implements Phoenix LiveView `1.2.18` form bindings, nested Plug/Phoenix bracket parameter decoding, `_unused_*` untouched-field tracking, CSRF validation, and automatic reconnect recovery (`phx-auto-recover`).
 
-## Form Bindigs
+## Form Bindings
 
-We've already reviewed the form event bindings that are available in LiveViewJS. Here is a quick summary:
+- `phx-change` — Fires whenever an input changes, sending URL-encoded form data (including nested fields like `profile[name]` and Phoenix `1.2.x` `_unused_*` markers for fields the user has not interacted with yet).
+- `phx-submit` — Fires on form submission (omitting `_unused_*` markers so all validation errors become visible).
+- `phx-auto-recover` — Automatically replays unsaved form inputs after a WebSocket disconnect/reconnect when the `<form>` has an `id` attribute (defaults to the `phx-change` event unless a custom event name or `"ignore"` is specified).
 
-- `phx-change` - This event is sent to the server along with all the form values when any form input is changed.
-- `phx-submit` - This event is sent to the server when the form is submitted alog with all the form values.
+## Nested Parameters, `_unused_*` Tracking & CSRF
 
-Feel free to review form events in more detail in the
-[User Events and Bindings](/docs/user-events-slash-bindings/overview) section.
+LiveViewJS automatically decodes incoming form payloads with `decodeFormParams`:
 
-## Changesets
+- Flat keys: `seats=3` → `{ seats: "3" }`
+- Nested objects & arrays (Plug bracket notation): `user[name]=Alice&user[roles][]=admin&user[roles][]=editor` → `{ user: { name: "Alice", roles: ["admin", "editor"] } }`
+- Untouched field markers: `profile[_unused_email]=&profile[email]=` → checked with `isFieldUsed(params, ["profile", "email"])` (returns `false` until touched or submitted).
+- CSRF protection: include `<CsrfInput token={meta.csrfToken} />` in TSX forms to emit `<input type="hidden" name="_csrf_token" value={meta.csrfToken}>`; any mismatched `_csrf_token` is strictly rejected.
 
-We have not yet discussed the concept of a "changeset" in LiveViewJS. At a high level a changeset is a way to parse and
-validate that incoming JSON data maps to the expected constraints. You will see it is a very powerful concept that
-allows you to build and validate complex forms with ease.
+## TSX Form Validation with `LiveViewChangeset`
 
-:::note
+Pair `newChangesetFactory` with `visibleErrors` / `fieldError` so errors stay hidden on untouched (`_unused_*`) fields during `phx-change` and appear immediately on `phx-submit`:
 
-Changesets are a concept that is taken from an Elixir library called
-[Ecto](https://hexdocs.pm/ecto/Ecto.Changeset.html). Ecto changesets are used to validate and persist data to a
-database. While **LiveViewJS** changeset are not ORM or DB releated, we've taken the concept of a changeset and adapted
-it to the Typescript world for parsing and validation.
+```tsx
+import {
+  createLiveView,
+  CsrfInput,
+  fieldError,
+  LiveViewChangeset,
+  newChangesetFactory,
+} from "liveviewjs";
+import { z } from "zod";
 
-:::
+const profileSchema = z.object({
+  name: z.string().min(2, "must be at least 2 characters"),
+  email: z.string().refine((v) => v.includes("@"), "must be a valid email"),
+});
 
-We will take a deep dive into Changesets in a more detail in the next section.
+type Profile = z.infer<typeof profileSchema>;
+const profileChangeset = newChangesetFactory<Profile>(profileSchema);
+
+export const profileFormLiveView = createLiveView<
+  { changeset: LiveViewChangeset<Profile>; params?: Record<string, any> },
+  { type: "validate"; profile?: Record<string, any> } | { type: "save"; profile?: Record<string, any> }
+>({
+  mount(socket) {
+    socket.assign({ changeset: profileChangeset({}, {}) });
+  },
+  handleEvent(event, socket) {
+    const profile = event.profile ?? {};
+    const next = profileChangeset({}, { name: profile.name ?? "", email: profile.email ?? "" }, event.type);
+    socket.assign({ changeset: next, params: profile });
+  },
+  render(ctx, meta) {
+    const nameErr = fieldError(ctx.changeset, "name", ctx.params);
+    const emailErr = fieldError(ctx.changeset, "email", ctx.params);
+    return (
+      <form id="profile-form" phx-change="validate" phx-auto-recover="validate" phx-submit="save">
+        <CsrfInput token={meta.csrfToken} />
+        <input name="profile[name]" value={ctx.changeset.data.name ?? ""} />
+        {nameErr && <span class="error">{nameErr}</span>}
+        <input name="profile[email]" value={ctx.changeset.data.email ?? ""} />
+        {emailErr && <span class="error">{emailErr}</span>}
+        <button type="submit">Save</button>
+      </form>
+    );
+  },
+});
+```

@@ -8,6 +8,7 @@ import {
   __jsxComponent,
   __jsxSpread,
   createLiveView,
+  CsrfInput,
   deepDiff,
   encodeTemplateStatics,
   EventName,
@@ -282,6 +283,9 @@ describe("Native TSX / JSX runtime & compile-time static hoisting", () => {
       '<section class="panel"><header><span class="custom-header">Custom</span></header><div class="body"><p>Main slot content</p></div><footer><small>Updated now</small></footer></section>'
     );
     expect(slotted.isRoot).toBe(true);
+
+    const csrfEl = <CsrfInput token="tok-123" />;
+    expect(csrfEl.toString()).toBe('<input type="hidden" name="_csrf_token" value="tok-123">');
   });
 
   it("produces flat statics and LiveView comprehensions { d, s } in compiled TSX and runtime jsx-runtime", () => {

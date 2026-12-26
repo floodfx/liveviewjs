@@ -203,8 +203,10 @@ async function recordScenario(browser, baseUrl, scenario, metadata, expectedLive
   const socketErrors = [];
   let unexpectedSocketCloses = 0;
   let intentionalDisconnect = false;
+  let allowExpectedSocketClose = false;
+  let socketOpenCount = 0;
   let resolveSocketClosed;
-  const socketClosed = new Promise((resolvePromise) => {
+  let socketClosed = new Promise((resolvePromise) => {
     resolveSocketClosed = resolvePromise;
   });
   let documentResponse;
@@ -231,7 +233,13 @@ async function recordScenario(browser, baseUrl, scenario, metadata, expectedLive
   });
 
   page.on("websocket", (socket) => {
-    webSocket.url = socket.url();
+    socketOpenCount += 1;
+    if (!webSocket.url) {
+      webSocket.url = socket.url();
+    }
+    socketClosed = new Promise((resolvePromise) => {
+      resolveSocketClosed = resolvePromise;
+    });
     webSocket.events.push({ type: "open" });
     socket.on("framesent", (event) => webSocket.events.push({ direction: "client-to-server", ...decodeFrame(event.payload) }));
     socket.on("framereceived", (event) => webSocket.events.push({ direction: "server-to-client", ...decodeFrame(event.payload) }));
@@ -241,7 +249,7 @@ async function recordScenario(browser, baseUrl, scenario, metadata, expectedLive
       webSocket.events.push({ type: "error", message });
     });
     socket.on("close", () => {
-      if (!intentionalDisconnect) {
+      if (!intentionalDisconnect && !allowExpectedSocketClose) {
         unexpectedSocketCloses += 1;
       }
       webSocket.events.push({ type: "close" });
@@ -276,25 +284,81 @@ async function recordScenario(browser, baseUrl, scenario, metadata, expectedLive
   ];
 
   for (const action of scenario.actions) {
-    assert.equal(action.type, "click", `unsupported action type: ${action.type}`);
-    if (action.waitForSelector !== undefined && action.waitForText !== undefined) {
-      await page.locator(action.selector).click();
-      await page.waitForFunction(
-        ({ selector, expected }) => document.querySelector(selector)?.textContent?.trim() === expected,
-        { selector: action.waitForSelector, expected: action.waitForText },
-      );
-    } else {
+    if (action.type === "click") {
+      if (action.waitForSelector !== undefined && action.waitForText !== undefined) {
+        await page.locator(action.selector).click();
+        await page.waitForFunction(
+          ({ selector, expected }) => document.querySelector(selector)?.textContent?.trim() === expected,
+          { selector: action.waitForSelector, expected: action.waitForText },
+        );
+      } else {
+        const beforeHtml = await page.locator("#oracle-root").evaluate((el) => el.innerHTML);
+        await page.locator(action.selector).click();
+        await page.waitForFunction(
+          (previous) => {
+            const root = document.querySelector("#oracle-root");
+            if (!root) return false;
+            if (root.querySelector(".phx-click-loading, .phx-change-loading, .phx-submit-loading")) return false;
+            return root.innerHTML !== previous;
+          },
+          beforeHtml,
+        );
+      }
+    } else if (action.type === "fill") {
       const beforeHtml = await page.locator("#oracle-root").evaluate((el) => el.innerHTML);
-      await page.locator(action.selector).click();
+      await page.locator(action.selector).fill(action.value);
+      if (action.waitForSelector !== undefined && action.waitForText !== undefined) {
+        await page.waitForFunction(
+          ({ selector, expected }) => document.querySelector(selector)?.textContent?.trim() === expected,
+          { selector: action.waitForSelector, expected: action.waitForText },
+        );
+      } else {
+        await page.waitForFunction(
+          (previous) => {
+            const root = document.querySelector("#oracle-root");
+            if (!root) return false;
+            if (root.querySelector(".phx-click-loading, .phx-change-loading, .phx-submit-loading")) return false;
+            return root.innerHTML !== previous;
+          },
+          beforeHtml,
+        );
+      }
+    } else if (action.type === "reconnect") {
+      const previousOpenCount = socketOpenCount;
+      allowExpectedSocketClose = true;
+      const closedPromise = socketClosed;
+      await page.evaluate(() => {
+        window.liveSocket.disconnect(() => {
+          window.liveSocket.connect();
+        });
+      });
+      await Promise.race([
+        closedPromise,
+        new Promise((resolvePromise) => setTimeout(resolvePromise, 2_000)),
+      ]);
+      // Wait for the new WebSocket connection to open and complete rejoin + recovery
+      const deadline = Date.now() + 5_000;
+      while (socketOpenCount <= previousOpenCount && Date.now() < deadline) {
+        await new Promise((resolvePromise) => setTimeout(resolvePromise, 25));
+      }
+      assert.ok(socketOpenCount > previousOpenCount, `reconnect did not open a new WebSocket for ${targetId}:${scenario.id}`);
       await page.waitForFunction(
-        (previous) => {
-          const root = document.querySelector("#oracle-root");
-          if (!root) return false;
-          if (root.querySelector(".phx-click-loading, .phx-change-loading, .phx-submit-loading")) return false;
-          return root.innerHTML !== previous;
-        },
-        beforeHtml,
+        () => document.querySelector("[data-phx-main]")?.classList.contains("phx-connected") === true,
       );
+      if (action.waitForSelector !== undefined && action.waitForText !== undefined) {
+        await page.waitForFunction(
+          ({ selector, expected }) => document.querySelector(selector)?.textContent?.trim() === expected,
+          { selector: action.waitForSelector, expected: action.waitForText },
+        );
+      }
+      // Wait for any in-flight phx-change/recovery loading classes to settle
+      await page.waitForFunction(() => {
+        const root = document.querySelector("#oracle-root");
+        return Boolean(root) && !root.querySelector(".phx-click-loading, .phx-change-loading, .phx-submit-loading");
+      });
+      allowExpectedSocketClose = false;
+    } else {
+      throw new Error(`unsupported action type: ${action.type}`);
     }
     domCheckpoints.push({
       name: action.checkpoint,

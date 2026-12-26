@@ -462,8 +462,16 @@ for (const scenario of scenarios.scenarios ?? []) {
   expect(typeof scenario.path === "string" && scenario.path.startsWith("/"), `${prefix} needs an absolute route path`);
   expect(Array.isArray(scenario.actions), `${prefix} actions must be an array`);
   for (const action of scenario.actions ?? []) {
-    expect(action.type === "click", `${prefix} has unsupported action type ${action.type}`);
-    expect(typeof action.selector === "string" && action.selector.length > 0, `${prefix} action needs a selector`);
+    expect(
+      new Set(["click", "fill", "reconnect"]).has(action.type),
+      `${prefix} has unsupported action type ${action.type}`,
+    );
+    if (action.type === "click" || action.type === "fill") {
+      expect(typeof action.selector === "string" && action.selector.length > 0, `${prefix} action needs a selector`);
+    }
+    if (action.type === "fill") {
+      expect(typeof action.value === "string", `${prefix} fill action needs a string value`);
+    }
     expect(typeof action.checkpoint === "string" && action.checkpoint.length > 0, `${prefix} action needs a checkpoint`);
     if (action.waitForSelector !== undefined) {
       expect(typeof action.waitForSelector === "string" && action.waitForSelector.length > 0, `${prefix} action waitForSelector must be a non-empty string`);

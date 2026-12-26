@@ -1,5 +1,6 @@
 import { createLiveView, html, LiveViewHtmlPageTemplate, LiveViewRouter, LiveTitleOptions, safe } from "liveviewjs";
 import { componentsStatefulLiveView } from "./componentsStatefulLive";
+import { formsValidationLiveView } from "./formsValidationLive";
 import { lifecycleCallbacksLiveView } from "./lifecycleCallbacksLive";
 import { renderingStaticsLiveView } from "./renderingStaticsLive";
 
@@ -42,6 +43,7 @@ export const routes: LiveViewRouter = {
   "/scenarios/rendering.statics.comprehensions": renderingStaticsLiveView,
   "/scenarios/lifecycle.callbacks.core": lifecycleCallbacksLiveView,
   "/scenarios/components.stateful.lifecycle": componentsStatefulLiveView,
+  "/scenarios/forms.validation.recovery": formsValidationLiveView,
 };
 
 export const pageTemplate: LiveViewHtmlPageTemplate = (_title, csrfToken, liveViewContent) => html`<!DOCTYPE html>

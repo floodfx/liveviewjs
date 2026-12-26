@@ -75,6 +75,49 @@
           "waitForText": "synced:alpha:1"
         }
       ]
+    },
+    {
+      "id": "forms.validation.recovery",
+      "capabilityId": "forms.validation-and-recovery",
+      "path": "/scenarios/forms.validation.recovery",
+      "actions": [
+        {
+          "type": "fill",
+          "selector": "#profile-name",
+          "value": "Alice",
+          "checkpoint": "after-fill-name",
+          "waitForSelector": "[data-oracle-state='status']",
+          "waitForText": "validated:Alice"
+        },
+        {
+          "type": "reconnect",
+          "checkpoint": "after-reconnect-recovery",
+          "waitForSelector": "[data-oracle-state='status']",
+          "waitForText": "recovered:Alice"
+        },
+        {
+          "type": "click",
+          "selector": "#save-profile",
+          "checkpoint": "after-invalid-submit",
+          "waitForSelector": "[data-oracle-state='status']",
+          "waitForText": "invalid-submit"
+        },
+        {
+          "type": "fill",
+          "selector": "#profile-email",
+          "value": "alice@example.com",
+          "checkpoint": "after-fill-email",
+          "waitForSelector": "[data-oracle-state='emailError']",
+          "waitForText": ""
+        },
+        {
+          "type": "click",
+          "selector": "#save-profile",
+          "checkpoint": "after-valid-submit",
+          "waitForSelector": "[data-oracle-state='status']",
+          "waitForText": "saved"
+        }
+      ]
     }
   ]
 }
