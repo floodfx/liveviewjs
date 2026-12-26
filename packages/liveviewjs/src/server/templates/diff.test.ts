@@ -232,6 +232,14 @@ describe("test diffs", () => {
     expect(diffArrays2(oldArray, newArray).length).toBe(1);
   });
 
+  it("diffs arrays containing numbers and mismatched types accurately", () => {
+    expect(diffArrays([1, 2], [1, 2])).toBe(false);
+    expect(diffArrays([1, 2], [1, 3])).toBe(true);
+    expect(diffArrays(["1"], [1])).toBe(true);
+    expect(diffArrays([null], [{ a: 1 }])).toBe(true);
+    expect(diffArrays([[1]], [{ 0: 1 }])).toBe(true);
+  });
+
   it.skip("diffs this", () => {
     const oldParts = require("../../../diffs/220323/oldView.json");
     const newParts = require("../../../diffs/220323/view.json");

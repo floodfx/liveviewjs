@@ -191,7 +191,7 @@ export function compileTsxToLiveView(
 
   function compileNodeIntoTemplate(node: ts.JsxChild, margin: number): string {
     if (ts.isJsxText(node)) {
-      const raw = node.getText(sourceFile);
+      const raw = source.slice(node.pos, node.end);
       return escapeTemplateChunk(stripIndentMargin(raw, margin));
     }
 

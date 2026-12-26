@@ -57,12 +57,78 @@ export function escapehtml(unsafe: unknown): string {
 // type Parts = IndexPart | StaticsPart | DynamicsPart
 export type Parts = { [key: string]: unknown };
 
+function rowArrayToKeyedObject(row: unknown[]): Parts {
+  const obj: Parts = {};
+  for (let i = 0; i < row.length; i++) {
+    obj[String(i)] = row[i];
+  }
+  return obj;
+}
+
+function convertComprehensions(value: unknown, previous?: unknown): void {
+  if (Array.isArray(value)) {
+    for (let i = 0; i < value.length; i++) {
+      convertComprehensions(value[i], Array.isArray(previous) ? previous[i] : undefined);
+    }
+    return;
+  }
+  if (!value || typeof value !== "object") return;
+
+  const node = value as Parts;
+  const prevNode = previous && typeof previous === "object" && !Array.isArray(previous) ? (previous as Parts) : undefined;
+
+  if (Array.isArray(node.d)) {
+    const newD = node.d as unknown[][];
+    const oldD = prevNode && Array.isArray(prevNode.d) ? (prevNode.d as unknown[][]) : undefined;
+    const keyed: Parts = {};
+
+    for (let i = 0; i < newD.length; i++) {
+      const newRow = rowArrayToKeyedObject(newD[i]);
+      const oldRow = oldD && i < oldD.length ? rowArrayToKeyedObject(oldD[i]) : undefined;
+      convertComprehensions(newRow, oldRow);
+
+      if (oldRow !== undefined) {
+        const oldRowConverted = structuredClone(oldRow);
+        convertComprehensions(oldRowConverted);
+        if (JSON.stringify(oldRowConverted) === JSON.stringify(newRow)) {
+          continue;
+        }
+        const entryDiff: Parts = {};
+        for (const [slotKey, slotVal] of Object.entries(newRow)) {
+          if (JSON.stringify(oldRowConverted[slotKey]) !== JSON.stringify(slotVal)) {
+            entryDiff[slotKey] = slotVal;
+          }
+        }
+        if (Object.keys(entryDiff).length > 0) {
+          keyed[String(i)] = entryDiff;
+        }
+      } else {
+        keyed[String(i)] = newRow;
+      }
+    }
+
+    keyed.kc = newD.length;
+    delete node.d;
+    node.k = keyed;
+    if (node.s === undefined && oldD === undefined) {
+      node.s = ["", ""];
+    }
+    return;
+  }
+
+  for (const [key, entry] of Object.entries(node)) {
+    if (key === "s" || key === "p" || key === "e" || key === "t") continue;
+    convertComprehensions(entry, prevNode?.[key]);
+  }
+}
+
 /**
- * Encodes statics using the shared-template representation used by the current
- * Phoenix LiveView protocol. Dynamic values retain their original tree shape.
+ * Encodes statics and comprehensions using the current Phoenix LiveView 1.2.x
+ * wire representation (`p` shared template pool and `k`/`kc` keyed comprehensions).
  */
-export function encodeTemplateStatics(parts: Parts, root: boolean): Parts {
+export function encodeTemplateStatics(parts: Parts, root: boolean, previousParts?: Parts): Parts {
   const encoded = structuredClone(parts);
+  convertComprehensions(encoded, previousParts);
   const templates: Record<string, readonly string[]> = {};
   const positions = new Map<string, number>();
 
@@ -119,15 +185,7 @@ export class HtmlSafeString {
       if (this.statics.length !== 1) {
         throw new Error("Expected exactly one static string for HtmlSafeString" + this);
       }
-      // TODO Optimization to just return the single static string?
-      // if only statics, return just the statics
-      // in fact, only statics / no dymaincs means we
-      // can simplify this node and just return the only
-      // static string since there can only be one static
-      // return this.statics[0];
-      return {
-        s: this.statics,
-      };
+      return includeStatics ? { s: this.statics } : {};
     }
 
     // otherwise walk the dynamics and build the parts tree

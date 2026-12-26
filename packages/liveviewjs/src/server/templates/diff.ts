@@ -112,8 +112,14 @@ export function diffArrays(oldArray: unknown[], newArray: unknown[]): boolean {
         return true;
       }
     }
-    // parts are both objects (potentially arrays or not)
-    else if (typeof newPart === "object" && typeof oldPart === "object") {
+    // parts are both numbers
+    else if (typeof newPart === "number" && typeof oldPart === "number") {
+      if (newPart !== oldPart) {
+        return true;
+      }
+    }
+    // parts are both non-null objects (potentially arrays or not)
+    else if (typeof newPart === "object" && typeof oldPart === "object" && newPart !== null && oldPart !== null) {
       // both parts are arrays
       if (Array.isArray(newPart) && Array.isArray(oldPart)) {
         if (diffArrays(oldPart, newPart)) {
@@ -127,7 +133,11 @@ export function diffArrays(oldArray: unknown[], newArray: unknown[]): boolean {
         if (Object.keys(maybeDiff).length > 0) {
           return true;
         }
+      } else {
+        return true;
       }
+    } else if (newPart !== oldPart) {
+      return true;
     }
   }
   return false;

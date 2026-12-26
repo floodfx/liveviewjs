@@ -225,6 +225,7 @@ interface BaseLiveViewParams<
   handleEvent?: (event: TEvents, socket: LiveViewSocket<TContext, TInfos>) => void | Promise<void>;
   handleInfo?: (info: TInfos, socket: LiveViewSocket<TContext, TInfos>) => void | Promise<void>;
   shutdown?: (id: string, context: TContext) => void | Promise<void>;
+  terminate?: (id: string, context: TContext) => void | Promise<void>;
   render(context: TContext, meta: LiveViewMeta<TEvents>): LiveViewTemplate | Promise<LiveViewTemplate>;
 }
 
@@ -240,6 +241,15 @@ export const createLiveView = <
 >(
   params: BaseLiveViewParams<TContext, TEvents, TInfos>
 ): LiveView<TContext, TEvents, TInfos> => {
+  const { shutdown, terminate, ...rest } = params;
+  const resolvedShutdown = async (id: string, context: TContext) => {
+    if (shutdown) {
+      await shutdown(id, context);
+    }
+    if (terminate) {
+      await terminate(id, context);
+    }
+  };
   return {
     // default imps
     mount: () => {},
@@ -252,9 +262,9 @@ export const createLiveView = <
       // istanbul ignore next
       console.warn(`handleInfo not implemented in LiveView but info received: ${JSON.stringify(info)}`);
     },
-    shutdown: () => {},
     // replace default impls with params if they are defined
-    ...params,
+    ...rest,
+    shutdown: shutdown || terminate ? resolvedShutdown : () => {},
   };
 };
 

@@ -42,6 +42,7 @@ export class WsHandlerContext {
   #liveView: LiveView;
   #socket: WsLiveViewSocket;
   #joinId: string;
+  #joinRef: string | null;
   #csrfToken: string;
   #pageTitle?: string;
   #pageTitleChanged: boolean = false;
@@ -58,6 +59,7 @@ export class WsHandlerContext {
     liveView: LiveView,
     socket: WsLiveViewSocket,
     joinId: string,
+    joinRef: string | null,
     csrfToken: string,
     url: URL,
     sessionData: SessionData,
@@ -68,6 +70,7 @@ export class WsHandlerContext {
     this.#liveView = liveView;
     this.#socket = socket;
     this.#joinId = joinId;
+    this.#joinRef = joinRef;
     this.#csrfToken = csrfToken;
     this.url = url;
     this.#sessionData = sessionData;
@@ -85,6 +88,10 @@ export class WsHandlerContext {
 
   get joinId() {
     return this.#joinId;
+  }
+
+  get joinRef() {
+    return this.#joinRef;
   }
 
   get csrfToken() {
@@ -152,7 +159,7 @@ export class WsHandler {
         console.error("error parsing Phx message", e);
       }
     });
-    this.#ws.subscribeToClose(() => this.close);
+    this.#ws.subscribeToClose(() => this.close());
   }
 
   /**
@@ -164,14 +171,14 @@ export class WsHandler {
    */
   async handleMsg(msg: Phx.Msg<unknown>): Promise<void> {
     this.maybeDebug(JSON.stringify(msg));
+    // attempt to prevent race conditions by queuing messages
+    // if we are already processing a message
+    if (this.#activeMsg) {
+      this.#msgQueue.push(msg);
+      return;
+    }
+    this.#activeMsg = true;
     try {
-      // attempt to prevent race conditions by queuing messages
-      // if we are already processing a message
-      if (this.#activeMsg) {
-        this.#msgQueue.push(msg);
-        return;
-      }
-      this.#activeMsg = true;
 
       // we route based on the event and topic
       const event = msg[Phx.MsgIdx.event];
@@ -215,12 +222,23 @@ export class WsHandler {
               return;
             }
 
+            // verify signed data-phx-static token when provided
+            if (typeof payloadStatic === "string" && payloadStatic.length > 0) {
+              try {
+                await this.#config.serDe.deserialize(payloadStatic);
+              } catch (err) {
+                console.error("Rejecting join due to invalid static token", err);
+                return;
+              }
+            }
+
             // success! now let's initialize this liveview
             const socket = this.newSocket(topic, url);
             this.#ctx = new WsHandlerContext(
               liveView,
               socket,
               topic, // aka joinId
+              msg[Phx.MsgIdx.joinRef],
               payloadParams._csrf_token,
               url,
               sessionData,
@@ -230,7 +248,12 @@ export class WsHandler {
             );
 
             // run initial lifecycle steps for the liveview: mount => handleParams => render
-            await this.#ctx.liveView.mount(this.#ctx.socket, sessionData, { ...payloadParams, ...pathParams.params });
+            const queryParams = Object.fromEntries(url.searchParams.entries());
+            await this.#ctx.liveView.mount(this.#ctx.socket, sessionData, {
+              ...queryParams,
+              ...payloadParams,
+              ...pathParams.params,
+            });
             await this.#ctx.liveView.handleParams(url, this.#ctx.socket);
             const view = await this.#ctx.liveView.render(this.#ctx.socket.context, this.#ctx!.newMeta());
 
@@ -283,7 +306,9 @@ export class WsHandler {
             await this.#ctx!.liveView.handleInfo(payload, this.#ctx!.socket);
             const view = await this.#ctx!.liveView.render(this.#ctx!.socket.context, this.#ctx!.newMeta());
             const diff = await this.viewToDiff(view);
-            this.send(PhxReply.diff(null, this.#ctx!.joinId, diff));
+            if (Object.keys(diff).length > 0) {
+              this.send(PhxReply.diff(this.#ctx!.joinRef, this.#ctx!.joinId, diff));
+            }
             this.cleanupPostReply();
           } catch (e) {
             /* istanbul ignore next */
@@ -377,7 +402,7 @@ export class WsHandler {
           try {
             // shutdown the liveview
             if (this.#ctx) {
-              await this.#ctx.liveView.shutdown(this.#ctx.joinId, this.#ctx);
+              await this.#ctx.liveView.shutdown(this.#ctx.joinId, this.#ctx.socket.context);
               // clear out the context
               this.#ctx = undefined;
             }
@@ -398,14 +423,15 @@ export class WsHandler {
           throw new Error(`unexpected phx protocol event ${event}`);
       }
 
-      // we're done with this message, so we can process the next one if there is one
+      // done with current message
+    } catch (e) {
+      this.maybeHandleError(e);
+    } finally {
       this.#activeMsg = false;
-      const nextMsg = this.#msgQueue.pop();
+      const nextMsg = this.#msgQueue.shift();
       if (nextMsg) {
         this.handleMsg(nextMsg);
       }
-    } catch (e) {
-      this.maybeHandleError(e);
     }
   }
 
@@ -469,8 +495,9 @@ export class WsHandler {
     view = await this.maybeWrapView(view);
 
     // diff the new view with the old view
+    const prevParts = this.#ctx!.parts;
     const newParts = view.partsTree(true);
-    let diff = deepDiff(this.#ctx!.parts, newParts);
+    let diff = deepDiff(prevParts, newParts);
     // store newParts for future diffs
     this.#ctx!.parts = newParts;
 
@@ -478,7 +505,7 @@ export class WsHandler {
     diff = this.maybeAddLiveComponentsToParts(diff);
     diff = this.maybeAddEventsToParts(diff);
     diff = this.maybeAddTitleToView(diff);
-    return encodeTemplateStatics(diff, Array.isArray(diff.s));
+    return encodeTemplateStatics(diff, Array.isArray(diff.s), prevParts);
   }
 
   private async viewToRendered(view: LiveViewTemplate): Promise<Parts> {

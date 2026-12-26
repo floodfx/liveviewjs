@@ -134,6 +134,50 @@ describe("test escapeHtml", () => {
     expect(result.partsTree()).toEqual({
       s: ["abc"],
     });
+    expect(result.partsTree(false)).toEqual({});
+  });
+
+  it("renders 0-dynamic comprehension items as empty rows", () => {
+    const result = html`<ul>${[1, 2].map(() => html`<li>static</li>`)}</ul>`;
+    expect(result.partsTree()).toEqual({
+      0: {
+        d: [[], []],
+        s: ["<li>static</li>"],
+      },
+      s: ["<ul>", "</ul>"],
+    });
+  });
+
+  it("encodes comprehensions into Phoenix 1.2.x keyed format and incremental diffs", () => {
+    const first = html`<ul>${["alpha", "beta"].map((item) => html`<li>${item}</li>`)}</ul>`.partsTree();
+    const encodedFirst = encodeTemplateStatics(first, true);
+    expect(encodedFirst).toEqual({
+      "0": {
+        k: {
+          "0": { "0": "alpha" },
+          "1": { "0": "beta" },
+          kc: 2,
+        },
+        s: 0,
+      },
+      p: {
+        "0": ["<li>", "</li>"],
+        "1": ["<ul>", "</ul>"],
+      },
+      r: 1,
+      s: 1,
+    });
+
+    const second = html`<ul>${["alpha", "beta", "gamma"].map((item) => html`<li>${item}</li>`)}</ul>`.partsTree();
+    const encodedDiff = encodeTemplateStatics({ "0": { d: (second["0"] as any).d } }, false, first);
+    expect(encodedDiff).toEqual({
+      "0": {
+        k: {
+          "2": { "0": "gamma" },
+          kc: 3,
+        },
+      },
+    });
   });
 
   it("array of dynamics maps to object with s and d attrs", () => {

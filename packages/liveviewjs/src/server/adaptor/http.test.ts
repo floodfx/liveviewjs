@@ -138,6 +138,41 @@ describe("test http adaptor", () => {
 
     expect(view).toMatchSnapshot();
   });
+
+  it("passes query and path params to mount, exposes meta.csrfToken, and signs data-phx-static", async () => {
+    let seenParams: LiveViewMountParams | undefined;
+    let seenMetaCsrf: string | undefined;
+    const adaptor = new TestHttpAdaptor();
+    adaptor.getRequestUrl = () => new URL("http://example.com/test/42?tab=metrics&id=query");
+
+    const lv = createLiveView({
+      mount(_socket, _session, params) {
+        seenParams = params;
+      },
+      render(_ctx, meta) {
+        seenMetaCsrf = meta.csrfToken;
+        return html`<div>${meta.csrfToken}</div>`;
+      },
+    });
+
+    const rendered = await handleHttpLiveView(
+      idGen,
+      csrfGen,
+      lv,
+      adaptor,
+      (_title, _csrf, content) => html`<main>${content}</main>`,
+      { id: "42" }
+    );
+
+    expect(seenParams).toMatchObject({
+      tab: "metrics",
+      id: "42",
+      _csrf_token: "csrf",
+      _mounts: -1,
+    });
+    expect(seenMetaCsrf).toBe("csrf");
+    expect(rendered).toContain('data-phx-static="{&quot;v&quot;:&quot;1.2.18&quot;,&quot;id&quot;:&quot;phx-id&quot;}"');
+  });
 });
 
 class TestHttpAdaptor implements HttpRequestAdaptor {

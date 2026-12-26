@@ -9,6 +9,7 @@ import {
   PathParams,
 } from "../live";
 import { SessionData } from "../session";
+import { DEFAULT_LIVEVIEW_VERSION } from "../protocol/reply";
 import { HttpLiveViewSocket } from "../socket/liveSocket";
 import { html, safe } from "../templates";
 import { LiveTitleOptions } from "../templates/helpers/live_title";
@@ -77,13 +78,15 @@ export const handleHttpLiveView = async (
   }
 
   // prepare a http socket for the `LiveView` render lifecycle: mount => handleParams => render
-  const liveViewSocket = new HttpLiveViewSocket<AnyLiveContext>(liveViewId, getRequestUrl());
+  const url = getRequestUrl();
+  const liveViewSocket = new HttpLiveViewSocket<AnyLiveContext>(liveViewId, url);
+  const queryParams = Object.fromEntries(url.searchParams.entries());
 
   // execute the `LiveView`'s `mount` function, passing in the data from the HTTP request
   await liveView.mount(
     liveViewSocket,
     { ...sessionData },
-    { _csrf_token: sessionData._csrf_token, _mounts: -1, ...pathParams }
+    { ...queryParams, ...pathParams, _csrf_token: sessionData._csrf_token, _mounts: -1 }
   );
 
   // check for redirects in `mount`
@@ -94,7 +97,6 @@ export const handleHttpLiveView = async (
   }
 
   // execute the `LiveView`'s `handleParams` function, passing in the data from the HTTP request
-  const url = getRequestUrl();
   await liveView.handleParams(url, liveViewSocket);
 
   // check for redirects in `handleParams`
@@ -107,7 +109,7 @@ export const handleHttpLiveView = async (
   // now render the `LiveView` including running the lifecycle of any `LiveComponent`s it contains
   let myself = 1; // counter for live_component calls
   const view = await liveView.render(liveViewSocket.context, {
-    csrfToken: sessionData.csrfToken,
+    csrfToken: sessionData._csrf_token,
     async live_component(
       liveComponent: LiveComponent,
       params?: Partial<unknown & { id: string | number }>
@@ -141,9 +143,10 @@ export const handleHttpLiveView = async (
   const serDe = adaptor.getSerDe();
   const serializedSession = await serDe.serialize({ ...sessionData });
 
-  // TODO implement tracking of statics
-  // const serializedStatics = serDe.serialize({ ...view.statics });
-  const serializedStatics = "";
+  const serializedStatics = await serDe.serialize({
+    v: DEFAULT_LIVEVIEW_VERSION,
+    id: `phx-${liveViewId}`,
+  });
 
   // optionally render the `LiveView` inside another template passing the session data
   // and the rendered `LiveView` to the template renderer
