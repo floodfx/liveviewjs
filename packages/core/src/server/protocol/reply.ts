@@ -3,6 +3,8 @@ import { Parts } from "../templates";
 import { UploadConfigOptions } from "../upload";
 import { Phx } from "./phx";
 
+export const DEFAULT_LIVEVIEW_VERSION = "1.2.18";
+
 /**
  * PhxReply is a namespace for Phx protocol related types and functions typically send from the server to the client.
  */

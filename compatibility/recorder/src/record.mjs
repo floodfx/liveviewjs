@@ -8,6 +8,7 @@ import {
   assertBrowserOutcomesMatch,
   assertFixtureMatches,
   assertProtocolLifecycleMatches,
+  assertRuntimeHygiene,
 } from "./compare.mjs";
 import { binaryRecord, normalizeTrace } from "./normalize.mjs";
 
@@ -20,11 +21,45 @@ const fixtureRoot = resolve(repositoryRoot, "compatibility/fixtures");
 const compatibility = readJson(resolve(repositoryRoot, "compatibility/liveview.json"));
 const scenarioManifest = readJson(resolve(repositoryRoot, "compatibility/scenarios.json"));
 const recorderPackage = readJson(resolve(recorderRoot, "package.json"));
-const mode = process.argv[2] ?? "--check";
 const port = Number.parseInt(process.env.COMPATIBILITY_PORT ?? "4102", 10);
 
+const VALID_RUNTIMES = new Set(["node", "bun", "deno"]);
+const PROTOCOL_WARNING_PATTERN = /LiveView asset version mismatch|unable to join|unmatched topic|phx_error/i;
+
+function parseCliArgs(argv) {
+  let mode = "--check";
+  let runtimesRaw = process.env.COMPATIBILITY_RUNTIMES ?? "node";
+
+  for (const arg of argv) {
+    if (arg === "--check" || arg === "--write") {
+      mode = arg;
+    } else if (arg.startsWith("--runtimes=")) {
+      runtimesRaw = arg.slice("--runtimes=".length);
+    } else {
+      throw new Error(`unknown argument: ${arg} (usage: node src/record.mjs [--check|--write] [--runtimes=node,bun,deno])`);
+    }
+  }
+
+  const runtimes = [...new Set(runtimesRaw.split(",").map((entry) => entry.trim()).filter(Boolean))];
+  assert.ok(runtimes.length > 0, "at least one runtime must be specified via --runtimes or COMPATIBILITY_RUNTIMES");
+  for (const runtime of runtimes) {
+    assert.ok(
+      VALID_RUNTIMES.has(runtime),
+      `unsupported runtime "${runtime}" (expected one of: ${[...VALID_RUNTIMES].join(", ")})`,
+    );
+  }
+  if (mode === "--write") {
+    assert.ok(
+      runtimes.every((runtime) => runtime === "node"),
+      "--write only supports the reference node runtime for canonical committed fixtures",
+    );
+  }
+
+  return { mode, runtimes };
+}
+
+const { mode, runtimes } = parseCliArgs(process.argv.slice(2));
 assert.match(String(port), /^\d+$/, "COMPATIBILITY_PORT must be numeric");
-assert.ok(["--check", "--write"].includes(mode), "usage: node src/record.mjs [--check|--write]");
 
 function readJson(path) {
   return JSON.parse(readFileSync(path, "utf8"));
@@ -138,28 +173,68 @@ async function browserOutcome(page) {
   });
 }
 
-async function recordScenario(browser, baseUrl, scenario, metadata, expectedLiveViewVersion) {
+async function recordScenario(browser, baseUrl, scenario, metadata, expectedLiveViewVersion, targetId) {
   const disconnectedPage = await browser.newPage({ javaScriptEnabled: false });
-  await disconnectedPage.goto(`${baseUrl}${scenario.path}`, { waitUntil: "domcontentloaded" });
+  const disconnectedResponse = await disconnectedPage.goto(`${baseUrl}${scenario.path}`, { waitUntil: "domcontentloaded" });
+  assert.ok(
+    disconnectedResponse && disconnectedResponse.status() < 400,
+    `disconnected HTTP response failed for ${targetId}:${scenario.id} (status=${disconnectedResponse?.status() ?? "none"})`,
+  );
   const disconnectedDom = await disconnectedPage.locator("html").evaluate((element) => element.outerHTML);
   const disconnectedOutcome = await browserOutcome(disconnectedPage);
   await disconnectedPage.close();
 
   const page = await browser.newPage();
   const webSocket = { url: "", events: [] };
+  const consoleMessages = [];
+  const consoleErrors = [];
+  const protocolWarnings = [];
+  const pageErrors = [];
+  const requestFailures = [];
+  const socketErrors = [];
+  let unexpectedSocketCloses = 0;
+  let intentionalDisconnect = false;
   let resolveSocketClosed;
   const socketClosed = new Promise((resolvePromise) => {
     resolveSocketClosed = resolvePromise;
   });
   let documentResponse;
 
+  page.on("console", (msg) => {
+    const entry = { type: msg.type(), text: msg.text() };
+    consoleMessages.push(entry);
+    if (msg.type() === "error") {
+      consoleErrors.push(entry);
+    }
+    if (PROTOCOL_WARNING_PATTERN.test(msg.text())) {
+      protocolWarnings.push(entry);
+    }
+  });
+  page.on("pageerror", (err) => {
+    pageErrors.push(String(err));
+  });
+  page.on("requestfailed", (req) => {
+    requestFailures.push({
+      url: req.url(),
+      method: req.method(),
+      errorText: req.failure()?.errorText ?? "failed",
+    });
+  });
+
   page.on("websocket", (socket) => {
     webSocket.url = socket.url();
     webSocket.events.push({ type: "open" });
     socket.on("framesent", (event) => webSocket.events.push({ direction: "client-to-server", ...decodeFrame(event.payload) }));
     socket.on("framereceived", (event) => webSocket.events.push({ direction: "server-to-client", ...decodeFrame(event.payload) }));
-    socket.on("socketerror", (error) => webSocket.events.push({ type: "error", message: String(error) }));
+    socket.on("socketerror", (error) => {
+      const message = String(error);
+      socketErrors.push(message);
+      webSocket.events.push({ type: "error", message });
+    });
     socket.on("close", () => {
+      if (!intentionalDisconnect) {
+        unexpectedSocketCloses += 1;
+      }
       webSocket.events.push({ type: "close" });
       resolveSocketClosed();
     });
@@ -175,6 +250,10 @@ async function recordScenario(browser, baseUrl, scenario, metadata, expectedLive
     () => document.querySelector("#connection-state")?.textContent?.trim() === "connected",
   );
   assert.ok(documentResponse, "the scenario document response was not captured");
+  assert.ok(
+    documentResponse.status() < 400,
+    `HTTP document response failed for ${targetId}:${scenario.id} (status=${documentResponse.status()})`,
+  );
   const connectedDom = await page.locator("html").evaluate((element) => element.outerHTML);
   const request = documentResponse.request();
   const responseHeaders = await documentResponse.allHeaders();
@@ -202,6 +281,7 @@ async function recordScenario(browser, baseUrl, scenario, metadata, expectedLive
     });
   }
 
+  intentionalDisconnect = true;
   await page.evaluate(() => window.liveSocket.disconnect());
   await Promise.race([
     socketClosed,
@@ -219,12 +299,27 @@ async function recordScenario(browser, baseUrl, scenario, metadata, expectedLive
     `incompatible Phoenix LiveView protocol: expected server ${expectedLiveViewVersion}, received ${reportedLiveViewVersion ?? "no version"}`,
   );
 
+  const diagnostics = {
+    consoleMessages,
+    consoleErrors,
+    protocolWarnings,
+    pageErrors,
+    requestFailures,
+    socketErrors,
+    unexpectedSocketCloses,
+  };
+  assertRuntimeHygiene(
+    { ...diagnostics, webSocketEvents: webSocket.events },
+    `${targetId ?? "target"}:${scenario.id}`,
+  );
+
   return {
     schemaVersion: 1,
     scenarioId: scenario.id,
     capabilityId: scenario.capabilityId,
     capturedAt: new Date().toISOString(),
     metadata,
+    diagnostics,
     http: {
       request: {
         method: request.method(),
@@ -260,7 +355,64 @@ const commonMetadata = {
   playwrightVersion: recorderPackage.dependencies.playwright,
   seed: scenarioManifest.seed,
 };
-const targets = [
+
+const runtimeTargetSpecs = {
+  node: {
+    id: "liveviewjs",
+    label: "LiveViewJS",
+    cwd: liveViewJsRoot,
+    command: "node",
+    args: ["build/server.cjs"],
+    port: port + 1,
+    env: {},
+    hasFixture: true,
+    isLiveViewJs: true,
+    fixtureVersion: compatibility.target.phoenixClientVersion,
+    expectedLiveViewVersion: compatibility.target.phoenixClientVersion,
+    metadata: {
+      liveViewJsVersion: compatibility.release.liveViewJsVersion,
+      ...commonMetadata,
+    },
+  },
+  bun: {
+    id: "liveviewjs-bun",
+    label: "LiveViewJS (Bun)",
+    cwd: liveViewJsRoot,
+    command: "bun",
+    args: ["build/server-bun.mjs"],
+    port: port + 2,
+    env: {},
+    hasFixture: false,
+    isLiveViewJs: true,
+    fixtureVersion: compatibility.target.phoenixClientVersion,
+    expectedLiveViewVersion: compatibility.target.phoenixClientVersion,
+    metadata: {
+      liveViewJsVersion: compatibility.release.liveViewJsVersion,
+      runtime: "bun",
+      ...commonMetadata,
+    },
+  },
+  deno: {
+    id: "liveviewjs-deno",
+    label: "LiveViewJS (Deno)",
+    cwd: liveViewJsRoot,
+    command: "deno",
+    args: ["run", "--no-config", "--allow-net", "--allow-read", "--allow-env", "build/server-deno.mjs"],
+    port: port + 3,
+    env: {},
+    hasFixture: false,
+    isLiveViewJs: true,
+    fixtureVersion: compatibility.target.phoenixClientVersion,
+    expectedLiveViewVersion: compatibility.target.phoenixClientVersion,
+    metadata: {
+      liveViewJsVersion: compatibility.release.liveViewJsVersion,
+      runtime: "deno",
+      ...commonMetadata,
+    },
+  },
+};
+
+const targetSpecs = [
   {
     id: "phoenix-live-view",
     label: "Phoenix",
@@ -269,6 +421,8 @@ const targets = [
     args: ["phx.server"],
     port,
     env: { MIX_ENV: "test", PHX_SERVER: "true" },
+    hasFixture: true,
+    isLiveViewJs: false,
     fixtureVersion: compatibility.target.phoenixLiveViewVersion,
     expectedLiveViewVersion: compatibility.target.phoenixLiveViewVersion,
     metadata: {
@@ -279,22 +433,10 @@ const targets = [
       ...commonMetadata,
     },
   },
-  {
-    id: "liveviewjs",
-    label: "LiveViewJS",
-    cwd: liveViewJsRoot,
-    command: "node",
-    args: ["build/server.cjs"],
-    port: port + 1,
-    env: {},
-    fixtureVersion: compatibility.target.phoenixClientVersion,
-    expectedLiveViewVersion: compatibility.target.phoenixClientVersion,
-    metadata: {
-      liveViewJsVersion: compatibility.release.liveViewJsVersion,
-      ...commonMetadata,
-    },
-  },
-].map((target) => {
+  ...runtimes.map((runtime) => runtimeTargetSpecs[runtime]),
+];
+
+const targets = targetSpecs.map((target) => {
   const output = [];
   const process = spawn(target.command, target.args, {
     cwd: target.cwd,
@@ -320,35 +462,38 @@ try {
         scenario,
         metadata,
         target.expectedLiveViewVersion,
+        target.id,
       );
       const normalized = normalizeTrace(raw);
       traces.set(`${target.id}:${scenario.id}`, normalized);
       const rawPath = resolve(rawRoot, target.id, `${scenario.id}.json`);
-      const fixturePath = resolve(fixtureRoot, target.id, target.fixtureVersion, `${scenario.id}.json`);
       mkdirSync(dirname(rawPath), { recursive: true });
       writeFileSync(rawPath, prettyJson({ ...raw, serverOutput: target.output }), "utf8");
 
-      if (mode === "--write") {
-        mkdirSync(dirname(fixturePath), { recursive: true });
-        writeFileSync(fixturePath, prettyJson(normalized), "utf8");
-        console.log(`wrote ${fixturePath.slice(repositoryRoot.length + 1)}`);
-      } else {
-        assertFixtureMatches(normalized, readJson(fixturePath), scenario.id);
-        console.log(`verified ${fixturePath.slice(repositoryRoot.length + 1)}`);
+      if (target.hasFixture) {
+        const fixturePath = resolve(fixtureRoot, target.id, target.fixtureVersion, `${scenario.id}.json`);
+        if (mode === "--write") {
+          mkdirSync(dirname(fixturePath), { recursive: true });
+          writeFileSync(fixturePath, prettyJson(normalized), "utf8");
+          console.log(`wrote ${fixturePath.slice(repositoryRoot.length + 1)}`);
+        } else {
+          assertFixtureMatches(normalized, readJson(fixturePath), scenario.id);
+          console.log(`verified ${fixturePath.slice(repositoryRoot.length + 1)}`);
+        }
       }
     }
 
-    assertBrowserOutcomesMatch(
-      traces.get(`liveviewjs:${scenario.id}`).domCheckpoints,
-      traces.get(`phoenix-live-view:${scenario.id}`).domCheckpoints,
-      scenario.id,
-    );
-    assertProtocolLifecycleMatches(
-      traces.get(`liveviewjs:${scenario.id}`).webSocket.events,
-      traces.get(`phoenix-live-view:${scenario.id}`).webSocket.events,
-      scenario.id,
-    );
-    console.log(`verified differential protocol lifecycle and browser outcomes for ${scenario.id}`);
+    const oracleTrace = traces.get(`phoenix-live-view:${scenario.id}`);
+    for (const target of targets.filter((entry) => entry.isLiveViewJs)) {
+      const actualTrace = traces.get(`${target.id}:${scenario.id}`);
+      assertBrowserOutcomesMatch(actualTrace.domCheckpoints, oracleTrace.domCheckpoints, `${target.id}:${scenario.id}`);
+      assertProtocolLifecycleMatches(
+        actualTrace.webSocket.events,
+        oracleTrace.webSocket.events,
+        `${target.id}:${scenario.id}`,
+      );
+      console.log(`verified differential protocol lifecycle and browser outcomes for ${target.label} (${scenario.id})`);
+    }
   }
 } catch (error) {
   for (const target of targets) console.error(target.output.join(""));

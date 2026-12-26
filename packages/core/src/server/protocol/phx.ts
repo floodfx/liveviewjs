@@ -1,5 +1,6 @@
 import { AllowUploadEntry } from "../socket/types";
 import { BinaryUploadSerDe } from "../upload/binaryUploadSerDe";
+export { DEFAULT_LIVEVIEW_VERSION } from "./reply";
 
 /**
  * Phx is a namespace for Phoenix LiveView protocol related types and functions.

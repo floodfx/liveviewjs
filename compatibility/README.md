@@ -56,7 +56,20 @@ sorted because their wire order is not semantically significant.
 
 ## Commands
 
-Install the pinned dependencies and build the local client bundle:
+Check local toolchains, compatibility dependencies, and Playwright Chromium:
+
+```sh
+npm run compatibility:doctor
+```
+
+Bootstrap missing runtimes (via `mise`, `asdf`, or Homebrew), Hex/Rebar,
+pinned dependencies, client bundles, and Playwright Chromium in one command:
+
+```sh
+npm run compatibility:bootstrap
+```
+
+Install only the pinned dependencies and build the local client bundle:
 
 ```sh
 npm run compatibility:setup

@@ -80,3 +80,59 @@ export function assertProtocolLifecycleMatches(actualEvents, oracleEvents, scena
   );
   if (difference) throw new Error(`protocol lifecycle drift: ${scenarioId} at ${difference}`);
 }
+
+export function assertRuntimeHygiene(diagnostics, scenarioId, options = {}) {
+  const scope = options.targetLabel ? `${options.targetLabel} (${scenarioId})` : scenarioId;
+  const pageErrors = diagnostics?.pageErrors ?? [];
+  if (pageErrors.length > 0) {
+    throw new Error(`runtime hygiene failure in ${scope}: uncaught pageerror: ${pageErrors[0]}`);
+  }
+
+  const consoleErrors = diagnostics?.consoleErrors ?? [];
+  if (consoleErrors.length > 0) {
+    const first = typeof consoleErrors[0] === "string" ? consoleErrors[0] : consoleErrors[0]?.text ?? JSON.stringify(consoleErrors[0]);
+    throw new Error(`runtime hygiene failure in ${scope}: console.error: ${first}`);
+  }
+
+  const protocolWarnings = diagnostics?.protocolWarnings ?? [];
+  if (protocolWarnings.length > 0) {
+    const first = typeof protocolWarnings[0] === "string" ? protocolWarnings[0] : protocolWarnings[0]?.text ?? JSON.stringify(protocolWarnings[0]);
+    throw new Error(`runtime hygiene failure in ${scope}: protocol warning: ${first}`);
+  }
+
+  const requestFailures = diagnostics?.requestFailures ?? [];
+  if (requestFailures.length > 0) {
+    const first = requestFailures[0];
+    const detail = typeof first === "string" ? first : `${first.method ?? "GET"} ${first.url ?? ""} (${first.errorText ?? "failed"})`;
+    throw new Error(`runtime hygiene failure in ${scope}: request failed: ${detail}`);
+  }
+
+  const socketErrors = diagnostics?.socketErrors ?? [];
+  if (socketErrors.length > 0) {
+    throw new Error(`runtime hygiene failure in ${scope}: WebSocket error: ${socketErrors[0]}`);
+  }
+
+  const unexpectedSocketCloses = diagnostics?.unexpectedSocketCloses ?? 0;
+  if (unexpectedSocketCloses !== 0) {
+    throw new Error(
+      `runtime hygiene failure in ${scope}: unexpected WebSocket close before disconnect (count=${unexpectedSocketCloses})`,
+    );
+  }
+
+  if (options.allowProtocolErrors !== true) {
+    for (const frame of diagnostics?.webSocketEvents ?? []) {
+      if (frame?.direction !== "server-to-client" || !Array.isArray(frame.payload)) continue;
+      const [, , , event, payload] = frame.payload;
+      if (event === "phx_error") {
+        throw new Error(
+          `runtime hygiene failure in ${scope}: server sent phx_error frame: ${JSON.stringify(frame.payload)}`,
+        );
+      }
+      if (event === "phx_reply" && payload?.status !== "ok") {
+        throw new Error(
+          `runtime hygiene failure in ${scope}: server sent phx_reply with status "${payload?.status ?? "missing"}": ${JSON.stringify(frame.payload)}`,
+        );
+      }
+    }
+  }
+}
