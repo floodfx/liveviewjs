@@ -60,6 +60,22 @@ test("differential protocol comparison requires correlated lifecycle envelopes",
   );
 });
 
+test("differential protocol comparison compares server-initiated diff frames", () => {
+  const oracle = [
+    { type: "open" },
+    { direction: "server-to-client", payload: ["JOIN_1", null, "lv:VIEW_1", "diff", { 3: "synced:2" }] },
+    { type: "close" },
+  ];
+  const liveViewJs = structuredClone(oracle);
+
+  assert.doesNotThrow(() => assertProtocolLifecycleMatches(liveViewJs, oracle, "lifecycle.callbacks.core"));
+  liveViewJs[1].payload[4] = { 3: "synced:99" };
+  assert.throws(
+    () => assertProtocolLifecycleMatches(liveViewJs, oracle, "lifecycle.callbacks.core"),
+    /protocol lifecycle drift: lifecycle\.callbacks\.core at protocolLifecycle\[1\]\.payload\.tree\.3/,
+  );
+});
+
 function cleanDiagnostics() {
   return {
     consoleMessages: [],

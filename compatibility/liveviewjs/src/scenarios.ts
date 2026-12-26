@@ -1,4 +1,6 @@
 import { createLiveView, html, LiveViewHtmlPageTemplate, LiveViewRouter, LiveTitleOptions, safe } from "liveviewjs";
+import { lifecycleCallbacksLiveView } from "./lifecycleCallbacksLive";
+import { renderingStaticsLiveView } from "./renderingStaticsLive";
 
 export const LIVEVIEW_VERSION = "1.2.18";
 export const signingSecret = "liveviewjs-compatibility-signing-secret";
@@ -36,6 +38,8 @@ export const lifecycleLiveView = createLiveView<LifecycleContext>({
 
 export const routes: LiveViewRouter = {
   "/scenarios/protocol.lifecycle.basic": lifecycleLiveView,
+  "/scenarios/rendering.statics.comprehensions": renderingStaticsLiveView,
+  "/scenarios/lifecycle.callbacks.core": lifecycleCallbacksLiveView,
 };
 
 export const pageTemplate: LiveViewHtmlPageTemplate = (_title, csrfToken, liveViewContent) => html`<!DOCTYPE html>

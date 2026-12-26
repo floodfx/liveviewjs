@@ -143,7 +143,12 @@ async function browserOutcome(page) {
       return active.tagName.toLowerCase();
     }
 
-    return {
+    const stateEntries = Array.from(root.querySelectorAll("[data-oracle-state]")).map((el) => [
+      el.getAttribute("data-oracle-state"),
+      el.textContent?.trim() ?? "",
+    ]);
+
+    const outcome = {
       location: `${window.location.pathname}${window.location.search}${window.location.hash}`,
       title: document.title,
       activeElement: activeElementSelector(),
@@ -170,6 +175,10 @@ async function browserOutcome(page) {
         name: hook.getAttribute("phx-hook"),
       })),
     };
+    if (stateEntries.length > 0) {
+      outcome.state = Object.fromEntries(stateEntries);
+    }
+    return outcome;
   });
 }
 
@@ -268,12 +277,25 @@ async function recordScenario(browser, baseUrl, scenario, metadata, expectedLive
 
   for (const action of scenario.actions) {
     assert.equal(action.type, "click", `unsupported action type: ${action.type}`);
-    const beforeCount = await page.locator("#count").textContent();
-    await page.locator(action.selector).click();
-    await page.waitForFunction(
-      (previous) => document.querySelector("#count")?.textContent !== previous,
-      beforeCount,
-    );
+    if (action.waitForSelector !== undefined && action.waitForText !== undefined) {
+      await page.locator(action.selector).click();
+      await page.waitForFunction(
+        ({ selector, expected }) => document.querySelector(selector)?.textContent?.trim() === expected,
+        { selector: action.waitForSelector, expected: action.waitForText },
+      );
+    } else {
+      const beforeHtml = await page.locator("#oracle-root").evaluate((el) => el.innerHTML);
+      await page.locator(action.selector).click();
+      await page.waitForFunction(
+        (previous) => {
+          const root = document.querySelector("#oracle-root");
+          if (!root) return false;
+          if (root.querySelector(".phx-click-loading, .phx-change-loading, .phx-submit-loading")) return false;
+          return root.innerHTML !== previous;
+        },
+        beforeHtml,
+      );
+    }
     domCheckpoints.push({
       name: action.checkpoint,
       dom: await page.locator("html").evaluate((element) => element.outerHTML),

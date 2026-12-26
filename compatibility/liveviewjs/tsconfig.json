@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "jsxImportSource": "liveviewjs",
+    "strict": true,
+    "strictPropertyInitialization": false,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "paths": {
+      "liveviewjs": ["../../packages/liveviewjs/src/index.ts"],
+      "liveviewjs/jsx-runtime": ["../../packages/liveviewjs/src/jsx/jsx-runtime.ts"],
+      "liveviewjs/jsx-dev-runtime": ["../../packages/liveviewjs/src/jsx/jsx-dev-runtime.ts"],
+      "liveviewjs/node": ["../../packages/liveviewjs/src/node/index.ts"],
+      "liveviewjs/web": ["../../packages/liveviewjs/src/web/index.ts"],
+      "liveviewjs/bun": ["../../packages/liveviewjs/src/bun/index.ts"],
+      "liveviewjs/workerd": ["../../packages/liveviewjs/src/workerd/index.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx"]
+}

@@ -111,12 +111,28 @@ export function __jsxChild(value: unknown): unknown {
 
 export type FunctionComponent<P = Record<string, unknown>> = (props: P) => HtmlSafeString;
 
+function isSingleRootElement(tpl: HtmlSafeString): boolean {
+  if (tpl.isLiveComponent || tpl.statics.length === 0) return false;
+  const first = tpl.statics[0].trimStart();
+  const last = tpl.statics[tpl.statics.length - 1].trimEnd();
+  const openMatch = first.match(/^<([a-zA-Z][a-zA-Z0-9-]*)(?=[\s>\/]|$)/);
+  if (!openMatch) return false;
+  const tag = openMatch[1];
+  if (VOID_ELEMENTS.has(tag)) return last.endsWith(">");
+  return last.endsWith(`</${tag}>`);
+}
+
 /**
  * Invokes a JSX function component and guarantees an HtmlSafeString result.
+ * Single-root function components are marked with `isRoot = true` (`r: 1`)
+ * matching Phoenix LiveView 1.2.x root change-tracking semantics.
  */
 export function __jsxComponent<P>(Component: FunctionComponent<P>, props: P): HtmlSafeString {
   const result = Component(props);
   if (result instanceof HtmlSafeString) {
+    if (!result.isRoot && result.dynamics.length > 0 && isSingleRootElement(result)) {
+      return new HtmlSafeString(result.statics, result.dynamics, result.isLiveComponent, true);
+    }
     return result;
   }
   const normalized = __jsxChild(result);

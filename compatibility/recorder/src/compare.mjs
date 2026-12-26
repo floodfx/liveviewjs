@@ -66,6 +66,10 @@ function protocolLifecycle(events) {
         liveViewVersion: payload.response?.liveview_version,
         tree: payload.response?.rendered ?? payload.response?.diff,
       };
+    } else if (event === "diff") {
+      lifecycle.payload = {
+        tree: payload,
+      };
     }
 
     return lifecycle;

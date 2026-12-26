@@ -1,6 +1,6 @@
 import { copyFile, mkdir, readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 
 const appRoot = dirname(fileURLToPath(import.meta.url));
@@ -75,6 +75,20 @@ function nodeBuiltinPrefixPlugin() {
 await mkdir(resolve(appRoot, "build"), { recursive: true });
 await mkdir(resolve(appRoot, "public/assets"), { recursive: true });
 
+// Compile liveViewEsbuildPlugin directly from packages/liveviewjs/src/vite/index.ts
+// so compatibility/liveviewjs builds hermetically even without root npm run dist.
+const vitePluginOut = resolve(appRoot, "build/vite-plugin.mjs");
+await build({
+  entryPoints: [resolve(repositoryRoot, "packages/liveviewjs/src/vite/index.ts")],
+  outfile: vitePluginOut,
+  bundle: true,
+  format: "esm",
+  platform: "node",
+  external: ["typescript", "node:*"],
+  nodePaths,
+});
+const { liveViewEsbuildPlugin } = await import(pathToFileURL(vitePluginOut).href);
+
 // Build the browser client first so Bun and workerd targets can embed it without filesystem access.
 const appJsPath = resolve(appRoot, "public/assets/app.js");
 await build({
@@ -96,7 +110,7 @@ await Promise.all([
     platform: "node",
     external: ["redis"],
     nodePaths,
-    plugins: [liveViewJsSourcePlugin()],
+    plugins: [liveViewEsbuildPlugin(), liveViewJsSourcePlugin()],
   }),
   build({
     entryPoints: [resolve(appRoot, "src/server-bun.ts")],
@@ -109,7 +123,7 @@ await Promise.all([
     define: {
       __EMBEDDED_APP_JS__: JSON.stringify(embeddedAppJs),
     },
-    plugins: [liveViewJsSourcePlugin(), nodeBuiltinPrefixPlugin()],
+    plugins: [liveViewEsbuildPlugin(), liveViewJsSourcePlugin(), nodeBuiltinPrefixPlugin()],
   }),
   build({
     entryPoints: [resolve(appRoot, "src/server-workerd.ts")],
@@ -125,7 +139,7 @@ await Promise.all([
     banner: {
       js: 'import { Buffer as __NodeBuffer } from "node:buffer"; if (typeof globalThis.Buffer === "undefined") { globalThis.Buffer = __NodeBuffer; }',
     },
-    plugins: [liveViewJsSourcePlugin(), nodeBuiltinPrefixPlugin()],
+    plugins: [liveViewEsbuildPlugin(), liveViewJsSourcePlugin(), nodeBuiltinPrefixPlugin()],
   }),
   copyFile(resolve(appRoot, "workerd.capnp"), resolve(appRoot, "build/workerd.capnp")),
 ]);

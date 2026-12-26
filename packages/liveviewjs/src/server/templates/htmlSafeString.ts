@@ -171,12 +171,19 @@ export class HtmlSafeString {
   readonly statics: readonly string[];
   readonly dynamics: readonly unknown[];
   readonly isLiveComponent: boolean = false;
+  readonly isRoot: boolean = false;
   // readonly children: readonly HtmlSafeString[]
 
-  constructor(statics: readonly string[], dynamics: readonly unknown[], isLiveComponent: boolean = false) {
+  constructor(
+    statics: readonly string[],
+    dynamics: readonly unknown[],
+    isLiveComponent: boolean = false,
+    isRoot: boolean = false
+  ) {
     this.statics = statics;
     this.dynamics = dynamics;
     this.isLiveComponent = isLiveComponent;
+    this.isRoot = isRoot;
   }
 
   partsTree(includeStatics: boolean = true): Parts {
@@ -289,6 +296,9 @@ export class HtmlSafeString {
     // appends the statics to the parts tree
     if (includeStatics) {
       parts["s"] = this.statics;
+      if (this.isRoot) {
+        parts["r"] = 1;
+      }
     }
     return parts;
   }

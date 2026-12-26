@@ -465,6 +465,12 @@ for (const scenario of scenarios.scenarios ?? []) {
     expect(action.type === "click", `${prefix} has unsupported action type ${action.type}`);
     expect(typeof action.selector === "string" && action.selector.length > 0, `${prefix} action needs a selector`);
     expect(typeof action.checkpoint === "string" && action.checkpoint.length > 0, `${prefix} action needs a checkpoint`);
+    if (action.waitForSelector !== undefined) {
+      expect(typeof action.waitForSelector === "string" && action.waitForSelector.length > 0, `${prefix} action waitForSelector must be a non-empty string`);
+    }
+    if (action.waitForText !== undefined) {
+      expect(typeof action.waitForText === "string", `${prefix} action waitForText must be a string`);
+    }
   }
 }
 

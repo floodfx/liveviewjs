@@ -13,6 +13,37 @@
           "checkpoint": "after-increment"
         }
       ]
+    },
+    {
+      "id": "rendering.statics.comprehensions",
+      "capabilityId": "rendering.diff-and-statics",
+      "path": "/scenarios/rendering.statics.comprehensions",
+      "actions": [
+        {
+          "type": "click",
+          "selector": "#add-item",
+          "checkpoint": "after-add-item"
+        },
+        {
+          "type": "click",
+          "selector": "#toggle-details",
+          "checkpoint": "after-toggle-details"
+        }
+      ]
+    },
+    {
+      "id": "lifecycle.callbacks.core",
+      "capabilityId": "lifecycle.callbacks",
+      "path": "/scenarios/lifecycle.callbacks.core?tab=metrics",
+      "actions": [
+        {
+          "type": "click",
+          "selector": "#step-plus-two",
+          "checkpoint": "after-step-and-info",
+          "waitForSelector": "[data-oracle-state='infoStatus']",
+          "waitForText": "synced:2"
+        }
+      ]
     }
   ]
 }
