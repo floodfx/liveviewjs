@@ -66,11 +66,39 @@ export interface CreateWorkerdHandlerOptions {
   onFallback?: (req: Request) => Response | Promise<Response>;
 }
 
+export interface WorkerdDurableObjectStub {
+  fetch(req: Request): Promise<Response>;
+}
+
+export interface WorkerdDurableObjectNamespace {
+  idFromName(name: string): unknown;
+  get(id: unknown): WorkerdDurableObjectStub;
+}
+
+export interface WorkerdDurableObjectState {
+  id?: unknown;
+  storage?: unknown;
+  waitUntil?(promise: Promise<unknown>): void;
+}
+
+export interface WorkerdDurableObjectInstance {
+  fetch(req: Request): Promise<Response>;
+}
+
+export type WorkerdDurableObjectClass<Env = Record<string, unknown>> = new (
+  state?: WorkerdDurableObjectState,
+  env?: Env
+) => WorkerdDurableObjectInstance;
+
 export function createWorkerdHandler(handler: WebLiveViewHandler, options: CreateWorkerdHandlerOptions = {}) {
   return {
     async fetch(req: Request): Promise<Response> {
       const url = new URL(req.url);
       if (url.pathname === handler.wsPath && req.headers.get("upgrade")?.toLowerCase() === "websocket") {
+        const rejected = handler.verifyUpgradeRequest(req);
+        if (rejected) {
+          return rejected;
+        }
         const PairCtor = (globalThis as unknown as { WebSocketPair?: WorkerdWebSocketPairConstructor }).WebSocketPair;
         if (!PairCtor) {
           throw new Error("createWorkerdHandler() requires WebSocketPair in the Cloudflare Workers runtime");
@@ -91,4 +119,53 @@ export function createWorkerdHandler(handler: WebLiveViewHandler, options: Creat
       });
     },
   };
+}
+
+/**
+ * Creates a Cloudflare Workers Durable Object class hosting a stateful LiveViewJS handler
+ * (shared PubSub, sessions, and WebSocket connections inside one isolate/room).
+ */
+export function createWorkerdDurableObjectClass<Env = Record<string, unknown>>(
+  createHandler: (state: WorkerdDurableObjectState | undefined, env: Env | undefined) =>
+    | WebLiveViewHandler
+    | Promise<WebLiveViewHandler>,
+  options: CreateWorkerdHandlerOptions = {}
+): WorkerdDurableObjectClass<Env> {
+  return class LiveViewDurableObject implements WorkerdDurableObjectInstance {
+    #state?: WorkerdDurableObjectState;
+    #env?: Env;
+    #workerPromise?: Promise<{ fetch(req: Request): Promise<Response> }>;
+
+    constructor(state?: WorkerdDurableObjectState, env?: Env) {
+      this.#state = state;
+      this.#env = env;
+    }
+
+    async #getWorker(): Promise<{ fetch(req: Request): Promise<Response> }> {
+      if (!this.#workerPromise) {
+        this.#workerPromise = Promise.resolve(createHandler(this.#state, this.#env)).then((handler) =>
+          createWorkerdHandler(handler, options)
+        );
+      }
+      return this.#workerPromise;
+    }
+
+    async fetch(req: Request): Promise<Response> {
+      const worker = await this.#getWorker();
+      return worker.fetch(req);
+    }
+  };
+}
+
+/**
+ * Routes a Cloudflare Workers Request to a named Durable Object instance.
+ */
+export function routeWorkerdToDurableObject(
+  req: Request,
+  namespaceBinding: WorkerdDurableObjectNamespace,
+  roomName: string | ((req: Request) => string) = "default"
+): Promise<Response> {
+  const resolvedName = typeof roomName === "function" ? roomName(req) : roomName;
+  const stub = namespaceBinding.get(namespaceBinding.idFromName(resolvedName));
+  return stub.fetch(req);
 }

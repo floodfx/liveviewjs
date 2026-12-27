@@ -1,56 +1,5 @@
-import { Buffer } from "node:buffer";
-import type { WsAdaptor, WsCloseListener, WsMsgListener } from "liveviewjs";
-import { createWsHandler, handleHttpRequest } from "./webTarget";
-
-interface BunServerWebSocket {
-  send(message: string | Uint8Array): void;
-  readyState: number;
-}
-
-class BunWsAdaptor implements WsAdaptor {
-  #ws: BunServerWebSocket;
-  #msgListener?: WsMsgListener;
-  #closeListener?: WsCloseListener;
-  #closed = false;
-
-  constructor(ws: BunServerWebSocket) {
-    this.#ws = ws;
-  }
-
-  send(message: string, errorHandler?: (err: any) => void): void {
-    try {
-      this.#ws.send(message);
-    } catch (err) {
-      errorHandler?.(err);
-    }
-  }
-
-  subscribeToMessages(msgListener: WsMsgListener): void {
-    this.#msgListener = msgListener;
-  }
-
-  subscribeToClose(closeListener: WsCloseListener): void {
-    this.#closeListener = closeListener;
-  }
-
-  isClosed(): boolean {
-    return this.#closed || this.#ws.readyState !== 1;
-  }
-
-  dispatchMessage(message: string | Buffer | Uint8Array): void {
-    if (!this.#msgListener) return;
-    if (typeof message === "string") {
-      this.#msgListener(Buffer.from(message, "utf8"), false);
-    } else {
-      this.#msgListener(Buffer.from(message), true);
-    }
-  }
-
-  dispatchClose(): void {
-    this.#closed = true;
-    this.#closeListener?.();
-  }
-}
+import { BunWebSocketAdaptor, type BunServerWebSocket } from "liveviewjs/bun";
+import { createWsHandler, handler, handleHttpRequest } from "./webTarget";
 
 declare const Bun: {
   env: Record<string, string | undefined>;
@@ -66,7 +15,7 @@ declare const Bun: {
   }): { port: number };
 };
 
-const adaptors = new WeakMap<BunServerWebSocket, BunWsAdaptor>();
+const adaptors = new WeakMap<BunServerWebSocket, BunWebSocketAdaptor>();
 const port = Number.parseInt(Bun.env.PORT ?? "4104", 10);
 
 Bun.serve({
@@ -74,7 +23,11 @@ Bun.serve({
   port,
   fetch(req, server) {
     const url = new URL(req.url);
-    if (url.pathname === "/live/websocket" && req.headers.get("upgrade")?.toLowerCase() === "websocket") {
+    if (url.pathname === handler.wsPath && req.headers.get("upgrade")?.toLowerCase() === "websocket") {
+      const rejected = handler.verifyUpgradeRequest(req);
+      if (rejected) {
+        return rejected;
+      }
       if (server.upgrade(req)) {
         return undefined;
       }
@@ -84,7 +37,7 @@ Bun.serve({
   },
   websocket: {
     open(ws) {
-      const adaptor = new BunWsAdaptor(ws);
+      const adaptor = new BunWebSocketAdaptor(ws);
       adaptors.set(ws, adaptor);
       createWsHandler(adaptor);
     },

@@ -85,6 +85,10 @@ export function serveBun(handler: WebLiveViewHandler, options: ServeBunOptions =
     fetch(req, server) {
       const url = new URL(req.url);
       if (url.pathname === handler.wsPath && req.headers.get("upgrade")?.toLowerCase() === "websocket") {
+        const rejected = handler.verifyUpgradeRequest(req);
+        if (rejected) {
+          return rejected;
+        }
         if (server.upgrade(req)) {
           return undefined;
         }

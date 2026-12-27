@@ -45,7 +45,7 @@
         "conformance": ["compatibility/fixtures/phoenix-live-view/1.2.18/lifecycle.callbacks.core.json#lifecycle.callbacks.core", "compatibility/fixtures/liveviewjs/1.2.18/lifecycle.callbacks.core.json#lifecycle.callbacks.core"],
         "integration": ["compatibility/phoenix/test/liveview_oracle_web/live/lifecycle_callbacks_live_test.exs#handle_info diff push", "compatibility/liveviewjs/src/lifecycleCallbacksLive.tsx#lifecycleCallbacksLiveView", "packages/liveviewjs/src/server/socket/ws/wsHandler.test.ts#calls terminate"],
         "browser": ["compatibility/fixtures/phoenix-live-view/1.2.18/lifecycle.callbacks.core.json#after-step-and-info", "compatibility/fixtures/liveviewjs/1.2.18/lifecycle.callbacks.core.json#after-step-and-info"],
-        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#WorkerdWebSocketAdaptor"],
+        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"],
         "examples": ["apps/examples/src/liveviews/tsx/counterTsx.tsx#handleInfo"]
       }
     },
@@ -63,7 +63,7 @@
         "conformance": ["compatibility/fixtures/phoenix-live-view/1.2.18/components.stateful.lifecycle.json#components.stateful.lifecycle", "compatibility/fixtures/liveviewjs/1.2.18/components.stateful.lifecycle.json#components.stateful.lifecycle"],
         "integration": ["compatibility/phoenix/test/liveview_oracle_web/live/components_stateful_live_test.exs#renders stateful live components", "compatibility/liveviewjs/src/componentsStatefulLive.tsx#componentsStatefulLiveView", "packages/liveviewjs/src/server/socket/ws/wsHandler.test.ts#cids_will_destroy"],
         "browser": ["compatibility/fixtures/phoenix-live-view/1.2.18/components.stateful.lifecycle.json#after-notify-alpha", "compatibility/fixtures/liveviewjs/1.2.18/components.stateful.lifecycle.json#after-notify-alpha"],
-        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#WorkerdWebSocketAdaptor"],
+        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"],
         "documentation": ["apps/liveviewjs.com/docs/13-misc/livecomponents.md#Stateful"],
         "examples": ["apps/examples/src/liveviews/tsx/componentsTsx.tsx#tsxComponentsLiveView"]
       }
@@ -82,7 +82,7 @@
         "conformance": ["compatibility/fixtures/phoenix-live-view/1.2.18/rendering.statics.comprehensions.json#rendering.statics.comprehensions", "compatibility/fixtures/liveviewjs/1.2.18/rendering.statics.comprehensions.json#rendering.statics.comprehensions"],
         "integration": ["compatibility/phoenix/test/liveview_oracle_web/live/rendering_statics_live_test.exs#shared badge templates", "compatibility/liveviewjs/src/renderingStaticsLive.tsx#renderingStaticsLiveView", "packages/liveviewjs/src/server/socket/ws/wsHandler.test.ts#empty-to-non-empty comprehensions"],
         "browser": ["compatibility/fixtures/phoenix-live-view/1.2.18/rendering.statics.comprehensions.json#after-toggle-details", "compatibility/fixtures/liveviewjs/1.2.18/rendering.statics.comprehensions.json#after-toggle-details"],
-        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#WorkerdWebSocketAdaptor"],
+        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"],
         "documentation": ["apps/liveviewjs.com/docs/03-anatomy-of-a-liveview/tsx-templates.md#Compile-Time Static Hoisting"],
         "examples": ["apps/examples/src/liveviews/tsx/counterTsx.tsx#tsxCounterLiveView", "apps/examples/src/liveviews/tsx/checklistTsx.tsx#tsxChecklistLiveView"],
         "security": ["packages/liveviewjs/src/server/socket/ws/wsHandler.test.ts#verifies signed data-phx-static token and rejects tampered tokens", "packages/liveviewjs/src/jsx/jsx.test.tsx#escapes XSS in dynamic text and attribute values"]
@@ -102,7 +102,7 @@
         "conformance": ["compatibility/fixtures/phoenix-live-view/1.2.18/collections.streams.lifecycle.json#collections.streams.lifecycle", "compatibility/fixtures/liveviewjs/1.2.18/collections.streams.lifecycle.json#collections.streams.lifecycle"],
         "integration": ["compatibility/phoenix/test/liveview_oracle_web/live/collections_streams_live_test.exs#supports stream mount", "compatibility/liveviewjs/src/streamsLifecycleLive.tsx#streamsLifecycleLiveView", "packages/liveviewjs/src/server/stream/liveStream.test.ts#prunes memory after every render"],
         "browser": ["compatibility/fixtures/phoenix-live-view/1.2.18/collections.streams.lifecycle.json#after-reset", "compatibility/fixtures/liveviewjs/1.2.18/collections.streams.lifecycle.json#after-reset"],
-        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#WorkerdWebSocketAdaptor"],
+        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"],
         "documentation": ["apps/liveviewjs.com/docs/13-misc/streams.md#LiveView Streams"],
         "examples": ["apps/examples/src/liveviews/tsx/streamsTsx.tsx#tsxStreamsLiveView"]
       }
@@ -121,7 +121,7 @@
         "conformance": ["compatibility/fixtures/phoenix-live-view/1.2.18/async.operations.lifecycle.json#async.operations.lifecycle", "compatibility/fixtures/liveviewjs/1.2.18/async.operations.lifecycle.json#async.operations.lifecycle"],
         "integration": ["compatibility/phoenix/test/liveview_oracle_web/live/async_operations_live_test.exs#supports assign_async", "compatibility/liveviewjs/src/asyncOperationsLive.tsx#asyncOperationsLiveView", "packages/liveviewjs/src/server/async/async.test.tsx#aborts AbortSignal on replacement, cancelAsync, and WebSocket disconnect"],
         "browser": ["compatibility/fixtures/phoenix-live-view/1.2.18/async.operations.lifecycle.json#after-assign-async-failed", "compatibility/fixtures/liveviewjs/1.2.18/async.operations.lifecycle.json#after-assign-async-failed"],
-        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#WorkerdWebSocketAdaptor"],
+        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"],
         "documentation": ["apps/liveviewjs.com/docs/13-misc/async-operations.md#Async Operations"],
         "examples": ["apps/examples/src/liveviews/tsx/asyncTsx.tsx#tsxAsyncLiveView"]
       }
@@ -140,7 +140,7 @@
         "conformance": ["compatibility/fixtures/phoenix-live-view/1.2.18/forms.validation.recovery.json#forms.validation.recovery", "compatibility/fixtures/liveviewjs/1.2.18/forms.validation.recovery.json#forms.validation.recovery"],
         "integration": ["compatibility/phoenix/test/liveview_oracle_web/live/forms_validation_live_test.exs#validates nested profile fields", "compatibility/liveviewjs/src/formsValidationLive.tsx#formsValidationLiveView", "packages/liveviewjs/src/server/socket/ws/wsEventHandler.test.ts#decodeFormParams", "packages/liveviewjs/src/server/changeset/form.test.tsx#createFormFactory"],
         "browser": ["compatibility/fixtures/phoenix-live-view/1.2.18/forms.validation.recovery.json#after-reconnect-recovery", "compatibility/fixtures/liveviewjs/1.2.18/forms.validation.recovery.json#after-reconnect-recovery"],
-        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#WorkerdWebSocketAdaptor"],
+        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"],
         "documentation": ["apps/liveviewjs.com/docs/07-forms-and-changesets/overview.md#Forms, Validation & Auto-Recovery"],
         "examples": ["apps/examples/src/liveviews/tsx/formValidationTsx.tsx#tsxFormValidationLiveView"],
         "security": ["packages/liveviewjs/src/server/socket/ws/wsEventHandler.test.ts#strictly validates _csrf_token when present"]
@@ -160,7 +160,7 @@
         "conformance": ["compatibility/fixtures/phoenix-live-view/1.2.18/uploads.lifecycle.json#uploads.lifecycle", "compatibility/fixtures/liveviewjs/1.2.18/uploads.lifecycle.json#uploads.lifecycle"],
         "integration": ["compatibility/phoenix/test/liveview_oracle_web/live/uploads_lifecycle_live_test.exs#uploads multi-chunk binary file", "compatibility/liveviewjs/src/uploadsLifecycleLive.tsx#uploadsLifecycleLiveView", "packages/liveviewjs/src/server/upload/uploadLifecycle.test.tsx#enforces signed lvu:* join tokens"],
         "browser": ["compatibility/fixtures/phoenix-live-view/1.2.18/uploads.lifecycle.json#after-external-consume", "compatibility/fixtures/liveviewjs/1.2.18/uploads.lifecycle.json#after-external-consume"],
-        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#WorkerdWebSocketAdaptor"],
+        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"],
         "documentation": ["apps/liveviewjs.com/docs/08-file-upload/overview.md#Runtime-Neutral Consumption & Cleanup", "apps/liveviewjs.com/docs/08-file-upload/upload-config-options.md#Upload Config Options"],
         "examples": ["apps/examples/src/liveviews/tsx/uploadsTsx.tsx#tsxUploadsLiveView"],
         "security": ["packages/liveviewjs/src/server/upload/uploadLifecycle.test.tsx#sanitizes NodeFileSystemAdaptor paths", "packages/liveviewjs/src/server/upload/uploadLifecycle.test.tsx#rejects oversized binary chunks with file_size_limit_exceeded"]
@@ -180,7 +180,7 @@
         "conformance": ["compatibility/fixtures/phoenix-live-view/1.2.18/navigation.patch.redirect.json#navigation.patch.redirect", "compatibility/fixtures/liveviewjs/1.2.18/navigation.patch.redirect.json#navigation.patch.redirect"],
         "integration": ["compatibility/phoenix/test/liveview_oracle_web/live/navigation_live_test.exs#supports link patch", "compatibility/liveviewjs/src/navigationLive.tsx#navigationPatchRedirectLiveView", "packages/liveviewjs/src/server/socket/ws/wsHandler.test.ts#signed flash transfer"],
         "browser": ["compatibility/fixtures/phoenix-live-view/1.2.18/navigation.patch.redirect.json#after-navigate-destination", "compatibility/fixtures/liveviewjs/1.2.18/navigation.patch.redirect.json#after-navigate-destination"],
-        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#WorkerdWebSocketAdaptor"],
+        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"],
         "documentation": ["apps/liveviewjs.com/docs/04-liveview-socket/liveviewsocket-api-push.md#TSX", "apps/liveviewjs.com/docs/13-misc/flash.md#Flash Messages"],
         "examples": ["apps/examples/src/liveviews/tsx/navigationTsx.tsx#tsxNavigationLiveView"]
       }
@@ -199,7 +199,7 @@
         "conformance": ["compatibility/fixtures/phoenix-live-view/1.2.18/client.hooks.lifecycle.json#client.hooks.lifecycle", "compatibility/fixtures/liveviewjs/1.2.18/client.hooks.lifecycle.json#client.hooks.lifecycle"],
         "integration": ["compatibility/phoenix/test/liveview_oracle_web/live/client_hooks_live_test.exs#supports hook-ping reply", "compatibility/liveviewjs/src/clientHooksLive.tsx#clientHooksLiveView", "packages/liveviewjs/src/server/hooks.test.ts#emits Phoenix 1.2.18 `r` reply payload"],
         "browser": ["compatibility/fixtures/phoenix-live-view/1.2.18/client.hooks.lifecycle.json#after-hook-destroyed", "compatibility/fixtures/liveviewjs/1.2.18/client.hooks.lifecycle.json#after-hook-destroyed"],
-        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#WorkerdWebSocketAdaptor"],
+        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"],
         "documentation": ["apps/liveviewjs.com/docs/10-client-javascript/client-hooks.md#Server"],
         "examples": ["apps/examples/src/liveviews/tsx/hooksTsx.tsx#tsxHooksLiveView"]
       }
@@ -218,7 +218,7 @@
         "conformance": ["compatibility/fixtures/phoenix-live-view/1.2.18/client.js.commands.json#client.js.commands", "compatibility/fixtures/liveviewjs/1.2.18/client.js.commands.json#client.js.commands"],
         "integration": ["compatibility/phoenix/test/liveview_oracle_web/live/client_js_commands_live_test.exs#renders JS command bindings", "compatibility/liveviewjs/src/jsCommandsLive.tsx#jsCommandsLiveView", "packages/liveviewjs/src/server/templates/jsCommands.test.ts#Phoenix LiveView 1.2.18 JS commands"],
         "browser": ["compatibility/fixtures/phoenix-live-view/1.2.18/client.js.commands.json#after-composed-push-and-class", "compatibility/fixtures/liveviewjs/1.2.18/client.js.commands.json#after-composed-push-and-class"],
-        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#WorkerdWebSocketAdaptor"],
+        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"],
         "documentation": ["apps/liveviewjs.com/docs/11-js-commands/overview.md#Native TSX Usage"],
         "examples": ["apps/examples/src/liveviews/tsx/jsCommandsTsx.tsx#tsxJsDrawerLiveView"]
       }
@@ -272,7 +272,7 @@
       "gaps": ["Verify upload and distributed PubSub adapter behavior across Node, Bun, and workerd", "Expand cross-runtime scenario coverage through Waves 2-4"],
       "evidence": {
         "types": ["packages/liveviewjs/src/web/index.ts#WebLiveViewHandler", "packages/liveviewjs/src/node/serveNode.ts#serveNode", "packages/liveviewjs/src/bun/index.ts#serveBun", "packages/liveviewjs/src/workerd/index.ts#createWorkerdHandler"],
-        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#WorkerdWebSocketAdaptor"],
+        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"],
         "documentation": ["apps/liveviewjs.com/docs/01-overview/runtimes.md#Unified"]
       }
     },

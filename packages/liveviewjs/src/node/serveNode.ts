@@ -91,8 +91,15 @@ export function serveNode(handler: WebLiveViewHandler, options: ServeNodeOptions
 
   const wss = new WebSocketServer({ noServer: true });
   server.on("upgrade", (req, socket, head) => {
-    const pathname = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`).pathname;
+    const upgradeReq = incomingMessageToRequest(req);
+    const pathname = new URL(upgradeReq.url).pathname;
     if (pathname !== handler.wsPath) {
+      socket.destroy();
+      return;
+    }
+    const rejected = handler.verifyUpgradeRequest(upgradeReq);
+    if (rejected) {
+      socket.write("HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close\r\n\r\nForbidden");
       socket.destroy();
       return;
     }

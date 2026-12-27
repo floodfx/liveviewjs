@@ -50,6 +50,9 @@ import {
   UploadChannelState,
 } from "./wsUploadHandler";
 
+export const DEFAULT_MAX_WS_MESSAGE_BYTES = 256 * 1024;
+export const DEFAULT_MAX_WS_BINARY_MESSAGE_BYTES = 10 * 1024 * 1024;
+
 export interface WsHandlerConfig {
   serDe: SerDe;
   router: LiveViewRouter;
@@ -59,6 +62,8 @@ export interface WsHandlerConfig {
   pubSub: PubSub;
   liveViewVersion?: string;
   staticManifest?: StaticAssetManifest;
+  maxWsMessageBytes?: number;
+  maxWsBinaryMessageBytes?: number;
   onError?: (err: any) => void;
   debug?(msg: string): void;
 }
@@ -227,6 +232,16 @@ export class WsHandler {
     this.#config = config;
     this.#ws = ws;
     this.#ws.subscribeToMessages(async (data: Buffer, isBinary: boolean) => {
+      const maxBytes = isBinary
+        ? (this.#config.maxWsBinaryMessageBytes ?? DEFAULT_MAX_WS_BINARY_MESSAGE_BYTES)
+        : (this.#config.maxWsMessageBytes ?? DEFAULT_MAX_WS_MESSAGE_BYTES);
+      if (data.byteLength > maxBytes) {
+        const err = new Error(
+          `WebSocket ${isBinary ? "binary" : "text"} message exceeds limit of ${maxBytes} bytes`
+        );
+        this.#config.onError?.(err);
+        return;
+      }
       try {
         if (isBinary) {
           await this.handleMsg(Phx.parseBinary(data));
