@@ -18,6 +18,7 @@ import {
   SessionData,
   SessionFlashAdaptor,
   SingleProcessPubSub,
+  StaticAssetManifest,
   WsAdaptor,
   WsHandler,
   WsHandlerConfig,
@@ -121,6 +122,8 @@ export {
   createDistributedPubSub,
   SingleProcessPubSub,
 } from "../server/pubsub";
+export { computeStaticChanged, getConnectParams, staticChanged } from "../server/socket/liveSocket";
+export type { StaticAssetManifest } from "../server/socket/liveSocket";
 export type {
   BroadcastChannelPubSubOptions,
   DistributedPubSub,
@@ -176,6 +179,7 @@ export interface WebLiveViewHandlerOptions {
   cookieName?: string;
   wsPath?: string;
   liveViewVersion?: string;
+  staticManifest?: StaticAssetManifest;
   onError?: (err: any) => void;
   debug?: (msg: string) => void;
 }
@@ -211,6 +215,7 @@ export class WebLiveViewHandler {
       flashAdaptor: options.flashAdaptor ?? new SessionFlashAdaptor(),
       pubSub: options.pubSub ?? new SingleProcessPubSub(),
       liveViewVersion: options.liveViewVersion ?? DEFAULT_LIVEVIEW_VERSION,
+      staticManifest: options.staticManifest,
       onError: options.onError,
       debug: options.debug,
     };

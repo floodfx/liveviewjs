@@ -18,6 +18,7 @@ import {
   SessionData,
   SessionFlashAdaptor,
   SingleProcessPubSub,
+  StaticAssetManifest,
   WsHandler,
   WsHandlerConfig,
 } from "../server";
@@ -33,6 +34,8 @@ export interface NodeExpressLiveViewServerOptions {
   wrapperTemplate?: LiveViewWrapperTemplate;
   /** Phoenix LiveView protocol version advertised in successful join replies. */
   liveViewVersion?: string;
+  /** Latest tracked static asset manifest for Phoenix 1.2.18 `staticChanged` detection. */
+  staticManifest?: StaticAssetManifest;
   onError?: (err: any) => void;
   debug?: (msg: string) => void;
 }
@@ -73,6 +76,7 @@ export class NodeExpressLiveViewServer implements LiveViewServerAdaptor<RequestH
       flashAdaptor: this.flashAdapter,
       pubSub: this.pubSub,
       liveViewVersion: options?.liveViewVersion ?? DEFAULT_LIVEVIEW_VERSION,
+      staticManifest: options?.staticManifest,
       onError: options?.onError,
       debug: options?.debug,
     };

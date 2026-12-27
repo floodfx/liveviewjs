@@ -290,4 +290,33 @@ const pubSubHtml = pubSubTemplate.toString();
 assert.ok(pubSubHtml.includes('<p id="sub-status">Subscribed</p>'), "renders PubSub subscription state");
 assert.ok(pubSubHtml.includes("[room] Hello everyone"), "renders broadcast room message");
 
+const staticFreshTemplate = await mod.tsxStaticTrackingLiveView.render(
+  { assetsStale: false, mounts: 0 },
+  {
+    csrfToken: "csrf-static-token",
+    url: new URL("http://localhost/static-tracking"),
+    uploads: {},
+    streams: {},
+    live_component: async () => {
+      throw new Error("unused");
+    },
+  }
+);
+assert.ok(staticFreshTemplate instanceof HtmlSafeString, "tsxStaticTrackingLiveView must render HtmlSafeString");
+assert.ok(staticFreshTemplate.toString().includes("Assets are up to date."), "renders fresh assets status");
+
+const staticStaleTemplate = await mod.tsxStaticTrackingLiveView.render(
+  { assetsStale: true, mounts: 1 },
+  {
+    csrfToken: "csrf-static-token",
+    url: new URL("http://localhost/static-tracking"),
+    uploads: {},
+    streams: {},
+    live_component: async () => {
+      throw new Error("unused");
+    },
+  }
+);
+assert.ok(staticStaleTemplate.toString().includes('id="reload-banner"'), "renders stale assets reload banner");
+
 console.log("Verified TSX examples compile, typecheck, and render cleanly.");

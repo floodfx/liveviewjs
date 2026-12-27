@@ -5,7 +5,11 @@ import Config
 config :liveview_oracle, LiveViewOracleWeb.Endpoint,
   http: [ip: {127, 0, 0, 1}, port: 4002],
   secret_key_base: "1pjpfuW0UAcQAf8JEaLBCIcmK73yEF4rc6Rn5XMXQtyIza2oTAZ9ovrXkfoXzbkX",
-  server: false
+  server: false,
+  cache_static_manifest_latest: %{
+    "assets/js/app.js" => "assets/js/app.js",
+    "assets/oracle-track.css" => "assets/oracle-track-v2.css"
+  }
 
 # Print only warnings and errors during test
 config :logger, level: :warning

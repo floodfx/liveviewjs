@@ -13,10 +13,23 @@ const liveServer = new NodeExpressLiveViewServer(
   pageTemplate,
   signingSecret,
   titleOptions,
-  { liveViewVersion: LIVEVIEW_VERSION, pubSub: sharedPubSub }
+  {
+    liveViewVersion: LIVEVIEW_VERSION,
+    pubSub: sharedPubSub,
+    staticManifest: {
+      "assets/app.js": "assets/app.js",
+      "assets/oracle-track.css": "assets/oracle-track-v2.css",
+    },
+  }
 );
 
 const app = express();
+app.get("/assets/oracle-track-v1.css", (_req, res) => {
+  res.type("text/css; charset=utf-8").send("/* v1 */\n");
+});
+app.get("/assets/oracle-track-v2.css", (_req, res) => {
+  res.type("text/css; charset=utf-8").send("/* v2 */\n");
+});
 app.use(express.static(resolve(__dirname, "../public")));
 app.use(
   session({

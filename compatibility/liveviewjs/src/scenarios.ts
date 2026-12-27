@@ -1,4 +1,5 @@
 import { createLiveView, html, LiveViewHtmlPageTemplate, LiveViewRouter, LiveTitleOptions, safe } from "liveviewjs";
+import { assetsStaticTrackingLiveView } from "./assetsStaticTrackingLive";
 import { asyncOperationsLiveView } from "./asyncOperationsLive";
 import { clientHooksLiveView } from "./clientHooksLive";
 import { componentsStatefulLiveView } from "./componentsStatefulLive";
@@ -59,6 +60,7 @@ export const routes: LiveViewRouter = {
   "/scenarios/client.hooks.lifecycle": clientHooksLiveView,
   "/scenarios/uploads.lifecycle": uploadsLifecycleLiveView,
   "/scenarios/messaging.pubsub.broadcast": messagingPubSubLiveView,
+  "/scenarios/assets.static.tracking": assetsStaticTrackingLiveView,
 };
 
 export const pageTemplate: LiveViewHtmlPageTemplate = (title, csrfToken, liveViewContent) => html`<!DOCTYPE html>

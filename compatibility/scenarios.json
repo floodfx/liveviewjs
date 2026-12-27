@@ -430,6 +430,39 @@
           "waitForText": "self:2"
         }
       ]
+    },
+    {
+      "id": "assets.static.tracking",
+      "capabilityId": "assets.static-change-tracking",
+      "path": "/scenarios/assets.static.tracking",
+      "actions": [
+        {
+          "type": "click",
+          "selector": "#inject-stale-asset",
+          "checkpoint": "after-inject-stale-asset",
+          "waitForSelector": "[data-oracle-state='assetMode']",
+          "waitForText": "stale"
+        },
+        {
+          "type": "reconnect",
+          "checkpoint": "after-reconnect-stale-asset",
+          "waitForSelector": "[data-oracle-state='staticChanged']",
+          "waitForText": "true"
+        },
+        {
+          "type": "click",
+          "selector": "#use-latest-asset",
+          "checkpoint": "after-use-latest-asset",
+          "waitForSelector": "[data-oracle-state='assetMode']",
+          "waitForText": "latest"
+        },
+        {
+          "type": "reconnect",
+          "checkpoint": "after-reconnect-latest-asset",
+          "waitForSelector": "[data-oracle-state='staticChanged']",
+          "waitForText": "false"
+        }
+      ]
     }
   ]
 }

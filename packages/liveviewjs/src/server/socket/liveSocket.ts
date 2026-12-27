@@ -13,6 +13,65 @@ import { UploadConfig, UploadEntry } from "../upload";
 import { UploadConfigOptions } from "../upload/uploadConfig";
 
 /**
+ * Mapping of non-digested logical asset paths (e.g. `"assets/app.css"`) to their latest
+ * digested paths (e.g. `"assets/app-abc123.css"`), or a thunk returning the latest manifest
+ * dynamically (matching Phoenix Endpoint `:cache_static_manifest_latest`).
+ */
+export type StaticAssetManifest =
+  | Record<string, string>
+  | (() => Record<string, string> | undefined);
+
+/**
+ * Implements exact Phoenix LiveView 1.2.18 `static_changed?/2` semantics:
+ * - Returns `false` when `trackedStatics` is empty/missing or `latestManifest` is undefined.
+ * - Strips `?query` strings from each tracked static URL.
+ * - Returns `true` if any tracked static URL fails to end with either a non-digested key
+ *   or digested value in `latestManifest`; otherwise returns `false`.
+ */
+export function computeStaticChanged(
+  trackedStatics: unknown,
+  latestManifest: Record<string, string> | undefined
+): boolean {
+  if (!Array.isArray(trackedStatics) || trackedStatics.length === 0) {
+    return false;
+  }
+  if (!latestManifest || typeof latestManifest !== "object") {
+    return false;
+  }
+  const entries = Object.entries(latestManifest);
+  const allMatch = trackedStatics.every((rawStatic) => {
+    if (typeof rawStatic !== "string") {
+      return false;
+    }
+    const queryIdx = rawStatic.indexOf("?");
+    const cleanUrl = queryIdx === -1 ? rawStatic : rawStatic.slice(0, queryIdx);
+    return entries.some(
+      ([nonDigested, digested]) =>
+        (nonDigested.length > 0 && cleanUrl.endsWith(nonDigested)) ||
+        (typeof digested === "string" && digested.length > 0 && cleanUrl.endsWith(digested))
+    );
+  });
+  return !allMatch;
+}
+
+/**
+ * Returns `true` when the connected client's `[phx-track-static]` assets no longer match
+ * the server's configured `staticManifest` (matching Phoenix `static_changed?/1`).
+ * Always returns `false` on disconnected HTTP renders.
+ */
+export function staticChanged(socket: LiveViewSocket<any, any>): boolean {
+  return Boolean(socket.staticChanged);
+}
+
+/**
+ * Returns the WebSocket connection params sent by the client during `phx_join`
+ * (or `null` during disconnected HTTP renders), matching Phoenix `get_connect_params/1`.
+ */
+export function getConnectParams(socket: LiveViewSocket<any, any>): Record<string, unknown> | null {
+  return socket.connectParams;
+}
+
+/**
  *  Type that enables Info events to be passed as plain strings
  */
 export type Info<TInfo extends LiveInfo> = TInfo["type"] | TInfo;
@@ -107,6 +166,16 @@ export interface LiveViewSocket<TContext extends LiveContext = AnyLiveContext, T
    * Active flash messages for the current `LiveView` (e.g. `{ info: "Saved" }`).
    */
   readonly flash: Record<string, string>;
+  /**
+   * Whether any client `[phx-track-static]` asset URLs differ from the server's latest
+   * `staticManifest` (always `false` during disconnected HTTP renders).
+   */
+  readonly staticChanged: boolean;
+  /**
+   * Connection params supplied by the client on WebSocket `phx_join`, or `null` during
+   * disconnected HTTP renders.
+   */
+  readonly connectParams: Record<string, unknown> | null;
   /**
    * `assign` is used to update the context (i.e. state) of the `LiveView`.
    * Accepts either a partial context object or a functional updater receiving the current readonly context.
@@ -311,6 +380,14 @@ abstract class BaseLiveViewSocket<TContext extends LiveContext = AnyLiveContext,
 
   get flash(): Record<string, string> {
     return {};
+  }
+
+  get staticChanged(): boolean {
+    return false;
+  }
+
+  get connectParams(): Record<string, unknown> | null {
+    return null;
   }
 
   get context(): TContext {
@@ -617,6 +694,8 @@ export class WsLiveViewSocket<
   private redirectCallback?: (to: string) => Promise<void> | void;
   private replyCallback?: (payload: Record<string, unknown>) => void;
   private unsubscribeCallback?: (topic: string) => Promise<void> | void;
+  private _staticChanged: boolean = false;
+  private _connectParams: Record<string, unknown> | null = null;
 
   constructor(
     id: string,
@@ -693,6 +772,22 @@ export class WsLiveViewSocket<
    */
   setUnsubscribeCallback(callback: (topic: string) => Promise<void> | void): void {
     this.unsubscribeCallback = callback;
+  }
+
+  /**
+   * Internal helper used by `WsHandler` to populate `staticChanged` and `connectParams` on WS join.
+   */
+  setConnectInfo(isStaticChanged: boolean, connectParams: Record<string, unknown>): void {
+    this._staticChanged = isStaticChanged;
+    this._connectParams = structuredClone(connectParams);
+  }
+
+  override get staticChanged(): boolean {
+    return this._staticChanged;
+  }
+
+  override get connectParams(): Record<string, unknown> | null {
+    return this._connectParams ? structuredClone(this._connectParams) : null;
   }
 
   override get flash(): Record<string, string> {
