@@ -49,7 +49,8 @@
   },
   "files": [
     "dist",
-    "AGENTS.md"
+    "AGENTS.md",
+    "README.md"
   ],
   "scripts": {
     "clean": "rm -rf build dist coverage",
