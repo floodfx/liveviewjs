@@ -1,6 +1,6 @@
 {
   "name": "create-liveviewjs",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Command line interface to easily create a new LiveViewJS app",
   "homepage": "https://liveviewjs.com",
   "license": "MIT",
