@@ -21,6 +21,7 @@ defmodule LiveViewOracleWeb.Router do
     live "/scenarios/rendering.statics.comprehensions", RenderingStaticsLive
     live "/scenarios/lifecycle.callbacks.core", LifecycleCallbacksLive
     live "/scenarios/components.stateful.lifecycle", ComponentsStatefulLive
+    live "/scenarios/forms.validation.recovery", FormsValidationLive
   end
 
   # Other scopes may use custom stacks.

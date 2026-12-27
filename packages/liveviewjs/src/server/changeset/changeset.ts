@@ -1,5 +1,6 @@
 import { updatedDiff } from "deep-object-diff";
-import { SomeZodObject } from "zod";
+import { ZodType } from "zod";
+import { isFieldUsed } from "../socket/ws/wsEventHandler";
 
 /**
  * Validation errors keyed by properties of T
@@ -61,7 +62,7 @@ export type LiveViewChangesetFactory<T> = (
  * @param schema the zod schema to use for validation
  * @returns a LiveViewChangesetFactory for the provided schema and type
  */
-export const newChangesetFactory = <T>(schema: SomeZodObject): LiveViewChangesetFactory<T> => {
+export const newChangesetFactory = <T>(schema: ZodType<any, any, any>): LiveViewChangesetFactory<T> => {
   return (existing: Partial<T>, newAttrs: Partial<T>, action?: string): LiveViewChangeset<T> => {
     const merged = { ...existing, ...newAttrs };
     const result = schema.safeParse(merged);
@@ -70,7 +71,8 @@ export const newChangesetFactory = <T>(schema: SomeZodObject): LiveViewChangeset
     if (result.success === false) {
       // check if _target is present in newAttrs and if so, only include
       // error(s) for that field
-      const target = (newAttrs as any)["_target"] ?? false;
+      const rawTarget = (newAttrs as any)["_target"];
+      const target = Array.isArray(rawTarget) ? rawTarget[rawTarget.length - 1] : rawTarget || false;
       errors = result.error.issues.reduce((acc, issue) => {
         // TODO recursively walk the full tree of fields for the issues?
         if (target) {
@@ -97,3 +99,56 @@ export const newChangesetFactory = <T>(schema: SomeZodObject): LiveViewChangeset
     } as LiveViewChangeset<T>;
   };
 };
+
+/**
+ * Returns only the changeset errors that should be displayed to the user:
+ * - Returns `{}` when `changeset.action` is undefined (untouched initial form).
+ * - When `formParams` is provided (e.g. during `phx-change`), omits errors for fields
+ *   marked as `_unused_<field>` via Phoenix LiveView 1.2.x unused-field tracking.
+ * - On `phx-submit` (where `_unused_*` markers are absent), reveals all errors.
+ */
+export function visibleErrors<T>(
+  changeset: LiveViewChangeset<T>,
+  formParams?: Record<string, any>,
+  prefix?: string | string[]
+): LiveViewChangesetErrors<T> {
+  if (!changeset.action || !changeset.errors) {
+    return {};
+  }
+  const prefixSegments = prefix ? (Array.isArray(prefix) ? prefix : [prefix]) : [];
+  const visible: LiveViewChangesetErrors<T> = {};
+  for (const [key, message] of Object.entries(changeset.errors) as Array<[keyof T, string | undefined]>) {
+    if (message === undefined) {
+      continue;
+    }
+    if (!formParams || isFieldUsed(formParams, [...prefixSegments, String(key)])) {
+      visible[key] = message;
+    }
+  }
+  return visible;
+}
+
+/**
+ * Returns the visible validation error for a single field on a `LiveViewChangeset`,
+ * hiding errors on untouched (`_unused_*`) fields during `phx-change` and revealing
+ * them once touched or on `phx-submit`.
+ */
+export function fieldError<T, K extends keyof T>(
+  changeset: LiveViewChangeset<T>,
+  field: K,
+  formParams?: Record<string, any>,
+  prefix?: string | string[]
+): string | undefined {
+  if (!changeset.action || !changeset.errors) {
+    return undefined;
+  }
+  const message = changeset.errors[field];
+  if (message === undefined) {
+    return undefined;
+  }
+  const prefixSegments = prefix ? (Array.isArray(prefix) ? prefix : [prefix]) : [];
+  if (formParams && !isFieldUsed(formParams, [...prefixSegments, String(field)])) {
+    return undefined;
+  }
+  return message;
+}

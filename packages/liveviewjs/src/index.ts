@@ -1,4 +1,7 @@
 export * from "./server";
-export { __jsxAttr, __jsxChild, __jsxComponent, __jsxSpread } from "./jsx/helpers";
-export type { FunctionComponent, LiveViewFC } from "./jsx/helpers";
+export { decodeFormParams, isFieldUsed } from "./server/socket/ws/wsEventHandler";
+export { __jsxAttr, __jsxChild, __jsxComponent, __jsxSpread, CsrfInput } from "./jsx/helpers";
+export type { CsrfInputProps, FunctionComponent, LiveViewFC } from "./jsx/helpers";
+export { ErrorTag, Form, Input } from "./jsx/form";
+export type { ErrorTagProps, FormProps, InputProps } from "./jsx/form";
 export type { HTMLAttributes, IntrinsicElementsMap, JSXChild, PhxAttributes, PhxEventAttr } from "./jsx/types";

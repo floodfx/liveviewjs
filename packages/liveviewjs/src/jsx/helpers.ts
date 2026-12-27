@@ -148,3 +148,15 @@ export function __jsxComponent<P>(Component: FunctionComponent<P>, props: P): Ht
   }
   return new HtmlSafeString(["", ""], [normalized]);
 }
+
+export interface CsrfInputProps {
+  token: string;
+  name?: string;
+}
+
+/**
+ * Typed TSX helper rendering a hidden `_csrf_token` input for LiveView forms.
+ */
+export function CsrfInput({ token, name = "_csrf_token" }: CsrfInputProps): HtmlSafeString {
+  return new HtmlSafeString([`<input type="hidden" name="${escapehtml(name)}" value="`, '">'], [token]);
+}

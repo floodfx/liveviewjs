@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { newChangesetFactory } from "./changeset";
+import { fieldError, newChangesetFactory, visibleErrors } from "./changeset";
 
 const PersonSchema = z.object({
   name: z.string(),
@@ -48,5 +48,27 @@ describe("test changeset", () => {
     expect(failureChangeset.valid).toBe(false);
     // @ts-ignore - allow additional properties to be added and name to be set to number
     expect(failureChangeset.data).toEqual({ age: 10, name: 1, something: "bar" }); // "something" prop NOT removed by zod
+  });
+
+  it("visibleErrors and fieldError hide errors on untouched (_unused_*) fields and reveal all on submit", () => {
+    const empty = changeset({}, {});
+    expect(visibleErrors(empty)).toEqual({});
+    expect(fieldError(empty, "name")).toBeUndefined();
+
+    const validated = changeset({}, { name: 1 as any }, "validate");
+    const changeParams = { name: "bad", _unused_age: "", age: "" };
+    expect(visibleErrors(validated, changeParams)).toEqual({ name: validated.errors!.name });
+    expect(fieldError(validated, "name", changeParams)).toBe(validated.errors!.name);
+    expect(fieldError(validated, "age", changeParams)).toBeUndefined();
+
+    // Nested prefix form params
+    const nestedParams = { person: { name: "bad", _unused_age: "", age: "" } };
+    expect(visibleErrors(validated, nestedParams, "person")).toEqual({ name: validated.errors!.name });
+    expect(fieldError(validated, "age", nestedParams, "person")).toBeUndefined();
+
+    // Submit params without _unused_* markers reveal all errors
+    const submitParams = { person: { name: "bad", age: "" } };
+    expect(visibleErrors(validated, submitParams, "person")).toEqual(validated.errors);
+    expect(fieldError(validated, "age", submitParams, "person")).toBe(validated.errors!.age);
   });
 });

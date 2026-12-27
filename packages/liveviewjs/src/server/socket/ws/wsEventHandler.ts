@@ -1,3 +1,4 @@
+import qs from "qs";
 import { LiveViewTemplate } from "../../../server/live";
 import { Phx } from "../../../server/protocol/phx";
 import { UploadEntry } from "../../../server/upload";
@@ -17,6 +18,7 @@ interface EventUploads {
   uploads?: {
     [key: string]: EventUpload[];
   };
+  meta?: Record<string, unknown>;
 }
 
 //{type: "click", event: "down", value: {value: ""}}
@@ -49,6 +51,104 @@ type BlurPayload = Phx.EventPayload<"blur", { value: string }>;
 // {type: "hook", event: "edit", value: {id: "abc"}}
 type HookPayload = Phx.EventPayload<"hook", Record<string, string>>;
 
+function splitBracketPath(rawPath: string): string[] {
+  const firstBracket = rawPath.indexOf("[");
+  if (firstBracket === -1) {
+    return [rawPath];
+  }
+  const segments: string[] = [rawPath.slice(0, firstBracket)];
+  const rest = rawPath.slice(firstBracket);
+  const bracketRe = /\[([^\]]*)\]/g;
+  let match: RegExpExecArray | null;
+  let matchedLen = 0;
+  while ((match = bracketRe.exec(rest)) !== null) {
+    segments.push(match[1]);
+    matchedLen += match[0].length;
+  }
+  if (matchedLen !== rest.length) {
+    return [rawPath];
+  }
+  return segments;
+}
+
+function decodeTargetValue(rawTarget: unknown): unknown {
+  if (Array.isArray(rawTarget)) {
+    return rawTarget;
+  }
+  if (typeof rawTarget === "string") {
+    if (rawTarget === "undefined" || rawTarget === "") {
+      return rawTarget;
+    }
+    return splitBracketPath(rawTarget).filter((s) => s !== "");
+  }
+  return rawTarget;
+}
+
+/**
+ * Decodes a Phoenix / Plug URL-encoded form payload into nested objects and arrays,
+ * preserving flat keys (`seats=3`), Plug bracket notation (`user[name]=Alice&user[roles][]=admin`),
+ * repeated keys, `_target` path parsing, and Phoenix 1.2.x `_unused_*` markers.
+ */
+export function decodeFormParams(encoded: string): Record<string, any> {
+  const result = qs.parse(encoded, {
+    depth: 5,
+    parameterLimit: 1000,
+    allowPrototypes: false,
+    plainObjects: false,
+    ignoreQueryPrefix: true,
+  }) as Record<string, any>;
+
+  if (Object.prototype.hasOwnProperty.call(result, "_target")) {
+    const rawTarget = result._target;
+    const normalizedTarget = Array.isArray(rawTarget) ? rawTarget[rawTarget.length - 1] : rawTarget;
+    result._target = decodeTargetValue(normalizedTarget);
+  }
+
+  return result;
+}
+
+function normalizeFieldPath(fieldPath: string | string[]): string[] {
+  if (Array.isArray(fieldPath)) {
+    return fieldPath.filter((s) => s.length > 0);
+  }
+  if (fieldPath.includes("[")) {
+    return splitBracketPath(fieldPath).filter((s) => s.length > 0);
+  }
+  if (fieldPath.includes(".")) {
+    return fieldPath.split(".").filter((s) => s.length > 0);
+  }
+  return [fieldPath];
+}
+
+/**
+ * Returns `false` when the Phoenix 1.2.x `_unused_<field>` marker is present in `params`
+ * for the given field path (flat `"email"`, bracket `"user[email]"`, dot `"user.email"`, or
+ * array `["user", "email"]`), and `true` once the user has interacted with the field or on
+ * `phx-submit` (where `_unused_*` markers are omitted).
+ */
+export function isFieldUsed(params: Record<string, any> | undefined | null, fieldPath: string | string[]): boolean {
+  if (!params || typeof params !== "object") {
+    return false;
+  }
+  const segments = normalizeFieldPath(fieldPath);
+  if (segments.length === 0) {
+    return false;
+  }
+  let container: any = params;
+  for (let i = 0; i < segments.length - 1; i++) {
+    const seg = segments[i];
+    if (!container || typeof container !== "object" || !(seg in container)) {
+      return false;
+    }
+    container = container[seg];
+  }
+  if (!container || typeof container !== "object") {
+    return false;
+  }
+  const leaf = segments[segments.length - 1];
+  return !Object.prototype.hasOwnProperty.call(container, `_unused_${leaf}`);
+}
+
 export async function handleEvent(
   ctx: WsHandlerContext,
   payload: Phx.EventPayload
@@ -65,30 +165,39 @@ export async function handleEvent(
     case "hook":
       value = payload.value;
       break;
-    case "form":
-      // parse payload into form data
+    case "form": {
+      // parse payload into nested form data (Plug/Phoenix bracket notation + _unused_* + _target)
       const pl = payload as FormPayload;
-      value = Object.fromEntries(new URLSearchParams(pl.value));
-      // if _csrf_token is set, ensure it is the same as session csrf token
-      if (value.hasOwnProperty("_csrf_token")) {
+      const decoded = decodeFormParams(pl.value);
+      if (pl.meta && typeof pl.meta === "object") {
+        for (const [metaKey, metaVal] of Object.entries(pl.meta)) {
+          if (metaKey === "_target") {
+            if (decoded._target === undefined && metaVal !== "undefined") {
+              decoded._target = decodeTargetValue(metaVal);
+            }
+          } else if (decoded[metaKey] === undefined) {
+            decoded[metaKey] = metaVal;
+          }
+        }
+      }
+      value = decoded;
+
+      // if _csrf_token is set, strictly verify it matches the session csrf token
+      if (Object.prototype.hasOwnProperty.call(value, "_csrf_token")) {
         if (value._csrf_token !== ctx.csrfToken) {
           throw new Error("Mismatched CSRF token");
         }
-      } else {
-        console.warn(
-          `Warning: form event data missing _csrf_token value. \nConsider passing it in via a hidden input named "_csrf_token".  \nYou can get the value from the LiveViewMeta object passed the render method. \n`
-        );
       }
 
       // parse uploads into uploadConfig for given name
       if (pl.uploads) {
         const { uploads } = pl;
-        // get _target from form data
-        const target = value["_target"] as string;
-        if (target && ctx.uploadConfigs.hasOwnProperty(target)) {
+        const rawTarget = value["_target"];
+        const target = Array.isArray(rawTarget) ? String(rawTarget[0]) : (rawTarget as string | undefined);
+        if (target && Object.prototype.hasOwnProperty.call(ctx.uploadConfigs, target)) {
           const config = ctx.uploadConfigs[target];
           // check config ref matches uploads key
-          if (uploads.hasOwnProperty(config.ref)) {
+          if (Object.prototype.hasOwnProperty.call(uploads, config.ref)) {
             const entries = uploads[config.ref].map((upload) => {
               return new UploadEntry(upload, config);
             });
@@ -97,6 +206,7 @@ export async function handleEvent(
         }
       }
       break;
+    }
     default:
       throw new Error(`Unknown event type: ${type}`);
   }

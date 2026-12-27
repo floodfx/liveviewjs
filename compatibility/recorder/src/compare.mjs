@@ -83,11 +83,19 @@ function protocolLifecycle(events) {
         parameterKeys: Object.keys(payload.params ?? {}).sort(),
       };
     } else if (event === "event") {
-      lifecycle.payload = {
-        event: payload.event,
-        type: payload.type,
-        valueKeys: Object.keys(payload.value ?? {}).sort(),
-      };
+      if (typeof payload.value === "string") {
+        lifecycle.payload = {
+          event: payload.event,
+          type: payload.type,
+          formKeys: [...new URLSearchParams(payload.value).keys()].sort(),
+        };
+      } else {
+        lifecycle.payload = {
+          event: payload.event,
+          type: payload.type,
+          valueKeys: Object.keys(payload.value ?? {}).sort(),
+        };
+      }
     } else if (event === "phx_reply") {
       const rawTree = payload.response?.rendered ?? payload.response?.diff;
       lifecycle.payload = {

@@ -17,6 +17,7 @@ const EXTERNAL_PACKAGES = [
   "mime-db",
   "nanoid",
   "node:*",
+  "qs",
   "redis",
   "vite",
   "ws",
