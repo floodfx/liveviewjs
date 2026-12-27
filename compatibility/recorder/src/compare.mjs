@@ -29,9 +29,42 @@ export function assertFixtureMatches(actual, expected, scenarioId) {
   if (difference) throw new Error(`fixture drift: ${scenarioId} at ${difference}`);
 }
 
+function canonicalizeJsonValue(value) {
+  if (Array.isArray(value)) return value.map(canonicalizeJsonValue);
+  if (value && typeof value === "object") {
+    const out = {};
+    for (const key of Object.keys(value).sort()) {
+      out[key] = canonicalizeJsonValue(value[key]);
+    }
+    return out;
+  }
+  return value;
+}
+
+function canonicalizeJsCommandJson(text) {
+  if (typeof text !== "string" || !text.startsWith("[")) return text;
+  try {
+    return JSON.stringify(canonicalizeJsonValue(JSON.parse(text)));
+  } catch {
+    return text;
+  }
+}
+
+function normalizeOutcomeForComparison(outcome) {
+  if (!outcome || typeof outcome !== "object") return outcome;
+  if (!Array.isArray(outcome.controls)) return outcome;
+  return {
+    ...outcome,
+    controls: outcome.controls.map((control) => ({
+      ...control,
+      click: canonicalizeJsCommandJson(control.click),
+    })),
+  };
+}
+
 export function assertBrowserOutcomesMatch(actualCheckpoints, oracleCheckpoints, scenarioId) {
-  const actual = actualCheckpoints.map(({ name, outcome }) => ({ name, outcome }));
-  const oracle = oracleCheckpoints.map(({ name, outcome }) => ({ name, outcome }));
+  const actual = actualCheckpoints.map(({ name, outcome }) => ({ name, outcome: normalizeOutcomeForComparison(outcome) }));
+  const oracle = oracleCheckpoints.map(({ name, outcome }) => ({ name, outcome: normalizeOutcomeForComparison(outcome) }));
   const difference = firstDifference(actual, oracle, "outcomes");
   if (difference) throw new Error(`browser outcome drift: ${scenarioId} at ${difference}`);
 }
@@ -45,7 +78,21 @@ function normalizeStaticChunk(chunk) {
     .replace(/>\s+$/, ">");
 }
 
+function normalizeJsAttrString(value) {
+  if (typeof value !== "string") return value;
+  const match = value.match(/^( phx-[a-z-]+=")(\[.*\])(")$/);
+  if (!match) return value;
+  const decoded = match[2].replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+  try {
+    const canonical = JSON.stringify(canonicalizeJsonValue(JSON.parse(decoded)));
+    return `${match[1]}${canonical.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}${match[3]}`;
+  } catch {
+    return value;
+  }
+}
+
 function normalizeTreeTemplates(tree) {
+  if (typeof tree === "string") return normalizeJsAttrString(tree);
   if (Array.isArray(tree)) return tree.map(normalizeTreeTemplates);
   if (!tree || typeof tree !== "object") return tree;
   const out = {};

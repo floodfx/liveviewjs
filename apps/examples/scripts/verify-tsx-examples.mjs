@@ -208,4 +208,22 @@ assert.ok(
   "renders Option A failed reload error cleanly"
 );
 
+const jsDrawerTemplate = await mod.tsxJsDrawerLiveView.render(
+  { savedLabel: "unsaved" },
+  {
+    csrfToken: "csrf-js-token",
+    url: new URL("http://localhost/js-drawer"),
+    uploads: {},
+    streams: {},
+    live_component: async () => {
+      throw new Error("unused");
+    },
+  }
+);
+assert.ok(jsDrawerTemplate instanceof HtmlSafeString, "tsxJsDrawerLiveView must render HtmlSafeString");
+const jsDrawerHtml = jsDrawerTemplate.toString();
+assert.ok(jsDrawerHtml.includes("push_focus"), "renders JS.pushFocus op");
+assert.ok(jsDrawerHtml.includes("focus_first"), "renders JS.focusFirst op");
+assert.ok(jsDrawerHtml.includes("toggle_attr"), "renders JS.toggleAttribute op");
+
 console.log("Verified TSX examples compile, typecheck, and render cleanly.");

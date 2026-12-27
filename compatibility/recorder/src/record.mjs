@@ -154,6 +154,15 @@ async function browserOutcome(page) {
         text: child.textContent?.trim() ?? "",
       })),
     ]);
+    const inspectEntries = Array.from(root.querySelectorAll("[data-oracle-inspect]")).map((el) => [
+      el.getAttribute("data-oracle-inspect"),
+      {
+        hidden: el.hasAttribute("hidden") || window.getComputedStyle(el).display === "none",
+        className: el.className,
+        ariaExpanded: el.getAttribute("aria-expanded"),
+        dataState: el.getAttribute("data-state"),
+      },
+    ]);
 
     const outcome = {
       location: `${window.location.pathname}${window.location.search}${window.location.hash}`,
@@ -187,6 +196,9 @@ async function browserOutcome(page) {
     }
     if (listEntries.length > 0) {
       outcome.lists = Object.fromEntries(listEntries);
+    }
+    if (inspectEntries.length > 0) {
+      outcome.inspect = Object.fromEntries(inspectEntries);
     }
     return outcome;
   });
@@ -298,9 +310,45 @@ async function recordScenario(browser, baseUrl, scenario, metadata, expectedLive
       if (action.waitForSelector !== undefined && action.waitForText !== undefined) {
         await page.locator(action.selector).click();
         await page.waitForFunction(
-          ({ selector, expected }) => document.querySelector(selector)?.textContent?.trim() === expected,
+          ({ selector, expected }) => {
+            const root = document.querySelector("#oracle-root");
+            if (root?.querySelector(".phx-click-loading, .phx-change-loading, .phx-submit-loading")) return false;
+            return document.querySelector(selector)?.textContent?.trim() === expected;
+          },
           { selector: action.waitForSelector, expected: action.waitForText },
         );
+      } else if (action.waitForSelector !== undefined && action.waitForAttr !== undefined) {
+        await page.locator(action.selector).click();
+        await page.waitForFunction(
+          ({ selector, attr, expected, waitForVisible, waitForClass }) => {
+            const el = document.querySelector(selector);
+            if (!el) return false;
+            if (el.getAttribute(attr) !== expected) return false;
+            if (waitForVisible && (el.hasAttribute("hidden") || window.getComputedStyle(el).display === "none")) {
+              return false;
+            }
+            if (waitForClass && !el.classList.contains(waitForClass)) {
+              return false;
+            }
+            return true;
+          },
+          {
+            selector: action.waitForSelector,
+            attr: action.waitForAttr,
+            expected: action.waitForValue ?? null,
+            waitForVisible: Boolean(action.waitForVisible),
+            waitForClass: action.waitForClass ?? null,
+          },
+        );
+        // Allow any chained rAF-based JS command (e.g. sibling toggle_class / focus) to flush
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      } else if (action.clientOnly) {
+        await page.locator(action.selector).click();
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+        await page.waitForFunction(() => {
+          const root = document.querySelector("#oracle-root");
+          return Boolean(root) && !root.querySelector(".phx-click-loading, .phx-change-loading, .phx-submit-loading");
+        });
       } else {
         const beforeHtml = await page.locator("#oracle-root").evaluate((el) => el.innerHTML);
         await page.locator(action.selector).click();

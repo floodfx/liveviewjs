@@ -4,63 +4,56 @@ sidebar_position: 1
 
 # Overview
 
-LiveViewJS user events (clicks, etc) typically trigger a server-side event which updates the state of the LiveView and
-re-renders the HTML. Sometimes you want to update the DOM without (or in addition to) initiating a server round trip.
-This is where JS Commands come in.
+LiveViewJS user events (clicks, etc.) typically trigger a server-side event which updates the state of the LiveView and re-renders the HTML. Sometimes you want to update the DOM immediately on the client without (or in addition to) initiating a server round trip. That is what **JS Commands** are for.
 
-JS Commands support a number of client-side DOM manipulation function that can be used to update the DOM without a
-server round trip. These functions are:
+LiveViewJS implements the complete **Phoenix LiveView 1.2.18 `JS` command surface**, supporting both **static entrypoints** (`JS.show(...)`, `JS.push(...)`) and **fluent chaining** (`JS.show(...).setAttribute(...).focus(...)`), in both **camelCase** and **snake_case**:
 
-- `add_class` - Add css classes to an element including optional transition classes
-- `remove_class` - Remove css classes from an element including optional transition classes
-- `set_attribute` - Set an attribute on an element
-- `remove_attribute` - Remove an attribute from an element
-- `show` - Show an element including optional transition classes
-- `hide` - Hide an element including optional transition classes
-- `toggle` - Toggle the visibility of an element
-- `dispatch` - Dispatch a DOM event from an element
-- `transition` - Apply transition classes to an element (i.e.,  animate it)
-- `push` - Push an event to the LiveView server (i.e.,  trigger a server round trip)
+- **Visibility & Transitions**: `show`, `hide`, `toggle`, `transition`
+- **CSS Classes**: `addClass`/`add_class`, `removeClass`/`remove_class`, `toggleClass`/`toggle_class`
+- **Attributes**: `setAttribute`/`set_attribute`, `removeAttribute`/`remove_attribute`, `toggleAttribute`/`toggle_attribute`, `ignoreAttributes`/`ignore_attributes`
+- **Focus Management**: `focus`, `focusFirst`/`focus_first`, `pushFocus`/`push_focus`, `popFocus`/`pop_focus`
+- **Navigation & Composition**: `navigate`, `patch`, `exec`, `JS.concat`/`.concat`
+- **Events & Server Push**: `dispatch`, `push`
 
-## JS Command Syntax
+All selector-accepting commands support plain CSS selectors (`"#modal"`) as well as Phoenix 1.2.x scoped selectors: `{ inner: ".menu" }`, `{ closest: ".card" }`, and `{ document: "#modal" }`.
 
-JS Commands are used in the `render` function of a LiveView or LiveComponent:
+## Native TSX Usage
 
-```typescript
-import { JS } from 'liveviewjs';
+All `phx-*` binding attributes accept `string | JS | undefined` natively in TSX:
 
-//... render function of a LiveView
-render() {
-  return html`
-    <div>
-      <button phx-click="${new JS().toggle({ to: "#toggle" })}">Toggle</button>
-      <div id="toggle">Toggle Me</div>
-    </div>
-  `;
-}
+```tsx
+import { createLiveView, JS } from "liveviewjs";
+
+const openPanel = JS.show({ to: "#panel" })
+  .setAttribute(["aria-expanded", "true"], { to: "#panel" })
+  .focus({ to: "#panel-input" });
+
+const toggleCard = JS.toggleClass("highlighted", { to: { closest: ".card" } })
+  .toggleAttribute(["data-state", "open", "closed"], { to: { closest: ".card" } });
+
+const saveOptimistic = JS.push("save", { value: { mode: "fast" } })
+  .addClass("is-active", { to: "#panel" });
+
+export const drawerLiveView = createLiveView({
+  render() {
+    return (
+      <div class="card" data-state="closed">
+        <button type="button" phx-click={openPanel}>Open panel</button>
+        <button type="button" phx-click={toggleCard}>Toggle card</button>
+        <section id="panel" style="display: none;" aria-expanded="false">
+          <input id="panel-input" type="text" />
+          <button type="button" phx-click={saveOptimistic}>Save</button>
+        </section>
+      </div>
+    );
+  },
+});
 ```
 
-## "Chainable" (i.e.,  fluent) Syntax
+## DOM-Patch Persistence
 
-JS Commands are "chainable" (i.e.,  fluent) so you can chain multiple commands together as needed and they will be
-executed in the order they are called:
+Client-side mutations applied via `JS` commands (`show`, `addClass`, `setAttribute`, `toggleAttribute`, etc.) are tracked by the Phoenix LiveView 1.2.18 client runtime and **persist across subsequent server DOM patches**.
 
-```typescript
-import { JS } from 'liveviewjs';
+## Example JS Commands LiveViews
 
-//... render function of a LiveView
-render() {
-  // hide the button then push the "increment" event to the server
-  return html`
-    <div>
-      <button phx-click="${new JS().hide().push("increment")}">Increment</button>
-    </div>
-  `;
-}
-```
-
-## Example JS Commands LiveView
-
-See `packages/examples/src/liveviews/jsCommands` for a working, complete set of examples of using JS Commands.
-
-More details on each JS Command can be found in the following sections.
+See `apps/examples/src/liveviews/tsx/jsCommandsTsx.tsx` (TSX drawer with focus stack & optimistic push) and `apps/examples/src/liveviews/jsCommands` for complete runnable examples.

@@ -237,6 +237,40 @@
           "waitForText": "Failed: service_unavailable"
         }
       ]
+    },
+    {
+      "id": "client.js.commands",
+      "capabilityId": "client.js-commands",
+      "path": "/scenarios/client.js.commands",
+      "actions": [
+        {
+          "type": "click",
+          "selector": "#open-panel",
+          "checkpoint": "after-client-open-panel",
+          "clientOnly": true,
+          "waitForSelector": "#panel",
+          "waitForAttr": "aria-expanded",
+          "waitForValue": "true",
+          "waitForVisible": true
+        },
+        {
+          "type": "click",
+          "selector": "#scope-toggle-btn",
+          "checkpoint": "after-client-scoped-toggle",
+          "clientOnly": true,
+          "waitForSelector": "#scope-card",
+          "waitForAttr": "data-state",
+          "waitForValue": "open",
+          "waitForClass": "highlighted"
+        },
+        {
+          "type": "click",
+          "selector": "#apply-fast",
+          "checkpoint": "after-composed-push-and-class",
+          "waitForSelector": "[data-oracle-state='appliedMode']",
+          "waitForText": "applied:fast"
+        }
+      ]
     }
   ]
 }
