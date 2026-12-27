@@ -118,6 +118,41 @@
           "waitForText": "saved"
         }
       ]
+    },
+    {
+      "id": "navigation.patch.redirect",
+      "capabilityId": "navigation.patch-and-redirect",
+      "path": "/scenarios/navigation.patch.redirect",
+      "actions": [
+        {
+          "type": "click",
+          "selector": "#link-patch",
+          "checkpoint": "after-link-patch",
+          "waitForSelector": "[data-oracle-state='tab']",
+          "waitForText": "details"
+        },
+        {
+          "type": "click",
+          "selector": "#server-patch-flash",
+          "checkpoint": "after-server-patch-flash",
+          "waitForSelector": "[data-oracle-state='flashInfo']",
+          "waitForText": "Saved"
+        },
+        {
+          "type": "click",
+          "selector": "#clear-flash",
+          "checkpoint": "after-clear-flash",
+          "waitForSelector": "[data-oracle-state='flashInfo']",
+          "waitForText": ""
+        },
+        {
+          "type": "click",
+          "selector": "#navigate-dest",
+          "checkpoint": "after-navigate-destination",
+          "waitForSelector": "[data-oracle-state='destination']",
+          "waitForText": "arrived"
+        }
+      ]
     }
   ]
 }

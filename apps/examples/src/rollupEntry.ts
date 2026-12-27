@@ -21,4 +21,5 @@ export * from "./liveviews/tsx/counterTsx";
 export * from "./liveviews/tsx/checklistTsx";
 export * from "./liveviews/tsx/componentsTsx";
 export * from "./liveviews/tsx/formValidationTsx";
+export * from "./liveviews/tsx/navigationTsx";
 export * from "./routeDetails";

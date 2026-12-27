@@ -16,6 +16,7 @@ import {
   HtmlSafeString,
   HttpLiveComponentSocket,
   HttpLiveViewSocket,
+  Link,
   LiveViewContextOf,
   LiveViewEventOf,
   LiveViewFC,
@@ -286,6 +287,28 @@ describe("Native TSX / JSX runtime & compile-time static hoisting", () => {
 
     const csrfEl = <CsrfInput token="tok-123" />;
     expect(csrfEl.toString()).toBe('<input type="hidden" name="_csrf_token" value="tok-123">');
+
+    const patchLink = (
+      <Link id="go-details" patch="/items?tab=details">
+        Details
+      </Link>
+    );
+    expect(patchLink.toString()).toBe(
+      '<a href="/items?tab=details" data-phx-link="patch" data-phx-link-state="push" id="go-details">Details</a>'
+    );
+    expect(patchLink.isRoot).toBe(true);
+
+    const navLink = (
+      <Link navigate="/dest" replace className="nav-btn">
+        Next
+      </Link>
+    );
+    expect(navLink.toString()).toBe(
+      '<a href="/dest" data-phx-link="redirect" data-phx-link-state="replace" class="nav-btn">Next</a>'
+    );
+
+    const hrefLink = <Link href="https://example.com">External</Link>;
+    expect(hrefLink.toString()).toBe('<a href="https://example.com">External</a>');
   });
 
   it("produces flat statics and LiveView comprehensions { d, s } in compiled TSX and runtime jsx-runtime", () => {

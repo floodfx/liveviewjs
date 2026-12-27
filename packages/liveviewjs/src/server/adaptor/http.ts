@@ -94,7 +94,9 @@ export const handleHttpLiveView = async (
 
   // prepare a http socket for the `LiveView` render lifecycle: mount => handleParams => render
   const url = getRequestUrl();
-  const liveViewSocket = new HttpLiveViewSocket<AnyLiveContext>(liveViewId, url);
+  const initialFlash =
+    sessionData.__flash && typeof sessionData.__flash === "object" ? { ...sessionData.__flash } : {};
+  const liveViewSocket = new HttpLiveViewSocket<AnyLiveContext>(liveViewId, url, initialFlash);
   const queryParams = Object.fromEntries(url.searchParams.entries());
 
   // execute the `LiveView`'s `mount` function, passing in the data from the HTTP request
@@ -187,6 +189,7 @@ export const handleHttpLiveView = async (
     },
     url,
     uploads: liveViewSocket.uploadConfigs,
+    flash: liveViewSocket.flash,
   });
 
   // now that we've rendered the `LiveView` and its `LiveComponent`s, we can serialize the session data
@@ -219,6 +222,10 @@ export const handleHttpLiveView = async (
   `;
 
   // finally render the `LiveView` root template passing any pageTitle data, the CSRF token,  and the rendered `LiveView`
-  const rootView = await pageRenderer(pageTitleDefaults ?? { title: "" }, sessionData._csrf_token, rootContent);
+  const resolvedPageTitle: LiveTitleOptions = {
+    ...(pageTitleDefaults ?? { title: "" }),
+    ...(liveViewSocket.currentPageTitle !== undefined ? { title: liveViewSocket.currentPageTitle } : {}),
+  };
+  const rootView = await pageRenderer(resolvedPageTitle, sessionData._csrf_token, rootContent);
   return rootView.toString();
 };

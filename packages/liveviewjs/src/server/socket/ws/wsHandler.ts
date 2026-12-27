@@ -43,6 +43,11 @@ export interface WsHandlerConfig {
   debug?(msg: string): void;
 }
 
+export type PendingNavigation =
+  | { type: "live_patch"; to: string; kind: "push" | "replace" }
+  | { type: "live_redirect"; to: string; kind: "push" | "replace" }
+  | { type: "redirect"; to: string };
+
 export class WsHandlerContext {
   #liveView: LiveView;
   #socket: WsLiveViewSocket;
@@ -55,6 +60,7 @@ export class WsHandlerContext {
   #sessionData: SessionData;
   components: LiveComponentsContext;
   url: URL;
+  pendingNav?: PendingNavigation;
   pushEvents: AnyLivePushEvent[] = [];
   activeUploadRef: string | null = null;
   uploadConfigs: { [key: string]: UploadConfig } = {};
@@ -136,11 +142,28 @@ export class WsHandlerContext {
       ): Promise<LiveViewTemplate[]> => await this.components.loadMany(liveComponent, items),
       url: this.url,
       uploads: this.uploadConfigs,
+      flash: this.getFlashMap(),
     } as LiveViewMeta;
   }
 
-  clearFlash(key: string) {
-    return this.#flash.clearFlash(this.#sessionData, key);
+  getFlashMap(): Record<string, string> {
+    const raw = this.#sessionData.__flash;
+    if (!raw || typeof raw !== "object") {
+      return {};
+    }
+    return { ...raw };
+  }
+
+  async clearFlash(key?: string): Promise<void> {
+    if (key === undefined || key === "") {
+      this.clearAllFlash();
+      return;
+    }
+    await this.#flash.clearFlash(this.#sessionData, key);
+  }
+
+  clearAllFlash(): void {
+    this.#sessionData.__flash = {};
   }
 }
 
@@ -216,8 +239,8 @@ export class WsHandler {
             // Found a match! so let's keep going
             const [liveView, pathParams] = matchResult;
 
-            // extract params, session and socket from payload
-            const { params: payloadParams, session: payloadSession, static: payloadStatic } = payload;
+            // extract params, session, static, and flash from payload
+            const { params: payloadParams, session: payloadSession, static: payloadStatic, flash: payloadFlash } = payload;
 
             // attempt to deserialize session
             const sessionData = await this.#config.serDe.deserialize(payloadSession);
@@ -239,6 +262,19 @@ export class WsHandler {
                 console.error("Rejecting join due to invalid static token", err);
                 return;
               }
+            }
+
+            // deserialize transferred flash token on live_redirect join when provided
+            if (typeof payloadFlash === "string" && payloadFlash.length > 0) {
+              try {
+                const decodedFlash = await this.#config.serDe.deserialize(payloadFlash);
+                sessionData.__flash = { ...(decodedFlash as Record<string, string>) };
+              } catch (err) {
+                console.error("Ignoring invalid flash token on join", err);
+                sessionData.__flash = {};
+              }
+            } else if (redirectString !== undefined) {
+              sessionData.__flash = {};
             }
 
             // success! now let's initialize this liveview
@@ -270,7 +306,9 @@ export class WsHandler {
             const rendered = await this.viewToRendered(view);
 
             // send the response and cleanup
-            this.send(PhxReply.renderedReply(msg, rendered, this.#config.liveViewVersion));
+            const container: [string, Record<string, string>] | undefined =
+              redirectString !== undefined ? ["div", {}] : undefined;
+            this.send(PhxReply.renderedReply(msg, rendered, this.#config.liveViewVersion, container));
             this.cleanupPostReply();
             // start heartbeat interval
             this.#lastHB = Date.now();
@@ -297,6 +335,10 @@ export class WsHandler {
           try {
             const payload = msg[Phx.MsgIdx.payload] as Phx.EventPayload;
             const result = await handleEvent(this.#ctx!, payload);
+            if (this.#ctx!.pendingNav) {
+              await this.finalizePendingNav(msg);
+              break;
+            }
             let diff: Parts;
             // check if result is a LiveViewTemplate, if so, convert to a diff
             // note: using HtmlSafeString because instanceof requires a class not an interface/alias
@@ -323,6 +365,10 @@ export class WsHandler {
             const payload = msg[Phx.MsgIdx.payload] as AnyLiveInfo;
             // lifecycle handleInfo => render
             await this.#ctx!.liveView.handleInfo(payload, this.#ctx!.socket);
+            if (this.#ctx!.pendingNav) {
+              await this.finalizePendingNav(null);
+              break;
+            }
             const view = await this.#ctx!.liveView.render(this.#ctx!.socket.context, this.#ctx!.newMeta());
             const diff = await this.viewToDiff(view);
             if (Object.keys(diff).length > 0) {
@@ -334,37 +380,43 @@ export class WsHandler {
             console.error(`Error sending internal info`, e);
           }
           break;
-        case "live_redirect":
+        case "live_redirect": {
           const payload = msg[Phx.MsgIdx.payload] as Phx.LiveNavPushPayload;
           const { to } = payload;
           // to is relative so need to provide the urlBase determined on initial join
           this.#ctx!.url = new URL(to, this.#ctx!.url);
-          // let the `LiveView` udpate its context based on the new url
+          this.#ctx!.socket.setUrl(this.#ctx!.url);
+          // let the `LiveView` update its context based on the new url
           await this.#ctx!.liveView.handleParams(this.#ctx!.url, this.#ctx!.socket);
           // send the message on to the client
           this.send(msg as PhxReply.Reply);
           break;
+        }
         case "live_patch":
-          // two cases of live_patch: server-side (pushPatch) or client-side (click on link)
+          // two cases of live_patch: server-side (pushPatch) or client-side (click on link / popstate)
           try {
             const payload = msg[Phx.MsgIdx.payload] as Phx.LivePatchPayload | Phx.LiveNavPushPayload;
-            if (payload.hasOwnProperty("url")) {
+            if (Object.prototype.hasOwnProperty.call(payload, "url")) {
               // case 1: client-side live_patch
+              this.#ctx!.clearAllFlash();
               const url = new URL((payload as Phx.LivePatchPayload).url);
               this.#ctx!.url = url;
+              this.#ctx!.socket.setUrl(url);
               await this.#ctx!.liveView.handleParams(url, this.#ctx!.socket);
+              if (this.#ctx!.pendingNav) {
+                await this.finalizePendingNav(msg);
+                break;
+              }
               const view = await this.#ctx!.liveView.render(this.#ctx!.socket.context, this.#ctx!.newMeta());
               const diff = await this.viewToDiff(view);
-              this.send(PhxReply.diffReply(msg, diff));
+              this.send(Object.keys(diff).length > 0 ? PhxReply.diffReply(msg, diff) : PhxReply.okReply(msg, {}));
               this.cleanupPostReply();
             } else {
-              // case 2: server-side live_patch
+              // case 2: legacy internal server-side live_patch message
               const { to } = payload as Phx.LiveNavPushPayload;
-              // to is relative so need to provide the urlBase determined on initial join
               this.#ctx!.url = new URL(to, this.#ctx!.url);
-              // let the `LiveView` udpate its context based on the new url
+              this.#ctx!.socket.setUrl(this.#ctx!.url);
               await this.#ctx!.liveView.handleParams(this.#ctx!.url, this.#ctx!.socket);
-              // send the message on to the client
               this.send(msg as PhxReply.Reply);
             }
           } catch (e) {
@@ -431,6 +483,7 @@ export class WsHandler {
             // stop the heartbeat
             if (this.#hbInterval) {
               clearInterval(this.#hbInterval);
+              this.#hbInterval = undefined;
             }
           } catch (e) {
             console.error("error stopping heartbeat", e);
@@ -448,12 +501,18 @@ export class WsHandler {
 
           try {
             // unsubscribe from PubSubs
-            Object.entries(this.#subscriptionIds).forEach(async ([topic, subId]) => {
-              await this.#config.pubSub.unsubscribe(topic, subId);
-            });
+            for (const [subTopic, subId] of Object.entries(this.#subscriptionIds)) {
+              await this.#config.pubSub.unsubscribe(subTopic, subId);
+            }
+            this.#subscriptionIds = {};
           } catch (e) {
             console.error("error unsubscribing from pubsub", e);
           }
+
+          if (msg[Phx.MsgIdx.msgRef] !== null) {
+            this.send(PhxReply.okReply(msg, {}));
+          }
+          this.maybeShutdown();
           break;
         default:
           throw new Error(`unexpected phx protocol event ${event}`);
@@ -492,12 +551,12 @@ export class WsHandler {
    * Check if the websocket is closed and if so, shutdown the liveview
    */
   private maybeShutdown() {
-    if (this.#ws.isClosed()) {
+    if (this.#ws.isClosed() && this.#ctx) {
       this.maybeDebug(`ws closed, shutting down liveview: ${this.#ctx?.joinId}`);
       this.close();
       return true;
     }
-    return false;
+    return this.#ws.isClosed();
   }
 
   /**
@@ -613,28 +672,71 @@ export class WsHandler {
     return view;
   }
 
+  private async finalizePendingNav(replyMsg: Phx.Msg | null): Promise<void> {
+    const nav = this.#ctx?.pendingNav;
+    if (!nav || !this.#ctx) {
+      return;
+    }
+    this.#ctx.pendingNav = undefined;
+
+    if (nav.type === "live_patch") {
+      const nextUrl = new URL(nav.to, this.#ctx.url);
+      this.#ctx.url = nextUrl;
+      this.#ctx.socket.setUrl(nextUrl);
+      await this.#ctx.liveView.handleParams(nextUrl, this.#ctx.socket);
+      if (this.#ctx.pendingNav) {
+        await this.finalizePendingNav(replyMsg);
+        return;
+      }
+      const view = await this.#ctx.liveView.render(this.#ctx.socket.context, this.#ctx.newMeta());
+      const diff = await this.viewToDiff(view);
+      this.send(PhxReply.livePatch(this.#ctx.joinRef, this.#ctx.joinId, { kind: nav.kind, to: nav.to }));
+      if (replyMsg) {
+        this.send(Object.keys(diff).length > 0 ? PhxReply.diffReply(replyMsg, diff) : PhxReply.okReply(replyMsg, {}));
+      } else if (Object.keys(diff).length > 0) {
+        this.send(PhxReply.diff(this.#ctx.joinRef, this.#ctx.joinId, diff));
+      }
+      this.cleanupPostReply();
+      return;
+    }
+
+    if (nav.type === "live_redirect") {
+      const flashMap = this.#ctx.getFlashMap();
+      const opts: { kind: "push" | "replace"; to: string; flash?: string } = {
+        kind: nav.kind,
+        to: nav.to,
+      };
+      if (Object.keys(flashMap).length > 0) {
+        opts.flash = await this.#config.serDe.serialize(flashMap);
+      }
+      if (replyMsg) {
+        this.send(PhxReply.okReply(replyMsg, { live_redirect: opts }));
+      } else {
+        this.send(PhxReply.liveRedirect(this.#ctx.joinRef, this.#ctx.joinId, opts));
+      }
+      return;
+    }
+
+    if (nav.type === "redirect") {
+      const opts = { to: nav.to };
+      if (replyMsg) {
+        this.send(PhxReply.okReply(replyMsg, { redirect: opts }));
+      } else {
+        this.send(PhxReply.redirect(this.#ctx.joinRef, this.#ctx.joinId, opts));
+      }
+    }
+  }
+
   private async pushNav(
     navEvent: "live_redirect" | "live_patch",
     path: string,
     params?: URLSearchParams,
     replaceHistory: boolean = false
   ) {
-    try {
-      // construct the outgoing message
-      const to = params ? `${path}?${params}` : path;
-      const kind = replaceHistory ? "replace" : "push";
-      const msg: Phx.Msg<Phx.LiveNavPushPayload> = [
-        null, // no join reference
-        null, // no message reference
-        this.#ctx!.joinId,
-        navEvent,
-        { kind, to },
-      ];
-      // send this back through handleMsg
-      this.handleMsg(msg);
-    } catch (e) {
-      /* istanbul ignore next */
-      console.error(`Error handling ${navEvent}`, e);
+    const to = params && params.toString().length > 0 ? `${path}?${params}` : path;
+    const kind: "push" | "replace" = replaceHistory ? "replace" : "push";
+    if (this.#ctx) {
+      this.#ctx.pendingNav = { type: navEvent, to, kind };
     }
   }
 
@@ -745,6 +847,18 @@ export class WsHandler {
       // sendUpdateCallback
       async (component, assigns) => {
         await this.#ctx!.components.sendUpdate(component, assigns);
+      },
+      // clearFlashCallback
+      async (key?: string) => {
+        await this.#ctx!.clearFlash(key);
+      },
+      // getFlashCallback
+      () => this.#ctx!.getFlashMap(),
+      // redirectCallback
+      async (to: string) => {
+        if (this.#ctx) {
+          this.#ctx.pendingNav = { type: "redirect", to };
+        }
       }
     );
   }

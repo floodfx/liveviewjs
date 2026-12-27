@@ -96,4 +96,22 @@ assert.ok(formHtml.includes('name="contact[name]" value="A"'), "renders bound co
 assert.ok(formHtml.includes("must be at least 2 characters"), "renders error for touched field");
 assert.ok(!formHtml.includes("must be a valid email"), "hides error for untouched _unused_email field");
 
+const navTemplate = await mod.tsxNavigationLiveView.render(
+  { tab: "settings" },
+  {
+    csrfToken: "csrf-nav-token",
+    url: new URL("http://localhost/workspace?tab=settings"),
+    uploads: {},
+    flash: { info: "Changes saved" },
+    live_component: async () => {
+      throw new Error("unused");
+    },
+  }
+);
+assert.ok(navTemplate instanceof HtmlSafeString, "tsxNavigationLiveView must render HtmlSafeString");
+const navHtml = navTemplate.toString();
+assert.ok(navHtml.includes('data-phx-link="patch"'), "renders patch <Link>");
+assert.ok(navHtml.includes('data-phx-link="redirect"'), "renders navigate <Link>");
+assert.ok(navHtml.includes("Changes saved"), "renders meta.flash.info banner");
+
 console.log("Verified TSX examples compile, typecheck, and render cleanly.");

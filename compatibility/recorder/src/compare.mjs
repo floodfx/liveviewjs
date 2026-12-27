@@ -65,8 +65,25 @@ function normalizeTreeTemplates(tree) {
   return out;
 }
 
+function isNoopTransportFrame(frame) {
+  if (!Array.isArray(frame?.payload)) return false;
+  const [, , , event, payload] = frame.payload;
+  if (event === "phx_close") return true;
+  if (
+    event === "diff" &&
+    payload &&
+    typeof payload === "object" &&
+    Object.keys(payload).length === 1 &&
+    Array.isArray(payload.e) &&
+    payload.e.length === 0
+  ) {
+    return true;
+  }
+  return false;
+}
+
 function protocolLifecycle(events) {
-  return events.map((frame) => {
+  return events.filter((frame) => !isNoopTransportFrame(frame)).map((frame) => {
     if (!frame.payload) return { type: frame.type };
     const [joinRef, msgRef, topic, event, payload] = frame.payload;
     const lifecycle = {
@@ -104,10 +121,30 @@ function protocolLifecycle(events) {
         liveViewVersion: payload.response?.liveview_version,
         tree: normalizeTreeTemplates(rawTree),
       };
+      if (payload.response?.live_redirect !== undefined) {
+        lifecycle.payload.liveRedirect = payload.response.live_redirect;
+      }
+      if (payload.response?.redirect !== undefined) {
+        lifecycle.payload.redirect = payload.response.redirect;
+      }
     } else if (event === "diff") {
       lifecycle.payload = {
         tree: normalizeTreeTemplates(payload),
       };
+    } else if (event === "live_patch") {
+      if (payload?.url !== undefined) {
+        lifecycle.payload = { url: payload.url };
+      } else {
+        lifecycle.payload = { kind: payload?.kind, to: payload?.to };
+      }
+    } else if (event === "live_redirect") {
+      lifecycle.payload = {
+        kind: payload?.kind,
+        to: payload?.to,
+        ...(payload?.flash !== undefined ? { flash: payload.flash } : {}),
+      };
+    } else if (event === "phx_leave") {
+      lifecycle.payload = {};
     }
 
     return lifecycle;

@@ -240,3 +240,31 @@ test("assertRuntimeHygiene rejects console.error, pageerror, protocol warnings, 
     /server sent phx_error frame/,
   );
 });
+
+test("differential protocol comparison verifies live_patch, live_redirect, phx_leave, and ignores noop phx_close/empty e diffs", () => {
+  const oracleEvents = [
+    { direction: "client-to-server", payload: ["JOIN_1", "REF_2", "lv:VIEW_1", "live_patch", { url: "http://HOST:PORT/nav?tab=details" }] },
+    { direction: "server-to-client", payload: ["JOIN_1", null, "lv:VIEW_1", "live_patch", { kind: "push", to: "/nav?tab=saved" }] },
+    { direction: "server-to-client", payload: ["JOIN_1", null, "lv:VIEW_1", "diff", { e: [] }] },
+    { direction: "server-to-client", payload: ["JOIN_1", "REF_3", "lv:VIEW_1", "phx_reply", { status: "ok", response: { live_redirect: { kind: "push", to: "/dest", flash: "FLASH_1" } } }] },
+    { direction: "client-to-server", payload: ["JOIN_1", "REF_4", "lv:VIEW_1", "phx_leave", {}] },
+    { direction: "server-to-client", payload: ["JOIN_1", "REF_1", "lv:VIEW_1", "phx_close", {}] },
+    { direction: "server-to-client", payload: ["JOIN_1", "REF_4", "lv:VIEW_1", "phx_reply", { status: "ok", response: {} }] },
+  ];
+  const actualEvents = [
+    { direction: "client-to-server", payload: ["JOIN_1", "REF_2", "lv:VIEW_1", "live_patch", { url: "http://HOST:PORT/nav?tab=details" }] },
+    { direction: "server-to-client", payload: ["JOIN_1", null, "lv:VIEW_1", "live_patch", { kind: "push", to: "/nav?tab=saved" }] },
+    { direction: "server-to-client", payload: ["JOIN_1", "REF_3", "lv:VIEW_1", "phx_reply", { status: "ok", response: { live_redirect: { kind: "push", to: "/dest", flash: "FLASH_1" } } }] },
+    { direction: "client-to-server", payload: ["JOIN_1", "REF_4", "lv:VIEW_1", "phx_leave", {}] },
+    { direction: "server-to-client", payload: ["JOIN_1", "REF_4", "lv:VIEW_1", "phx_reply", { status: "ok", response: {} }] },
+  ];
+
+  assert.doesNotThrow(() => assertProtocolLifecycleMatches(actualEvents, oracleEvents, "navigation.patch.redirect"));
+
+  const wrongRedirect = structuredClone(actualEvents);
+  wrongRedirect[2].payload[4].response.live_redirect.to = "/other";
+  assert.throws(
+    () => assertProtocolLifecycleMatches(wrongRedirect, oracleEvents, "navigation.patch.redirect"),
+    /protocol lifecycle drift/,
+  );
+});
