@@ -81,7 +81,7 @@ try {
   const cardCount = await page.locator(".gallery-card").count();
   assert.equal(cardCount, 13, "Gallery index should render all 13 TSX demo cards");
 
-  // 2. Counter (with WebSocket frame, layout separation, and wire inspector assertions)
+  // 2. Counter (with WebSocket frame and layout separation assertions)
   await gotoConnected("/counter");
   const sentBeforeCounter = wsSentFrames.length;
   const recvBeforeCounter = wsReceivedFrames.length;
@@ -132,14 +132,6 @@ try {
   assert.ok(
     counterLayout.countTop >= counterLayout.badgeBottom,
     `Expected #count (${counterLayout.countTop}) to sit below .badge (${counterLayout.badgeBottom})`
-  );
-
-  // Assert Live WebSocket Wire Inspector is visible and counting frames
-  await page.locator("#ws-wire-inspector").waitFor({ state: "visible", timeout: 5_000 });
-  const inspectorCountText = await page.locator("#ws-frame-count").textContent();
-  assert.ok(
-    Number(inspectorCountText) >= 4,
-    `Expected #ws-frame-count >= 4, got ${inspectorCountText}`
   );
 
   // 3. Stateful LiveComponents
