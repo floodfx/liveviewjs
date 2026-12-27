@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content="he1hDv1t1cbZVijauwSiX" />
+    <meta name="liveviewjs-base-path" content="&#x2F;examples" />
+    <title data-default="LiveViewJS Examples" data-suffix=" · LiveViewJS">LiveViewJS Examples · LiveViewJS</title>
+    <script>if (new URLSearchParams(window.location.search).get("embed") === "1") document.documentElement.classList.add("is-embed");</script>
+    <script src="&#x2F;examples&#x2F;assets&#x2F;tailwind.js"></script>
+    <style type="text/tailwindcss">
+      @layer base {
+        body { @apply bg-slate-100 text-slate-900 antialiased; }
+        h1 { @apply text-2xl font-bold tracking-tight text-slate-900 mb-3; }
+        h2 { @apply text-lg font-semibold tracking-tight text-slate-900 mb-1.5; }
+        h3 { @apply text-base font-semibold text-slate-900 mb-1; }
+        button { @apply inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-800 shadow-xs transition hover:bg-slate-50 active:bg-slate-100 cursor-pointer; }
+        button[type="submit"] { @apply border-blue-600 bg-blue-600 text-white hover:bg-blue-700; }
+        input[type="text"], input[type="email"] { @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20; }
+        label { @apply block text-sm font-medium text-slate-700 mb-1; }
+      }
+      .badge { @apply inline-flex items-center rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-700; }
+      .badge-idle { @apply bg-slate-200 text-slate-700; }
+      .badge-synced { @apply bg-emerald-100 text-emerald-800; }
+      .history-entry { @apply inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs text-slate-700; }
+      #tsx-counter output#count { @apply my-3 block font-mono text-5xl font-extrabold tracking-tight text-slate-900; }
+      #tsx-checklist li label { @apply mb-0 flex cursor-pointer items-center gap-2.5; }
+      #events > li { @apply flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm; }
+      .invalid-feedback, .entry-error, [data-phx-error-for] { @apply mt-1 block text-xs font-medium text-rose-600; }
+      .drawer.is-saved { @apply border-emerald-500 bg-emerald-50; }
+      [phx-drop-target].phx-drop-target-active { @apply border-blue-600 bg-blue-50; }
+      #nprogress { pointer-events: none; }
+      #nprogress .bar { @apply fixed top-0 left-0 z-50 h-0.5 w-full bg-sky-400; }
+      html.is-embed .gallery-header { display: none !important; }
+      html.is-embed .gallery-content { margin: 12px auto !important; padding: 0 12px !important; }
+      .embed-only-link { display: none; }
+      html.is-embed .embed-only-link { display: inline-flex; }
+      .gallery-source-panel { display: none; }
+      html.gallery-mode-source .gallery-live-panel { display: none !important; }
+      html.gallery-mode-source .gallery-source-panel { display: block !important; }
+      .gallery-tab.is-active { @apply bg-white text-slate-900 shadow-xs; }
+    </style>
+    <script defer phx-track-static type="module" src="&#x2F;examples&#x2F;assets&#x2F;client-wasm.js"></script>
+  </head>
+  <body>
+    <div
+      data-phx-main="true"
+      data-phx-session="eyJhbGciOiJIUzI1NiJ9.eyJfY3NyZl90b2tlbiI6ImhlMWhEdjF0MWNiWlZpamF1d1NpWCJ9.W4KXBd8EKAexnP_MKYIDQaCI0Hi4_e9LoLlEz8qsd_s"
+      data-phx-static="eyJhbGciOiJIUzI1NiJ9.eyJ2IjoiMS4yLjE4IiwiaWQiOiJwaHgtdmtzUndqazVqUlc3ZFh0QVV4a2ZxIn0.9fZRsIstYteWdtPpWO6OTakTp5FEBPtmYjuzVP6Nm1A"
+      id="phx-vksRwjk5jRW7dXtAUxkfq">
+      <div id="examples-gallery-shell" class="min-h-screen"><header class="gallery-header sticky top-0 z-20 border-b border-slate-800 bg-slate-900 px-6 py-3.5 text-white"><div class="mx-auto flex max-w-5xl items-center justify-between gap-4"><a href="/examples/" data-phx-link="redirect" data-phx-link-state="push" id="gallery-home-link" class="text-base font-bold text-white no-underline transition hover:text-sky-300">LiveViewJS TSX Examples Gallery</a><span class="rounded-full bg-slate-800 px-3 py-0.5 font-mono text-xs text-slate-300">&#x2F;examples&#x2F;uploads</span></div></header><div class="gallery-content mx-auto my-7 max-w-5xl px-6"><div id="gallery-view-tabs" phx-update="ignore" class="mb-4 flex flex-wrap items-center justify-between gap-3"><div role="tablist" aria-label="Demo view mode" class="inline-flex rounded-lg border border-slate-200 bg-slate-200/70 p-1"><button id="tab-live-demo" type="button" role="tab" aria-selected="true" data-gallery-tab="live" class="gallery-tab is-active rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">Live Demo</button><button id="tab-tsx-source" type="button" role="tab" aria-selected="false" data-gallery-tab="source" class="gallery-tab rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">TSX Source (uploadsTsx.tsx)</button></div><a id="gallery-standalone-link" href="/examples/uploads" target="_blank" rel="noopener noreferrer" class="embed-only-link items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 no-underline transition hover:bg-slate-50">Open standalone ↗</a></div><div class="gallery-live-panel"><section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><div class="mb-3 flex flex-wrap items-center justify-between gap-2"><h1 class="mb-0">TSX File Uploads</h1><div class="flex items-center gap-2"><span id="uploads-storage-backend" class="badge">Memory</span><button id="reset-uploads-btn" type="button" phx-click="reset-uploads" class="text-xs">Reset DB</button></div></div><form id="tsx-upload-form" phx-change="validate" phx-submit="save" class="flex max-w-lg flex-col gap-4"><div phx-drop-target="phx-M9kK_xuEC0ZnmQUHVliJ_" class="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-5 text-center transition"><input id="phx-M9kK_xuEC0ZnmQUHVliJ_" type="file" name="documents" accept=".txt,image/*" data-phx-hook="Phoenix.LiveFileUpload" data-phx-upload-ref="phx-M9kK_xuEC0ZnmQUHVliJ_" data-phx-active-refs="" data-phx-done-refs="" data-phx-preflighted-refs="" data-phx-auto-upload multiple></div><ul id="selected-files" class="m-0 flex list-none flex-col gap-2 p-0"></ul><div><button type="submit">Save Uploads</button></div></form><ul id="saved-uploads" class="mt-4 flex list-none flex-col gap-2 p-0"></ul></section></div><div id="tsx-source-panel" phx-update="ignore" class="gallery-source-panel overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 text-slate-100 shadow-sm"><div class="flex items-center justify-between border-b border-slate-800 bg-slate-900 px-4 py-2.5"><span class="font-mono text-xs font-semibold text-sky-300">uploadsTsx.tsx</span><span class="font-mono text-xs text-slate-400">TSX LiveView</span></div><pre class="m-0 max-h-[68vh] overflow-auto p-4 font-mono text-xs leading-relaxed text-slate-100"><code>import {
+  createLiveView,
+  LiveFileInput,
+  LiveImgPreview,
+  uploadErrors,
+  uploadErrorToString,
+} from &quot;liveviewjs&quot;;
+
+export const MAX_UPLOADS_STORE_BYTES &#x3D; 16 * 1024 * 1024;
+
+const ALLOWED_PREVIEW_MIMES &#x3D; new Set([
+  &quot;image&#x2F;png&quot;,
+  &quot;image&#x2F;jpeg&quot;,
+  &quot;image&#x2F;gif&quot;,
+  &quot;image&#x2F;webp&quot;,
+]);
+
+export interface SavedUploadRow {
+  id: number;
+  name: string;
+  mimeType: string;
+  size: number;
+  sha256: string;
+  previewDataUrl?: string;
+  createdAt: string;
+}
+
+export interface InsertUploadInput {
+  name: string;
+  mimeType: string;
+  size: number;
+  sha256: string;
+  data: Uint8Array;
+}
+
+export interface UploadsStore {
+  getBackendLabel(): Promise&lt;string&gt; | string;
+  list(): Promise&lt;SavedUploadRow[]&gt; | SavedUploadRow[];
+  insert(input: InsertUploadInput): Promise&lt;SavedUploadRow&gt; | SavedUploadRow;
+  remove(id: number): Promise&lt;void&gt; | void;
+  reset(): Promise&lt;void&gt; | void;
+}
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary &#x3D; &quot;&quot;;
+  const chunkSize &#x3D; 0x8000;
+  for (let i &#x3D; 0; i &lt; bytes.byteLength; i +&#x3D; chunkSize) {
+    const slice &#x3D; bytes.subarray(i, Math.min(i + chunkSize, bytes.byteLength));
+    binary +&#x3D; String.fromCharCode(...slice);
+  }
+  return btoa(binary);
+}
+
+&#x2F;**
+ * Safely encodes an uploaded image as a data URL ONLY for allowlisted raster MIME types
+ * (explicitly excludes image&#x2F;svg+xml and text&#x2F;html).
+ *&#x2F;
+export function buildSafeImagePreviewDataUrl(
+  mimeType: string,
+  bytes: Uint8Array
+): string | undefined {
+  const normalized &#x3D; mimeType.trim().toLowerCase();
+  if (!ALLOWED_PREVIEW_MIMES.has(normalized) || bytes.byteLength &#x3D;&#x3D;&#x3D; 0) {
+    return undefined;
+  }
+  return &#x60;data:${normalized};base64,${bytesToBase64(bytes)}&#x60;;
+}
+
+async function computeSha256Hex(bytes: Uint8Array): Promise&lt;string&gt; {
+  if (typeof globalThis.crypto?.subtle?.digest &#x3D;&#x3D;&#x3D; &quot;function&quot;) {
+    const copy &#x3D; new Uint8Array(bytes.byteLength);
+    copy.set(bytes);
+    const digest &#x3D; await globalThis.crypto.subtle.digest(&quot;SHA-256&quot;, copy.buffer);
+    return Array.from(new Uint8Array(digest), (b) &#x3D;&gt; b.toString(16).padStart(2, &quot;0&quot;)).join(&quot;&quot;);
+  }
+  return &quot;0&quot;.repeat(64);
+}
+
+export function createMemoryUploadsStore(
+  backendLabel: string &#x3D; &quot;Memory (Node)&quot;,
+  maxBytes: number &#x3D; MAX_UPLOADS_STORE_BYTES
+): UploadsStore {
+  let nextId &#x3D; 1;
+  let totalBytes &#x3D; 0;
+  const rows: Array&lt;SavedUploadRow &amp; { byteSize: number }&gt; &#x3D; [];
+
+  return {
+    getBackendLabel() {
+      return backendLabel;
+    },
+    list() {
+      return rows.map(({ byteSize: _byteSize, ...row }) &#x3D;&gt; ({ ...row }));
+    },
+    insert(input) {
+      while (rows.length &gt; 0 &amp;&amp; totalBytes + input.size &gt; maxBytes) {
+        const oldest &#x3D; rows.shift();
+        if (oldest) {
+          totalBytes -&#x3D; oldest.byteSize;
+        }
+      }
+      const row: SavedUploadRow &amp; { byteSize: number } &#x3D; {
+        id: nextId++,
+        name: input.name,
+        mimeType: input.mimeType || &quot;application&#x2F;octet-stream&quot;,
+        size: input.size,
+        sha256: input.sha256,
+        previewDataUrl: buildSafeImagePreviewDataUrl(input.mimeType, input.data),
+        createdAt: new Date().toISOString(),
+        byteSize: input.size,
+      };
+      rows.push(row);
+      totalBytes +&#x3D; input.size;
+      const { byteSize: _byteSize, ...publicRow } &#x3D; row;
+      return publicRow;
+    },
+    remove(id) {
+      const idx &#x3D; rows.findIndex((r) &#x3D;&gt; r.id &#x3D;&#x3D;&#x3D; id);
+      if (idx !&#x3D;&#x3D; -1) {
+        const [removed] &#x3D; rows.splice(idx, 1);
+        totalBytes -&#x3D; removed.byteSize;
+      }
+    },
+    reset() {
+      rows.length &#x3D; 0;
+      totalBytes &#x3D; 0;
+    },
+  };
+}
+
+export type UploadsTsxContext &#x3D; {
+  uploadedSummaries: string[];
+  savedUploads?: SavedUploadRow[];
+  storageBackend?: string;
+};
+
+export type UploadsTsxEvents &#x3D;
+  | { type: &quot;validate&quot; }
+  | { type: &quot;cancel&quot;; ref: string }
+  | { type: &quot;save&quot; }
+  | { type: &quot;delete-saved&quot;; id: string }
+  | { type: &quot;reset-uploads&quot; };
+
+export function createTsxUploadsLiveView(store: UploadsStore &#x3D; createMemoryUploadsStore()) {
+  return createLiveView&lt;UploadsTsxContext, UploadsTsxEvents&gt;({
+    async mount(socket) {
+      const [backendLabel, existingRows] &#x3D; socket.connected
+        ? await Promise.all([store.getBackendLabel(), store.list()])
+        : [&quot;Memory&quot;, [] as SavedUploadRow[]];
+
+      socket.assign({
+        uploadedSummaries: existingRows.map((r) &#x3D;&gt; &#x60;${r.name} (${r.size} bytes)&#x60;),
+        savedUploads: existingRows,
+        storageBackend: backendLabel,
+      });
+
+      await socket.allowUpload(&quot;documents&quot;, {
+        accept: [&quot;.txt&quot;, &quot;image&#x2F;*&quot;],
+        max_entries: 3,
+        max_file_size: 2 * 1024 * 1024,
+        auto_upload: true,
+      });
+    },
+    async handleEvent(event, socket) {
+      if (event.type &#x3D;&#x3D;&#x3D; &quot;cancel&quot;) {
+        await socket.cancelUpload(&quot;documents&quot;, event.ref);
+      } else if (event.type &#x3D;&#x3D;&#x3D; &quot;save&quot;) {
+        await socket.consumeUploadedEntries(&quot;documents&quot;, async (meta, entry) &#x3D;&gt; {
+          const bytes &#x3D; await meta.readBytes();
+          const ownedBytes &#x3D; new Uint8Array(bytes.byteLength);
+          ownedBytes.set(bytes);
+          const sha256 &#x3D; await computeSha256Hex(ownedBytes);
+          await store.insert({
+            name: entry.name,
+            mimeType: entry.type || &quot;application&#x2F;octet-stream&quot;,
+            size: ownedBytes.byteLength,
+            sha256,
+            data: ownedBytes,
+          });
+          return &#x60;${entry.name} (${ownedBytes.byteLength} bytes)&#x60;;
+        });
+        const [backendLabel, rows] &#x3D; await Promise.all([store.getBackendLabel(), store.list()]);
+        socket.assign({
+          uploadedSummaries: rows.map((r) &#x3D;&gt; &#x60;${r.name} (${r.size} bytes)&#x60;),
+          savedUploads: rows,
+          storageBackend: backendLabel,
+        });
+      } else if (event.type &#x3D;&#x3D;&#x3D; &quot;delete-saved&quot;) {
+        const parsedId &#x3D; Number.parseInt(event.id, 10);
+        if (Number.isFinite(parsedId)) {
+          await store.remove(parsedId);
+        }
+        const rows &#x3D; await store.list();
+        socket.assign({
+          uploadedSummaries: rows.map((r) &#x3D;&gt; &#x60;${r.name} (${r.size} bytes)&#x60;),
+          savedUploads: rows,
+        });
+      } else if (event.type &#x3D;&#x3D;&#x3D; &quot;reset-uploads&quot;) {
+        await store.reset();
+        socket.assign({
+          uploadedSummaries: [],
+          savedUploads: [],
+        });
+      }
+    },
+    render(ctx, meta) {
+      const upload &#x3D; meta.uploads.documents;
+      const configErrors &#x3D; uploadErrors(upload);
+      const savedRows &#x3D; ctx.savedUploads;
+      return (
+        &lt;section className&#x3D;&quot;rounded-2xl border border-slate-200 bg-white p-6 shadow-sm&quot;&gt;
+          &lt;div className&#x3D;&quot;mb-3 flex flex-wrap items-center justify-between gap-2&quot;&gt;
+            &lt;h1 className&#x3D;&quot;mb-0&quot;&gt;TSX File Uploads&lt;&#x2F;h1&gt;
+            &lt;div className&#x3D;&quot;flex items-center gap-2&quot;&gt;
+              &lt;span id&#x3D;&quot;uploads-storage-backend&quot; className&#x3D;&quot;badge&quot;&gt;
+                {ctx.storageBackend ?? &quot;Memory&quot;}
+              &lt;&#x2F;span&gt;
+              &lt;button
+                id&#x3D;&quot;reset-uploads-btn&quot;
+                type&#x3D;&quot;button&quot;
+                phx-click&#x3D;&quot;reset-uploads&quot;
+                className&#x3D;&quot;text-xs&quot;
+              &gt;
+                Reset DB
+              &lt;&#x2F;button&gt;
+            &lt;&#x2F;div&gt;
+          &lt;&#x2F;div&gt;
+          &lt;form
+            id&#x3D;&quot;tsx-upload-form&quot;
+            phx-change&#x3D;&quot;validate&quot;
+            phx-submit&#x3D;&quot;save&quot;
+            className&#x3D;&quot;flex max-w-lg flex-col gap-4&quot;
+          &gt;
+            &lt;div
+              phx-drop-target&#x3D;{upload.ref}
+              className&#x3D;&quot;rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-5 text-center transition&quot;
+            &gt;
+              &lt;LiveFileInput upload&#x3D;{upload} &#x2F;&gt;
+            &lt;&#x2F;div&gt;
+            {configErrors.map((err) &#x3D;&gt; (
+              &lt;p className&#x3D;&quot;invalid-feedback&quot;&gt;{uploadErrorToString(err)}&lt;&#x2F;p&gt;
+            ))}
+            &lt;ul id&#x3D;&quot;selected-files&quot; className&#x3D;&quot;m-0 flex list-none flex-col gap-2 p-0&quot;&gt;
+              {upload.entries.map((entry) &#x3D;&gt; (
+                &lt;li
+                  id&#x3D;{&#x60;entry-${entry.ref}&#x60;}
+                  className&#x3D;&quot;flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm&quot;
+                &gt;
+                  {entry.type.startsWith(&quot;image&#x2F;&quot;) ? &lt;LiveImgPreview entry&#x3D;{entry} width&#x3D;{48} &#x2F;&gt; : null}
+                  &lt;span className&#x3D;&quot;font-medium text-slate-800&quot;&gt;{entry.name}&lt;&#x2F;span&gt;
+                  &lt;progress value&#x3D;{entry.progress} max&#x3D;{100} className&#x3D;&quot;h-2.5 w-36 accent-blue-600&quot; &#x2F;&gt;
+                  {uploadErrors(upload, entry).map((err) &#x3D;&gt; (
+                    &lt;span className&#x3D;&quot;entry-error&quot;&gt;{uploadErrorToString(err)}&lt;&#x2F;span&gt;
+                  ))}
+                  &lt;button type&#x3D;&quot;button&quot; phx-click&#x3D;&quot;cancel&quot; phx-value-ref&#x3D;{entry.ref}&gt;
+                    Cancel
+                  &lt;&#x2F;button&gt;
+                &lt;&#x2F;li&gt;
+              ))}
+            &lt;&#x2F;ul&gt;
+            &lt;div&gt;
+              &lt;button type&#x3D;&quot;submit&quot;&gt;Save Uploads&lt;&#x2F;button&gt;
+            &lt;&#x2F;div&gt;
+          &lt;&#x2F;form&gt;
+          &lt;ul id&#x3D;&quot;saved-uploads&quot; className&#x3D;&quot;mt-4 flex list-none flex-col gap-2 p-0&quot;&gt;
+            {savedRows
+              ? savedRows.map((row) &#x3D;&gt; (
+                  &lt;li
+                    id&#x3D;{&#x60;saved-upload-${row.id}&#x60;}
+                    className&#x3D;&quot;flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-700&quot;
+                  &gt;
+                    &lt;div className&#x3D;&quot;flex flex-wrap items-center gap-3&quot;&gt;
+                      {row.previewDataUrl ? (
+                        &lt;img
+                          className&#x3D;&quot;saved-upload-thumb h-10 w-10 rounded border border-slate-200 object-cover&quot;
+                          src&#x3D;{row.previewDataUrl}
+                          alt&#x3D;{row.name}
+                        &#x2F;&gt;
+                      ) : null}
+                      &lt;span className&#x3D;&quot;font-medium text-slate-900&quot;&gt;
+                        {&#x60;${row.name} (${row.size} bytes)&#x60;}
+                      &lt;&#x2F;span&gt;
+                      &lt;span className&#x3D;&quot;badge&quot;&gt;{row.mimeType}&lt;&#x2F;span&gt;
+                      &lt;code className&#x3D;&quot;rounded bg-slate-200&#x2F;70 px-1.5 py-0.5 font-mono text-xs text-slate-700&quot;&gt;
+                        {row.sha256.slice(0, 12)}
+                      &lt;&#x2F;code&gt;
+                    &lt;&#x2F;div&gt;
+                    &lt;button
+                      type&#x3D;&quot;button&quot;
+                      phx-click&#x3D;&quot;delete-saved&quot;
+                      phx-value-id&#x3D;{String(row.id)}
+                    &gt;
+                      Delete
+                    &lt;&#x2F;button&gt;
+                  &lt;&#x2F;li&gt;
+                ))
+              : ctx.uploadedSummaries.map((summary) &#x3D;&gt; (
+                  &lt;li className&#x3D;&quot;rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-700&quot;&gt;
+                    {summary}
+                  &lt;&#x2F;li&gt;
+                ))}
+          &lt;&#x2F;ul&gt;
+        &lt;&#x2F;section&gt;
+      );
+    },
+  });
+}
+
+export const tsxUploadsLiveView &#x3D; createTsxUploadsLiveView();
+</code></pre></div></div></div>
+    </div>
+  </body>
+</html>

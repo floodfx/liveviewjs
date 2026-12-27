@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content="8fPudicMIzcbavupqXQZi" />
+    <meta name="liveviewjs-base-path" content="&#x2F;examples" />
+    <title data-default="LiveViewJS Examples" data-suffix=" · LiveViewJS">LiveViewJS Examples · LiveViewJS</title>
+    <script>if (new URLSearchParams(window.location.search).get("embed") === "1") document.documentElement.classList.add("is-embed");</script>
+    <script src="&#x2F;examples&#x2F;assets&#x2F;tailwind.js"></script>
+    <style type="text/tailwindcss">
+      @layer base {
+        body { @apply bg-slate-100 text-slate-900 antialiased; }
+        h1 { @apply text-2xl font-bold tracking-tight text-slate-900 mb-3; }
+        h2 { @apply text-lg font-semibold tracking-tight text-slate-900 mb-1.5; }
+        h3 { @apply text-base font-semibold text-slate-900 mb-1; }
+        button { @apply inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-800 shadow-xs transition hover:bg-slate-50 active:bg-slate-100 cursor-pointer; }
+        button[type="submit"] { @apply border-blue-600 bg-blue-600 text-white hover:bg-blue-700; }
+        input[type="text"], input[type="email"] { @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20; }
+        label { @apply block text-sm font-medium text-slate-700 mb-1; }
+      }
+      .badge { @apply inline-flex items-center rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-700; }
+      .badge-idle { @apply bg-slate-200 text-slate-700; }
+      .badge-synced { @apply bg-emerald-100 text-emerald-800; }
+      .history-entry { @apply inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs text-slate-700; }
+      #tsx-counter output#count { @apply my-3 block font-mono text-5xl font-extrabold tracking-tight text-slate-900; }
+      #tsx-checklist li label { @apply mb-0 flex cursor-pointer items-center gap-2.5; }
+      #events > li { @apply flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm; }
+      .invalid-feedback, .entry-error, [data-phx-error-for] { @apply mt-1 block text-xs font-medium text-rose-600; }
+      .drawer.is-saved { @apply border-emerald-500 bg-emerald-50; }
+      [phx-drop-target].phx-drop-target-active { @apply border-blue-600 bg-blue-50; }
+      #nprogress { pointer-events: none; }
+      #nprogress .bar { @apply fixed top-0 left-0 z-50 h-0.5 w-full bg-sky-400; }
+      html.is-embed .gallery-header { display: none !important; }
+      html.is-embed .gallery-content { margin: 12px auto !important; padding: 0 12px !important; }
+      .embed-only-link { display: none; }
+      html.is-embed .embed-only-link { display: inline-flex; }
+      .gallery-source-panel { display: none; }
+      html.gallery-mode-source .gallery-live-panel { display: none !important; }
+      html.gallery-mode-source .gallery-source-panel { display: block !important; }
+      .gallery-tab.is-active { @apply bg-white text-slate-900 shadow-xs; }
+    </style>
+    <script defer phx-track-static type="module" src="&#x2F;examples&#x2F;assets&#x2F;client-wasm.js"></script>
+  </head>
+  <body>
+    <div
+      data-phx-main="true"
+      data-phx-session="eyJhbGciOiJIUzI1NiJ9.eyJfY3NyZl90b2tlbiI6IjhmUHVkaWNNSXpjYmF2dXBxWFFaaSJ9.XW6MIjHcAwT4e7caJ7EpTjq5iApClwaObOBeSVK674A"
+      data-phx-static="eyJhbGciOiJIUzI1NiJ9.eyJ2IjoiMS4yLjE4IiwiaWQiOiJwaHgtN09ha25tb0FwVF91VHVMSXRFOWxxIn0.iNvpma3HMQXHU4ycAYXK2JgU58VABsF_-sznunjn_48"
+      id="phx-7OaknmoApT_uTuLItE9lq">
+      <div id="examples-gallery-shell" class="min-h-screen"><header class="gallery-header sticky top-0 z-20 border-b border-slate-800 bg-slate-900 px-6 py-3.5 text-white"><div class="mx-auto flex max-w-5xl items-center justify-between gap-4"><a href="/examples/" data-phx-link="redirect" data-phx-link-state="push" id="gallery-home-link" class="text-base font-bold text-white no-underline transition hover:text-sky-300">LiveViewJS TSX Examples Gallery</a><span class="rounded-full bg-slate-800 px-3 py-0.5 font-mono text-xs text-slate-300">&#x2F;examples&#x2F;checklist</span></div></header><div class="gallery-content mx-auto my-7 max-w-5xl px-6"><div id="gallery-view-tabs" phx-update="ignore" class="mb-4 flex flex-wrap items-center justify-between gap-3"><div role="tablist" aria-label="Demo view mode" class="inline-flex rounded-lg border border-slate-200 bg-slate-200/70 p-1"><button id="tab-live-demo" type="button" role="tab" aria-selected="true" data-gallery-tab="live" class="gallery-tab is-active rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">Live Demo</button><button id="tab-tsx-source" type="button" role="tab" aria-selected="false" data-gallery-tab="source" class="gallery-tab rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">TSX Source (checklistTsx.tsx)</button></div><a id="gallery-standalone-link" href="/examples/checklist" target="_blank" rel="noopener noreferrer" class="embed-only-link items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 no-underline transition hover:bg-slate-50">Open standalone ↗</a></div><div class="gallery-live-panel"><section id="tsx-checklist" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><h1>TSX Checklist</h1><ul class="my-4 flex list-none flex-col gap-2 p-0"><li class="done flex items-center justify-between rounded-lg border border-slate-200 bg-slate-100 px-4 py-2.5 text-sm text-slate-500 line-through"><label for="item-1"><input id="item-1" type="checkbox" checked phx-click="toggle" phx-value-id="1" class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500">Install liveviewjs</label></li><li class="pending flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-800"><label for="item-2"><input id="item-2" type="checkbox" phx-click="toggle" phx-value-id="2" class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500">Enable jsxImportSource: liveviewjs</label></li></ul><button type="button" phx-click="toggle-summary">Toggle summary</button></section></div><div id="tsx-source-panel" phx-update="ignore" class="gallery-source-panel overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 text-slate-100 shadow-sm"><div class="flex items-center justify-between border-b border-slate-800 bg-slate-900 px-4 py-2.5"><span class="font-mono text-xs font-semibold text-sky-300">checklistTsx.tsx</span><span class="font-mono text-xs text-slate-400">TSX LiveView</span></div><pre class="m-0 max-h-[68vh] overflow-auto p-4 font-mono text-xs leading-relaxed text-slate-100"><code>import { createLiveView } from &quot;liveviewjs&quot;;
+
+export interface ChecklistItem {
+  id: string;
+  label: string;
+  done: boolean;
+}
+
+export interface ChecklistContext {
+  items: ChecklistItem[];
+  showCompletedSummary: boolean;
+}
+
+export type ChecklistEvents &#x3D;
+  | { type: &quot;toggle&quot;; id: string }
+  | { type: &quot;toggle-summary&quot; };
+
+export const tsxChecklistLiveView &#x3D; createLiveView&lt;ChecklistContext, ChecklistEvents&gt;({
+  mount(socket) {
+    socket.assign({
+      items: [
+        { id: &quot;1&quot;, label: &quot;Install liveviewjs&quot;, done: true },
+        { id: &quot;2&quot;, label: &quot;Enable jsxImportSource: liveviewjs&quot;, done: false },
+      ],
+      showCompletedSummary: false,
+    });
+  },
+  handleEvent(event, socket) {
+    if (event.type &#x3D;&#x3D;&#x3D; &quot;toggle&quot;) {
+      socket.assign({
+        items: socket.context.items.map((item) &#x3D;&gt;
+          item.id &#x3D;&#x3D;&#x3D; event.id ? { ...item, done: !item.done } : item
+        ),
+      });
+    } else if (event.type &#x3D;&#x3D;&#x3D; &quot;toggle-summary&quot;) {
+      socket.assign({ showCompletedSummary: !socket.context.showCompletedSummary });
+    }
+  },
+  render(ctx) {
+    const completedCount &#x3D; ctx.items.filter((item) &#x3D;&gt; item.done).length;
+    return (
+      &lt;section id&#x3D;&quot;tsx-checklist&quot; className&#x3D;&quot;rounded-2xl border border-slate-200 bg-white p-6 shadow-sm&quot;&gt;
+        &lt;h1&gt;TSX Checklist&lt;&#x2F;h1&gt;
+        &lt;ul className&#x3D;&quot;my-4 flex list-none flex-col gap-2 p-0&quot;&gt;
+          {ctx.items.map((item) &#x3D;&gt; (
+            &lt;li
+              className&#x3D;{
+                item.done
+                  ? &quot;done flex items-center justify-between rounded-lg border border-slate-200 bg-slate-100 px-4 py-2.5 text-sm text-slate-500 line-through&quot;
+                  : &quot;pending flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-800&quot;
+              }
+            &gt;
+              &lt;label htmlFor&#x3D;{&#x60;item-${item.id}&#x60;}&gt;
+                &lt;input
+                  id&#x3D;{&#x60;item-${item.id}&#x60;}
+                  type&#x3D;&quot;checkbox&quot;
+                  checked&#x3D;{item.done}
+                  phx-click&#x3D;&quot;toggle&quot;
+                  phx-value-id&#x3D;{item.id}
+                  className&#x3D;&quot;h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500&quot;
+                &#x2F;&gt;
+                {item.label}
+              &lt;&#x2F;label&gt;
+            &lt;&#x2F;li&gt;
+          ))}
+        &lt;&#x2F;ul&gt;
+        &lt;button type&#x3D;&quot;button&quot; phx-click&#x3D;&quot;toggle-summary&quot;&gt;Toggle summary&lt;&#x2F;button&gt;
+        {ctx.showCompletedSummary &amp;&amp; (
+          &lt;p className&#x3D;&quot;mt-4 text-sm font-medium text-slate-600&quot; id&#x3D;&quot;summary&quot;&gt;Completed {completedCount} of {ctx.items.length}&lt;&#x2F;p&gt;
+        )}
+      &lt;&#x2F;section&gt;
+    );
+  },
+});
+</code></pre></div></div></div>
+    </div>
+  </body>
+</html>

@@ -58,6 +58,10 @@ export const profileLiveView = createLiveView<
 });
 ```
 
+Try `assignAsync`, `startAsync`, and cancellation live below:
+
+> Interactive LiveView Demo: [Open /examples/async/](https://www.liveviewjs.com/examples/async/)
+
 ## Plain-Data Discriminated Union: `AsyncResult<T, E>`
 
 `AsyncResult<T, E>` is a 100% plain-data, `structuredClone`-safe discriminated union over `status`:

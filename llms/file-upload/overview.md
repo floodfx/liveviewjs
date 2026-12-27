@@ -66,6 +66,12 @@ export const documentsLiveView = createLiveView<
 });
 ```
 
+## Try It Live (SQLite WASM Persistence)
+
+The interactive demo below runs completely client-side via `liveviewjs/wasm` and persists uploaded files locally inside `@sqlite.org/sqlite-wasm` in your browser—no files leave your machine:
+
+> Interactive LiveView Demo: [Open /examples/uploads/](https://www.liveviewjs.com/examples/uploads/)
+
 ## Runtime-Neutral Consumption & Cleanup
 
 Inside `socket.consumeUploadedEntries(name, async (meta, entry) => ...)`, `meta` provides:

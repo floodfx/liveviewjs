@@ -17,8 +17,9 @@ This page is the single source of truth on liveviewjs.com for the pinned Phoenix
 | Node.js | 24 | `liveviewjs/node` (`serveNode`, `NodeExpressLiveViewServer`) |
 | Bun | 1.3.11 | `liveviewjs/bun` (`serveBun`, `BunWebSocketAdaptor`) |
 | Cloudflare Workers (`workerd`) | 1.20261223.1 | `liveviewjs/workerd` (`createWorkerdHandler`, `createWorkerdDurableObjectClass`) |
+| Browser Web Worker / WASM | Chromium (ES2022 Web Worker + `MessageChannel`) | `liveviewjs/wasm` (`createWasmWorkerHost`, `createWasmSocketTransport`, `BroadcastChannelPubSub`, `renderStaticRoutes`) |
 
-Every scenario in `compatibility/scenarios.json` is differentially verified against the live Phoenix `1.2.18` Elixir oracle in headless Chromium across Node.js, Bun, and Cloudflare `workerd` with zero console, page, socket, or protocol errors.
+Every scenario in `compatibility/scenarios.json` is differentially verified against the live Phoenix `1.2.18` Elixir oracle in headless Chromium across Node.js, Bun, and Cloudflare `workerd` with zero console, page, socket, or protocol errors. In addition, `liveviewjs/wasm` runs the exact same LiveViewJS engine inside a browser Web Worker for static sites, offline-first apps, and zero-server interactive playgrounds (verified across all 13 examples in Playwright Chromium).
 
 ## Capability Parity Ledger
 

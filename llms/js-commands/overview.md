@@ -46,6 +46,10 @@ export const drawerLiveView = createLiveView({
 });
 ```
 
+Try instant zero-round-trip `JS` drawer transitions and optimistic server push below:
+
+> Interactive LiveView Demo: [Open /examples/js-commands/](https://www.liveviewjs.com/examples/js-commands/)
+
 ## DOM-Patch Persistence
 
 Client-side mutations applied via `JS` commands (`show`, `addClass`, `setAttribute`, `toggleAttribute`, etc.) are tracked by the browser client and **persist across subsequent server DOM patches**.

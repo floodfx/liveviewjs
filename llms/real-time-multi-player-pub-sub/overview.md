@@ -55,6 +55,10 @@ export const roomLiveView = createLiveView<
 
 `socket.subscribe(topic)` is idempotent per socket+topic, and all active subscriptions are automatically unsubscribed when the WebSocket disconnects.
 
+Try subscribing, sending self messages, and broadcasting below (use **Open standalone ↗** in two browser tabs to see real-time cross-tab delivery via `BroadcastChannelPubSub`):
+
+> Interactive LiveView Demo: [Open /examples/pubsub/](https://www.liveviewjs.com/examples/pubsub/)
+
 ## Broadcasting and Custom Distributed Adapters
 
 Broadcast from any LiveView or backend service using `pubSub.broadcast(topic, data)`:

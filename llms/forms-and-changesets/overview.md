@@ -58,6 +58,10 @@ export const contactFormLiveView = createLiveView<
 - `<Form for={ctx.form} csrfToken={meta.csrfToken} ...>` strips `for` before emitting HTML and prepends `<CsrfInput token={meta.csrfToken} />` when `csrfToken` is provided.
 - `<Input for={ctx.form} name="email" ...>` typechecks `name` against `keyof T & string`, computes `id` / `name` / `value`, supports `type="textarea"` and `type="checkbox"`, and renders pre-filtered `<ErrorTag />` output automatically.
 
+Try live Zod validation and submission below:
+
+> Interactive LiveView Demo: [Open /examples/forms/](https://www.liveviewjs.com/examples/forms/)
+
 ## Headless Inputs with `bindInputs` and `<ErrorTag>`
 
 When you want complete control over markup and styling while keeping typed field bindings and pre-filtered errors, use `bindInputs(ctx.form)` (or `fieldAttrs`) together with `<ErrorTag>` or `ctx.form.errors`:

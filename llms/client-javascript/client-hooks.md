@@ -79,6 +79,10 @@ export const hookLiveView = createLiveView<
 });
 ```
 
+Try bidirectional `pushEvent` replies and server `pushEvent` notifications live below:
+
+> Interactive LiveView Demo: [Open /examples/hooks/](https://www.liveviewjs.com/examples/hooks/)
+
 ## Hook Lifecycle Callbacks
 
 - `mounted` — element has been added to the DOM and the server LiveView has joined.

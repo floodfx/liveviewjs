@@ -1,10 +1,10 @@
 # LiveViewJS
 
-> Real-time, multiplayer LiveView apps in TypeScript & TSX for Node.js, Bun, and Cloudflare Workers.
+> Real-time LiveView apps in TypeScript & TSX for Node.js, Bun, Cloudflare Workers, and WASM.
 
 ## Mental Model
-- Server renders TSX templates (`jsxImportSource: "liveviewjs"`) on initial HTTP SSR and pushes minimal DOM diffs over WebSockets.
-- Bind events with `phx-click`, `phx-change`, `phx-submit`, `phx-target`, or `JS.*` commands. Update state on the server via `socket.assign`, `socket.stream`, or `socket.assignAsync`.
+- Server (or browser Web Worker via `liveviewjs/wasm`) renders TSX templates (`jsxImportSource: "liveviewjs"`) on initial HTML render and pushes minimal DOM diffs over WebSockets or `MessagePort`.
+- Bind events with `phx-click`, `phx-change`, `phx-submit`, `phx-target`, or `JS.*` commands. Update state via `socket.assign`, `socket.stream`, or `socket.assignAsync`.
 - NEVER use React hooks (`useState`, `useEffect`, `onClick`) or retired `@liveviewjs/*` packages.
 
 ## Subpath Import Map
@@ -13,6 +13,7 @@
 - `liveviewjs/node`: `serveNode`, `NodeExpressLiveViewServer`, `createFileSystemRouter`, `RedisPubSub`
 - `liveviewjs/bun`: `serveBun`, `BunWebSocketAdaptor`
 - `liveviewjs/workerd`: `createWorkerdHandler`, `createWorkerdDurableObjectClass`, `routeWorkerdToDurableObject`
+- `liveviewjs/wasm`: `createWasmWorkerHost`, `createWasmSocketTransport`, `BroadcastChannelPubSub`, `renderStaticRoutes`
 - `liveviewjs/vite`: `liveViewVitePlugin`, `liveViewEsbuildPlugin`, `createHotReloadLiveViewProxy`
 
 ## Full Reference & Offline Agent Guides

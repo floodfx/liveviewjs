@@ -1,6 +1,6 @@
 # Project Setup
 
-Create a new TypeScript & TSX LiveViewJS app targeting **Node.js**, **Bun**, or **Cloudflare Workers** in one command using `create-liveviewjs`:
+Create a new TypeScript & TSX LiveViewJS app targeting **Node.js**, **Bun**, **Cloudflare Workers**, or **static Browser WASM** in one command using `create-liveviewjs`:
 
 ```bash
 npx create-liveviewjs my-app --runtime node
@@ -9,11 +9,12 @@ npm install
 npm run start
 ```
 
-Target Bun or Cloudflare Workers directly with `--runtime`:
+Target Bun, Cloudflare Workers, or a zero-server static WASM app directly with `--runtime`:
 
 ```bash
 npx create-liveviewjs my-app --runtime bun
 npx create-liveviewjs my-app --runtime workerd
+npx create-liveviewjs my-app --runtime wasm
 ```
 
 ## Project Layout
@@ -28,7 +29,7 @@ my-app/
 └── app/
     ├── client.ts             # Browser LiveSocket bootstrap
     ├── handler.ts            # Runtime-neutral createLiveViewHandler + createModuleMapRouter
-    ├── server.ts             # Runtime entrypoint (serveNode / serveBun) or worker.ts (workerd)
+    ├── server.ts             # Runtime entrypoint (serveNode / serveBun) or worker.ts (workerd / wasm)
     └── routes/
         ├── _layout.tsx       # Root cascading layout
         ├── index.tsx         # Interactive home LiveView

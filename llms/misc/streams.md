@@ -52,6 +52,10 @@ export const feedLiveView = createLiveView({
 });
 ```
 
+Try prepending, deleting, and resetting stream items live below:
+
+> Interactive LiveView Demo: [Open /examples/streams/](https://www.liveviewjs.com/examples/streams/)
+
 ## Rendering & Memory Pruning
 
 - **Disconnected HTTP SSR**: renders all initial items inside `<ul id="items" phx-update="stream">` with their computed `id` attributes.

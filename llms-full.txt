@@ -34,6 +34,7 @@ And include `liveViewVitePlugin()` (Vite) or `liveViewEsbuildPlugin()` (esbuild)
 | `"liveviewjs/node"` | `serveNode`, `NodeExpressLiveViewServer`, `NodeFileSystemAdaptor`, `NodeJwtSerDe`, `RedisPubSub`, `createFileSystemRouter`, `createFileSystemRouterAsync`, `scanRouteFiles` |
 | `"liveviewjs/bun"` | `serveBun`, `BunWebSocketAdaptor` |
 | `"liveviewjs/workerd"` | `createWorkerdHandler`, `WorkerdWebSocketAdaptor`, `createWorkerdDurableObjectClass`, `routeWorkerdToDurableObject` |
+| `"liveviewjs/wasm"` | `createWasmWorkerHost`, `createWasmSocketTransport`, `WasmMessagePortAdaptor`, `BroadcastChannelPubSub`, `renderStaticRoutes` |
 | `"liveviewjs/vite"` | `liveViewVitePlugin`, `liveViewPlugin`, `liveViewEsbuildPlugin`, `compileTsxToLiveView`, `createHotReloadLiveViewProxy` |
 | `"liveviewjs/jsx-runtime"` | Automatic JSX runtime (configured via `"jsxImportSource": "liveviewjs"`) |
 
@@ -130,7 +131,7 @@ export const handler = createLiveViewHandler({
     <body>${safe(content)}</body></html>`,
 });
 ```
-Serve `handler` with `serveNode(handler)` (`liveviewjs/node`), `serveBun(handler)` (`liveviewjs/bun`), or `createWorkerdHandler(handler)` / `createWorkerdDurableObjectClass(...)` (`liveviewjs/workerd`).
+Serve `handler` with `serveNode(handler)` (`liveviewjs/node`), `serveBun(handler)` (`liveviewjs/bun`), `createWorkerdHandler(handler)` / `createWorkerdDurableObjectClass(...)` (`liveviewjs/workerd`), or run entirely client-side inside a browser Web Worker with `createWasmWorkerHost({ handler })` + `createWasmSocketTransport({ worker })` + `renderStaticRoutes(...)` (`liveviewjs/wasm`).
 
 ---
 
@@ -142,23 +143,23 @@ Source: https://www.liveviewjs.com/llms/overview/introduction.md
 
 # Introduction
 
-LiveViewJS is an open-source framework for building real-time, multiplayer LiveView apps in TypeScript and TSX for **Node.js**, **Bun**, and **Cloudflare Workers**.
+LiveViewJS is an open-source framework for building real-time, multiplayer LiveView apps in TypeScript and TSX for **Node.js**, **Bun**, **Cloudflare Workers**, and **WebAssembly / Web Workers (`liveviewjs/wasm`)**.
 
 The LiveView approach lets you build applications with rich interactive user experiences like React or Vue, **with far less client-side complexity and far faster first paint**.
 
 ## What is a LiveView?
 
-The LiveView pattern, [as popularized in Elixir's Phoenix framework](https://hexdocs.pm/phoenix_live_view/Phoenix.LiveView.html), keeps UI state and event handling on the server and pushes minimal DOM diffs over a persistent WebSocket connection.
+The LiveView pattern, [as popularized in Elixir's Phoenix framework](https://hexdocs.pm/phoenix_live_view/Phoenix.LiveView.html), keeps UI state and event handling on the server (or inside a dedicated browser Web Worker via `liveviewjs/wasm`) and pushes minimal DOM diffs over a persistent socket connection.
 
 Benefits include:
 - Extremely fast, SEO-friendly HTML first paint
-- Server-authoritative state that stays simple as your app grows
-- Tiny incremental updates over WebSockets
+- Centralized state that stays simple as your app grows
+- Tiny incremental updates over WebSockets or in-browser `MessagePort` channels
 - No need to build or maintain separate REST/GraphQL APIs or client state stores
 
-Trade-offs:
-- Requires a server runtime (not suited for pure static sites)
-- Requires network connectivity for live interactions (with automatic reconnection and form recovery for brief drops)
+Choosing between server runtimes and `liveviewjs/wasm`:
+- **Server runtimes (`liveviewjs/node`, `liveviewjs/bun`, `liveviewjs/workerd`)** are ideal when your app needs private secrets, database access, or shared multi-user server authority over the network (with automatic reconnection and form recovery for brief drops).
+- **Client-side WASM runtime (`liveviewjs/wasm`)** runs the exact same LiveViewJS engine completely inside a browser Web Worker (optionally paired with WASM SQLite for local persistence)—enabling static sites, offline-first tools, and zero-server interactive playgrounds like the live demos embedded throughout these docs.
 
 ## Example "Counter" LiveView
 
@@ -194,20 +195,21 @@ export const counterLiveView = createLiveView<
 });
 ```
 
-And here is what that LiveView looks like in a browser:
-![LiveView Counter Example Screen Recording](/img/screenshots/liveviewjs_counter_liveview_rec.gif)
+Try the interactive Counter LiveView right here (powered by `liveviewjs/wasm` in your browser, with a **TSX Source** tab to inspect the full code):
 
-Even though it uses familiar TSX syntax, every render executes on the server:
-- The initial HTTP request returns full server-rendered HTML
-- The browser automatically upgrades to a persistent WebSocket connection
-- `phx-click` events travel to the server and invoke `handleEvent`
+> Interactive LiveView Demo: [Open /examples/counter/](https://www.liveviewjs.com/examples/counter/)
+
+Even though it uses familiar TSX syntax, every render executes inside the LiveView engine:
+- The initial HTML request (or pre-rendered static page) returns full HTML immediately
+- The browser automatically upgrades to a persistent WebSocket (or `MessagePort` Worker channel)
+- `phx-click` events travel to the LiveView handler and invoke `handleEvent`
 - LiveViewJS diffs only the changed dynamic values and patches the DOM in place
 
 Ready to try it? Jump into [Project Setup](../02-quick-starts/project-setup.md) or explore [Packages & Runtimes](runtimes.md).
 
 ## Built-In Capabilities
 
-- **Single package across runtimes**: Run the same LiveViews on Node.js (`liveviewjs/node`), Bun (`liveviewjs/bun`), and Cloudflare Workers & Durable Objects (`liveviewjs/workerd`).
+- **Single package across runtimes**: Run the same LiveViews on Node.js (`liveviewjs/node`), Bun (`liveviewjs/bun`), Cloudflare Workers & Durable Objects (`liveviewjs/workerd`), and zero-server browser Web Workers (`liveviewjs/wasm`).
 - **Typed TSX & static hoisting**: First-class TypeScript JSX (`jsxImportSource: "liveviewjs"`) with compile-time static extraction via `liveviewjs/vite`.
 - **Real-time PubSub**: Broadcast updates across connected clients using in-process PubSub, `BroadcastChannel`, Redis, or Durable Objects.
 - **Forms, uploads, streams, and async**: Built-in Zod form validation and recovery, chunked/external file uploads, O(1) memory DOM streams, and `AbortSignal`-driven async assigns.
@@ -215,7 +217,7 @@ Ready to try it? Jump into [Project Setup](../02-quick-starts/project-setup.md) 
 
 ## LiveViewJS and Phoenix LiveView
 
-LiveViewJS brings the LiveView programming model and battle-tested browser client interoperability to TypeScript and JavaScript ecosystems across Node.js, Bun, and Cloudflare Workers. For protocol compatibility details and the verified capability matrix, see [Protocol & Compatibility](../13-misc/protocol-and-compatibility.md).
+LiveViewJS brings the LiveView programming model and battle-tested browser client interoperability to TypeScript and JavaScript ecosystems across Node.js, Bun, Cloudflare Workers, and WASM. For protocol compatibility details and the verified capability matrix, see [Protocol & Compatibility](../13-misc/protocol-and-compatibility.md).
 
 ---
 Source: https://www.liveviewjs.com/llms/overview/runtimes.md
@@ -223,7 +225,7 @@ Source: https://www.liveviewjs.com/llms/overview/runtimes.md
 
 # Packages & Runtimes
 
-LiveViewJS is published as a single unified TypeScript package (`liveviewjs`) with dedicated subpath exports for Web Standard runtimes and servers: **Node.js (24+)**, **Bun (1.3+)**, and **Cloudflare Workers (`workerd`)**.
+LiveViewJS is published as a single unified TypeScript package (`liveviewjs`) with dedicated subpath exports for Web Standard runtimes and servers: **Node.js (24+)**, **Bun (1.3+)**, **Cloudflare Workers (`workerd`)**, and **Browser Web Worker / WASM (`liveviewjs/wasm`)**.
 
 ## Supported Runtimes
 
@@ -232,6 +234,7 @@ The core server engine, TSX renderer, and Web Standard handler (`liveviewjs/web`
 - **Node.js (24+)** — Use `serveNode` (wrapping `node:http` + `ws`) or `NodeExpressLiveViewServer` (Express + `ws`) from `liveviewjs/node`, with `createFileSystemRouter` for disk route discovery and optional `RedisPubSub` for multi-process PubSub.
 - **Bun (1.3+)** — Use `serveBun` and `BunWebSocketAdaptor` from `liveviewjs/bun` backed by native `Bun.serve` WebSockets.
 - **Cloudflare Workers (`workerd`)** — Use `createWorkerdHandler`, `createWorkerdDurableObjectClass`, and `routeWorkerdToDurableObject` from `liveviewjs/workerd` backed by `WebSocketPair` and WebCrypto HMAC sessions (`liveviewjs/web`).
+- **Browser Web Worker / WASM (`liveviewjs/wasm`)** — Run the full LiveViewJS engine completely client-side inside a browser Web Worker via `createWasmWorkerHost`, `createWasmSocketTransport`, `BroadcastChannelPubSub`, and `renderStaticRoutes` for static sites, offline-first apps, and interactive playgrounds.
 
 See [Protocol & Compatibility](../13-misc/protocol-and-compatibility.md) for the live CI-verified runtime matrix.
 
@@ -252,6 +255,7 @@ npm install liveviewjs
 | `liveviewjs/node` | `serveNode`, `NodeExpressLiveViewServer`, `createFileSystemRouter`, `createFileSystemRouterAsync`, `NodeJwtSerDe`, `NodeFileSystemAdaptor`, and lazy-loaded `RedisPubSub` |
 | `liveviewjs/bun` | `serveBun` and `BunWebSocketAdaptor` for `Bun.serve` |
 | `liveviewjs/workerd` | `createWorkerdHandler`, `createWorkerdDurableObjectClass`, `routeWorkerdToDurableObject`, and `WorkerdWebSocketAdaptor` |
+| `liveviewjs/wasm` | `createWasmWorkerHost`, `createWasmSocketTransport`, `WasmMessagePortAdaptor`, `BroadcastChannelPubSub`, and `renderStaticRoutes` |
 | `liveviewjs/vite` | Compile-time static-hoisting TSX plugins (`liveViewVitePlugin`, `liveViewPlugin`, `liveViewEsbuildPlugin`, `createHotReloadLiveViewProxy`) |
 
 ## Quick Runtime Examples
@@ -305,14 +309,54 @@ export default {
 };
 ```
 
+### Browser Web Worker / WASM (`liveviewjs/wasm`)
+
+Run LiveViewJS with zero backend server by hosting your `WebLiveViewHandler` in a browser Web Worker, connecting `LiveSocket` through `createWasmSocketTransport`, sharing state across tabs with `BroadcastChannelPubSub`, and pre-rendering initial HTML at build time with `renderStaticRoutes`:
+
+```ts
+// worker.ts — runs inside a browser Web Worker
+import { createLiveViewHandler } from "liveviewjs/web";
+import { BroadcastChannelPubSub, createWasmWorkerHost } from "liveviewjs/wasm";
+import { router, pageTemplate } from "./app";
+
+const handler = createLiveViewHandler({
+  router,
+  htmlPageTemplate: pageTemplate,
+  signingSecret: "static-wasm-secret",
+  pubSub: new BroadcastChannelPubSub(),
+});
+
+createWasmWorkerHost({ handler });
+```
+
+```ts
+// client.ts — runs in the browser page
+import { Socket } from "phoenix";
+import { LiveSocket } from "phoenix_live_view";
+import { createWasmSocketTransport } from "liveviewjs/wasm";
+
+const worker = new Worker("/assets/worker.js", { type: "module" });
+const transport = createWasmSocketTransport({ worker });
+const csrfToken = document.querySelector("meta[name='csrf-token']")?.getAttribute("content");
+
+const liveSocket = new LiveSocket("/live", Socket, {
+  transport,
+  params: { _csrf_token: csrfToken },
+});
+liveSocket.connect();
+```
+
+Pre-render static HTML pages during your build step using `renderStaticRoutes({ handler, routes: ["/", "/about"] })`.
+
 ## Scaffolding (`create-liveviewjs`)
 
-Scaffold a ready-to-run TypeScript & TSX project for Node.js, Bun, or Cloudflare Workers:
+Scaffold a ready-to-run TypeScript & TSX project for Node.js, Bun, Cloudflare Workers, or static WASM:
 
 ```bash
 npx create-liveviewjs my-app --runtime node
 npx create-liveviewjs my-app --runtime bun
 npx create-liveviewjs my-app --runtime workerd
+npx create-liveviewjs my-app --runtime wasm
 ```
 
 ---
@@ -321,7 +365,7 @@ Source: https://www.liveviewjs.com/llms/quick-starts/project-setup.md
 
 # Project Setup
 
-Create a new TypeScript & TSX LiveViewJS app targeting **Node.js**, **Bun**, or **Cloudflare Workers** in one command using `create-liveviewjs`:
+Create a new TypeScript & TSX LiveViewJS app targeting **Node.js**, **Bun**, **Cloudflare Workers**, or **static Browser WASM** in one command using `create-liveviewjs`:
 
 ```bash
 npx create-liveviewjs my-app --runtime node
@@ -330,11 +374,12 @@ npm install
 npm run start
 ```
 
-Target Bun or Cloudflare Workers directly with `--runtime`:
+Target Bun, Cloudflare Workers, or a zero-server static WASM app directly with `--runtime`:
 
 ```bash
 npx create-liveviewjs my-app --runtime bun
 npx create-liveviewjs my-app --runtime workerd
+npx create-liveviewjs my-app --runtime wasm
 ```
 
 ## Project Layout
@@ -349,7 +394,7 @@ my-app/
 └── app/
     ├── client.ts             # Browser LiveSocket bootstrap
     ├── handler.ts            # Runtime-neutral createLiveViewHandler + createModuleMapRouter
-    ├── server.ts             # Runtime entrypoint (serveNode / serveBun) or worker.ts (workerd)
+    ├── server.ts             # Runtime entrypoint (serveNode / serveBun) or worker.ts (workerd / wasm)
     └── routes/
         ├── _layout.tsx       # Root cascading layout
         ├── index.tsx         # Interactive home LiveView
@@ -691,6 +736,10 @@ export const contactFormLiveView = createLiveView<
 - `<Form for={ctx.form} csrfToken={meta.csrfToken} ...>` strips `for` before emitting HTML and prepends `<CsrfInput token={meta.csrfToken} />` when `csrfToken` is provided.
 - `<Input for={ctx.form} name="email" ...>` typechecks `name` against `keyof T & string`, computes `id` / `name` / `value`, supports `type="textarea"` and `type="checkbox"`, and renders pre-filtered `<ErrorTag />` output automatically.
 
+Try live Zod validation and submission below:
+
+> Interactive LiveView Demo: [Open /examples/forms/](https://www.liveviewjs.com/examples/forms/)
+
 ## Headless Inputs with `bindInputs` and `<ErrorTag>`
 
 When you want complete control over markup and styling while keeping typed field bindings and pre-filtered errors, use `bindInputs(ctx.form)` (or `fieldAttrs`) together with `<ErrorTag>` or `ctx.form.errors`:
@@ -821,6 +870,12 @@ export const documentsLiveView = createLiveView<
 });
 ```
 
+## Try It Live (SQLite WASM Persistence)
+
+The interactive demo below runs completely client-side via `liveviewjs/wasm` and persists uploaded files locally inside `@sqlite.org/sqlite-wasm` in your browser—no files leave your machine:
+
+> Interactive LiveView Demo: [Open /examples/uploads/](https://www.liveviewjs.com/examples/uploads/)
+
 ## Runtime-Neutral Consumption & Cleanup
 
 Inside `socket.consumeUploadedEntries(name, async (meta, entry) => ...)`, `meta` provides:
@@ -919,6 +974,10 @@ export const roomLiveView = createLiveView<
 ```
 
 `socket.subscribe(topic)` is idempotent per socket+topic, and all active subscriptions are automatically unsubscribed when the WebSocket disconnects.
+
+Try subscribing, sending self messages, and broadcasting below (use **Open standalone ↗** in two browser tabs to see real-time cross-tab delivery via `BroadcastChannelPubSub`):
+
+> Interactive LiveView Demo: [Open /examples/pubsub/](https://www.liveviewjs.com/examples/pubsub/)
 
 ## Broadcasting and Custom Distributed Adapters
 
@@ -1031,6 +1090,10 @@ export const hookLiveView = createLiveView<
 });
 ```
 
+Try bidirectional `pushEvent` replies and server `pushEvent` notifications live below:
+
+> Interactive LiveView Demo: [Open /examples/hooks/](https://www.liveviewjs.com/examples/hooks/)
+
 ## Hook Lifecycle Callbacks
 
 - `mounted` — element has been added to the DOM and the server LiveView has joined.
@@ -1091,6 +1154,10 @@ export const drawerLiveView = createLiveView({
   },
 });
 ```
+
+Try instant zero-round-trip `JS` drawer transitions and optimistic server push below:
+
+> Interactive LiveView Demo: [Open /examples/js-commands/](https://www.liveviewjs.com/examples/js-commands/)
 
 ## DOM-Patch Persistence
 
@@ -1617,6 +1684,10 @@ export const feedLiveView = createLiveView({
 });
 ```
 
+Try prepending, deleting, and resetting stream items live below:
+
+> Interactive LiveView Demo: [Open /examples/streams/](https://www.liveviewjs.com/examples/streams/)
+
 ## Rendering & Memory Pruning
 
 - **Disconnected HTTP SSR**: renders all initial items inside `<ul id="items" phx-update="stream">` with their computed `id` attributes.
@@ -1687,6 +1758,10 @@ export const profileLiveView = createLiveView<
   },
 });
 ```
+
+Try `assignAsync`, `startAsync`, and cancellation live below:
+
+> Interactive LiveView Demo: [Open /examples/async/](https://www.liveviewjs.com/examples/async/)
 
 ## Plain-Data Discriminated Union: `AsyncResult<T, E>`
 
@@ -1902,8 +1977,9 @@ This page is the single source of truth on liveviewjs.com for the pinned Phoenix
 | Node.js | 24 | `liveviewjs/node` (`serveNode`, `NodeExpressLiveViewServer`) |
 | Bun | 1.3.11 | `liveviewjs/bun` (`serveBun`, `BunWebSocketAdaptor`) |
 | Cloudflare Workers (`workerd`) | 1.20261223.1 | `liveviewjs/workerd` (`createWorkerdHandler`, `createWorkerdDurableObjectClass`) |
+| Browser Web Worker / WASM | Chromium (ES2022 Web Worker + `MessageChannel`) | `liveviewjs/wasm` (`createWasmWorkerHost`, `createWasmSocketTransport`, `BroadcastChannelPubSub`, `renderStaticRoutes`) |
 
-Every scenario in `compatibility/scenarios.json` is differentially verified against the live Phoenix `1.2.18` Elixir oracle in headless Chromium across Node.js, Bun, and Cloudflare `workerd` with zero console, page, socket, or protocol errors.
+Every scenario in `compatibility/scenarios.json` is differentially verified against the live Phoenix `1.2.18` Elixir oracle in headless Chromium across Node.js, Bun, and Cloudflare `workerd` with zero console, page, socket, or protocol errors. In addition, `liveviewjs/wasm` runs the exact same LiveViewJS engine inside a browser Web Worker for static sites, offline-first apps, and zero-server interactive playgrounds (verified across all 13 examples in Playwright Chromium).
 
 ## Capability Parity Ledger
 
