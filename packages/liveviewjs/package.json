@@ -71,6 +71,18 @@
   ],
   "author": "Donnie Flood <donnie@floodfx.com>",
   "license": "MIT",
+  "homepage": "https://liveviewjs.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/floodfx/liveviewjs.git",
+    "directory": "packages/liveviewjs"
+  },
+  "bugs": {
+    "url": "https://github.com/floodfx/liveviewjs/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "dependencies": {
     "@babel/parser": "^7.26.9",
     "cookie": "^1.1.1",
