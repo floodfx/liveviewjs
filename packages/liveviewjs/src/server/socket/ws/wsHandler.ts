@@ -26,12 +26,10 @@ import {
 } from "../../templates";
 import { UploadConfig, UploadEntry } from "../../upload";
 import { ConsumeUploadedEntriesMeta, Info, WsLiveViewSocket } from "../liveSocket";
-import { maybeAddStructuredClone } from "../structuredClone";
 import { PhxJoinPayload } from "../types";
 import { handleEvent } from "./wsEventHandler";
 import { LiveComponentsContext } from "./wsLiveComponents";
 import { onAllowUpload, onProgressUpload, onUploadBinary } from "./wsUploadHandler";
-maybeAddStructuredClone();
 
 export interface WsHandlerConfig {
   serDe: SerDe;

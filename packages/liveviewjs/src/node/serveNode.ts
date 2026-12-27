@@ -1,4 +1,6 @@
 import http, { IncomingMessage, Server, ServerResponse } from "node:http";
+import { Readable } from "node:stream";
+import type { TLSSocket } from "node:tls";
 import { WebSocketServer } from "ws";
 import type { WebLiveViewHandler } from "../web";
 import { NodeWsAdaptor } from "./wsAdaptor";
@@ -16,8 +18,11 @@ export interface NodeLiveViewServerHandle {
 }
 
 function incomingMessageToRequest(req: IncomingMessage): Request {
+  const proto =
+    (req.headers["x-forwarded-proto"] as string | undefined)?.split(",")[0]?.trim() ||
+    ((req.socket as TLSSocket).encrypted ? "https" : "http");
   const host = req.headers.host ?? "localhost";
-  const url = `http://${host}${req.url ?? "/"}`;
+  const url = `${proto}://${host}${req.url ?? "/"}`;
   const headers = new Headers();
   for (const [key, value] of Object.entries(req.headers)) {
     if (value === undefined) continue;
@@ -27,17 +32,32 @@ function incomingMessageToRequest(req: IncomingMessage): Request {
       headers.set(key, value);
     }
   }
-  return new Request(url, {
-    method: req.method ?? "GET",
+  const method = req.method ?? "GET";
+  const init: RequestInit & { duplex?: "half" } = {
+    method,
     headers,
-  });
+  };
+  if (method !== "GET" && method !== "HEAD") {
+    init.body = Readable.toWeb(req) as unknown as ReadableStream;
+    init.duplex = "half";
+  }
+  return new Request(url, init);
 }
 
 async function writeWebResponse(res: ServerResponse, webRes: Response): Promise<void> {
   res.statusCode = webRes.status;
+  const setCookies = webRes.headers.getSetCookie();
+  if (setCookies.length > 0) {
+    res.setHeader("set-cookie", setCookies);
+  }
   webRes.headers.forEach((value, key) => {
+    if (key.toLowerCase() === "set-cookie") return;
     res.setHeader(key, value);
   });
+  if (webRes.body === null) {
+    res.end();
+    return;
+  }
   const body = await webRes.arrayBuffer();
   res.end(Buffer.from(body));
 }

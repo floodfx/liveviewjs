@@ -10,6 +10,7 @@ module.exports = {
   transform: {
     "^.+\\.[jt]sx?$": "<rootDir>/jest.transform.cjs",
   },
+  transformIgnorePatterns: ["/node_modules/(?!(jose)/)"],
   moduleNameMapper: {
     "^liveviewjs$": "<rootDir>/src/index.ts",
     "^liveviewjs/jsx-runtime$": "<rootDir>/src/jsx/jsx-runtime.ts",

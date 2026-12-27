@@ -1,4 +1,3 @@
-import crypto from "crypto";
 import EventEmitter from "events";
 import { Publisher, Subscriber, SubscriberFunction } from "./pubSub";
 
@@ -16,7 +15,7 @@ export class SingleProcessPubSub implements Subscriber, Publisher {
   public async subscribe<T>(topic: string, subscriber: SubscriberFunction<T>): Promise<string> {
     await eventEmitter.addListener(topic, subscriber);
     // store connection id for unsubscribe and return for caller
-    const subId = crypto.randomBytes(10).toString("hex");
+    const subId = globalThis.crypto.randomUUID();
     this.subscribers[subId] = subscriber;
     return subId;
   }

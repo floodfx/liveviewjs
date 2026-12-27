@@ -1,21 +1,24 @@
-import { mime, nodeHttpFetch } from ".";
+import { mime } from ".";
 
 describe("test mime", () => {
-  beforeAll(async () => {
-    await mime.load();
+  it("is synchronously loaded offline without network calls", async () => {
+    expect(mime.loaded).toBe(true);
+    await expect(mime.load()).resolves.toBeUndefined();
+    expect(mime.loaded).toBe(true);
   });
-  it("lookupMime by ext", async () => {
-    expect(mime.loaded).toBeTruthy();
+
+  it("lookupMime by ext", () => {
     expect(mime.lookupMimeType("pdf")).toContain("application/pdf");
+    expect(mime.lookupMimeType("heic")).toContain("image/heic");
+    expect(mime.lookupMimeType("docx")).toContain(
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    );
+    expect(mime.lookupMimeType("nonexistent-ext-xyz")).toEqual([]);
   });
 
-  it("lookupExt by mime", async () => {
-    expect(mime.loaded).toBeTruthy();
+  it("lookupExt by mime", () => {
     expect(mime.lookupExtensions("application/pdf")).toContain("pdf");
-  });
-
-  it("http requests success", async () => {
-    const res = await nodeHttpFetch("https://cdn.jsdelivr.net/gh/jshttp/mime-db@master/db.json");
-    expect(res).toBeTruthy();
+    expect(mime.lookupExtensions("image/heic")).toContain("heic");
+    expect(mime.lookupExtensions("application/x-nonexistent-mime")).toEqual([]);
   });
 });

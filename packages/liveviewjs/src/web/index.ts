@@ -1,3 +1,5 @@
+import { parse as parseCookieHeader, serialize as serializeCookie } from "cookie";
+import { CompactSign, compactVerify, jwtVerify, SignJWT } from "jose";
 import { nanoid } from "nanoid";
 import {
   DEFAULT_LIVEVIEW_VERSION,
@@ -23,103 +25,70 @@ import {
 const textEncoder = new TextEncoder();
 const textDecoder = new TextDecoder();
 
-function bytesToBase64Url(bytes: Uint8Array): string {
-  let binary = "";
-  for (let i = 0; i < bytes.length; i++) {
-    binary += String.fromCharCode(bytes[i]);
-  }
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-function base64UrlToBytes(input: string): Uint8Array {
-  const padded = input.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (input.length % 4)) % 4);
-  const binary = atob(padded);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return bytes;
-}
-
-function constantTimeEqual(a: Uint8Array, b: Uint8Array): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) {
-    diff |= a[i] ^ b[i];
-  }
-  return diff === 0;
-}
-
-async function importHmacKey(secret: string): Promise<CryptoKey> {
-  return globalThis.crypto.subtle.importKey(
-    "raw",
-    textEncoder.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"]
-  );
-}
+export const DEFAULT_MAX_COOKIE_TOKEN_LENGTH = 4_096;
+export const DEFAULT_MAX_SESSION_TOKEN_LENGTH = 32_768;
 
 export async function signValue(value: string, secret: string): Promise<string> {
-  const key = await importHmacKey(secret);
-  const sig = await globalThis.crypto.subtle.sign("HMAC", key, textEncoder.encode(value));
-  return `${value}.${bytesToBase64Url(new Uint8Array(sig))}`;
+  return new CompactSign(textEncoder.encode(value))
+    .setProtectedHeader({ alg: "HS256" })
+    .sign(textEncoder.encode(secret));
 }
 
-export async function verifySignedValue(signed: string, secret: string): Promise<string | null> {
-  const separatorIndex = signed.lastIndexOf(".");
-  if (separatorIndex <= 0) return null;
-  const payload = signed.slice(0, separatorIndex);
-  const actualSig = signed.slice(separatorIndex + 1);
-  const key = await importHmacKey(secret);
-  const expectedSigBuffer = await globalThis.crypto.subtle.sign("HMAC", key, textEncoder.encode(payload));
-  const expectedSig = bytesToBase64Url(new Uint8Array(expectedSigBuffer));
-  const actualBytes = textEncoder.encode(actualSig);
-  const expectedBytes = textEncoder.encode(expectedSig);
-  if (!constantTimeEqual(actualBytes, expectedBytes)) return null;
-  return payload;
+export async function verifySignedValue(
+  signed: string,
+  secret: string,
+  maxTokenLength: number = DEFAULT_MAX_SESSION_TOKEN_LENGTH
+): Promise<string | null> {
+  if (typeof signed !== "string" || signed.length === 0 || signed.length > maxTokenLength) {
+    return null;
+  }
+  try {
+    const { payload } = await compactVerify(signed, textEncoder.encode(secret), {
+      algorithms: ["HS256"],
+    });
+    return textDecoder.decode(payload);
+  } catch {
+    return null;
+  }
 }
 
 /**
- * Web-Standard HMAC-SHA256 SerDe using WebCrypto (works in Node, Bun, and workerd).
+ * Web-Standard HMAC-SHA256 SerDe using WebCrypto via jose (works in Node, Bun, and workerd).
  */
 export class WebHmacSerDe implements SerDe {
   #secret: string;
+  #maxTokenLength: number;
 
-  constructor(secret: string) {
+  constructor(secret: string, options?: { maxTokenLength?: number }) {
     this.#secret = secret;
+    this.#maxTokenLength = options?.maxTokenLength ?? DEFAULT_MAX_SESSION_TOKEN_LENGTH;
   }
 
   async serialize<T extends SessionData>(data: T): Promise<string> {
-    const encoded = bytesToBase64Url(textEncoder.encode(JSON.stringify(data)));
-    return signValue(encoded, this.#secret);
+    return new SignJWT({ ...(data as Record<string, unknown>) })
+      .setProtectedHeader({ alg: "HS256" })
+      .sign(textEncoder.encode(this.#secret));
   }
 
   async deserialize<T extends SessionData>(token: string): Promise<T> {
-    const verified = await verifySignedValue(token, this.#secret);
-    if (!verified) {
-      throw new Error("Invalid signed session payload");
+    if (typeof token !== "string" || token.length === 0 || token.length > this.#maxTokenLength) {
+      throw new Error("Invalid or oversized session token");
     }
-    const json = textDecoder.decode(base64UrlToBytes(verified));
-    return JSON.parse(json) as T;
+    const { payload } = await jwtVerify(token, textEncoder.encode(this.#secret), {
+      algorithms: ["HS256"],
+    });
+    return { ...payload } as unknown as T;
   }
 }
 
 export function parseCookies(cookieHeader: string | null): Record<string, string> {
-  const cookies: Record<string, string> = {};
-  if (!cookieHeader) return cookies;
-  for (const part of cookieHeader.split(";")) {
-    const idx = part.indexOf("=");
-    if (idx === -1) continue;
-    const key = part.slice(0, idx).trim();
-    const rawValue = part.slice(idx + 1).trim();
-    try {
-      cookies[key] = decodeURIComponent(rawValue);
-    } catch {
-      cookies[key] = rawValue;
-    }
+  if (!cookieHeader) return {};
+  const parsed = parseCookieHeader(cookieHeader);
+  const result: Record<string, string> = {};
+  for (const [k, v] of Object.entries(parsed)) {
+    if (v !== undefined) result[k] = v;
   }
-  return cookies;
+  return result;
 }
 
 export interface SessionStore {
@@ -235,7 +204,11 @@ export class WebLiveViewHandler {
     const cookies = parseCookies(req.headers.get("cookie"));
     const existingCookie = cookies[this.#cookieName];
     if (existingCookie && existingCookie.startsWith("s:")) {
-      const verifiedSid = await verifySignedValue(existingCookie.slice(2), this.#signingSecret);
+      const verifiedSid = await verifySignedValue(
+        existingCookie.slice(2),
+        this.#signingSecret,
+        DEFAULT_MAX_COOKIE_TOKEN_LENGTH
+      );
       if (verifiedSid) {
         const existing = await this.#sessionStore.get(verifiedSid);
         if (existing) {
@@ -248,10 +221,13 @@ export class WebLiveViewHandler {
     const sessionData: SessionData = {};
     await this.#sessionStore.set(sid, sessionData);
     const signedSid = await signValue(sid, this.#signingSecret);
-    const signedCookieValue = encodeURIComponent(`s:${signedSid}`);
     return {
       sessionData,
-      setCookieHeader: `${this.#cookieName}=${signedCookieValue}; Path=/; HttpOnly; SameSite=Lax`,
+      setCookieHeader: serializeCookie(this.#cookieName, `s:${signedSid}`, {
+        path: "/",
+        httpOnly: true,
+        sameSite: "lax",
+      }),
     };
   }
 

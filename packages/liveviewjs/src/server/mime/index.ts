@@ -1,9 +1,8 @@
-/*
- * Cross-platform MIME type lookup with a built-in offline table of common
- * types and optional on-demand hydration from mime-db.
- */
-const MIME_DB_URL = "https://cdn.jsdelivr.net/gh/jshttp/mime-db@master/db.json";
+import mimeDb from "mime-db";
 
+/*
+ * Cross-platform offline MIME type lookup backed by static mime-db data.
+ */
 export type MimeSource = "apache" | "iana" | "nginx";
 
 interface MimeEntry {
@@ -14,7 +13,7 @@ interface MimeEntry {
   /**
    * Known extensions associated with this mime type
    */
-  extensions?: string[];
+  extensions?: readonly string[];
   /**
    * Whether a file of this type can be gzipped.
    */
@@ -32,7 +31,33 @@ interface MimeDB {
 const BUILTIN_MIME_DB: MimeDB = {
   "application/javascript": { source: "iana", extensions: ["js", "mjs"], compressible: true, charset: "UTF-8" },
   "application/json": { source: "iana", extensions: ["json", "map"], compressible: true, charset: "UTF-8" },
-  "application/octet-stream": { source: "iana", extensions: ["bin", "dms", "lrf", "mar", "so", "dist", "pkg", "bpk", "dump", "elc", "deploy", "exe", "dll", "deb", "dmg", "iso", "img", "msi", "msp", "msm", "buffer"], compressible: false },
+  "application/octet-stream": {
+    source: "iana",
+    extensions: [
+      "bin",
+      "dms",
+      "lrf",
+      "mar",
+      "so",
+      "dist",
+      "pkg",
+      "bpk",
+      "dump",
+      "elc",
+      "deploy",
+      "exe",
+      "dll",
+      "deb",
+      "dmg",
+      "iso",
+      "img",
+      "msi",
+      "msp",
+      "msm",
+      "buffer",
+    ],
+    compressible: false,
+  },
   "application/pdf": { source: "iana", extensions: ["pdf"], compressible: false },
   "application/wasm": { source: "iana", extensions: ["wasm"], compressible: true },
   "application/xml": { source: "iana", extensions: ["xml", "xsl", "xsd", "rng"], compressible: true, charset: "UTF-8" },
@@ -55,27 +80,29 @@ const BUILTIN_MIME_DB: MimeDB = {
   "text/html": { source: "iana", extensions: ["html", "htm", "shtml"], compressible: true, charset: "UTF-8" },
   "text/javascript": { source: "iana", extensions: ["js", "mjs"], compressible: true, charset: "UTF-8" },
   "text/markdown": { source: "iana", extensions: ["md", "markdown"], compressible: true, charset: "UTF-8" },
-  "text/plain": { source: "iana", extensions: ["txt", "text", "conf", "def", "list", "log", "in", "ini"], compressible: true, charset: "UTF-8" },
+  "text/plain": {
+    source: "iana",
+    extensions: ["txt", "text", "conf", "def", "list", "log", "in", "ini"],
+    compressible: true,
+    charset: "UTF-8",
+  },
   "video/mp4": { source: "iana", extensions: ["mp4", "mp4v", "mpg4"], compressible: false },
   "video/ogg": { source: "iana", extensions: ["ogv"], compressible: false },
   "video/webm": { source: "iana", extensions: ["webm"], compressible: false },
 };
 
 /**
- * A class for looking up mime type extensions built on top of a built-in table
- * and optional on-demand mime-db loading.
+ * A class for looking up mime type extensions built on top of the offline mime-db package.
  */
 class Mime {
   db: MimeDB;
   extensions: { [key: string]: string[] } = {};
-  #loaded: boolean = false;
+  #loaded: boolean = true;
 
   constructor() {
-    // Do NOT call fetch() / load() in constructor so runtimes like Cloudflare
-    // workerd can import liveviewjs at module initialization without failing
-    // global-scope I/O restrictions.
-    this.db = { ...BUILTIN_MIME_DB };
+    this.db = { ...BUILTIN_MIME_DB, ...(mimeDb as MimeDB) };
     this.#rebuildExtensions();
+    this.#loaded = true;
   }
 
   #rebuildExtensions() {
@@ -100,7 +127,8 @@ class Mime {
    * @returns the string[] of extensions associated with the mime type or an empty array if none are found.
    */
   lookupExtensions(mimeType: string): string[] {
-    return this.db[mimeType]?.extensions || [];
+    const exts = this.db[mimeType]?.extensions;
+    return exts ? [...exts] : [];
   }
 
   /**
@@ -116,61 +144,7 @@ class Mime {
     return this.#loaded;
   }
 
-  async load() {
-    if (this.loaded) return;
-    try {
-      let fetchedDb: MimeDB;
-      if (globalThis && !globalThis.fetch) {
-        // only Node 18+ and modern runtimes have fetch so fall back to https
-        // implementation if globalThis.fetch is not defined.
-        fetchedDb = await nodeHttpFetch<MimeDB>(MIME_DB_URL);
-      } else {
-        const res = await fetch(MIME_DB_URL);
-        // istanbul ignore next
-        if (!res.ok) {
-          // istanbul ignore next
-          throw new Error(`Failed to load mime-db: ${res.status} ${res.statusText}`);
-        }
-        fetchedDb = await res.json();
-      }
-
-      this.db = { ...BUILTIN_MIME_DB, ...fetchedDb };
-      this.#rebuildExtensions();
-      this.#loaded = true;
-    } catch (e) {
-      // istanbul ignore next
-      console.error(e);
-      // istanbul ignore next
-      this.#loaded = false;
-    }
-  }
-}
-
-/**
- * Fallback implementation of getting JSON from a URL for Node <18.
- * @param url the url to fetch
- * @returns the JSON object returned from the URL
- */
-export function nodeHttpFetch<T>(url: string): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const https = require("https");
-
-    https.get(url, (res: any) => {
-      if (res.statusCode !== 200) {
-        res.resume(); // ignore response body
-        reject(res.statusCode);
-      }
-
-      let data = "";
-      res.on("data", (chunk: any) => {
-        data += chunk;
-      });
-
-      res.on("close", () => {
-        resolve(JSON.parse(data) as T);
-      });
-    });
-  });
+  async load(): Promise<void> {}
 }
 
 const mime = new Mime();

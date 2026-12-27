@@ -1,19 +1,21 @@
-import jwt from "jsonwebtoken";
 import { SerDe, SessionData } from "../server";
+import { WebHmacSerDe } from "../web";
 
 /**
  * Session data serializer/deserializer for Node using JWT tokens.
  */
 export class NodeJwtSerDe implements SerDe {
-  private secretOrPrivateKey: string;
-  constructor(secretOrPrivateKey: string) {
-    this.secretOrPrivateKey = secretOrPrivateKey;
+  #serDe: WebHmacSerDe;
+
+  constructor(secretOrPrivateKey: string, options?: { maxTokenLength?: number }) {
+    this.#serDe = new WebHmacSerDe(secretOrPrivateKey, options);
   }
+
   deserialize<T extends SessionData>(data: string): Promise<T> {
-    return Promise.resolve(jwt.verify(data, this.secretOrPrivateKey) as T);
+    return this.#serDe.deserialize<T>(data);
   }
 
   serialize<T extends SessionData>(data: T): Promise<string> {
-    return Promise.resolve(jwt.sign(data as unknown as object, this.secretOrPrivateKey));
+    return this.#serDe.serialize<T>(data);
   }
 }

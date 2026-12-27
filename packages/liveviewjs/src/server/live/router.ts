@@ -1,4 +1,3 @@
-import { match, MatchFunction, MatchResult } from "path-to-regexp";
 import { AnyLiveContext, AnyLiveEvent, AnyLiveInfo, LiveView } from "./liveView";
 
 /**
@@ -18,7 +17,13 @@ export interface LiveViewRouter {
  */
 export type PathParams = { [key: string]: string };
 
-const matchFns: { [key: string]: MatchFunction<PathParams> } = {};
+export interface MatchResult<P extends object = PathParams> {
+  path: string;
+  index: number;
+  params: P;
+}
+
+const patterns = new Map<string, URLPattern>();
 
 /**
  * Helper function that returns a tuple containing the `LiveView` and
@@ -35,16 +40,20 @@ export function matchRoute(
   path: string
 ): [LiveView<AnyLiveContext, AnyLiveEvent, AnyLiveInfo, any>, MatchResult<PathParams>] | undefined {
   for (const route in router) {
-    let matchFn = matchFns[route];
-    if (!matchFn) {
-      // lazy init match function
-      matchFn = match(route, { decode: decodeURIComponent });
-      matchFns[route] = matchFn;
+    let pattern = patterns.get(route);
+    if (!pattern) {
+      pattern = new URLPattern({ pathname: route });
+      patterns.set(route, pattern);
     }
-    // match the path to the route match function
-    const matchResult = matchFn(path);
-    if (matchResult) {
-      return [router[route], matchResult];
+    const execResult = pattern.exec({ pathname: path });
+    if (execResult) {
+      const params: PathParams = {};
+      for (const [key, rawVal] of Object.entries(execResult.pathname.groups)) {
+        if (rawVal !== undefined) {
+          params[key] = decodeURIComponent(rawVal);
+        }
+      }
+      return [router[route], { path, index: 0, params }];
     }
   }
   return undefined;

@@ -9,13 +9,14 @@ const distDir = resolve(pkgRoot, "dist");
 
 const EXTERNAL_PACKAGES = [
   "@babel/parser",
+  "cookie",
   "deep-object-diff",
   "esbuild",
   "express",
-  "jsonwebtoken",
+  "jose",
+  "mime-db",
   "nanoid",
   "node:*",
-  "path-to-regexp",
   "redis",
   "vite",
   "ws",
