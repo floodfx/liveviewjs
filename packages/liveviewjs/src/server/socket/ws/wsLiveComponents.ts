@@ -447,7 +447,9 @@ export class LiveComponentsContext {
       const patch = buildAssignAsyncSettledPatch(socket.context, completion.keys, completion.outcome);
       socket.assign(patch);
     } else if (completion.kind === "start") {
-      if (c.handleAsync) {
+      if (completion.onSettle) {
+        await completion.onSettle(completion.outcome, socket);
+      } else if (c.handleAsync) {
         await c.handleAsync(completion.name, completion.outcome, socket);
       }
     }

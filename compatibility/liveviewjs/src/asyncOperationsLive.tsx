@@ -31,18 +31,11 @@ function delay(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
-function errorText(reason: unknown): string {
-  if (reason && typeof reason === "object" && "message" in reason) {
-    return String((reason as { message: unknown }).message);
-  }
-  return String(reason);
-}
-
 export const asyncOperationsLiveView = createLiveView<AsyncOperationsContext, AsyncOperationsEvents>({
   mount(socket) {
     socket.assign({
       connection: socket.connected ? "connected" : "disconnected",
-      greeting: AsyncResult.ok("idle"),
+      greeting: AsyncResult.idle<string>(),
       jobStatus: "idle",
     });
   },
@@ -58,19 +51,31 @@ export const asyncOperationsLiveView = createLiveView<AsyncOperationsContext, As
       );
     } else if (event.type === "start-slow") {
       socket.assign({ jobStatus: "running" });
-      socket.startAsync("slow_job", async (signal) => {
-        await delay(10_000, signal);
-        return "late";
-      });
+      socket.startAsync(
+        "slow_job",
+        async (signal) => {
+          await delay(10_000, signal);
+          return "late";
+        },
+        (outcome, socket) => {
+          socket.assign({ jobStatus: outcome.ok ? `slow:${outcome.result}` : "slow-failed" });
+        }
+      );
     } else if (event.type === "cancel-slow") {
       socket.cancelAsync("slow_job");
       socket.assign({ jobStatus: "cancelled" });
     } else if (event.type === "run-task-ok") {
       socket.assign({ jobStatus: "computing" });
-      socket.startAsync("summary_job", async (signal) => {
-        await delay(25, signal);
-        return "42";
-      });
+      socket.startAsync(
+        "summary_job",
+        async (signal) => {
+          await delay(25, signal);
+          return "42";
+        },
+        (outcome, socket) => {
+          socket.assign({ jobStatus: outcome.ok ? `done:${outcome.result}` : "failed" });
+        }
+      );
     } else if (event.type === "load-failing") {
       socket.assignAsync(
         "greeting",
@@ -82,13 +87,6 @@ export const asyncOperationsLiveView = createLiveView<AsyncOperationsContext, As
       );
     }
   },
-  handleAsync(name, outcome, socket) {
-    if (name === "summary_job") {
-      socket.assign({ jobStatus: outcome.ok ? `done:${outcome.result}` : "failed" });
-    } else if (name === "slow_job") {
-      socket.assign({ jobStatus: outcome.ok ? `slow:${outcome.result}` : "slow-failed" });
-    }
-  },
   render(ctx) {
     return (
       <main id="oracle-root" data-capability-id="async.operations">
@@ -97,8 +95,9 @@ export const asyncOperationsLiveView = createLiveView<AsyncOperationsContext, As
         <p id="greeting-state" data-oracle-state="greeting">
           <AsyncResult
             of={ctx.greeting}
+            idle="idle"
             loading="Loading greeting..."
-            failed={(reason) => `Failed: ${errorText(reason)}`}>
+            failed={(err) => `Failed: ${err}`}>
             {(val) => val}
           </AsyncResult>
         </p>

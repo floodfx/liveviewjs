@@ -17,10 +17,7 @@ export type TsxAsyncEvents =
 
 export const tsxAsyncLiveView = createLiveView<TsxAsyncContext, TsxAsyncEvents>({
   mount(socket) {
-    socket.assign({
-      profile: AsyncResult.loading<ProfileSummary>(),
-      auditStatus: "idle",
-    });
+    socket.assign({ auditStatus: "idle" });
     socket.assignAsync("profile", async (signal) => {
       if (signal.aborted) throw new Error("aborted");
       return { name: "Ada Lovelace", role: "Principal Engineer" };
@@ -28,22 +25,24 @@ export const tsxAsyncLiveView = createLiveView<TsxAsyncContext, TsxAsyncEvents>(
   },
   handleEvent(event, socket) {
     if (event.type === "refresh-profile") {
-      socket.assignAsync(
-        "profile",
-        async () => ({ name: "Ada Lovelace", role: "Distinguished Engineer" }),
-        { reset: true }
-      );
+      socket.assignAsync("profile", async () => ({
+        name: "Ada Lovelace",
+        role: "Distinguished Engineer",
+      }));
     } else if (event.type === "run-audit") {
       socket.assign({ auditStatus: "running" });
-      socket.startAsync("audit", async () => "passed");
+      socket.startAsync(
+        "audit",
+        async () => "passed",
+        (outcome, socket) => {
+          socket.assign({
+            auditStatus: outcome.ok ? `complete:${outcome.result}` : `failed:${outcome.error}`,
+          });
+        }
+      );
     } else if (event.type === "cancel-audit") {
       socket.cancelAsync("audit");
       socket.assign({ auditStatus: "cancelled" });
-    }
-  },
-  handleAsync(name, outcome, socket) {
-    if (name === "audit") {
-      socket.assign({ auditStatus: outcome.ok ? `complete:${outcome.result}` : "failed" });
     }
   },
   render(ctx) {
@@ -54,10 +53,11 @@ export const tsxAsyncLiveView = createLiveView<TsxAsyncContext, TsxAsyncEvents>(
           <AsyncResult
             of={ctx.profile}
             loading={<p class="loading">Loading profile...</p>}
-            failed={(err) => <p class="error">Failed: {String(err)}</p>}>
-            {(profile) => (
-              <p class="profile">
+            failed={(err) => <p class="error">Failed: {err}</p>}>
+            {(profile, { reloading }) => (
+              <p class="profile" aria-busy={reloading}>
                 {profile.name} — {profile.role}
+                {reloading ? " (Refreshing...)" : ""}
               </p>
             )}
           </AsyncResult>

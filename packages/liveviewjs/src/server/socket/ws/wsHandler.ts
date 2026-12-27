@@ -406,7 +406,9 @@ export class WsHandler {
               );
               this.#ctx.socket.assign(patch);
             } else if (completion.kind === "start") {
-              if (this.#ctx.liveView.handleAsync) {
+              if (completion.onSettle) {
+                await completion.onSettle(completion.outcome, this.#ctx.socket);
+              } else if (this.#ctx.liveView.handleAsync) {
                 await this.#ctx.liveView.handleAsync(completion.name, completion.outcome, this.#ctx.socket);
               } else {
                 console.warn(`handleAsync not implemented in LiveView for async task "${completion.name}"`);

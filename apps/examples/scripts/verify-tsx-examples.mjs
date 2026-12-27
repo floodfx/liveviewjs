@@ -165,4 +165,47 @@ const asyncOkTemplate = await mod.tsxAsyncLiveView.render(
 );
 assert.ok(asyncOkTemplate.toString().includes("Ada Lovelace — Principal Engineer"), "renders AsyncResult ok branch");
 
+const asyncReloadingTemplate = await mod.tsxAsyncLiveView.render(
+  {
+    profile: AsyncResult.loading(AsyncResult.ok({ name: "Ada Lovelace", role: "Principal Engineer" })),
+    auditStatus: "running",
+  },
+  {
+    csrfToken: "csrf-async-token",
+    url: new URL("http://localhost/async"),
+    uploads: {},
+    streams: {},
+    live_component: async () => {
+      throw new Error("unused");
+    },
+  }
+);
+assert.ok(
+  asyncReloadingTemplate.toString().includes("(Refreshing...)"),
+  "renders AsyncResult reloading metadata in children"
+);
+
+const asyncFailedTemplate = await mod.tsxAsyncLiveView.render(
+  {
+    profile: AsyncResult.failed(
+      AsyncResult.ok({ name: "Ada Lovelace", role: "Principal Engineer" }),
+      new Error("upstream_timeout")
+    ),
+    auditStatus: "failed:upstream_timeout",
+  },
+  {
+    csrfToken: "csrf-async-token",
+    url: new URL("http://localhost/async"),
+    uploads: {},
+    streams: {},
+    live_component: async () => {
+      throw new Error("unused");
+    },
+  }
+);
+assert.ok(
+  asyncFailedTemplate.toString().includes("Failed: upstream_timeout"),
+  "renders Option A failed reload error cleanly"
+);
+
 console.log("Verified TSX examples compile, typecheck, and render cleanly.");

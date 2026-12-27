@@ -1,6 +1,13 @@
-import { AsyncResult } from "./asyncResult";
+import { AsyncResult, formatAsyncError, toCloneableFailure } from "./asyncResult";
 
-export type AsyncOutcome<T = unknown> = { ok: true; result: T } | { ok: false; error: unknown };
+export type AsyncOutcome<T = unknown> =
+  | { readonly ok: true; readonly result: T }
+  | { readonly ok: false; readonly error: string; readonly reason: unknown };
+
+export type AsyncSettleHandler<T, TSocket = any> = (
+  outcome: AsyncOutcome<T>,
+  socket: TSocket
+) => void | Promise<void>;
 
 export interface AssignAsyncOptions {
   /**
@@ -10,13 +17,20 @@ export interface AssignAsyncOptions {
   reset?: boolean | string[];
 }
 
-export type UnwrapAsyncResult<V> = V extends AsyncResult<infer T, any> ? T : V;
+export type UnwrapAsyncResult<V> = 0 extends 1 & V
+  ? any
+  : [V] extends [AsyncResult<any, any>]
+    ? Extract<V, { readonly status: "ok" }> extends { readonly result: infer T }
+      ? T
+      : never
+    : V;
 
 export interface AsyncTaskCompletion {
   kind: "assign" | "start";
   name: string;
   keys?: string[];
   outcome: AsyncOutcome<any>;
+  onSettle?: AsyncSettleHandler<any, any>;
 }
 
 interface ActiveTask {
@@ -25,6 +39,7 @@ interface ActiveTask {
   name: string;
   keys: string[];
   controller: AbortController;
+  onSettle?: AsyncSettleHandler<any, any>;
 }
 
 /**
@@ -111,7 +126,7 @@ export function buildAssignAsyncSettledPatch(
       const existing = AsyncResult.isAsyncResult(currentContext[key])
         ? currentContext[key]
         : AsyncResult.loading();
-      patch[key] = AsyncResult.failed(existing, outcome.error);
+      patch[key] = AsyncResult.failed(existing, outcome.reason);
     }
   }
   return patch;
@@ -148,13 +163,17 @@ export class AsyncTaskManager {
     this.#launch(taskKey, "assign", [...keys], taskFn);
   }
 
-  startTask<T>(name: string, taskFn: (signal: AbortSignal) => Promise<T>): void {
+  startTask<T>(
+    name: string,
+    taskFn: (signal: AbortSignal) => Promise<T>,
+    onSettle?: AsyncSettleHandler<T, any>
+  ): void {
     const existing = this.#tasks.get(name);
     if (existing) {
       this.#tasks.delete(name);
       existing.controller.abort(new Error(`Replaced async task "${name}"`));
     }
-    this.#launch(name, "start", [name], taskFn);
+    this.#launch(name, "start", [name], taskFn, onSettle);
   }
 
   /**
@@ -188,13 +207,14 @@ export class AsyncTaskManager {
     taskKey: string,
     kind: "assign" | "start",
     keys: string[],
-    taskFn: (signal: AbortSignal) => Promise<any>
+    taskFn: (signal: AbortSignal) => Promise<any>,
+    onSettle?: AsyncSettleHandler<any, any>
   ): void {
     if (this.#disposed) return;
 
     const id = this.#nextId++;
     const controller = new AbortController();
-    const task: ActiveTask = { id, kind, name: taskKey, keys, controller };
+    const task: ActiveTask = { id, kind, name: taskKey, keys, controller, onSettle };
     this.#tasks.set(taskKey, task);
 
     const settle = (outcome: AsyncOutcome<any>) => {
@@ -209,16 +229,23 @@ export class AsyncTaskManager {
         name: taskKey,
         keys: kind === "assign" ? keys : undefined,
         outcome,
+        onSettle: current.onSettle,
       });
     };
+
+    const toFailure = (err: unknown): AsyncOutcome<any> => ({
+      ok: false,
+      error: formatAsyncError(err),
+      reason: toCloneableFailure(err),
+    });
 
     try {
       Promise.resolve(taskFn(controller.signal)).then(
         (result) => settle({ ok: true, result }),
-        (error) => settle({ ok: false, error })
+        (err) => settle(toFailure(err))
       );
-    } catch (error) {
-      Promise.resolve().then(() => settle({ ok: false, error }));
+    } catch (err) {
+      Promise.resolve().then(() => settle(toFailure(err)));
     }
   }
 }

@@ -2,6 +2,7 @@ import { FileSystemAdaptor } from "../adaptor";
 import {
   AssignAsyncOptions,
   AsyncResult,
+  AsyncSettleHandler,
   AsyncTaskManager,
   buildAssignAsyncLoadingPatch,
   UnwrapAsyncResult,
@@ -223,10 +224,15 @@ export interface LiveViewSocket<TContext extends LiveContext = AnyLiveContext, T
     options?: AssignAsyncOptions
   ): void;
   /**
-   * Starts a named background async task (only when connected) whose outcome is delivered
-   * to the LiveView's `handleAsync(name, outcome, socket)` callback.
+   * Starts a named background async task (only when connected). When `onSettle` is
+   * provided, the typed outcome is delivered directly to that colocated callback;
+   * otherwise it falls back to the LiveView's `handleAsync(name, outcome, socket)` callback.
    */
-  startAsync<T = unknown>(name: string, taskFn: (signal: AbortSignal) => Promise<T>): void;
+  startAsync<T = unknown>(
+    name: string,
+    taskFn: (signal: AbortSignal) => Promise<T>,
+    onSettle?: AsyncSettleHandler<T, LiveViewSocket<TContext, TInfos>>
+  ): void;
   /**
    * Cancels an in-flight `assignAsync` or `startAsync` task, aborting its `AbortSignal`,
    * suppressing stale completions, and clearing loading state on matching `AsyncResult` assigns.
@@ -400,9 +406,13 @@ abstract class BaseLiveViewSocket<TContext extends LiveContext = AnyLiveContext,
     }
   }
 
-  startAsync<T = unknown>(name: string, taskFn: (signal: AbortSignal) => Promise<T>): void {
+  startAsync<T = unknown>(
+    name: string,
+    taskFn: (signal: AbortSignal) => Promise<T>,
+    onSettle?: AsyncSettleHandler<T, LiveViewSocket<TContext, TInfo>>
+  ): void {
     if (this.connected && this._asyncManager) {
-      this._asyncManager.startTask(name, taskFn);
+      this._asyncManager.startTask(name, taskFn, onSettle);
     }
   }
 
@@ -415,7 +425,7 @@ abstract class BaseLiveViewSocket<TContext extends LiveContext = AnyLiveContext,
     for (const key of keysToClear) {
       const existing = current[key];
       if (AsyncResult.isAsyncResult(existing) && existing.loading !== null) {
-        patch[key] = { ...existing, loading: null };
+        patch[key] = AsyncResult.cancel(existing);
       }
     }
     if (Object.keys(patch).length > 0) {

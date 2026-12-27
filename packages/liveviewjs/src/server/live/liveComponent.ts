@@ -4,6 +4,7 @@ import {
   AssignAsyncOptions,
   AsyncOutcome,
   AsyncResult,
+  AsyncSettleHandler,
   AsyncTaskManager,
   buildAssignAsyncLoadingPatch,
   UnwrapAsyncResult,
@@ -127,8 +128,14 @@ export interface LiveComponentSocket<
   ): void;
   /**
    * Starts a named background async task scoped to this stateful `LiveComponent`.
+   * When `onSettle` is provided, the typed outcome is delivered directly to that
+   * callback; otherwise it falls back to `handleAsync(name, outcome, socket)`.
    */
-  startAsync<T = unknown>(name: string, taskFn: (signal: AbortSignal) => Promise<T>): void;
+  startAsync<T = unknown>(
+    name: string,
+    taskFn: (signal: AbortSignal) => Promise<T>,
+    onSettle?: AsyncSettleHandler<T, LiveComponentSocket<TContext, TInfo>>
+  ): void;
   /**
    * Cancels an in-flight component async task and clears loading state on matching `AsyncResult` assigns.
    */
@@ -242,9 +249,13 @@ abstract class BaseLiveComponentSocket<
     }
   }
 
-  startAsync<T = unknown>(name: string, taskFn: (signal: AbortSignal) => Promise<T>): void {
+  startAsync<T = unknown>(
+    name: string,
+    taskFn: (signal: AbortSignal) => Promise<T>,
+    onSettle?: AsyncSettleHandler<T, LiveComponentSocket<TContext, TInfo>>
+  ): void {
     if (this.connected && this._asyncManager) {
-      this._asyncManager.startTask(name, taskFn);
+      this._asyncManager.startTask(name, taskFn, onSettle);
     }
   }
 
@@ -257,7 +268,7 @@ abstract class BaseLiveComponentSocket<
     for (const key of keysToClear) {
       const existing = current[key];
       if (AsyncResult.isAsyncResult(existing) && existing.loading !== null) {
-        patch[key] = { ...existing, loading: null };
+        patch[key] = AsyncResult.cancel(existing);
       }
     }
     if (Object.keys(patch).length > 0) {
