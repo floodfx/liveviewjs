@@ -56,9 +56,17 @@
       "status": "partial",
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveComponent.html",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/187",
-      "summary": "Live components exist, but update, preload, targeting, composition, and type-safety parity are not verified.",
-      "gaps": ["Inventory component lifecycle semantics", "Verify targeting and diff behavior", "Add typed composition examples"],
-      "evidence": {}
+      "summary": "Stateful LiveComponents (preload, mount, update(socket, assigns), handleEvent, sendUpdate, sendParentInfo, sibling CID static sharing, data-phx-component, and cids_will_destroy) and stateless TSX LiveViewFC slot composition are verified differentially against Phoenix 1.2.18 across Node, Bun, and workerd.",
+      "gaps": ["Verify component-scoped file upload targeting differentially in Wave 3", "Verify nested stateful LiveComponent inside stateful LiveComponent teardown"],
+      "evidence": {
+        "types": ["packages/liveviewjs/src/server/live/liveComponent.ts#sendUpdate", "packages/liveviewjs/src/jsx/helpers.ts#LiveViewFC"],
+        "conformance": ["compatibility/fixtures/phoenix-live-view/1.2.18/components.stateful.lifecycle.json#components.stateful.lifecycle", "compatibility/fixtures/liveviewjs/1.2.18/components.stateful.lifecycle.json#components.stateful.lifecycle"],
+        "integration": ["compatibility/phoenix/test/liveview_oracle_web/live/components_stateful_live_test.exs#renders stateful live components", "compatibility/liveviewjs/src/componentsStatefulLive.tsx#componentsStatefulLiveView", "packages/liveviewjs/src/server/socket/ws/wsHandler.test.ts#cids_will_destroy"],
+        "browser": ["compatibility/fixtures/phoenix-live-view/1.2.18/components.stateful.lifecycle.json#after-notify-alpha", "compatibility/fixtures/liveviewjs/1.2.18/components.stateful.lifecycle.json#after-notify-alpha"],
+        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#WorkerdWebSocketAdaptor"],
+        "documentation": ["apps/liveviewjs.com/docs/13-misc/livecomponents.md#Stateful"],
+        "examples": ["apps/examples/src/liveviews/tsx/componentsTsx.tsx#tsxComponentsLiveView"]
+      }
     },
     {
       "id": "rendering.diff-and-statics",

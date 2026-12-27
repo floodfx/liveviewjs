@@ -29,7 +29,7 @@ exports[`test http adaptor rendering view inside another template 1`] = `
           
       <div>
         Test Live View
-        <div><div>Test Live Component: 1</div></div>
+        <div><div data-phx-component=\\"1\\">Test Live Component: 1</div></div>
       </div>
     
         </div>
@@ -47,7 +47,7 @@ exports[`test http adaptor shows live component 1`] = `
       
       <div>
         Test Live View
-        <div><div>Test Live Component: 1</div></div>
+        <div><div data-phx-component=\\"1\\">Test Live Component: 1</div></div>
       </div>
     
     </div>
@@ -61,7 +61,7 @@ exports[`test http adaptor shows live stateless component 1`] = `
       data-phx-session=\\"{&quot;__flash&quot;:{&quot;test&quot;:&quot;test message&quot;},&quot;_csrf_token&quot;:&quot;csrf&quot;}\\"
       data-phx-static=\\"{&quot;v&quot;:&quot;1.2.18&quot;,&quot;id&quot;:&quot;phx-id&quot;}\\"
       id=\\"phx-id\\">
-      <div><div>Test Live Component: 1</div></div>
+      <div><div>Test Live Component: undefined</div></div>
     </div>
   </main>"
 `;

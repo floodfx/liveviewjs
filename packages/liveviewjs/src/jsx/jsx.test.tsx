@@ -255,6 +255,33 @@ describe("Native TSX / JSX runtime & compile-time static hoisting", () => {
     expect(view.toString()).toBe(
       '<section class="card active"><h2>Welcome</h2><div class="body"><p>Hello LiveViewJS</p></div></section>'
     );
+
+    const SlottedPanel: LiveViewFC<{ title: string; header?: JSXChild; footer?: JSXChild }> = ({
+      title,
+      header,
+      footer,
+      children,
+    }) => (
+      <section class="panel">
+        <header>{header ?? <h2>{title}</h2>}</header>
+        <div class="body">{children}</div>
+        {footer && <footer>{footer}</footer>}
+      </section>
+    );
+
+    const slotted = (
+      <SlottedPanel
+        title="Ignored"
+        header={<span class="custom-header">Custom</span>}
+        footer={<small>Updated now</small>}
+      >
+        <p>Main slot content</p>
+      </SlottedPanel>
+    );
+    expect(slotted.toString()).toBe(
+      '<section class="panel"><header><span class="custom-header">Custom</span></header><div class="body"><p>Main slot content</p></div><footer><small>Updated now</small></footer></section>'
+    );
+    expect(slotted.isRoot).toBe(true);
   });
 
   it("produces flat statics and LiveView comprehensions { d, s } in compiled TSX and runtime jsx-runtime", () => {

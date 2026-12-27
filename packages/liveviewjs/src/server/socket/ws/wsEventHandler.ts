@@ -1,8 +1,8 @@
 import { LiveViewTemplate } from "../../../server/live";
 import { Phx } from "../../../server/protocol/phx";
-import { Parts } from "../../../server/templates";
 import { UploadEntry } from "../../../server/upload";
 import { WsHandlerContext } from "./wsHandler";
+import { ComponentDiffFlush } from "./wsLiveComponents";
 
 type EventUpload = {
   path: string; // config path
@@ -49,7 +49,10 @@ type BlurPayload = Phx.EventPayload<"blur", { value: string }>;
 // {type: "hook", event: "edit", value: {id: "abc"}}
 type HookPayload = Phx.EventPayload<"hook", Record<string, string>>;
 
-export async function handleEvent(ctx: WsHandlerContext, payload: Phx.EventPayload): Promise<LiveViewTemplate | Parts> {
+export async function handleEvent(
+  ctx: WsHandlerContext,
+  payload: Phx.EventPayload
+): Promise<LiveViewTemplate | ComponentDiffFlush> {
   const { type, event, cid } = payload;
 
   let value: { [key: string]: unknown } | string | number = {};

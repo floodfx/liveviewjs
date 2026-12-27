@@ -1,0 +1,523 @@
+{
+  "capabilityId": "components.stateful-and-stateless",
+  "domCheckpoints": [
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_2\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body>\n    <div id=\"VIEW_2\" data-phx-main=\"\" data-phx-session=\"SESSION_2\" data-phx-static=\"STATIC_2\"><main id=\"oracle-root\" data-capability-id=\"components.stateful-and-stateless\">\n  <h1>Stateful and stateless components</h1>\n  <p id=\"connection-state\">disconnected</p>\n  <p id=\"last-notified\" data-oracle-state=\"lastNotified\">none</p>\n  <section class=\"panel\">\n  <header class=\"panel-header\">\n    <h2>Cards</h2>\n    <span class=\"panel-badge\">live</span>\n  </header>\n  <div class=\"panel-body\">\n    \n    <p class=\"panel-summary\">Two stateful counter cards</p>\n  \n  </div>\n</section>\n  <div id=\"cards\">\n    <article id=\"card-alpha\" class=\"counter-card\">\n  <h3>Alpha</h3>\n  <output id=\"clicks-alpha\" data-oracle-state=\"clicks-alpha\">0</output>\n  <p id=\"note-alpha\" data-oracle-state=\"note-alpha\">idle</p>\n  <button id=\"bump-alpha\" type=\"button\" phx-click=\"bump\" phx-target=\"1\">Bump</button>\n  <button id=\"notify-alpha\" type=\"button\" phx-click=\"notify-parent\" phx-target=\"1\">Notify</button>\n</article>\n    <article id=\"card-beta\" class=\"counter-card\">\n  <h3>Beta</h3>\n  <output id=\"clicks-beta\" data-oracle-state=\"clicks-beta\">0</output>\n  <p id=\"note-beta\" data-oracle-state=\"note-beta\">idle</p>\n  <button id=\"bump-beta\" type=\"button\" phx-click=\"bump\" phx-target=\"2\">Bump</button>\n  <button id=\"notify-beta\" type=\"button\" phx-click=\"notify-parent\" phx-target=\"2\">Notify</button>\n</article>\n  </div>\n</main></div>\n  \n</body></html>",
+      "name": "before-connection",
+      "outcome": {
+        "activeElement": "body",
+        "connectionState": "disconnected",
+        "controls": [
+          {
+            "click": "bump",
+            "id": "bump-alpha",
+            "tagName": "button",
+            "text": "Bump",
+            "type": "button"
+          },
+          {
+            "click": "notify-parent",
+            "id": "notify-alpha",
+            "tagName": "button",
+            "text": "Notify",
+            "type": "button"
+          },
+          {
+            "click": "bump",
+            "id": "bump-beta",
+            "tagName": "button",
+            "text": "Bump",
+            "type": "button"
+          },
+          {
+            "click": "notify-parent",
+            "id": "notify-beta",
+            "tagName": "button",
+            "text": "Notify",
+            "type": "button"
+          }
+        ],
+        "count": null,
+        "forms": [],
+        "hooks": [],
+        "location": "/scenarios/components.stateful.lifecycle",
+        "root": {
+          "capabilityId": "components.stateful-and-stateless",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "clicks-alpha": "0",
+          "clicks-beta": "0",
+          "lastNotified": "none",
+          "note-alpha": "idle",
+          "note-beta": "idle"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div id=\"VIEW_1\" data-phx-main=\"\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"components.stateful-and-stateless\">\n  <h1>Stateful and stateless components</h1>\n  <p id=\"connection-state\">connected</p>\n  <p id=\"last-notified\" data-oracle-state=\"lastNotified\">none</p>\n  <section class=\"panel\" data-phx-id=\"m1-VIEW_1\">\n  <header class=\"panel-header\">\n    <h2>Cards</h2>\n    <span class=\"panel-badge\">live</span>\n  </header>\n  <div class=\"panel-body\">\n    \n    <p class=\"panel-summary\">Two stateful counter cards</p>\n  \n  </div>\n</section>\n  <div id=\"cards\">\n    <article id=\"card-alpha\" class=\"counter-card\" data-phx-view=\"VIEW_1\" data-phx-component=\"1\" data-phx-id=\"c1-VIEW_1\">\n  <h3>Alpha</h3>\n  <output id=\"clicks-alpha\" data-oracle-state=\"clicks-alpha\">0</output>\n  <p id=\"note-alpha\" data-oracle-state=\"note-alpha\">idle</p>\n  <button id=\"bump-alpha\" type=\"button\" phx-click=\"bump\" phx-target=\"1\">Bump</button>\n  <button id=\"notify-alpha\" type=\"button\" phx-click=\"notify-parent\" phx-target=\"1\">Notify</button>\n</article>\n    <article id=\"card-beta\" class=\"counter-card\" data-phx-view=\"VIEW_1\" data-phx-component=\"2\" data-phx-id=\"c2-VIEW_1\">\n  <h3>Beta</h3>\n  <output id=\"clicks-beta\" data-oracle-state=\"clicks-beta\">0</output>\n  <p id=\"note-beta\" data-oracle-state=\"note-beta\">idle</p>\n  <button id=\"bump-beta\" type=\"button\" phx-click=\"bump\" phx-target=\"2\">Bump</button>\n  <button id=\"notify-beta\" type=\"button\" phx-click=\"notify-parent\" phx-target=\"2\">Notify</button>\n</article>\n  </div>\n</main></div>\n  \n</body></html>",
+      "name": "after-connected-mount",
+      "outcome": {
+        "activeElement": "body",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": "bump",
+            "id": "bump-alpha",
+            "tagName": "button",
+            "text": "Bump",
+            "type": "button"
+          },
+          {
+            "click": "notify-parent",
+            "id": "notify-alpha",
+            "tagName": "button",
+            "text": "Notify",
+            "type": "button"
+          },
+          {
+            "click": "bump",
+            "id": "bump-beta",
+            "tagName": "button",
+            "text": "Bump",
+            "type": "button"
+          },
+          {
+            "click": "notify-parent",
+            "id": "notify-beta",
+            "tagName": "button",
+            "text": "Notify",
+            "type": "button"
+          }
+        ],
+        "count": null,
+        "forms": [],
+        "hooks": [],
+        "location": "/scenarios/components.stateful.lifecycle",
+        "root": {
+          "capabilityId": "components.stateful-and-stateless",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "clicks-alpha": "0",
+          "clicks-beta": "0",
+          "lastNotified": "none",
+          "note-alpha": "idle",
+          "note-beta": "idle"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div id=\"VIEW_1\" data-phx-main=\"\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"components.stateful-and-stateless\">\n  <h1>Stateful and stateless components</h1>\n  <p id=\"connection-state\">connected</p>\n  <p id=\"last-notified\" data-oracle-state=\"lastNotified\">none</p>\n  <section class=\"panel\" data-phx-id=\"m1-VIEW_1\">\n  <header class=\"panel-header\">\n    <h2>Cards</h2>\n    <span class=\"panel-badge\">live</span>\n  </header>\n  <div class=\"panel-body\">\n    \n    <p class=\"panel-summary\">Two stateful counter cards</p>\n  \n  </div>\n</section>\n  <div id=\"cards\">\n    <article id=\"card-alpha\" class=\"counter-card\" data-phx-view=\"VIEW_1\" data-phx-component=\"1\" data-phx-id=\"c1-VIEW_1\">\n  <h3>Alpha</h3>\n  <output id=\"clicks-alpha\" data-oracle-state=\"clicks-alpha\">1</output>\n  <p id=\"note-alpha\" data-oracle-state=\"note-alpha\">idle</p>\n  <button id=\"bump-alpha\" type=\"button\" phx-click=\"bump\" phx-target=\"1\">Bump</button>\n  <button id=\"notify-alpha\" type=\"button\" phx-click=\"notify-parent\" phx-target=\"1\">Notify</button>\n</article>\n    <article id=\"card-beta\" class=\"counter-card\" data-phx-view=\"VIEW_1\" data-phx-component=\"2\" data-phx-id=\"c2-VIEW_1\">\n  <h3>Beta</h3>\n  <output id=\"clicks-beta\" data-oracle-state=\"clicks-beta\">0</output>\n  <p id=\"note-beta\" data-oracle-state=\"note-beta\">idle</p>\n  <button id=\"bump-beta\" type=\"button\" phx-click=\"bump\" phx-target=\"2\">Bump</button>\n  <button id=\"notify-beta\" type=\"button\" phx-click=\"notify-parent\" phx-target=\"2\">Notify</button>\n</article>\n  </div>\n</main></div>\n  \n</body></html>",
+      "name": "after-bump-alpha",
+      "outcome": {
+        "activeElement": "#bump-alpha",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": "bump",
+            "id": "bump-alpha",
+            "tagName": "button",
+            "text": "Bump",
+            "type": "button"
+          },
+          {
+            "click": "notify-parent",
+            "id": "notify-alpha",
+            "tagName": "button",
+            "text": "Notify",
+            "type": "button"
+          },
+          {
+            "click": "bump",
+            "id": "bump-beta",
+            "tagName": "button",
+            "text": "Bump",
+            "type": "button"
+          },
+          {
+            "click": "notify-parent",
+            "id": "notify-beta",
+            "tagName": "button",
+            "text": "Notify",
+            "type": "button"
+          }
+        ],
+        "count": null,
+        "forms": [],
+        "hooks": [],
+        "location": "/scenarios/components.stateful.lifecycle",
+        "root": {
+          "capabilityId": "components.stateful-and-stateless",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "clicks-alpha": "1",
+          "clicks-beta": "0",
+          "lastNotified": "none",
+          "note-alpha": "idle",
+          "note-beta": "idle"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div id=\"VIEW_1\" data-phx-main=\"\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"components.stateful-and-stateless\">\n  <h1>Stateful and stateless components</h1>\n  <p id=\"connection-state\">connected</p>\n  <p id=\"last-notified\" data-oracle-state=\"lastNotified\">alpha:1</p>\n  <section class=\"panel\" data-phx-id=\"m1-VIEW_1\">\n  <header class=\"panel-header\">\n    <h2>Cards</h2>\n    <span class=\"panel-badge\">live</span>\n  </header>\n  <div class=\"panel-body\">\n    \n    <p class=\"panel-summary\">Two stateful counter cards</p>\n  \n  </div>\n</section>\n  <div id=\"cards\">\n    <article id=\"card-alpha\" class=\"counter-card\" data-phx-view=\"VIEW_1\" data-phx-component=\"1\" data-phx-id=\"c1-VIEW_1\">\n  <h3>Alpha</h3>\n  <output id=\"clicks-alpha\" data-oracle-state=\"clicks-alpha\">1</output>\n  <p id=\"note-alpha\" data-oracle-state=\"note-alpha\">idle</p>\n  <button id=\"bump-alpha\" type=\"button\" phx-click=\"bump\" phx-target=\"1\">Bump</button>\n  <button id=\"notify-alpha\" type=\"button\" phx-click=\"notify-parent\" phx-target=\"1\">Notify</button>\n</article>\n    <article id=\"card-beta\" class=\"counter-card\" data-phx-view=\"VIEW_1\" data-phx-component=\"2\" data-phx-id=\"c2-VIEW_1\">\n  <h3>Beta</h3>\n  <output id=\"clicks-beta\" data-oracle-state=\"clicks-beta\">0</output>\n  <p id=\"note-beta\" data-oracle-state=\"note-beta\">synced:alpha:1</p>\n  <button id=\"bump-beta\" type=\"button\" phx-click=\"bump\" phx-target=\"2\">Bump</button>\n  <button id=\"notify-beta\" type=\"button\" phx-click=\"notify-parent\" phx-target=\"2\">Notify</button>\n</article>\n  </div>\n</main></div>\n  \n</body></html>",
+      "name": "after-notify-alpha",
+      "outcome": {
+        "activeElement": "#notify-alpha",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": "bump",
+            "id": "bump-alpha",
+            "tagName": "button",
+            "text": "Bump",
+            "type": "button"
+          },
+          {
+            "click": "notify-parent",
+            "id": "notify-alpha",
+            "tagName": "button",
+            "text": "Notify",
+            "type": "button"
+          },
+          {
+            "click": "bump",
+            "id": "bump-beta",
+            "tagName": "button",
+            "text": "Bump",
+            "type": "button"
+          },
+          {
+            "click": "notify-parent",
+            "id": "notify-beta",
+            "tagName": "button",
+            "text": "Notify",
+            "type": "button"
+          }
+        ],
+        "count": null,
+        "forms": [],
+        "hooks": [],
+        "location": "/scenarios/components.stateful.lifecycle",
+        "root": {
+          "capabilityId": "components.stateful-and-stateless",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "clicks-alpha": "1",
+          "clicks-beta": "0",
+          "lastNotified": "alpha:1",
+          "note-alpha": "idle",
+          "note-beta": "synced:alpha:1"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    }
+  ],
+  "http": {
+    "cookies": [
+      {
+        "cookieValue": "COOKIE_1",
+        "domain": "localhost",
+        "httpOnly": true,
+        "name": "_liveview_oracle_key",
+        "path": "/",
+        "sameSite": "Lax",
+        "secure": false
+      }
+    ],
+    "redirects": [],
+    "request": {
+      "headers": {
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "user-agent": "BROWSER_USER_AGENT_1"
+      },
+      "method": "GET",
+      "url": "http://HOST:PORT/scenarios/components.stateful.lifecycle"
+    },
+    "response": {
+      "headers": {
+        "cache-control": "max-age=0, private, must-revalidate",
+        "content-type": "text/html; charset=utf-8",
+        "date": "TIMESTAMP_1",
+        "set-cookie": "_liveview_oracle_key=COOKIE_1; path=/; HttpOnly; SameSite=Lax"
+      },
+      "html": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer phx-track-static type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body>\n    <div id=\"VIEW_1\" data-phx-main data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\"><main id=\"oracle-root\" data-capability-id=\"components.stateful-and-stateless\">\n  <h1>Stateful and stateless components</h1>\n  <p id=\"connection-state\">disconnected</p>\n  <p id=\"last-notified\" data-oracle-state=\"lastNotified\">none</p>\n  <section class=\"panel\">\n  <header class=\"panel-header\">\n    <h2>Cards</h2>\n    <span class=\"panel-badge\">live</span>\n  </header>\n  <div class=\"panel-body\">\n    \n    <p class=\"panel-summary\">Two stateful counter cards</p>\n  \n  </div>\n</section>\n  <div id=\"cards\">\n    <article id=\"card-alpha\" class=\"counter-card\">\n  <h3>Alpha</h3>\n  <output id=\"clicks-alpha\" data-oracle-state=\"clicks-alpha\">0</output>\n  <p id=\"note-alpha\" data-oracle-state=\"note-alpha\">idle</p>\n  <button id=\"bump-alpha\" type=\"button\" phx-click=\"bump\" phx-target=\"1\">Bump</button>\n  <button id=\"notify-alpha\" type=\"button\" phx-click=\"notify-parent\" phx-target=\"1\">Notify</button>\n</article>\n    <article id=\"card-beta\" class=\"counter-card\">\n  <h3>Beta</h3>\n  <output id=\"clicks-beta\" data-oracle-state=\"clicks-beta\">0</output>\n  <p id=\"note-beta\" data-oracle-state=\"note-beta\">idle</p>\n  <button id=\"bump-beta\" type=\"button\" phx-click=\"bump\" phx-target=\"2\">Bump</button>\n  <button id=\"notify-beta\" type=\"button\" phx-click=\"notify-parent\" phx-target=\"2\">Notify</button>\n</article>\n  </div>\n</main></div>\n  </body>\n</html>",
+      "status": 200
+    }
+  },
+  "metadata": {
+    "browser": "chromium",
+    "browserVersion": "156.0.8078.4",
+    "phoenixClientVersion": "1.2.18",
+    "phoenixLiveViewSourceChecksum": "c9f00643b82eb62ffb5c97f2c95ddfb79a1114aebc89d811e04672d2a78a1cbf",
+    "phoenixLiveViewVersion": "1.2.18",
+    "phoenixSourceChecksum": "7b83ed6b3d544f24a29277eab7f051be38b76f390bb511bb6ddb7ec6e8e05b95",
+    "phoenixVersion": "1.8.15",
+    "playwrightVersion": "1.64.0",
+    "recorderVersion": "1.0.0",
+    "seed": 182
+  },
+  "scenarioId": "components.stateful.lifecycle",
+  "schemaVersion": 1,
+  "webSocket": {
+    "events": [
+      {
+        "type": "open"
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_1",
+          "lv:VIEW_1",
+          "phx_join",
+          {
+            "params": {
+              "_csrf_token": "CSRF_1",
+              "_mount_attempts": 0,
+              "_mounts": 0,
+              "_track_static": [
+                "http://HOST:PORT/assets/js/app.js"
+              ]
+            },
+            "session": "SESSION_1",
+            "static": "STATIC_1",
+            "sticky": false,
+            "url": "http://HOST:PORT/scenarios/components.stateful.lifecycle"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          null,
+          "REF_2",
+          "phoenix",
+          "heartbeat",
+          {}
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_1",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "liveview_version": "1.2.18",
+              "rendered": {
+                "0": "connected",
+                "1": "none",
+                "2": {
+                  "0": "Cards",
+                  "1": "live",
+                  "2": {
+                    "0": "Two stateful counter cards",
+                    "s": 0
+                  },
+                  "r": 1,
+                  "s": 1
+                },
+                "3": 1,
+                "4": 2,
+                "c": {
+                  "1": {
+                    "0": " id=\"card-alpha\"",
+                    "1": "Alpha",
+                    "2": " id=\"clicks-alpha\"",
+                    "3": " data-oracle-state=\"clicks-alpha\"",
+                    "4": "0",
+                    "5": " id=\"note-alpha\"",
+                    "6": " data-oracle-state=\"note-alpha\"",
+                    "7": "idle",
+                    "8": " id=\"bump-alpha\"",
+                    "9": " phx-target=\"1\"",
+                    "10": " id=\"notify-alpha\"",
+                    "11": " phx-target=\"1\"",
+                    "r": 1,
+                    "s": [
+                      "<article",
+                      " class=\"counter-card\">\n  <h3>",
+                      "</h3>\n  <output",
+                      "",
+                      ">",
+                      "</output>\n  <p",
+                      "",
+                      ">",
+                      "</p>\n  <button",
+                      " type=\"button\" phx-click=\"bump\"",
+                      ">Bump</button>\n  <button",
+                      " type=\"button\" phx-click=\"notify-parent\"",
+                      ">Notify</button>\n</article>"
+                    ]
+                  },
+                  "2": {
+                    "0": " id=\"card-beta\"",
+                    "1": "Beta",
+                    "2": " id=\"clicks-beta\"",
+                    "3": " data-oracle-state=\"clicks-beta\"",
+                    "4": "0",
+                    "5": " id=\"note-beta\"",
+                    "6": " data-oracle-state=\"note-beta\"",
+                    "7": "idle",
+                    "8": " id=\"bump-beta\"",
+                    "9": " phx-target=\"2\"",
+                    "10": " id=\"notify-beta\"",
+                    "11": " phx-target=\"2\"",
+                    "s": 1
+                  }
+                },
+                "p": {
+                  "0": [
+                    "\n    <p class=\"panel-summary\">",
+                    "</p>\n  "
+                  ],
+                  "1": [
+                    "<section class=\"panel\">\n  <header class=\"panel-header\">\n    <h2>",
+                    "</h2>\n    <span class=\"panel-badge\">",
+                    "</span>\n  </header>\n  <div class=\"panel-body\">\n    ",
+                    "\n  </div>\n</section>"
+                  ],
+                  "2": [
+                    "<main id=\"oracle-root\" data-capability-id=\"components.stateful-and-stateless\">\n  <h1>Stateful and stateless components</h1>\n  <p id=\"connection-state\">",
+                    "</p>\n  <p id=\"last-notified\" data-oracle-state=\"lastNotified\">",
+                    "</p>\n  ",
+                    "\n  <div id=\"cards\">\n    ",
+                    "\n    ",
+                    "\n  </div>\n</main>"
+                  ]
+                },
+                "r": 1,
+                "s": 2
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          null,
+          "REF_2",
+          "phoenix",
+          "phx_reply",
+          {
+            "response": {},
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_3",
+          "lv:VIEW_1",
+          "event",
+          {
+            "cid": 1,
+            "event": "bump",
+            "type": "click",
+            "value": {
+              "value": ""
+            }
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_3",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "diff": {
+                "c": {
+                  "1": {
+                    "4": "1"
+                  }
+                }
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_4",
+          "lv:VIEW_1",
+          "event",
+          {
+            "cid": 1,
+            "event": "notify-parent",
+            "type": "click",
+            "value": {
+              "value": ""
+            }
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_4",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {},
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          null,
+          "lv:VIEW_1",
+          "diff",
+          {
+            "1": "alpha:1",
+            "4": 2,
+            "c": {
+              "2": {
+                "7": "synced:alpha:1"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "close"
+      }
+    ],
+    "url": "ws://HOST:PORT/live/websocket?_csrf_token=CSRF_1&_track_static%5B0%5D=http%3A%2F%2FHOST%3APORT%2Fassets%2Fjs%2Fapp.js&_mounts=0&_mount_attempts=0&_live_referer=undefined&vsn=2.0.0"
+  }
+}
