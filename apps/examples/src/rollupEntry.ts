@@ -25,4 +25,5 @@ export * from "./liveviews/tsx/navigationTsx";
 export * from "./liveviews/tsx/streamsTsx";
 export * from "./liveviews/tsx/asyncTsx";
 export * from "./liveviews/tsx/jsCommandsTsx";
+export * from "./liveviews/tsx/hooksTsx";
 export * from "./routeDetails";

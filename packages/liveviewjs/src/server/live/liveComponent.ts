@@ -81,6 +81,11 @@ export interface LiveComponentSocket<
    */
   pushEvent(pushEvent: AnyLivePushEvent): void;
   /**
+   * Attaches a JSON reply payload (`r`) to the outgoing `phx_reply` for the current event,
+   * delivered to a client hook's `this.pushEventTo(..., (reply, ref) => ...)` callback.
+   */
+  reply(payload: Record<string, unknown>): void;
+  /**
    * Updates another mounted stateful `LiveComponent` by component reference and `id`.
    */
   sendUpdate<
@@ -182,6 +187,10 @@ abstract class BaseLiveComponentSocket<
   }
 
   pushEvent(pushEvent: AnyLivePushEvent) {
+    // no-op
+  }
+
+  reply(_payload: Record<string, unknown>) {
     // no-op
   }
 
@@ -302,6 +311,7 @@ export class WsLiveComponentSocket<
     component: LiveComponent<any, any, any>,
     assigns: Partial<any> & { id: string | number }
   ) => Promise<void>;
+  private replyCallback?: (payload: Record<string, unknown>) => void;
 
   constructor(
     id: string,
@@ -313,12 +323,14 @@ export class WsLiveComponentSocket<
       assigns: Partial<any> & { id: string | number }
     ) => Promise<void>,
     streamRegistry?: LiveStreamRegistry,
-    asyncManager?: AsyncTaskManager
+    asyncManager?: AsyncTaskManager,
+    replyCallback?: (payload: Record<string, unknown>) => void
   ) {
     super(id, context, streamRegistry, asyncManager);
     this.sendParentCallback = sendParentCallback;
     this.pushEventCallback = pushEventCallback;
     this.sendUpdateCallback = sendUpdateCallback;
+    this.replyCallback = replyCallback;
   }
 
   override sendParentInfo(info: Info<TInfo>) {
@@ -327,6 +339,12 @@ export class WsLiveComponentSocket<
 
   override pushEvent(pushEvent: AnyLivePushEvent): void {
     this.pushEventCallback(pushEvent);
+  }
+
+  override reply(payload: Record<string, unknown>): void {
+    if (this.replyCallback) {
+      this.replyCallback(payload);
+    }
   }
 
   override async sendUpdate<

@@ -1,5 +1,6 @@
 import { createLiveView, html, LiveViewHtmlPageTemplate, LiveViewRouter, LiveTitleOptions, safe } from "liveviewjs";
 import { asyncOperationsLiveView } from "./asyncOperationsLive";
+import { clientHooksLiveView } from "./clientHooksLive";
 import { componentsStatefulLiveView } from "./componentsStatefulLive";
 import { formsValidationLiveView } from "./formsValidationLive";
 import { jsCommandsLiveView } from "./jsCommandsLive";
@@ -53,6 +54,7 @@ export const routes: LiveViewRouter = {
   "/scenarios/collections.streams.lifecycle": streamsLifecycleLiveView,
   "/scenarios/async.operations.lifecycle": asyncOperationsLiveView,
   "/scenarios/client.js.commands": jsCommandsLiveView,
+  "/scenarios/client.hooks.lifecycle": clientHooksLiveView,
 };
 
 export const pageTemplate: LiveViewHtmlPageTemplate = (title, csrfToken, liveViewContent) => html`<!DOCTYPE html>

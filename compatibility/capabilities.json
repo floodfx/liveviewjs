@@ -183,9 +183,17 @@
       "status": "partial",
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/js-interop.html",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/187",
-      "summary": "Hook examples exist, but lifecycle callbacks and DOM patch behavior are not verified against the pinned client.",
-      "gaps": ["Inventory hook lifecycle callbacks", "Verify pushEvent and handleEvent behavior", "Test DOM patch options and cleanup"],
-      "evidence": {}
+      "summary": "Client hook lifecycle callbacks (mounted, updated, disconnected, reconnected, destroyed), bidirectional this.pushEvent + socket.reply (r), server socket.pushEvent (e) -> this.handleEvent, phx-update=ignore DOM preservation, and typed defineHooks are verified differentially against Phoenix 1.2.18 across Node, Bun, and workerd.",
+      "gaps": ["Add differential browser fixture for pushEventTo targeting a stateful LiveComponent and beforeUpdate timing"],
+      "evidence": {
+        "types": ["packages/liveviewjs/src/server/hooks.ts#defineHooks", "packages/liveviewjs/src/server/socket/liveSocket.ts#reply"],
+        "conformance": ["compatibility/fixtures/phoenix-live-view/1.2.18/client.hooks.lifecycle.json#client.hooks.lifecycle", "compatibility/fixtures/liveviewjs/1.2.18/client.hooks.lifecycle.json#client.hooks.lifecycle"],
+        "integration": ["compatibility/phoenix/test/liveview_oracle_web/live/client_hooks_live_test.exs#supports hook-ping reply", "compatibility/liveviewjs/src/clientHooksLive.tsx#clientHooksLiveView", "packages/liveviewjs/src/server/hooks.test.ts#emits Phoenix 1.2.18 `r` reply payload"],
+        "browser": ["compatibility/fixtures/phoenix-live-view/1.2.18/client.hooks.lifecycle.json#after-hook-destroyed", "compatibility/fixtures/liveviewjs/1.2.18/client.hooks.lifecycle.json#after-hook-destroyed"],
+        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#WorkerdWebSocketAdaptor"],
+        "documentation": ["apps/liveviewjs.com/docs/10-client-javascript/client-hooks.md#Server"],
+        "examples": ["apps/examples/src/liveviews/tsx/hooksTsx.tsx#tsxHooksLiveView"]
+      }
     },
     {
       "id": "client.js-commands",

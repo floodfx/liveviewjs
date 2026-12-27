@@ -68,6 +68,7 @@ export class WsHandlerContext {
   asyncTasks: AsyncTaskManager;
   url: URL;
   pendingNav?: PendingNavigation;
+  pendingReply?: Record<string, unknown>;
   pushEvents: AnyLivePushEvent[] = [];
   activeUploadRef: string | null = null;
   uploadConfigs: { [key: string]: UploadConfig } = {};
@@ -97,7 +98,24 @@ export class WsHandlerContext {
     this.#flash = flash;
     this.asyncTasks = new AsyncTaskManager(onAsyncComplete);
     this.#socket.setAsyncManager(this.asyncTasks);
-    this.components = new LiveComponentsContext(joinId, onSendInfo, onPushEvent, onComponentAsyncComplete);
+    this.#socket.setReplyCallback((payload) => {
+      this.pendingReply = structuredClone(payload);
+    });
+    this.components = new LiveComponentsContext(
+      joinId,
+      onSendInfo,
+      onPushEvent,
+      onComponentAsyncComplete,
+      (payload) => {
+        this.pendingReply = structuredClone(payload);
+      }
+    );
+  }
+
+  consumeReply(): Record<string, unknown> | undefined {
+    const reply = this.pendingReply;
+    this.pendingReply = undefined;
+    return reply;
   }
 
   get liveView() {
@@ -367,6 +385,10 @@ export class WsHandler {
                 false,
                 Object.keys(result.previousComponents).length > 0 ? { c: result.previousComponents } : undefined
               );
+            }
+            const replyPayload = this.#ctx!.consumeReply();
+            if (replyPayload !== undefined) {
+              diff = { ...diff, r: replyPayload };
             }
             this.send(Object.keys(diff).length > 0 ? PhxReply.diffReply(msg, diff) : PhxReply.okReply(msg, {}));
             this.cleanupPostReply();

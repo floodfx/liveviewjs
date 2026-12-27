@@ -166,17 +166,20 @@ export class LiveComponentsContext {
   #onSendInfo: (info: Info<AnyLiveInfo>) => void;
   #onPushEvent: (event: AnyLivePushEvent) => void;
   #onAsyncComplete?: (cid: number, completion: AsyncTaskCompletion) => void;
+  #onReply?: (payload: Record<string, unknown>) => void;
 
   constructor(
     joinId: string,
     onSendInfo: (info: Info<AnyLiveInfo>) => void,
     onPushEvent: (event: AnyLivePushEvent) => void,
-    onAsyncComplete?: (cid: number, completion: AsyncTaskCompletion) => void
+    onAsyncComplete?: (cid: number, completion: AsyncTaskCompletion) => void,
+    onReply?: (payload: Record<string, unknown>) => void
   ) {
     this.#joinId = joinId;
     this.#onSendInfo = onSendInfo;
     this.#onPushEvent = onPushEvent;
     this.#onAsyncComplete = onAsyncComplete;
+    this.#onReply = onReply;
   }
 
   /**
@@ -598,7 +601,8 @@ export class LiveComponentsContext {
       (event) => this.#onPushEvent(event),
       (component, assigns) => this.sendUpdate(component, assigns),
       streamRegistry,
-      asyncTasks
+      asyncTasks,
+      (payload) => this.#onReply?.(payload)
     );
   }
 

@@ -92,6 +92,12 @@ export interface LiveViewSocket<TContext extends LiveContext = AnyLiveContext, T
    */
   pushEvent(pushEvent: AnyLivePushEvent): void;
   /**
+   * Attaches a JSON reply payload (`r`) to the outgoing `phx_reply` for the current event,
+   * delivered to a client hook's `this.pushEvent(event, payload, (reply, ref) => ...)` callback
+   * (matching Phoenix `{:reply, map, socket}`).
+   */
+  reply(payload: Record<string, unknown>): void;
+  /**
    * Updates the LiveView's browser URL with the given path and query parameters.
    *
    * @param path the path whose query params are being updated
@@ -280,6 +286,9 @@ abstract class BaseLiveViewSocket<TContext extends LiveContext = AnyLiveContext,
     // no-op
   }
   pushEvent(pushEvent: AnyLivePushEvent) {
+    // no-op
+  }
+  reply(_payload: Record<string, unknown>) {
     // no-op
   }
   pushPatch(path: string, params?: URLSearchParams, replaceHistory?: boolean) {
@@ -550,6 +559,7 @@ export class WsLiveViewSocket<
   private clearFlashCallback?: (key?: string) => Promise<void> | void;
   private getFlashCallback?: () => Record<string, string>;
   private redirectCallback?: (to: string) => Promise<void> | void;
+  private replyCallback?: (payload: Record<string, unknown>) => void;
 
   constructor(
     id: string,
@@ -614,6 +624,13 @@ export class WsLiveViewSocket<
     this._asyncManager = manager;
   }
 
+  /**
+   * Internal helper used by `WsHandler` to bind the event reply callback (`r`).
+   */
+  setReplyCallback(callback: (payload: Record<string, unknown>) => void): void {
+    this.replyCallback = callback;
+  }
+
   override get flash(): Record<string, string> {
     return this.getFlashCallback ? { ...this.getFlashCallback() } : {};
   }
@@ -633,6 +650,11 @@ export class WsLiveViewSocket<
   }
   override pushEvent(pushEvent: AnyLivePushEvent) {
     this.pushEventCallback(pushEvent);
+  }
+  override reply(payload: Record<string, unknown>) {
+    if (this.replyCallback) {
+      this.replyCallback(payload);
+    }
   }
   override async pushPatch(path: string, params?: URLSearchParams, replaceHistory: boolean = false) {
     await this.pushPatchCallback(path, params, replaceHistory);

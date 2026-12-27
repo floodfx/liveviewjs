@@ -118,7 +118,7 @@ function convertComprehensions(value: unknown, previous?: unknown): void {
   }
 
   for (const [key, entry] of Object.entries(node)) {
-    if (key === "s" || key === "p" || key === "e" || key === "t" || key === "stream") continue;
+    if (key === "s" || key === "p" || key === "e" || key === "t" || key === "r" || key === "stream") continue;
     convertComprehensions(entry, prevNode?.[key]);
   }
 }
@@ -215,7 +215,7 @@ export function encodeTemplateStatics(parts: Parts, root: boolean, previousParts
       // in Phoenix LiveView 1.2.x, integer `s` on `c[cid]` refers to a sibling CID
       // (positive for current diff, negative for previously rendered), and component
       // subtrees render without the root `p` pool.
-      if (key !== "s" && key !== "c" && key !== "stream") visit(entry);
+      if (key !== "s" && key !== "c" && key !== "r" && key !== "stream") visit(entry);
     }
 
     if (Array.isArray(node.s)) {
