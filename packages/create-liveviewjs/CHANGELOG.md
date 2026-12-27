@@ -1,5 +1,11 @@
 # create-liveviewjs
 
+## 1.0.1
+
+### Patch Changes
+
+- 4b6ea51: Ship package READMEs for `liveviewjs` and `create-liveviewjs` on npm (with absolute logo/doc links and updated `npx create-liveviewjs` usage).
+
 ## 1.0.0
 
 ### Major Changes
