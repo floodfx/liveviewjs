@@ -10,12 +10,14 @@
   "main": "dist/liveviewjs-examples.cjs",
   "module": "dist/liveviewjs-examples.mjs",
   "scripts": {
-    "clean": "rm -rf build dist",
+    "clean": "rm -rf build dist dist-wasm",
     "build": "node build.mjs",
+    "build:wasm": "node build-wasm.mjs",
     "dist": "npm run build",
     "start": "npm run build && node dist/server.mjs",
     "test": "node scripts/verify-tsx-examples.mjs",
     "test:browser": "node scripts/smoke-browser.mjs",
+    "test:wasm": "node scripts/smoke-browser-wasm.mjs",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write '**/*.{ts,tsx,js,json,html,css}'"
   },
@@ -29,6 +31,7 @@
   "author": "Donnie Flood <donnie@floodfx.com>",
   "license": "MIT",
   "dependencies": {
+    "@sqlite.org/sqlite-wasm": "^3.55.0-build1",
     "liveviewjs": "*",
     "nanoid": "^3.2.0",
     "zod": "^3.17.3"
