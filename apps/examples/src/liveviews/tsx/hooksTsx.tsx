@@ -1,4 +1,5 @@
 import { createLiveView, defineHooks } from "liveviewjs";
+import { tsxDemoHooks as baseDemoHooks } from "./demoHooks";
 
 export type TsxHooksContext = {
   pings: number;
@@ -13,20 +14,7 @@ export type TsxHooksEvents =
 /**
  * Strongly typed client hook definition ready to pass into `new LiveSocket("/live", Socket, { hooks })`.
  */
-export const tsxDemoHooks = defineHooks({
-  TelemetryHook: {
-    mounted() {
-      this.handleEvent<{ note: string }>("server-notify", ({ note }) => {
-        const out = document.getElementById("hook-notification");
-        if (out) out.textContent = note;
-      });
-    },
-    updated() {},
-    disconnected() {},
-    reconnected() {},
-    destroyed() {},
-  },
-});
+export const tsxDemoHooks = defineHooks(baseDemoHooks);
 
 export const tsxHooksLiveView = createLiveView<TsxHooksContext, TsxHooksEvents>({
   mount(socket) {
@@ -44,20 +32,32 @@ export const tsxHooksLiveView = createLiveView<TsxHooksContext, TsxHooksEvents>(
   },
   render(ctx) {
     return (
-      <section class="hooks-demo">
+      <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h1>Client Hooks Interop</h1>
-        <p id="hook-notification" phx-update="ignore"></p>
+        <p id="hook-notification" phx-update="ignore" class="min-h-6 text-sm font-semibold text-sky-700"></p>
         {ctx.active && (
-          <div id="telemetry-widget" phx-hook="TelemetryHook">
-            <span id="ping-count">Pings: {ctx.pings}</span>
+          <div
+            id="telemetry-widget"
+            phx-hook="TelemetryHook"
+            class="my-3 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5"
+          >
+            <span id="ping-count" class="font-mono text-sm font-semibold text-slate-800">
+              Pings: {ctx.pings}
+            </span>
+            <span id="hook-reply" phx-update="ignore" class="text-sm font-semibold text-emerald-700"></span>
+            <button id="hook-ping-btn" type="button">
+              Ping server from hook
+            </button>
           </div>
         )}
-        <button type="button" phx-click="notify-client">
-          Push server event
-        </button>
-        <button type="button" phx-click="toggle-widget">
-          Toggle hook widget
-        </button>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <button type="button" phx-click="notify-client">
+            Push server event
+          </button>
+          <button type="button" phx-click="toggle-widget">
+            Toggle hook widget
+          </button>
+        </div>
       </section>
     );
   },

@@ -28,33 +28,50 @@ export const tsxNavigationLiveView = createLiveView<TsxNavigationContext, TsxNav
   },
   render(ctx, meta) {
     return (
-      <main id="tsx-navigation">
+      <main id="tsx-navigation" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h1>Workspace ({ctx.tab})</h1>
         {meta.flash?.info && (
-          <div class="flash-banner" role="alert">
+          <div
+            class="flash-banner mb-4 flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900"
+            role="alert"
+          >
             <span>{meta.flash.info}</span>
             <button type="button" phx-click="lv:clear-flash" phx-value-key="info">
               Dismiss
             </button>
           </div>
         )}
-        <nav>
-          <Link id="tab-overview" patch="/workspace?tab=overview">
+        <nav class="my-4 flex flex-wrap gap-2">
+          <Link
+            id="tab-overview"
+            patch="/workspace?tab=overview"
+            class="rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1.5 text-sm font-semibold text-blue-700 no-underline transition hover:bg-blue-100"
+          >
             Overview
           </Link>
-          <Link id="tab-settings" patch="/workspace?tab=settings">
+          <Link
+            id="tab-settings"
+            patch="/workspace?tab=settings"
+            class="rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1.5 text-sm font-semibold text-blue-700 no-underline transition hover:bg-blue-100"
+          >
             Settings
           </Link>
-          <Link id="go-summary-link" navigate="/workspace/summary">
+          <Link
+            id="go-summary-link"
+            navigate="/workspace/summary"
+            class="rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1.5 text-sm font-semibold text-blue-700 no-underline transition hover:bg-blue-100"
+          >
             Summary
           </Link>
         </nav>
-        <button id="save-btn" type="button" phx-click="save-and-patch">
-          Save &amp; Patch
-        </button>
-        <button id="nav-btn" type="button" phx-click="go-summary">
-          Navigate with Flash
-        </button>
+        <div class="flex flex-wrap gap-2">
+          <button id="save-btn" type="button" phx-click="save-and-patch">
+            Save &amp; Patch
+          </button>
+          <button id="nav-btn" type="button" phx-click="go-summary">
+            Navigate with Flash
+          </button>
+        </div>
       </main>
     );
   },

@@ -39,11 +39,17 @@ export const tsxChecklistLiveView = createLiveView<ChecklistContext, ChecklistEv
   render(ctx) {
     const completedCount = ctx.items.filter((item) => item.done).length;
     return (
-      <section id="tsx-checklist">
+      <section id="tsx-checklist" className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h1>TSX Checklist</h1>
-        <ul>
+        <ul className="my-4 flex list-none flex-col gap-2 p-0">
           {ctx.items.map((item) => (
-            <li className={item.done ? "done" : "pending"}>
+            <li
+              className={
+                item.done
+                  ? "done flex items-center justify-between rounded-lg border border-slate-200 bg-slate-100 px-4 py-2.5 text-sm text-slate-500 line-through"
+                  : "pending flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-800"
+              }
+            >
               <label htmlFor={`item-${item.id}`}>
                 <input
                   id={`item-${item.id}`}
@@ -51,6 +57,7 @@ export const tsxChecklistLiveView = createLiveView<ChecklistContext, ChecklistEv
                   checked={item.done}
                   phx-click="toggle"
                   phx-value-id={item.id}
+                  className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                 />
                 {item.label}
               </label>
@@ -59,7 +66,7 @@ export const tsxChecklistLiveView = createLiveView<ChecklistContext, ChecklistEv
         </ul>
         <button type="button" phx-click="toggle-summary">Toggle summary</button>
         {ctx.showCompletedSummary && (
-          <p id="summary">Completed {completedCount} of {ctx.items.length}</p>
+          <p className="mt-4 text-sm font-medium text-slate-600" id="summary">Completed {completedCount} of {ctx.items.length}</p>
         )}
       </section>
     );

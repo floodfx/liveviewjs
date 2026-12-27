@@ -17,13 +17,17 @@ export type TsxRouterLayoutsContext = {
 export type TsxRouterLayoutsEvents = { type: "jump-router" };
 
 export const TsxDocsShellLayout: LayoutComponent = ({ children, params, url }) => (
-  <div id="tsx-router-shell" data-layout-section={params?.section ?? "guides"}>
-    <header class="docs-shell-header">
+  <div
+    id="tsx-router-shell"
+    data-layout-section={params?.section ?? "guides"}
+    class="overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-sm"
+  >
+    <header class="border-b border-slate-200 bg-slate-100 px-5 py-2.5 text-sm text-slate-700">
       <strong>Section:</strong> <span id="shell-section">{params?.section ?? "guides"}</span>
       {" · "}
       <strong>Mode:</strong> <span id="shell-mode">{url?.searchParams.get("mode") ?? "compact"}</span>
     </header>
-    <div class="docs-shell-body">{children}</div>
+    <div class="p-6">{children}</div>
   </div>
 );
 
@@ -59,15 +63,23 @@ export const tsxRouterLayoutsLiveView = createLiveView<
     return (
       <article id="tsx-router-layouts">
         <h1>Typed Routing &amp; Cascading Layouts</h1>
-        <p id="route-summary">
+        <p id="route-summary" class="mb-4 font-mono text-sm text-slate-600">
           {ctx.section}/{ctx.slug} ({ctx.mode})
         </p>
-        <nav>
-          <Link id="link-layouts" patch="/router-layouts/reference/layouts?mode=expanded">
+        <nav class="mb-4 flex flex-wrap items-center gap-2 text-sm">
+          <Link
+            id="link-layouts"
+            patch="/router-layouts/reference/layouts?mode=expanded"
+            class="font-medium text-blue-600 hover:underline"
+          >
             Reference: Layouts
           </Link>
-          {" | "}
-          <Link id="link-quickstart" patch="/router-layouts/guides/quickstart?mode=compact">
+          <span class="text-slate-300">|</span>
+          <Link
+            id="link-quickstart"
+            patch="/router-layouts/guides/quickstart?mode=compact"
+            class="font-medium text-blue-600 hover:underline"
+          >
             Guides: Quickstart
           </Link>
         </nav>

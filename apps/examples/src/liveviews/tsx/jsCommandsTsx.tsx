@@ -30,27 +30,31 @@ export const tsxJsDrawerLiveView = createLiveView<TsxJsDrawerContext, TsxJsDrawe
   },
   render(ctx) {
     return (
-      <section class="js-drawer-demo">
+      <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h1>JS Commands Drawer</h1>
-        <p id="saved-label">{ctx.savedLabel}</p>
+        <p id="saved-label" class="mb-4 font-mono text-sm text-slate-600">
+          {ctx.savedLabel}
+        </p>
         <button id="open-drawer" type="button" phx-click={openDrawer}>
           Open drawer
         </button>
         <aside
           id="drawer"
-          class="drawer"
+          class="drawer mt-4 flex max-w-md flex-col gap-3 rounded-xl border border-slate-300 bg-slate-50 p-5"
           style="display: none;"
           aria-expanded="false"
           phx-click-away={closeDrawer}
           phx-window-keydown={closeDrawer}
           phx-key="escape">
           <input id="drawer-search" type="text" placeholder="Filter settings..." />
-          <button id="save-drawer" type="button" phx-click={saveAndHighlight}>
-            Save
-          </button>
-          <button id="close-drawer" type="button" phx-click={closeDrawer}>
-            Close
-          </button>
+          <div class="flex flex-wrap gap-2">
+            <button id="save-drawer" type="button" phx-click={saveAndHighlight}>
+              Save
+            </button>
+            <button id="close-drawer" type="button" phx-click={closeDrawer}>
+              Close
+            </button>
+          </div>
         </aside>
       </section>
     );
