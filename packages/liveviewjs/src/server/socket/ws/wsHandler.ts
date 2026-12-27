@@ -31,7 +31,14 @@ import {
   stripStreamPayloadsForStorage,
 } from "../../templates";
 import { UploadConfig, UploadEntry } from "../../upload";
-import { ConsumeUploadedEntriesMeta, createConsumeUploadedEntriesMeta, Info, WsLiveViewSocket } from "../liveSocket";
+import {
+  computeStaticChanged,
+  ConsumeUploadedEntriesMeta,
+  createConsumeUploadedEntriesMeta,
+  Info,
+  StaticAssetManifest,
+  WsLiveViewSocket,
+} from "../liveSocket";
 import { PhxJoinPayload } from "../types";
 import { handleEvent } from "./wsEventHandler";
 import { LiveComponentsContext } from "./wsLiveComponents";
@@ -51,6 +58,7 @@ export interface WsHandlerConfig {
   flashAdaptor: FlashAdaptor;
   pubSub: PubSub;
   liveViewVersion?: string;
+  staticManifest?: StaticAssetManifest;
   onError?: (err: any) => void;
   debug?(msg: string): void;
 }
@@ -317,6 +325,15 @@ export class WsHandler {
 
             // success! now let's initialize this liveview
             const socket = this.newSocket(topic, url);
+            const resolvedManifest =
+              typeof this.#config.staticManifest === "function"
+                ? this.#config.staticManifest()
+                : this.#config.staticManifest;
+            const isStaticChanged = computeStaticChanged(
+              (payloadParams as Record<string, unknown>)["_track_static"],
+              resolvedManifest
+            );
+            socket.setConnectInfo(isStaticChanged, { ...(payloadParams as Record<string, unknown>) });
             this.#ctx = new WsHandlerContext(
               liveView,
               socket,

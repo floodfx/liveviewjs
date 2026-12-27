@@ -1,0 +1,702 @@
+{
+  "capabilityId": "assets.static-change-tracking",
+  "domCheckpoints": [
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_2\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body>\n    <div id=\"VIEW_2\" data-phx-main=\"\" data-phx-session=\"SESSION_2\" data-phx-static=\"STATIC_2\"><main id=\"oracle-root\" data-capability-id=\"assets.static-change-tracking\">\n  <h1>Tracked static assets</h1>\n  <p id=\"connection-state\">disconnected</p>\n  <p id=\"static-changed\" data-oracle-state=\"staticChanged\">false</p>\n  <p id=\"mount-count\" data-oracle-state=\"mounts\">0</p>\n  <p id=\"asset-mode\" data-oracle-state=\"assetMode\">none</p>\n  \n  \n  <button id=\"inject-stale-asset\" type=\"button\" phx-click=\"inject-stale-asset\">Inject Stale Asset</button>\n  <button id=\"use-latest-asset\" type=\"button\" phx-click=\"use-latest-asset\">Use Latest Asset</button>\n</main></div>\n  \n</body></html>",
+      "name": "before-connection",
+      "outcome": {
+        "activeElement": "body",
+        "connectionState": "disconnected",
+        "controls": [
+          {
+            "click": "inject-stale-asset",
+            "id": "inject-stale-asset",
+            "tagName": "button",
+            "text": "Inject Stale Asset",
+            "type": "button"
+          },
+          {
+            "click": "use-latest-asset",
+            "id": "use-latest-asset",
+            "tagName": "button",
+            "text": "Use Latest Asset",
+            "type": "button"
+          }
+        ],
+        "count": null,
+        "forms": [],
+        "hooks": [],
+        "location": "/scenarios/assets.static.tracking",
+        "root": {
+          "capabilityId": "assets.static-change-tracking",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "assetMode": "none",
+          "mounts": "0",
+          "staticChanged": "false"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div id=\"VIEW_1\" data-phx-main=\"\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"assets.static-change-tracking\">\n  <h1>Tracked static assets</h1>\n  <p id=\"connection-state\">connected</p>\n  <p id=\"static-changed\" data-oracle-state=\"staticChanged\">false</p>\n  <p id=\"mount-count\" data-oracle-state=\"mounts\">0</p>\n  <p id=\"asset-mode\" data-oracle-state=\"assetMode\">none</p>\n  \n  \n  <button id=\"inject-stale-asset\" type=\"button\" phx-click=\"inject-stale-asset\">Inject Stale Asset</button>\n  <button id=\"use-latest-asset\" type=\"button\" phx-click=\"use-latest-asset\">Use Latest Asset</button>\n</main></div>\n  \n</body></html>",
+      "name": "after-connected-mount",
+      "outcome": {
+        "activeElement": "body",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": "inject-stale-asset",
+            "id": "inject-stale-asset",
+            "tagName": "button",
+            "text": "Inject Stale Asset",
+            "type": "button"
+          },
+          {
+            "click": "use-latest-asset",
+            "id": "use-latest-asset",
+            "tagName": "button",
+            "text": "Use Latest Asset",
+            "type": "button"
+          }
+        ],
+        "count": null,
+        "forms": [],
+        "hooks": [],
+        "location": "/scenarios/assets.static.tracking",
+        "root": {
+          "capabilityId": "assets.static-change-tracking",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "assetMode": "none",
+          "mounts": "0",
+          "staticChanged": "false"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div id=\"VIEW_1\" data-phx-main=\"\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"assets.static-change-tracking\">\n  <h1>Tracked static assets</h1>\n  <p id=\"connection-state\">connected</p>\n  <p id=\"static-changed\" data-oracle-state=\"staticChanged\">false</p>\n  <p id=\"mount-count\" data-oracle-state=\"mounts\">0</p>\n  <p id=\"asset-mode\" data-oracle-state=\"assetMode\">stale</p>\n  <link id=\"tracked-extra-css\" phx-track-static=\"\" rel=\"stylesheet\" href=\"/assets/oracle-track-v1.css\">\n  \n  <button id=\"inject-stale-asset\" type=\"button\" phx-click=\"inject-stale-asset\">Inject Stale Asset</button>\n  <button id=\"use-latest-asset\" type=\"button\" phx-click=\"use-latest-asset\">Use Latest Asset</button>\n</main></div>\n  \n</body></html>",
+      "name": "after-inject-stale-asset",
+      "outcome": {
+        "activeElement": "body",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": "inject-stale-asset",
+            "id": "inject-stale-asset",
+            "tagName": "button",
+            "text": "Inject Stale Asset",
+            "type": "button"
+          },
+          {
+            "click": "use-latest-asset",
+            "id": "use-latest-asset",
+            "tagName": "button",
+            "text": "Use Latest Asset",
+            "type": "button"
+          }
+        ],
+        "count": null,
+        "forms": [],
+        "hooks": [],
+        "location": "/scenarios/assets.static.tracking?asset=stale",
+        "root": {
+          "capabilityId": "assets.static-change-tracking",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "assetMode": "stale",
+          "mounts": "0",
+          "staticChanged": "false"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div id=\"VIEW_1\" data-phx-main=\"\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"assets.static-change-tracking\">\n  <h1>Tracked static assets</h1>\n  <p id=\"connection-state\">connected</p>\n  <p id=\"static-changed\" data-oracle-state=\"staticChanged\">true</p>\n  <p id=\"mount-count\" data-oracle-state=\"mounts\">1</p>\n  <p id=\"asset-mode\" data-oracle-state=\"assetMode\">stale</p>\n  <link id=\"tracked-extra-css\" phx-track-static=\"\" rel=\"stylesheet\" href=\"/assets/oracle-track-v1.css\">\n  <div id=\"reload-static\" data-oracle-state=\"reloadBanner\">New assets available</div>\n  <button id=\"inject-stale-asset\" type=\"button\" phx-click=\"inject-stale-asset\">Inject Stale Asset</button>\n  <button id=\"use-latest-asset\" type=\"button\" phx-click=\"use-latest-asset\">Use Latest Asset</button>\n</main></div>\n  \n</body></html>",
+      "name": "after-reconnect-stale-asset",
+      "outcome": {
+        "activeElement": "body",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": "inject-stale-asset",
+            "id": "inject-stale-asset",
+            "tagName": "button",
+            "text": "Inject Stale Asset",
+            "type": "button"
+          },
+          {
+            "click": "use-latest-asset",
+            "id": "use-latest-asset",
+            "tagName": "button",
+            "text": "Use Latest Asset",
+            "type": "button"
+          }
+        ],
+        "count": null,
+        "forms": [],
+        "hooks": [],
+        "location": "/scenarios/assets.static.tracking?asset=stale",
+        "root": {
+          "capabilityId": "assets.static-change-tracking",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "assetMode": "stale",
+          "mounts": "1",
+          "reloadBanner": "New assets available",
+          "staticChanged": "true"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div id=\"VIEW_1\" data-phx-main=\"\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"assets.static-change-tracking\">\n  <h1>Tracked static assets</h1>\n  <p id=\"connection-state\">connected</p>\n  <p id=\"static-changed\" data-oracle-state=\"staticChanged\">true</p>\n  <p id=\"mount-count\" data-oracle-state=\"mounts\">1</p>\n  <p id=\"asset-mode\" data-oracle-state=\"assetMode\">latest</p>\n  <link id=\"tracked-extra-css\" phx-track-static=\"\" rel=\"stylesheet\" href=\"/assets/oracle-track-v2.css\">\n  <div id=\"reload-static\" data-oracle-state=\"reloadBanner\">New assets available</div>\n  <button id=\"inject-stale-asset\" type=\"button\" phx-click=\"inject-stale-asset\">Inject Stale Asset</button>\n  <button id=\"use-latest-asset\" type=\"button\" phx-click=\"use-latest-asset\">Use Latest Asset</button>\n</main></div>\n  \n</body></html>",
+      "name": "after-use-latest-asset",
+      "outcome": {
+        "activeElement": "#use-latest-asset",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": "inject-stale-asset",
+            "id": "inject-stale-asset",
+            "tagName": "button",
+            "text": "Inject Stale Asset",
+            "type": "button"
+          },
+          {
+            "click": "use-latest-asset",
+            "id": "use-latest-asset",
+            "tagName": "button",
+            "text": "Use Latest Asset",
+            "type": "button"
+          }
+        ],
+        "count": null,
+        "forms": [],
+        "hooks": [],
+        "location": "/scenarios/assets.static.tracking?asset=latest",
+        "root": {
+          "capabilityId": "assets.static-change-tracking",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "assetMode": "latest",
+          "mounts": "1",
+          "reloadBanner": "New assets available",
+          "staticChanged": "true"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div id=\"VIEW_1\" data-phx-main=\"\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"assets.static-change-tracking\">\n  <h1>Tracked static assets</h1>\n  <p id=\"connection-state\">connected</p>\n  <p id=\"static-changed\" data-oracle-state=\"staticChanged\">false</p>\n  <p id=\"mount-count\" data-oracle-state=\"mounts\">2</p>\n  <p id=\"asset-mode\" data-oracle-state=\"assetMode\">latest</p>\n  <link id=\"tracked-extra-css\" phx-track-static=\"\" rel=\"stylesheet\" href=\"/assets/oracle-track-v2.css\">\n  \n  <button id=\"inject-stale-asset\" type=\"button\" phx-click=\"inject-stale-asset\">Inject Stale Asset</button>\n  <button id=\"use-latest-asset\" type=\"button\" phx-click=\"use-latest-asset\">Use Latest Asset</button>\n</main></div>\n  \n</body></html>",
+      "name": "after-reconnect-latest-asset",
+      "outcome": {
+        "activeElement": "#use-latest-asset",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": "inject-stale-asset",
+            "id": "inject-stale-asset",
+            "tagName": "button",
+            "text": "Inject Stale Asset",
+            "type": "button"
+          },
+          {
+            "click": "use-latest-asset",
+            "id": "use-latest-asset",
+            "tagName": "button",
+            "text": "Use Latest Asset",
+            "type": "button"
+          }
+        ],
+        "count": null,
+        "forms": [],
+        "hooks": [],
+        "location": "/scenarios/assets.static.tracking?asset=latest",
+        "root": {
+          "capabilityId": "assets.static-change-tracking",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "assetMode": "latest",
+          "mounts": "2",
+          "staticChanged": "false"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    }
+  ],
+  "http": {
+    "cookies": [
+      {
+        "cookieValue": "COOKIE_1",
+        "domain": "localhost",
+        "httpOnly": true,
+        "name": "_liveview_oracle_key",
+        "path": "/",
+        "sameSite": "Lax",
+        "secure": false
+      }
+    ],
+    "redirects": [],
+    "request": {
+      "headers": {
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "user-agent": "BROWSER_USER_AGENT_1"
+      },
+      "method": "GET",
+      "url": "http://HOST:PORT/scenarios/assets.static.tracking"
+    },
+    "response": {
+      "headers": {
+        "cache-control": "max-age=0, private, must-revalidate",
+        "content-type": "text/html; charset=utf-8",
+        "date": "TIMESTAMP_1",
+        "set-cookie": "_liveview_oracle_key=COOKIE_1; path=/; HttpOnly; SameSite=Lax"
+      },
+      "html": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer phx-track-static type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body>\n    <div id=\"VIEW_1\" data-phx-main data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\"><main id=\"oracle-root\" data-capability-id=\"assets.static-change-tracking\">\n  <h1>Tracked static assets</h1>\n  <p id=\"connection-state\">disconnected</p>\n  <p id=\"static-changed\" data-oracle-state=\"staticChanged\">false</p>\n  <p id=\"mount-count\" data-oracle-state=\"mounts\">0</p>\n  <p id=\"asset-mode\" data-oracle-state=\"assetMode\">none</p>\n  \n  \n  <button id=\"inject-stale-asset\" type=\"button\" phx-click=\"inject-stale-asset\">Inject Stale Asset</button>\n  <button id=\"use-latest-asset\" type=\"button\" phx-click=\"use-latest-asset\">Use Latest Asset</button>\n</main></div>\n  </body>\n</html>",
+      "status": 200
+    }
+  },
+  "metadata": {
+    "browser": "chromium",
+    "browserVersion": "156.0.8078.4",
+    "phoenixClientVersion": "1.2.18",
+    "phoenixLiveViewSourceChecksum": "c9f00643b82eb62ffb5c97f2c95ddfb79a1114aebc89d811e04672d2a78a1cbf",
+    "phoenixLiveViewVersion": "1.2.18",
+    "phoenixSourceChecksum": "7b83ed6b3d544f24a29277eab7f051be38b76f390bb511bb6ddb7ec6e8e05b95",
+    "phoenixVersion": "1.8.15",
+    "playwrightVersion": "1.64.0",
+    "recorderVersion": "1.0.0",
+    "seed": 182
+  },
+  "scenarioId": "assets.static.tracking",
+  "schemaVersion": 1,
+  "webSocket": {
+    "events": [
+      {
+        "type": "open"
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_1",
+          "lv:VIEW_1",
+          "phx_join",
+          {
+            "params": {
+              "_csrf_token": "CSRF_1",
+              "_mount_attempts": 0,
+              "_mounts": 0,
+              "_track_static": [
+                "http://HOST:PORT/assets/js/app.js"
+              ]
+            },
+            "session": "SESSION_1",
+            "static": "STATIC_1",
+            "sticky": false,
+            "url": "http://HOST:PORT/scenarios/assets.static.tracking"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          null,
+          "REF_2",
+          "phoenix",
+          "heartbeat",
+          {}
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_1",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "liveview_version": "1.2.18",
+              "rendered": {
+                "0": "connected",
+                "1": "false",
+                "2": "0",
+                "3": "none",
+                "4": "",
+                "5": "",
+                "p": {
+                  "0": [
+                    "<main id=\"oracle-root\" data-capability-id=\"assets.static-change-tracking\">\n  <h1>Tracked static assets</h1>\n  <p id=\"connection-state\">",
+                    "</p>\n  <p id=\"static-changed\" data-oracle-state=\"staticChanged\">",
+                    "</p>\n  <p id=\"mount-count\" data-oracle-state=\"mounts\">",
+                    "</p>\n  <p id=\"asset-mode\" data-oracle-state=\"assetMode\">",
+                    "</p>\n  ",
+                    "\n  ",
+                    "\n  <button id=\"inject-stale-asset\" type=\"button\" phx-click=\"inject-stale-asset\">Inject Stale Asset</button>\n  <button id=\"use-latest-asset\" type=\"button\" phx-click=\"use-latest-asset\">Use Latest Asset</button>\n</main>"
+                  ]
+                },
+                "r": 1,
+                "s": 0
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          null,
+          "REF_2",
+          "phoenix",
+          "phx_reply",
+          {
+            "response": {},
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_3",
+          "lv:VIEW_1",
+          "event",
+          {
+            "event": "inject-stale-asset",
+            "type": "click",
+            "value": {
+              "value": ""
+            }
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          null,
+          "lv:VIEW_1",
+          "live_patch",
+          {
+            "kind": "push",
+            "to": "/scenarios/assets.static.tracking?asset=stale"
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_3",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "diff": {
+                "3": "stale",
+                "4": {
+                  "0": " href=\"/assets/oracle-track-v1.css\"",
+                  "s": 0
+                },
+                "p": {
+                  "0": [
+                    "<link id=\"tracked-extra-css\" phx-track-static rel=\"stylesheet\"",
+                    ">"
+                  ]
+                }
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "type": "close"
+      },
+      {
+        "type": "open"
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_2",
+          "REF_4",
+          "lv:VIEW_1",
+          "phx_join",
+          {
+            "params": {
+              "_csrf_token": "CSRF_1",
+              "_mount_attempts": 0,
+              "_mounts": 1,
+              "_track_static": [
+                "http://HOST:PORT/assets/js/app.js",
+                "http://HOST:PORT/assets/oracle-track-v1.css"
+              ]
+            },
+            "session": "SESSION_1",
+            "static": "STATIC_1",
+            "sticky": false,
+            "url": "http://HOST:PORT/scenarios/assets.static.tracking?asset=stale"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          null,
+          "REF_5",
+          "phoenix",
+          "heartbeat",
+          {}
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_2",
+          "REF_4",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "liveview_version": "1.2.18",
+              "rendered": {
+                "0": "connected",
+                "1": "true",
+                "2": "1",
+                "3": "stale",
+                "4": {
+                  "0": " href=\"/assets/oracle-track-v1.css\"",
+                  "s": 0
+                },
+                "5": {
+                  "0": "New assets available",
+                  "s": 1
+                },
+                "p": {
+                  "0": [
+                    "<link id=\"tracked-extra-css\" phx-track-static rel=\"stylesheet\"",
+                    ">"
+                  ],
+                  "1": [
+                    "<div id=\"reload-static\" data-oracle-state=\"reloadBanner\">",
+                    "</div>"
+                  ],
+                  "2": [
+                    "<main id=\"oracle-root\" data-capability-id=\"assets.static-change-tracking\">\n  <h1>Tracked static assets</h1>\n  <p id=\"connection-state\">",
+                    "</p>\n  <p id=\"static-changed\" data-oracle-state=\"staticChanged\">",
+                    "</p>\n  <p id=\"mount-count\" data-oracle-state=\"mounts\">",
+                    "</p>\n  <p id=\"asset-mode\" data-oracle-state=\"assetMode\">",
+                    "</p>\n  ",
+                    "\n  ",
+                    "\n  <button id=\"inject-stale-asset\" type=\"button\" phx-click=\"inject-stale-asset\">Inject Stale Asset</button>\n  <button id=\"use-latest-asset\" type=\"button\" phx-click=\"use-latest-asset\">Use Latest Asset</button>\n</main>"
+                  ]
+                },
+                "r": 1,
+                "s": 2
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          null,
+          "REF_5",
+          "phoenix",
+          "phx_reply",
+          {
+            "response": {},
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_2",
+          "REF_6",
+          "lv:VIEW_1",
+          "event",
+          {
+            "event": "use-latest-asset",
+            "type": "click",
+            "value": {
+              "value": ""
+            }
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_2",
+          null,
+          "lv:VIEW_1",
+          "live_patch",
+          {
+            "kind": "push",
+            "to": "/scenarios/assets.static.tracking?asset=latest"
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_2",
+          "REF_6",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "diff": {
+                "3": "latest",
+                "4": {
+                  "0": " href=\"/assets/oracle-track-v2.css\""
+                }
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "type": "close"
+      },
+      {
+        "type": "open"
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_3",
+          "REF_7",
+          "lv:VIEW_1",
+          "phx_join",
+          {
+            "params": {
+              "_csrf_token": "CSRF_1",
+              "_mount_attempts": 0,
+              "_mounts": 2,
+              "_track_static": [
+                "http://HOST:PORT/assets/js/app.js",
+                "http://HOST:PORT/assets/oracle-track-v2.css"
+              ]
+            },
+            "session": "SESSION_1",
+            "static": "STATIC_1",
+            "sticky": false,
+            "url": "http://HOST:PORT/scenarios/assets.static.tracking?asset=latest"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          null,
+          "REF_8",
+          "phoenix",
+          "heartbeat",
+          {}
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_3",
+          "REF_7",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "liveview_version": "1.2.18",
+              "rendered": {
+                "0": "connected",
+                "1": "false",
+                "2": "2",
+                "3": "latest",
+                "4": {
+                  "0": " href=\"/assets/oracle-track-v2.css\"",
+                  "s": 0
+                },
+                "5": "",
+                "p": {
+                  "0": [
+                    "<link id=\"tracked-extra-css\" phx-track-static rel=\"stylesheet\"",
+                    ">"
+                  ],
+                  "1": [
+                    "<main id=\"oracle-root\" data-capability-id=\"assets.static-change-tracking\">\n  <h1>Tracked static assets</h1>\n  <p id=\"connection-state\">",
+                    "</p>\n  <p id=\"static-changed\" data-oracle-state=\"staticChanged\">",
+                    "</p>\n  <p id=\"mount-count\" data-oracle-state=\"mounts\">",
+                    "</p>\n  <p id=\"asset-mode\" data-oracle-state=\"assetMode\">",
+                    "</p>\n  ",
+                    "\n  ",
+                    "\n  <button id=\"inject-stale-asset\" type=\"button\" phx-click=\"inject-stale-asset\">Inject Stale Asset</button>\n  <button id=\"use-latest-asset\" type=\"button\" phx-click=\"use-latest-asset\">Use Latest Asset</button>\n</main>"
+                  ]
+                },
+                "r": 1,
+                "s": 1
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          null,
+          "REF_8",
+          "phoenix",
+          "phx_reply",
+          {
+            "response": {},
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "type": "close"
+      }
+    ],
+    "url": "ws://HOST:PORT/live/websocket?_csrf_token=CSRF_1&_track_static%5B0%5D=http%3A%2F%2FHOST%3APORT%2Fassets%2Fjs%2Fapp.js&_mounts=0&_mount_attempts=0&_live_referer=undefined&vsn=2.0.0"
+  }
+}

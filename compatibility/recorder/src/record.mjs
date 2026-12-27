@@ -343,6 +343,7 @@ async function recordScenario(browser, baseUrl, scenario, metadata, expectedLive
           },
           { selector: action.waitForSelector, expected: action.waitForText },
         );
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r())));
       } else if (action.waitForSelector !== undefined && action.waitForAttr !== undefined) {
         await page.locator(action.selector).click();
         await page.waitForFunction(
@@ -424,6 +425,7 @@ async function recordScenario(browser, baseUrl, scenario, metadata, expectedLive
           },
           { selector: action.waitForSelector, expected: action.waitForText },
         );
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r())));
       } else {
         await page.waitForFunction(
           (previous) => {
@@ -525,6 +527,7 @@ async function recordScenario(browser, baseUrl, scenario, metadata, expectedLive
           },
           { selector: action.waitForSelector, expected: action.waitForText },
         );
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r())));
       } else if (action.settleMs) {
         await new Promise((resolvePromise) => setTimeout(resolvePromise, action.settleMs));
       }

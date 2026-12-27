@@ -69,6 +69,10 @@ export type LiveViewMountParams<
    * The number of mounts for this `LiveView`.
    */
   ["_mounts"]: number;
+  /**
+   * Client-reported URLs of `[phx-track-static]` `<link>` / `<script>` tags.
+   */
+  ["_track_static"]?: string[];
 };
 
 /**

@@ -12,6 +12,10 @@ const handler = createLiveViewHandler({
   liveTitleOptions: titleOptions,
   liveViewVersion: LIVEVIEW_VERSION,
   pubSub: sharedPubSub,
+  staticManifest: {
+    "assets/app.js": "assets/app.js",
+    "assets/oracle-track.css": "assets/oracle-track-v2.css",
+  },
 });
 
 export async function handleHttpRequest(req: Request): Promise<Response> {
@@ -22,6 +26,26 @@ export async function handleHttpRequest(req: Request): Promise<Response> {
       status: 200,
       headers: {
         "content-type": "text/javascript; charset=utf-8",
+        "cache-control": "public, max-age=0",
+      },
+    });
+  }
+
+  if (url.pathname === "/assets/oracle-track-v1.css") {
+    return new Response("/* v1 */\n", {
+      status: 200,
+      headers: {
+        "content-type": "text/css; charset=utf-8",
+        "cache-control": "public, max-age=0",
+      },
+    });
+  }
+
+  if (url.pathname === "/assets/oracle-track-v2.css") {
+    return new Response("/* v2 */\n", {
+      status: 200,
+      headers: {
+        "content-type": "text/css; charset=utf-8",
         "cache-control": "public, max-age=0",
       },
     });

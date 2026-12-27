@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
@@ -86,6 +86,8 @@ function workerdUtilInspectPlugin() {
 
 await mkdir(resolve(appRoot, "build"), { recursive: true });
 await mkdir(resolve(appRoot, "public/assets"), { recursive: true });
+await writeFile(resolve(appRoot, "public/assets/oracle-track-v1.css"), "/* v1 */\n", "utf8");
+await writeFile(resolve(appRoot, "public/assets/oracle-track-v2.css"), "/* v2 */\n", "utf8");
 
 // Compile liveViewEsbuildPlugin directly from packages/liveviewjs/src/vite/index.ts
 // so compatibility/liveviewjs builds hermetically even without root npm run dist.
