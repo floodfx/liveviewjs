@@ -142,11 +142,19 @@ function buildArgs(raw: Record<string, unknown>): Record<string, unknown> {
 }
 
 /**
- * Phoenix LiveView 1.2.18 compatible `JS` command builder.
+ * Composable client-side `JS` command builder for instant DOM updates without a server round-trip.
  *
  * Supports both static entrypoints (`JS.show(...)`, `JS.push(...)`, etc.) and
  * fluent instance chaining (`JS.push("save").addClass("saved", { to: "#card" })`),
  * as well as both camelCase and snake_case method names.
+ * @example
+ * ```tsx
+ * import { JS } from "liveviewjs";
+ *
+ * <button type="button" phx-click={JS.toggle({ to: "#drawer" }).push("drawer-toggled")}>
+ *   Toggle Drawer
+ * </button>
+ * ```
  */
 export class JS {
   private readonly ops: readonly JsCommandOp[];

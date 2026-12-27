@@ -348,6 +348,16 @@ function AsyncResultComponent<T, E = unknown>(props: AsyncResultProps<T, E>): Ht
 /**
  * Declarative TSX `<AsyncResult>` component and companion factory helpers
  * (`AsyncResult.idle`, `AsyncResult.loading`, `AsyncResult.ok`, `AsyncResult.failed`, `AsyncResult.cancel`).
+ * @example
+ * ```tsx
+ * <AsyncResult
+ *   of={ctx.profile}
+ *   loading={() => <p>Loading profile...</p>}
+ *   failed={(err) => <p>Failed: {err}</p>}
+ * >
+ *   {(profile) => <p>Welcome, {profile.name}</p>}
+ * </AsyncResult>
+ * ```
  */
 export const AsyncResult = Object.assign(AsyncResultComponent, {
   idle,

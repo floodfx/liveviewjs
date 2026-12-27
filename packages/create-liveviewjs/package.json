@@ -25,6 +25,7 @@
   "scripts": {
     "build": "tsc",
     "dist": "npm run clean && npm run build && npm run copy-templates",
+    "test": "node test/scaffold.test.mjs",
     "watch": "tsc --watch",
     "local": "npm run prepublish; node dist/cli.js",
     "copy-templates": "cp -r templates/ dist/templates",

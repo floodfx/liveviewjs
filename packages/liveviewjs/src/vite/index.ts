@@ -1,6 +1,15 @@
 import { readFile } from "node:fs/promises";
 import { parse } from "@babel/parser";
 import { normalizeAttrName, VOID_ELEMENTS } from "../jsx/helpers";
+import type {
+  AnyLiveContext,
+  AnyLiveEvent,
+  AnyLiveInfo,
+  LiveContext,
+  LiveEvent,
+  LiveInfo,
+  LiveView,
+} from "../server/live/liveView";
 
 export interface CompileTsxOptions {
   importSource?: string;
@@ -125,10 +134,25 @@ export function compileTsxToLiveView(
   options: CompileTsxOptions = {}
 ): CompileTsxResult {
   const isJsx = /\.(jsx|mjs|cjs|js)$/i.test(filename);
-  const ast = parse(source, {
-    sourceType: "module",
-    plugins: isJsx ? ["jsx", "decorators"] : ["typescript", "jsx", "decorators"],
-  }) as unknown as { program: { body: AstNode[] } };
+  let ast: { program: { body: AstNode[] } };
+  try {
+    ast = parse(source, {
+      sourceType: "module",
+      plugins: isJsx ? ["jsx", "decorators"] : ["typescript", "jsx", "decorators"],
+    }) as unknown as { program: { body: AstNode[] } };
+  } catch (err: any) {
+    const line = err?.loc?.line ?? 1;
+    const col = (err?.loc?.column ?? 0) + 1;
+    const detail = typeof err?.message === "string" ? err.message : String(err);
+    const formatted = new SyntaxError(
+      `[liveviewjs/vite] Syntax error in ${filename}:${line}:${col}: ${detail}`
+    ) as SyntaxError & { filename?: string; line?: number; column?: number; cause?: unknown };
+    formatted.filename = filename;
+    formatted.line = line;
+    formatted.column = col;
+    formatted.cause = err;
+    throw formatted;
+  }
 
   const usedHelpers = new Set<string>();
   const replacements: Array<{ start: number; end: number; text: string }> = [];
@@ -359,9 +383,22 @@ export function compileTsxToLiveView(
   return { code: output, transformed: true };
 }
 
+export interface ViteHotUpdateContext {
+  file: string;
+  server?: {
+    ws?: {
+      send(payload: { type: string; event?: string; data?: unknown; path?: string }): void;
+    };
+  };
+}
+
 export interface LiveViewPluginOptions {
   importSource?: string;
   include?: RegExp;
+  /** Send a browser `full-reload` after notifying LiveView HMR listeners (default: `true`). */
+  hmrReload?: boolean;
+  /** Optional server-side callback invoked when a matching LiveView TSX/JSX file changes in Vite dev mode. */
+  onLiveViewHotUpdate?: (file: string) => void | Promise<void>;
 }
 
 const DEFAULT_TSX_FILTER = /\.[jt]sx$/;
@@ -380,6 +417,74 @@ export function liveViewVitePlugin(options: LiveViewPluginOptions = {}) {
         code: result.code,
         map: null,
       };
+    },
+    async handleHotUpdate(ctx: ViteHotUpdateContext) {
+      const cleanFile = ctx.file.split("?", 1)[0];
+      if (!filter.test(cleanFile)) return undefined;
+      await options.onLiveViewHotUpdate?.(cleanFile);
+      ctx.server?.ws?.send({
+        type: "custom",
+        event: "liveviewjs:update",
+        data: { file: cleanFile },
+      });
+      if (options.hmrReload !== false) {
+        ctx.server?.ws?.send({
+          type: "full-reload",
+          path: "*",
+        });
+      }
+      return [];
+    },
+  };
+}
+
+export const liveViewPlugin = liveViewVitePlugin;
+export default liveViewVitePlugin;
+
+/**
+ * Wraps an async LiveView module loader (such as `() => viteServer.ssrLoadModule(file).then(m => m.default)`)
+ * in a `LiveView` proxy so edits take effect on the next mount, event, or render without restarting the server.
+ */
+export function createHotReloadLiveViewProxy<
+  TContext extends LiveContext = AnyLiveContext,
+  TEvents extends LiveEvent = AnyLiveEvent,
+  TInfos extends LiveInfo = AnyLiveInfo,
+  TParams extends Record<string, string | number | undefined> = Record<string, string | number | undefined>
+>(
+  loader: () =>
+    | LiveView<TContext, TEvents, TInfos, TParams>
+    | Promise<LiveView<TContext, TEvents, TInfos, TParams>>
+): LiveView<TContext, TEvents, TInfos, TParams> {
+  return {
+    async mount(socket, session, params) {
+      const view = await loader();
+      return view.mount(socket, session, params);
+    },
+    async handleParams(url, socket, params) {
+      const view = await loader();
+      return view.handleParams(url, socket, params);
+    },
+    async handleEvent(event, socket) {
+      const view = await loader();
+      return view.handleEvent(event, socket);
+    },
+    async handleInfo(info, socket) {
+      const view = await loader();
+      return view.handleInfo(info, socket);
+    },
+    async handleAsync(name, outcome, socket) {
+      const view = await loader();
+      if (view.handleAsync) {
+        return view.handleAsync(name, outcome, socket);
+      }
+    },
+    async render(context, meta) {
+      const view = await loader();
+      return view.render(context, meta);
+    },
+    async shutdown(id, context) {
+      const view = await loader();
+      return view.shutdown(id, context);
     },
   };
 }

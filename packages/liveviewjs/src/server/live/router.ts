@@ -443,6 +443,16 @@ export function isIgnoredRouteFile(relPath: string): boolean {
  * Accepts a static or bundler-provided map of relative route file paths to modules, discovers cascading
  * `_layout.{tsx,ts,jsx,js}` files per directory level, skips test/declaration/private `_` files,
  * and sorts routes deterministically by specificity.
+ * @example
+ * ```tsx
+ * import { createModuleMapRouter } from "liveviewjs";
+ *
+ * export const router = createModuleMapRouter({
+ *   "_layout.tsx": { default: RootLayout },
+ *   "index.tsx": { default: homeView },
+ *   "docs/[section]/[slug].tsx": { default: docsView },
+ * });
+ * ```
  */
 export function createModuleMapRouter(
   moduleMap: Record<string, RouteModule | LiveView<any, any, any, any> | LayoutComponent<any>>,

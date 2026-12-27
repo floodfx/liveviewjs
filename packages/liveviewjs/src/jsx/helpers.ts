@@ -191,8 +191,12 @@ export interface LinkProps extends Omit<HTMLAttributes, "href"> {
 }
 
 /**
- * Typed TSX `<Link>` component matching Phoenix LiveView 1.2.x `<.link>` semantics
- * (`patch`, `navigate`, `replace`, and `href`).
+ * Typed TSX `<Link>` component supporting `patch`, `navigate`, `replace`, and `href`.
+ * @example
+ * ```tsx
+ * <Link patch="/docs/guides/routing?mode=compact">Patch in place</Link>
+ * <Link navigate="/settings">Live navigate</Link>
+ * ```
  */
 export function Link(props: LinkProps): HtmlSafeString {
   const { patch, navigate, href, replace = false, children, ...rest } = props;

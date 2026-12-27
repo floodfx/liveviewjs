@@ -1,1 +1,2 @@
-APP_SIGNING_SECRET=replace_me
+SESSION_SECRET=change-me-in-production
+PORT=3000
