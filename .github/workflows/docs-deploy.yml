@@ -10,14 +10,17 @@ jobs:
     name: Deploy to GitHub Pages
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: 24
+          cache: npm
 
-      - name: Install dependencies in apps/liveviewjs.com
-        run: npm install -w apps/liveviewjs.com
-      - name: Build docusaurus website
+      - name: Install workspace dependencies
+        run: npm ci
+      - name: Build liveviewjs package
+        run: npm --prefix packages/liveviewjs run dist
+      - name: Build docusaurus website and WASM examples gallery
         run: npm run build -w apps/liveviewjs.com
 
       # Popular action to deploy to GitHub Pages:

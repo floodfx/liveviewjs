@@ -2,6 +2,8 @@
 sidebar_position: 2
 ---
 
+import LiveExample from "@site/src/components/LiveExample";
+
 # Client Hooks & Server Interop
 
 Client hooks attach browser JavaScript lifecycle callbacks (`mounted`, `beforeUpdate`, `updated`, `disconnected`, `reconnected`, `destroyed`) to any DOM element with a unique `id` and `phx-hook="HookName"` attribute.
@@ -82,6 +84,10 @@ export const hookLiveView = createLiveView<
   },
 });
 ```
+
+Try bidirectional `pushEvent` replies and server `pushEvent` notifications live below:
+
+<LiveExample path="/hooks" title="Interactive Client Hooks LiveView" height={440} />
 
 ## Hook Lifecycle Callbacks
 

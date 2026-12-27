@@ -2,6 +2,8 @@
 sidebar_position: 8
 ---
 
+import LiveExample from "@site/src/components/LiveExample";
+
 # Async Operations & `AsyncResult`
 
 LiveViewJS provides typed, `AbortSignal`-driven asynchronous operations (`assignAsync`, colocated typed `startAsync`, `cancelAsync`, and declarative `<AsyncResult>` rendering).
@@ -61,6 +63,10 @@ export const profileLiveView = createLiveView<
   },
 });
 ```
+
+Try `assignAsync`, `startAsync`, and cancellation live below:
+
+<LiveExample path="/async" title="Interactive Async Operations LiveView" height={440} />
 
 ## Plain-Data Discriminated Union: `AsyncResult<T, E>`
 

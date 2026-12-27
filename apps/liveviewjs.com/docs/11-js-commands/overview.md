@@ -2,6 +2,8 @@
 sidebar_position: 1
 ---
 
+import LiveExample from "@site/src/components/LiveExample";
+
 # Overview
 
 LiveViewJS user events (clicks, etc.) typically trigger a server-side event which updates the state of the LiveView and re-renders the HTML. Sometimes you want to update the DOM immediately on the client without (or in addition to) initiating a server round trip. That is what **JS Commands** are for.
@@ -49,6 +51,10 @@ export const drawerLiveView = createLiveView({
   },
 });
 ```
+
+Try instant zero-round-trip `JS` drawer transitions and optimistic server push below:
+
+<LiveExample path="/js-commands" title="Interactive JS Commands LiveView" height={440} />
 
 ## DOM-Patch Persistence
 

@@ -2,6 +2,8 @@
 sidebar_position: 1
 ---
 
+import LiveExample from "@site/src/components/LiveExample";
+
 # Overview
 
 **LiveViewJS** supports chunked file uploads over binary WebSocket channels as well as direct-to-cloud external uploaders (`external`), with native TSX components (`<LiveFileInput />`, `<LiveImgPreview />`), typed validation helpers (`uploadErrors`, `uploadErrorToString`), and cross-runtime temporary storage (`NodeFileSystemAdaptor` on Node.js and `MemoryFileSystemAdaptor` on Bun, Cloudflare Workers, and edge runtimes).
@@ -69,6 +71,12 @@ export const documentsLiveView = createLiveView<
   },
 });
 ```
+
+## Try It Live (SQLite WASM Persistence)
+
+The interactive demo below runs completely client-side via `liveviewjs/wasm` and persists uploaded files locally inside `@sqlite.org/sqlite-wasm` in your browser—no files leave your machine:
+
+<LiveExample path="/uploads" title="Interactive File Uploads LiveView" height={540} />
 
 ## Runtime-Neutral Consumption & Cleanup
 

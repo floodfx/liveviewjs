@@ -18,12 +18,37 @@ const llmsTxt = readFileSync(llmsTxtPath, "utf8");
 const llmsTxtBytes = Buffer.byteLength(llmsTxt, "utf8");
 assert.ok(llmsTxtBytes < 4096, `build/llms.txt must be < 4096 bytes (got ${llmsTxtBytes})`);
 assert.ok(llmsTxt.includes("liveviewjs/web"), "build/llms.txt must list subpath exports");
+assert.ok(llmsTxt.includes("liveviewjs/wasm"), "build/llms.txt must list liveviewjs/wasm subpath export");
 assert.ok(llmsTxt.includes("useState"), "build/llms.txt must include anti-hallucination guardrail");
 
 const llmsFull = readFileSync(llmsFullPath, "utf8");
 assert.ok(llmsFull.includes("Anti-Hallucination Guardrails"), "build/llms-full.txt must include guardrails");
 assert.ok(llmsFull.includes("Appendix: Protocol & Compatibility"), "build/llms-full.txt must include compatibility appendix");
 assert.ok(llmsFull.includes("Capability Parity Ledger"), "build/llms-full.txt must include capability ledger");
+assert.ok(!llmsFull.includes("<LiveExample"), "build/llms-full.txt must not contain raw <LiveExample> MDX tags");
+assert.ok(!llmsFull.includes("import LiveExample"), "build/llms-full.txt must not contain raw LiveExample imports");
+
+const introMirror = readFileSync(resolve(llmsMirrorDir, "overview/introduction.md"), "utf8");
+assert.ok(!introMirror.includes("<LiveExample"), "build/llms/overview/introduction.md must strip <LiveExample> tags");
+assert.ok(
+  introMirror.includes("https://www.liveviewjs.com/examples/counter/"),
+  "build/llms/overview/introduction.md must include clean Markdown link to interactive counter demo"
+);
+
+const requiredExampleAssets = [
+  "examples/index.html",
+  "examples/counter/index.html",
+  "examples/uploads/index.html",
+  "examples/assets/client-wasm.js",
+  "examples/assets/worker-wasm.js",
+  "examples/assets/sqlite3.wasm",
+];
+for (const relPath of requiredExampleAssets) {
+  assert.ok(
+    existsSync(resolve(buildDir, relPath)),
+    `build/${relPath} must exist in production Docusaurus build output`
+  );
+}
 
 function countMd(dir) {
   let count = 0;
@@ -39,5 +64,5 @@ const mirrorCount = countMd(llmsMirrorDir);
 assert.ok(mirrorCount >= 20, `Expected >= 20 raw .md mirrors in build/llms/, found ${mirrorCount}`);
 
 console.log(
-  `Verified Docusaurus build agent artifacts: build/llms.txt (${llmsTxtBytes} bytes), build/llms-full.txt (${Buffer.byteLength(llmsFull, "utf8")} bytes), and ${mirrorCount} raw .md mirrors.`
+  `Verified Docusaurus build agent & WASM gallery artifacts: build/llms.txt (${llmsTxtBytes} bytes), build/llms-full.txt (${Buffer.byteLength(llmsFull, "utf8")} bytes), ${mirrorCount} raw .md mirrors, and ${requiredExampleAssets.length} static WASM gallery assets.`
 );

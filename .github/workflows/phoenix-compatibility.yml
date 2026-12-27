@@ -54,8 +54,8 @@ jobs:
         run: npm run verify:roadmap
       - name: Verify oracle, LiveViewJS, and differential fixtures
         run: npm run compatibility:check:runtimes
-      - name: Verify TSX examples gallery browser and wire protocol smoke suite
-        run: npm ci && npm --prefix packages/liveviewjs run dist && npm --prefix apps/examples run test:browser
+      - name: Verify TSX examples gallery browser and WASM smoke suites
+        run: npm ci && npm --prefix packages/liveviewjs run dist && npm --prefix apps/examples run test:browser && npm --prefix apps/examples run test:wasm
       - name: Upload raw trace
         if: always()
         uses: actions/upload-artifact@v4

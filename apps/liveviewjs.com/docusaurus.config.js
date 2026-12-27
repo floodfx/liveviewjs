@@ -7,7 +7,7 @@ const darkCodeTheme = require("prism-react-renderer/themes/dracula");
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: "LiveViewJS",
-  tagline: "Real-time, multiplayer LiveView apps in TypeScript & TSX for Node.js, Bun, and Cloudflare Workers",
+  tagline: "Real-time LiveView apps in TypeScript & TSX for Node.js, Bun, Cloudflare Workers, and WASM",
   url: "https://www.liveviewjs.com",
   baseUrl: "/",
   onBrokenLinks: "throw",
@@ -65,6 +65,12 @@ const config = {
             docId: "overview/introduction",
             position: "left",
             label: "Documentation",
+          },
+          {
+            to: "pathname:///examples/",
+            label: "Examples",
+            position: "left",
+            target: "_self",
           },
           // {to: '/blog', label: 'Blog', position: 'left'},
           {
