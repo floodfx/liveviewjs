@@ -74,7 +74,7 @@
   "homepage": "https://liveviewjs.com",
   "repository": {
     "type": "git",
-    "url": "https://github.com/floodfx/liveviewjs",
+    "url": "git+https://github.com/floodfx/liveviewjs.git",
     "directory": "packages/liveviewjs"
   },
   "bugs": {

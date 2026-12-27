@@ -6,7 +6,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/floodfx/liveviewjs",
+    "url": "git+https://github.com/floodfx/liveviewjs.git",
     "directory": "packages/create-liveviewjs"
   },
   "bugs": {
@@ -17,8 +17,8 @@
   },
   "main": "./dist/cli.js",
   "bin": {
-    "create-liveviewjs": "./dist/cli.js",
-    "create-liveview-app": "./dist/cli.js"
+    "create-liveviewjs": "dist/cli.js",
+    "create-liveview-app": "dist/cli.js"
   },
   "types": "./dist/cli.d.ts",
   "files": [
@@ -30,10 +30,10 @@
     "dist": "npm run clean && npm run build && npm run copy-templates",
     "test": "node test/scaffold.test.mjs",
     "watch": "tsc --watch",
-    "local": "npm run prepublish; node dist/cli.js",
+    "local": "npm run dist && node dist/cli.js",
     "copy-templates": "cp -r templates/ dist/templates",
     "clean": "rm -rf dist",
-    "prepublish": "npm run clean; npm run build; npm run copy-templates"
+    "prepublishOnly": "npm run dist"
   },
   "keywords": [
     "liveviewjs",

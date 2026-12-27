@@ -1,6 +1,7 @@
 {
   "name": "liveviewjs-monorepo",
   "version": "0.4.3",
+  "private": true,
   "description": "LiveViewJS brings the power of LiveView to Typescript and Javascript developers and applications.",
   "workspaces": [
     "packages/liveviewjs",
