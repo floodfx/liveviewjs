@@ -160,5 +160,5 @@ export type PhxMessage =
   | { type: "phx_leave"; message: PhxIncomingMessage<{}> }
   | { type: "allow_upload"; message: PhxAllowUploadIncoming }
   | { type: "phx_join_upload"; message: PhxJoinUploadIncoming }
-  | { type: "upload_binary"; message: { data: Buffer } }
+  | { type: "upload_binary"; message: { data: Uint8Array | Buffer } }
   | { type: "progress"; message: PhxProgressUploadIncoming };

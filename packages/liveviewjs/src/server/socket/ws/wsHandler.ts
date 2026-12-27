@@ -56,6 +56,8 @@ import {
 export const DEFAULT_MAX_WS_MESSAGE_BYTES = 256 * 1024;
 export const DEFAULT_MAX_WS_BINARY_MESSAGE_BYTES = 10 * 1024 * 1024;
 
+const wsTextDecoder = new TextDecoder();
+
 export interface WsHandlerConfig {
   serDe: SerDe;
   router: LiveViewRouterInput;
@@ -230,13 +232,13 @@ export class WsHandler {
   #activeMsg: boolean = false;
   #msgQueue: Phx.Msg<unknown>[] = [];
   #subscriptionIds: { [key: string]: string } = {};
-  #hbInterval?: NodeJS.Timeout;
+  #hbInterval?: ReturnType<typeof setInterval>;
   #lastHB?: number;
 
   constructor(ws: WsAdaptor, config: WsHandlerConfig) {
     this.#config = config;
     this.#ws = ws;
-    this.#ws.subscribeToMessages(async (data: Buffer, isBinary: boolean) => {
+    this.#ws.subscribeToMessages(async (data: Uint8Array | Buffer, isBinary: boolean) => {
       const maxBytes = isBinary
         ? (this.#config.maxWsBinaryMessageBytes ?? DEFAULT_MAX_WS_BINARY_MESSAGE_BYTES)
         : (this.#config.maxWsMessageBytes ?? DEFAULT_MAX_WS_MESSAGE_BYTES);
@@ -252,7 +254,7 @@ export class WsHandler {
           await this.handleMsg(Phx.parseBinary(data));
           return;
         }
-        await this.handleMsg(Phx.parse(data.toString()));
+        await this.handleMsg(Phx.parse(wsTextDecoder.decode(data)));
       } catch (e) {
         console.error("error parsing Phx message", e);
       }
@@ -611,7 +613,11 @@ export class WsHandler {
           break;
         case "chunk":
           try {
-            const replies = await onUploadBinary(this.#ctx!, msg as Phx.Msg<Buffer>, this.#config.fileSysAdaptor);
+            const replies = await onUploadBinary(
+              this.#ctx!,
+              msg as Phx.Msg<Uint8Array | Buffer>,
+              this.#config.fileSysAdaptor
+            );
             for (const reply of replies) {
               this.send(reply);
             }

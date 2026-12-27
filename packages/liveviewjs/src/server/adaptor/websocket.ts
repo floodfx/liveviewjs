@@ -1,4 +1,4 @@
-export type WsMsgListener = (data: Buffer, isBinary: boolean) => void;
+export type WsMsgListener = (data: Uint8Array | Buffer, isBinary: boolean) => void;
 export type WsCloseListener = () => void;
 /**
  * Adaptor that enables sending websocket messages over a concrete websocket implementation.

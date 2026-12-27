@@ -2,9 +2,9 @@ import { execSync } from "child_process";
 import fse from "fs-extra";
 import * as path from "path";
 
-export type TargetRuntime = "node" | "bun" | "workerd";
+export type TargetRuntime = "node" | "bun" | "workerd" | "wasm";
 
-export const SUPPORTED_RUNTIMES: readonly TargetRuntime[] = ["node", "bun", "workerd"];
+export const SUPPORTED_RUNTIMES: readonly TargetRuntime[] = ["node", "bun", "workerd", "wasm"];
 
 export type CreateAppArgs = {
   projectDir: string;
@@ -71,6 +71,21 @@ export default {
     };
   }
 
+  if (runtime === "wasm") {
+    return {
+      filename: "app/worker.ts",
+      content: `import { BroadcastChannelPubSub, createWasmWorkerHost } from "liveviewjs/wasm";
+import { createAppHandler } from "./handler";
+
+const handler = createAppHandler("wasm-liveviewjs-secret", {
+  pubSub: new BroadcastChannelPubSub(),
+});
+
+createWasmWorkerHost({ handler });
+`,
+    };
+  }
+
   return {
     filename: "app/server.ts",
     content: `import process from "node:process";
@@ -90,7 +105,133 @@ console.log(\`LiveViewJS (Node.js) listening at http://127.0.0.1:\${port}\`);
   };
 }
 
+function wasmClientSource(): string {
+  return `import "phoenix_html";
+import { Socket } from "phoenix";
+import { LiveSocket } from "phoenix_live_view";
+import { createWasmSocketTransport } from "liveviewjs/wasm";
+
+const worker = new Worker("/assets/worker.js", { type: "module" });
+const transport = createWasmSocketTransport({ worker });
+const csrfToken = document.querySelector("meta[name='csrf-token']")?.getAttribute("content");
+const liveSocket = new LiveSocket("/live", Socket, {
+  transport,
+  params: { _csrf_token: csrfToken },
+});
+
+liveSocket.connect();
+(window as unknown as { liveSocket?: LiveSocket }).liveSocket = liveSocket;
+`;
+}
+
+function wasmStaticServerSource(): string {
+  return `import { createReadStream, existsSync, statSync } from "node:fs";
+import http from "node:http";
+import { extname, join, resolve } from "node:path";
+import process from "node:process";
+
+const port = Number.parseInt(process.env.PORT ?? "3000", 10);
+const distDir = resolve("dist");
+
+const MIME_TYPES = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".ico": "image/x-icon",
+};
+
+const server = http.createServer((req, res) => {
+  const url = new URL(req.url ?? "/", "http://127.0.0.1");
+  const relPath = decodeURIComponent(url.pathname).replace(/^\\/+/, "");
+  let target = resolve(distDir, relPath);
+  if (!target.startsWith(distDir)) {
+    res.writeHead(403, { "content-type": "text/plain; charset=utf-8" });
+    res.end("Forbidden");
+    return;
+  }
+  if (existsSync(target) && statSync(target).isDirectory()) {
+    target = join(target, "index.html");
+  } else if (!existsSync(target) && existsSync(join(target, "index.html"))) {
+    target = join(target, "index.html");
+  }
+  if (!existsSync(target) || !statSync(target).isFile()) {
+    res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
+    res.end("Not Found");
+    return;
+  }
+  const contentType = MIME_TYPES[extname(target)] ?? "application/octet-stream";
+  res.writeHead(200, { "content-type": contentType, "cache-control": "public, max-age=0" });
+  createReadStream(target).pipe(res);
+});
+
+server.listen(port, "127.0.0.1", () => {
+  console.log(\`LiveViewJS (WASM static preview) listening at http://127.0.0.1:\${port}\`);
+});
+`;
+}
+
 function runtimeBuildScript(runtime: TargetRuntime): string {
+  if (runtime === "wasm") {
+    return `import { mkdir, rm, writeFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { build } from "esbuild";
+import { liveViewEsbuildPlugin } from "liveviewjs/vite";
+import { renderStaticRoutes } from "liveviewjs/wasm";
+
+await mkdir("dist/assets", { recursive: true });
+
+await build({
+  entryPoints: ["app/client.ts"],
+  outfile: "dist/assets/client.js",
+  bundle: true,
+  format: "esm",
+  platform: "browser",
+});
+
+await build({
+  entryPoints: ["app/worker.ts"],
+  outfile: "dist/assets/worker.js",
+  bundle: true,
+  format: "esm",
+  platform: "browser",
+  plugins: [liveViewEsbuildPlugin()],
+});
+
+const ssgHandlerOut = resolve("dist/.ssg-handler.mjs");
+try {
+  await build({
+    entryPoints: ["app/handler.ts"],
+    outfile: ssgHandlerOut,
+    bundle: true,
+    format: "esm",
+    platform: "node",
+    packages: "external",
+    plugins: [liveViewEsbuildPlugin()],
+  });
+
+  const { createAppHandler } = await import(pathToFileURL(ssgHandlerOut).href);
+  const handler = createAppHandler("wasm-liveviewjs-secret");
+  const pages = await renderStaticRoutes({
+    handler,
+    routes: ["/", "/about"],
+  });
+
+  for (const page of pages) {
+    const outPath = resolve("dist", page.relativeHtmlPath);
+    await mkdir(dirname(outPath), { recursive: true });
+    await writeFile(outPath, page.html, "utf8");
+  }
+} finally {
+  await rm(ssgHandlerOut, { force: true });
+}
+`;
+  }
+
   const entryPoint = runtime === "workerd" ? "app/worker.ts" : "app/server.ts";
   const outfile = runtime === "workerd" ? "dist/worker.mjs" : "dist/server.mjs";
   const externals = runtime === "node" ? '["ws", "node:*"]' : '["node:*"]';
@@ -162,6 +303,11 @@ async function createApp({ projectDir, runtime = "node", install, quiet }: Creat
   await fse.writeFile(path.join(projectDir, entry.filename), entry.content, "utf8");
   await fse.writeFile(path.join(projectDir, "build.mjs"), runtimeBuildScript(runtime), "utf8");
 
+  if (runtime === "wasm") {
+    await fse.writeFile(path.join(projectDir, "app/client.ts"), wasmClientSource(), "utf8");
+    await fse.writeFile(path.join(projectDir, "serve.mjs"), wasmStaticServerSource(), "utf8");
+  }
+
   if (runtime === "workerd") {
     const wranglerToml = `name = "${path.basename(projectDir).toLowerCase().replace(/[^a-z0-9-]/g, "-") || "liveviewjs-app"}"
 main = "dist/worker.mjs"
@@ -191,6 +337,9 @@ new_classes = ["LiveViewRoom"]
     delete pkg.dependencies.ws;
   } else if (runtime === "workerd") {
     pkg.scripts.start = "npm run build && npx wrangler dev";
+    delete pkg.dependencies.ws;
+  } else if (runtime === "wasm") {
+    pkg.scripts.start = "npm run build && node serve.mjs";
     delete pkg.dependencies.ws;
   }
   await fse.writeJson(pkgPath, pkg, { spaces: 2 });

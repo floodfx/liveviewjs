@@ -48,6 +48,9 @@ function liveViewJsSourcePlugin() {
       context.onResolve({ filter: /^liveviewjs\/workerd$/ }, () => ({
         path: resolve(repositoryRoot, "packages/liveviewjs/src/workerd/index.ts"),
       }));
+      context.onResolve({ filter: /^liveviewjs\/wasm$/ }, () => ({
+        path: resolve(repositoryRoot, "packages/liveviewjs/src/wasm/index.ts"),
+      }));
       context.onResolve({ filter: /^liveviewjs\/jsx-runtime$/ }, () => ({
         path: resolve(repositoryRoot, "packages/liveviewjs/src/jsx/jsx-runtime.ts"),
       }));

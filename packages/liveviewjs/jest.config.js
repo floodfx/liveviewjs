@@ -19,6 +19,7 @@ module.exports = {
     "^liveviewjs/node$": "<rootDir>/src/node/index.ts",
     "^liveviewjs/bun$": "<rootDir>/src/bun/index.ts",
     "^liveviewjs/workerd$": "<rootDir>/src/workerd/index.ts",
+    "^liveviewjs/wasm$": "<rootDir>/src/wasm/index.ts",
     "^liveviewjs/vite$": "<rootDir>/src/vite/index.ts",
   },
   snapshotFormat: {

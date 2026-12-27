@@ -104,7 +104,7 @@ export namespace Phx {
 
   /**
    * UploadMsg is the initial type that we deserialize the binary upload message into.
-   * It is then converted into a Msg<Buffer> which is the type that is used throughout
+   * It is then converted into a Msg<Uint8Array> which is the type that is used throughout
    * the rest of the code.
    */
   export type UploadMsg = {
@@ -112,7 +112,7 @@ export namespace Phx {
     msgRef: string;
     topic: string;
     event: string;
-    payload: Buffer; // binary data
+    payload: Uint8Array; // binary data
   };
 
   /**
@@ -131,13 +131,13 @@ export namespace Phx {
   }
 
   /**
-   * parseBinary attempts to parse a binary buffer into a Msg<Buffer>.
+   * parseBinary attempts to parse a binary frame into a Msg<Uint8Array>.
    * @param raw the binary buffer to parse
-   * @returns a Msg<Buffer>
+   * @returns a Msg<Uint8Array>
    */
-  export function parseBinary(raw: Buffer): Phx.Msg<Buffer> {
+  export function parseBinary(raw: Uint8Array | Buffer | ArrayBuffer): Phx.Msg<Uint8Array> {
     const um = new BinaryUploadSerDe().deserialize(raw);
-    return [um.joinRef, um.msgRef, um.topic, um.event, um.payload] as Phx.Msg<Buffer>;
+    return [um.joinRef, um.msgRef, um.topic, um.event, um.payload] as Phx.Msg<Uint8Array>;
   }
 
   /**

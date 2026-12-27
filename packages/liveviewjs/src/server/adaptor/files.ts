@@ -9,7 +9,7 @@ export interface FileSystemAdaptor {
   /**
    * Writes the data to the given destination path.
    */
-  writeTempFile: (dest: string, data: Buffer) => void | Promise<void>;
+  writeTempFile: (dest: string, data: Uint8Array | Buffer) => void | Promise<void>;
   /**
    * Creates and/or appends data from src to dest.
    */

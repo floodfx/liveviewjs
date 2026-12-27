@@ -30,6 +30,7 @@ And include `liveViewVitePlugin()` (Vite) or `liveViewEsbuildPlugin()` (esbuild)
 | `"liveviewjs/node"` | `serveNode`, `NodeExpressLiveViewServer`, `NodeFileSystemAdaptor`, `NodeJwtSerDe`, `RedisPubSub`, `createFileSystemRouter`, `createFileSystemRouterAsync`, `scanRouteFiles` |
 | `"liveviewjs/bun"` | `serveBun`, `BunWebSocketAdaptor` |
 | `"liveviewjs/workerd"` | `createWorkerdHandler`, `WorkerdWebSocketAdaptor`, `createWorkerdDurableObjectClass`, `routeWorkerdToDurableObject` |
+| `"liveviewjs/wasm"` | `createWasmWorkerHost`, `createWasmSocketTransport`, `WasmMessagePortAdaptor`, `BroadcastChannelPubSub`, `renderStaticRoutes` |
 | `"liveviewjs/vite"` | `liveViewVitePlugin`, `liveViewPlugin`, `liveViewEsbuildPlugin`, `compileTsxToLiveView`, `createHotReloadLiveViewProxy` |
 | `"liveviewjs/jsx-runtime"` | Automatic JSX runtime (configured via `"jsxImportSource": "liveviewjs"`) |
 
@@ -126,4 +127,4 @@ export const handler = createLiveViewHandler({
     <body>${safe(content)}</body></html>`,
 });
 ```
-Serve `handler` with `serveNode(handler)` (`liveviewjs/node`), `serveBun(handler)` (`liveviewjs/bun`), or `createWorkerdHandler(handler)` / `createWorkerdDurableObjectClass(...)` (`liveviewjs/workerd`).
+Serve `handler` with `serveNode(handler)` (`liveviewjs/node`), `serveBun(handler)` (`liveviewjs/bun`), `createWorkerdHandler(handler)` / `createWorkerdDurableObjectClass(...)` (`liveviewjs/workerd`), or run entirely client-side inside a browser Web Worker with `createWasmWorkerHost({ handler })` + `createWasmSocketTransport({ worker })` + `renderStaticRoutes(...)` (`liveviewjs/wasm`).

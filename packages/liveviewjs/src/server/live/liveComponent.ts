@@ -1,5 +1,8 @@
-import crypto from "crypto";
+import { sha256 } from "@noble/hashes/sha2";
+import { bytesToHex } from "@noble/hashes/utils";
 import { LiveViewTemplate } from ".";
+
+const textEncoder = new TextEncoder();
 import {
   AssignAsyncOptions,
   AsyncOutcome,
@@ -552,5 +555,5 @@ export function hashLiveComponent<
     (c.render?.toString() ?? "") +
     (c.handleEvent?.toString() ?? "") +
     (c.handleAsync?.toString() ?? "");
-  return crypto.createHash("sha1").update(code).digest("hex");
+  return bytesToHex(sha256(textEncoder.encode(code)));
 }

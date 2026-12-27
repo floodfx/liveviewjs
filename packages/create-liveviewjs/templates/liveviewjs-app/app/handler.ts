@@ -1,5 +1,5 @@
 import { createModuleMapRouter, html, safe, type LiveViewHtmlPageTemplate } from "liveviewjs";
-import { createLiveViewHandler } from "liveviewjs/web";
+import { createLiveViewHandler, type WebLiveViewHandlerOptions } from "liveviewjs/web";
 import * as rootLayout from "./routes/_layout";
 import * as aboutRoute from "./routes/about";
 import * as indexRoute from "./routes/index";
@@ -24,12 +24,16 @@ export const htmlPageTemplate: LiveViewHtmlPageTemplate = (title, csrfToken, con
   <body>${safe(content)}</body>
 </html>`;
 
-export function createAppHandler(signingSecret: string = "dev-liveviewjs-secret") {
+export function createAppHandler(
+  signingSecret: string = "dev-liveviewjs-secret",
+  options?: Partial<Pick<WebLiveViewHandlerOptions, "pubSub">>
+) {
   return createLiveViewHandler({
     router,
     htmlPageTemplate,
     signingSecret,
     liveTitleOptions: { title: "LiveViewJS App", suffix: " · LiveViewJS" },
+    ...options,
   });
 }
 

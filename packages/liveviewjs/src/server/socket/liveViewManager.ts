@@ -1,5 +1,8 @@
-import crypto from "crypto";
+import { sha256 } from "@noble/hashes/sha2";
+import { bytesToHex } from "@noble/hashes/utils";
 import { nanoid } from "nanoid";
+
+const textEncoder = new TextEncoder();
 import { SerDe } from "../adaptor";
 import { FileSystemAdaptor } from "../adaptor/files";
 import { FlashAdaptor } from "../adaptor/flash";
@@ -589,7 +592,7 @@ export class LiveViewManager {
     }
   }
 
-  public async onUploadBinary(message: { data: Buffer }): Promise<void> {
+  public async onUploadBinary(message: { data: Uint8Array | Buffer }): Promise<void> {
     try {
       //console.log("onUploadBinary handle", message.data.length);
 
@@ -1044,7 +1047,7 @@ export class LiveViewManager {
     // concat all the component methods and hash them to get a unique component "class"
     let code = liveComponent.mount.toString() + liveComponent.update.toString() + liveComponent.render.toString();
     code = liveComponent.handleEvent ? code + liveComponent.handleEvent.toString() : code;
-    const componentClass = crypto.createHash("sha256").update(code).digest("hex");
+    const componentClass = bytesToHex(sha256(textEncoder.encode(code)));
 
     // cache single instance of each component type
     if (!this.statefuleLiveComponentInstances[componentClass]) {

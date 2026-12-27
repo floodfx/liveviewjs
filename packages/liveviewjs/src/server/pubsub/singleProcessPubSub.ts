@@ -1,3 +1,4 @@
+import { nanoid } from "nanoid";
 import { PubSub, PubSubPayload, SubscriberFunction } from "./pubSub";
 
 export interface SingleProcessPubSubOptions {
@@ -26,7 +27,10 @@ export class SingleProcessPubSub implements PubSub {
     topic: string,
     subscriber: SubscriberFunction<T>
   ): Promise<string> {
-    const subId = globalThis.crypto.randomUUID();
+    const subId =
+      typeof globalThis.crypto?.randomUUID === "function"
+        ? globalThis.crypto.randomUUID()
+        : nanoid();
     let topicSubs = this.#topics.get(topic);
     if (!topicSubs) {
       topicSubs = new Map();
