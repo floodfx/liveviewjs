@@ -1,4 +1,5 @@
 import { LiveComponent, LiveViewTemplate } from ".";
+import { AsyncOutcome } from "../async";
 import { SessionData } from "../session";
 import { LiveViewSocket } from "../socket/liveSocket";
 import { LiveViewStreams } from "../stream";
@@ -125,6 +126,15 @@ export interface LiveView<
   handleInfo(info: TInfos, socket: LiveViewSocket<TContext, TInfos>): void | Promise<void>;
 
   /**
+   * Optional callback invoked when a task started via `socket.startAsync(name, fn)` settles.
+   */
+  handleAsync?(
+    name: string,
+    outcome: AsyncOutcome<any>,
+    socket: LiveViewSocket<TContext, TInfos>
+  ): void | Promise<void>;
+
+  /**
    * `render` is where the user interface is generated based on the `LiveView`'s
    * context and meta data.  This is called every lifecycle of the `LiveView`,
    * that is when internal or external events occur.
@@ -225,6 +235,11 @@ export abstract class BaseLiveView<
     // istanbul ignore next
     console.warn(`handleInfo not implemented for ${this.constructor.name} but info received: ${JSON.stringify(info)}`);
   }
+  handleAsync?(
+    name: string,
+    outcome: AsyncOutcome<any>,
+    socket: LiveViewSocket<TContext, TInfos>
+  ): void | Promise<void>;
   handleParams(url: URL, socket: LiveViewSocket<TContext, TInfos>) {
     // no-op
   }
@@ -253,6 +268,11 @@ export interface BaseLiveViewParams<
   handleParams?: (url: URL, socket: LiveViewSocket<TContext, TInfos>) => void | Promise<void>;
   handleEvent?: (event: TEvents, socket: LiveViewSocket<TContext, TInfos>) => void | Promise<void>;
   handleInfo?: (info: TInfos, socket: LiveViewSocket<TContext, TInfos>) => void | Promise<void>;
+  handleAsync?: (
+    name: string,
+    outcome: AsyncOutcome<any>,
+    socket: LiveViewSocket<TContext, TInfos>
+  ) => void | Promise<void>;
   shutdown?: (id: string, context: TContext) => void | Promise<void>;
   terminate?: (id: string, context: TContext) => void | Promise<void>;
   render(context: TContext, meta: LiveViewMeta<TEvents>): LiveViewTemplate | Promise<LiveViewTemplate>;

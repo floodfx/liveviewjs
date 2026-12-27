@@ -195,6 +195,48 @@
           "waitForText": "reset"
         }
       ]
+    },
+    {
+      "id": "async.operations.lifecycle",
+      "capabilityId": "async.operations",
+      "path": "/scenarios/async.operations.lifecycle",
+      "actions": [
+        {
+          "type": "click",
+          "selector": "#load-greeting",
+          "checkpoint": "after-assign-async-ok",
+          "waitForSelector": "[data-oracle-state='greeting']",
+          "waitForText": "Hello async"
+        },
+        {
+          "type": "click",
+          "selector": "#start-slow",
+          "checkpoint": "after-start-slow",
+          "waitForSelector": "[data-oracle-state='jobStatus']",
+          "waitForText": "running"
+        },
+        {
+          "type": "click",
+          "selector": "#cancel-slow",
+          "checkpoint": "after-cancel-slow",
+          "waitForSelector": "[data-oracle-state='jobStatus']",
+          "waitForText": "cancelled"
+        },
+        {
+          "type": "click",
+          "selector": "#run-task-ok",
+          "checkpoint": "after-start-async-ok",
+          "waitForSelector": "[data-oracle-state='jobStatus']",
+          "waitForText": "done:42"
+        },
+        {
+          "type": "click",
+          "selector": "#load-failing",
+          "checkpoint": "after-assign-async-failed",
+          "waitForSelector": "[data-oracle-state='greeting']",
+          "waitForText": "Failed: service_unavailable"
+        }
+      ]
     }
   ]
 }

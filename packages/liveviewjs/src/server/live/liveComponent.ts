@@ -1,5 +1,14 @@
 import crypto from "crypto";
 import { LiveViewTemplate } from ".";
+import {
+  AssignAsyncOptions,
+  AsyncOutcome,
+  AsyncResult,
+  AsyncSettleHandler,
+  AsyncTaskManager,
+  buildAssignAsyncLoadingPatch,
+  UnwrapAsyncResult,
+} from "../async";
 import { Info } from "../socket";
 import {
   LiveStream,
@@ -102,6 +111,35 @@ export interface LiveComponentSocket<
    * Deletes an item from a component-scoped stream by DOM ID.
    */
   streamDeleteByDomId(name: string, domId: string): void;
+  /**
+   * Assigns one or more `AsyncResult` component context keys asynchronously.
+   */
+  assignAsync<K extends keyof TContext & string>(
+    key: K,
+    taskFn: (
+      signal: AbortSignal
+    ) => Promise<UnwrapAsyncResult<TContext[K]> | Record<K, UnwrapAsyncResult<TContext[K]>>>,
+    options?: AssignAsyncOptions
+  ): void;
+  assignAsync<K extends keyof TContext & string>(
+    keys: readonly K[],
+    taskFn: (signal: AbortSignal) => Promise<{ [P in K]: UnwrapAsyncResult<TContext[P]> }>,
+    options?: AssignAsyncOptions
+  ): void;
+  /**
+   * Starts a named background async task scoped to this stateful `LiveComponent`.
+   * When `onSettle` is provided, the typed outcome is delivered directly to that
+   * callback; otherwise it falls back to `handleAsync(name, outcome, socket)`.
+   */
+  startAsync<T = unknown>(
+    name: string,
+    taskFn: (signal: AbortSignal) => Promise<T>,
+    onSettle?: AsyncSettleHandler<T, LiveComponentSocket<TContext, TInfo>>
+  ): void;
+  /**
+   * Cancels an in-flight component async task and clears loading state on matching `AsyncResult` assigns.
+   */
+  cancelAsync(nameOrKey: string): void;
 }
 
 abstract class BaseLiveComponentSocket<
@@ -112,11 +150,18 @@ abstract class BaseLiveComponentSocket<
   readonly id: string;
   private _context: TContext;
   private _streams: LiveStreamRegistry;
+  protected _asyncManager?: AsyncTaskManager;
 
-  constructor(id: string, context: TContext, streamRegistry?: LiveStreamRegistry) {
+  constructor(
+    id: string,
+    context: TContext,
+    streamRegistry?: LiveStreamRegistry,
+    asyncManager?: AsyncTaskManager
+  ) {
     this.id = id;
     this._context = context ?? ({} as TContext);
     this._streams = streamRegistry ?? new LiveStreamRegistry();
+    this._asyncManager = asyncManager;
   }
 
   get context(): TContext {
@@ -179,6 +224,58 @@ abstract class BaseLiveComponentSocket<
     this._streams.pruneAll();
   }
 
+  assignAsync<K extends keyof TContext & string>(
+    key: K,
+    taskFn: (
+      signal: AbortSignal
+    ) => Promise<UnwrapAsyncResult<TContext[K]> | Record<K, UnwrapAsyncResult<TContext[K]>>>,
+    options?: AssignAsyncOptions
+  ): void;
+  assignAsync<K extends keyof TContext & string>(
+    keys: readonly K[],
+    taskFn: (signal: AbortSignal) => Promise<{ [P in K]: UnwrapAsyncResult<TContext[P]> }>,
+    options?: AssignAsyncOptions
+  ): void;
+  assignAsync(
+    keyOrKeys: string | readonly string[],
+    taskFn: (signal: AbortSignal) => Promise<any>,
+    options?: AssignAsyncOptions
+  ): void {
+    const keys = Array.isArray(keyOrKeys) ? [...keyOrKeys] : [keyOrKeys];
+    const patch = buildAssignAsyncLoadingPatch(this.context as Record<string, any>, keys, options);
+    this.assign(patch as Partial<TContext>);
+    if (this.connected && this._asyncManager) {
+      this._asyncManager.startAssign(keys, taskFn);
+    }
+  }
+
+  startAsync<T = unknown>(
+    name: string,
+    taskFn: (signal: AbortSignal) => Promise<T>,
+    onSettle?: AsyncSettleHandler<T, LiveComponentSocket<TContext, TInfo>>
+  ): void {
+    if (this.connected && this._asyncManager) {
+      this._asyncManager.startTask(name, taskFn, onSettle);
+    }
+  }
+
+  cancelAsync(nameOrKey: string): void {
+    const affectedKeys = this._asyncManager ? this._asyncManager.cancel(nameOrKey) : [];
+    const keysToClear = new Set<string>(affectedKeys);
+    keysToClear.add(nameOrKey);
+    const current = this.context as Record<string, any>;
+    const patch: Record<string, any> = {};
+    for (const key of keysToClear) {
+      const existing = current[key];
+      if (AsyncResult.isAsyncResult(existing) && existing.loading !== null) {
+        patch[key] = AsyncResult.cancel(existing);
+      }
+    }
+    if (Object.keys(patch).length > 0) {
+      this.assign(patch as Partial<TContext>);
+    }
+  }
+
   abstract connected: boolean;
 }
 
@@ -215,9 +312,10 @@ export class WsLiveComponentSocket<
       component: LiveComponent<any, any, any>,
       assigns: Partial<any> & { id: string | number }
     ) => Promise<void>,
-    streamRegistry?: LiveStreamRegistry
+    streamRegistry?: LiveStreamRegistry,
+    asyncManager?: AsyncTaskManager
   ) {
-    super(id, context, streamRegistry);
+    super(id, context, streamRegistry, asyncManager);
     this.sendParentCallback = sendParentCallback;
     this.pushEventCallback = pushEventCallback;
     this.sendUpdateCallback = sendUpdateCallback;
@@ -303,6 +401,14 @@ export interface LiveComponent<
    * @param socket a `LiveComponentSocket` with the context for this `LiveComponent`
    */
   handleEvent?(event: TEvents, socket: LiveComponentSocket<TContext, TInfo>): void | Promise<void>;
+  /**
+   * Optional callback invoked when a component-scoped `startAsync` task settles.
+   */
+  handleAsync?(
+    name: string,
+    outcome: AsyncOutcome<any>,
+    socket: LiveComponentSocket<TContext, TInfo>
+  ): void | Promise<void>;
 
   /**
    * Renders the `LiveComponent` by returning a `LiveViewTemplate`.  Each time a
@@ -338,6 +444,12 @@ export abstract class BaseLiveComponent<
     // no-op
   }
 
+  handleAsync?(
+    name: string,
+    outcome: AsyncOutcome<any>,
+    socket: LiveComponentSocket<TContext, TInfo>
+  ): void | Promise<void>;
+
   // leave handleEvent unimplemented by default
 
   abstract render(context: TContext, meta: LiveComponentMeta): LiveViewTemplate;
@@ -357,6 +469,11 @@ interface CreateLiveComponentParams<
   mount?: (socket: LiveComponentSocket<TContext, TInfos>) => void | Promise<void>;
   update?: (socket: LiveComponentSocket<TContext, TInfos>, assigns?: Partial<TContext>) => void | Promise<void>;
   handleEvent?: (event: TEvents, socket: LiveComponentSocket<TContext, TInfos>) => void | Promise<void>;
+  handleAsync?: (
+    name: string,
+    outcome: AsyncOutcome<any>,
+    socket: LiveComponentSocket<TContext, TInfos>
+  ) => void | Promise<void>;
   render(context: TContext, meta: LiveComponentMeta): LiveViewTemplate;
 }
 
@@ -399,6 +516,7 @@ export function hashLiveComponent<
     (c.mount?.toString() ?? "") +
     (c.update?.toString() ?? "") +
     (c.render?.toString() ?? "") +
-    (c.handleEvent?.toString() ?? "");
+    (c.handleEvent?.toString() ?? "") +
+    (c.handleAsync?.toString() ?? "");
   return crypto.createHash("sha1").update(code).digest("hex");
 }

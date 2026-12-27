@@ -1,4 +1,12 @@
 import { FileSystemAdaptor } from "../adaptor";
+import {
+  AssignAsyncOptions,
+  AsyncResult,
+  AsyncSettleHandler,
+  AsyncTaskManager,
+  buildAssignAsyncLoadingPatch,
+  UnwrapAsyncResult,
+} from "../async";
 import { AnyLiveContext, AnyLiveEvent, AnyLiveInfo, AnyLivePushEvent, LiveComponent, LiveContext, LiveEvent, LiveInfo } from "../live";
 import { LiveStream, LiveStreamRegistry, StreamConfigureOptions, StreamInsertOptions, StreamOptions } from "../stream";
 import { UploadConfig, UploadEntry } from "../upload";
@@ -198,6 +206,38 @@ export interface LiveViewSocket<TContext extends LiveContext = AnyLiveContext, T
    * Deletes an item from a stream by its precomputed DOM ID.
    */
   streamDeleteByDomId(name: string, domId: string): void;
+  /**
+   * Assigns one or more `AsyncResult` context keys asynchronously.
+   * Sets loading state immediately (preserving prior `ok` values unless `reset` is true)
+   * and spawns the background task only when the WebSocket is connected.
+   */
+  assignAsync<K extends keyof TContext & string>(
+    key: K,
+    taskFn: (
+      signal: AbortSignal
+    ) => Promise<UnwrapAsyncResult<TContext[K]> | Record<K, UnwrapAsyncResult<TContext[K]>>>,
+    options?: AssignAsyncOptions
+  ): void;
+  assignAsync<K extends keyof TContext & string>(
+    keys: readonly K[],
+    taskFn: (signal: AbortSignal) => Promise<{ [P in K]: UnwrapAsyncResult<TContext[P]> }>,
+    options?: AssignAsyncOptions
+  ): void;
+  /**
+   * Starts a named background async task (only when connected). When `onSettle` is
+   * provided, the typed outcome is delivered directly to that colocated callback;
+   * otherwise it falls back to the LiveView's `handleAsync(name, outcome, socket)` callback.
+   */
+  startAsync<T = unknown>(
+    name: string,
+    taskFn: (signal: AbortSignal) => Promise<T>,
+    onSettle?: AsyncSettleHandler<T, LiveViewSocket<TContext, TInfos>>
+  ): void;
+  /**
+   * Cancels an in-flight `assignAsync` or `startAsync` task, aborting its `AbortSignal`,
+   * suppressing stale completions, and clearing loading state on matching `AsyncResult` assigns.
+   */
+  cancelAsync(nameOrKey: string): void;
 }
 
 abstract class BaseLiveViewSocket<TContext extends LiveContext = AnyLiveContext, TInfo extends LiveInfo = AnyLiveInfo>
@@ -210,6 +250,7 @@ abstract class BaseLiveViewSocket<TContext extends LiveContext = AnyLiveContext,
   private _context: TContext;
   private _tempContext: Partial<TContext> = {}; // values to reset the context to post render cycle
   private _streams: LiveStreamRegistry = new LiveStreamRegistry();
+  protected _asyncManager?: AsyncTaskManager;
 
   get flash(): Record<string, string> {
     return {};
@@ -338,6 +379,58 @@ abstract class BaseLiveViewSocket<TContext extends LiveContext = AnyLiveContext,
 
   pruneStreams(): void {
     this._streams.pruneAll();
+  }
+
+  assignAsync<K extends keyof TContext & string>(
+    key: K,
+    taskFn: (
+      signal: AbortSignal
+    ) => Promise<UnwrapAsyncResult<TContext[K]> | Record<K, UnwrapAsyncResult<TContext[K]>>>,
+    options?: AssignAsyncOptions
+  ): void;
+  assignAsync<K extends keyof TContext & string>(
+    keys: readonly K[],
+    taskFn: (signal: AbortSignal) => Promise<{ [P in K]: UnwrapAsyncResult<TContext[P]> }>,
+    options?: AssignAsyncOptions
+  ): void;
+  assignAsync(
+    keyOrKeys: string | readonly string[],
+    taskFn: (signal: AbortSignal) => Promise<any>,
+    options?: AssignAsyncOptions
+  ): void {
+    const keys = Array.isArray(keyOrKeys) ? [...keyOrKeys] : [keyOrKeys];
+    const patch = buildAssignAsyncLoadingPatch(this.context as Record<string, any>, keys, options);
+    this.assign(patch as Partial<TContext>);
+    if (this.connected && this._asyncManager) {
+      this._asyncManager.startAssign(keys, taskFn);
+    }
+  }
+
+  startAsync<T = unknown>(
+    name: string,
+    taskFn: (signal: AbortSignal) => Promise<T>,
+    onSettle?: AsyncSettleHandler<T, LiveViewSocket<TContext, TInfo>>
+  ): void {
+    if (this.connected && this._asyncManager) {
+      this._asyncManager.startTask(name, taskFn, onSettle);
+    }
+  }
+
+  cancelAsync(nameOrKey: string): void {
+    const affectedKeys = this._asyncManager ? this._asyncManager.cancel(nameOrKey) : [];
+    const keysToClear = new Set<string>(affectedKeys);
+    keysToClear.add(nameOrKey);
+    const current = this.context as Record<string, any>;
+    const patch: Record<string, any> = {};
+    for (const key of keysToClear) {
+      const existing = current[key];
+      if (AsyncResult.isAsyncResult(existing) && existing.loading !== null) {
+        patch[key] = AsyncResult.cancel(existing);
+      }
+    }
+    if (Object.keys(patch).length > 0) {
+      this.assign(patch as Partial<TContext>);
+    }
   }
 
   updateContextWithTempAssigns() {
@@ -512,6 +605,13 @@ export class WsLiveViewSocket<
    */
   setUrl(nextUrl: URL): void {
     this._url = nextUrl;
+  }
+
+  /**
+   * Internal helper used by `WsHandler` to bind the connected `AsyncTaskManager`.
+   */
+  setAsyncManager(manager: AsyncTaskManager): void {
+    this._asyncManager = manager;
   }
 
   override get flash(): Record<string, string> {
