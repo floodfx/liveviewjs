@@ -40,9 +40,9 @@ export const tsxStreamsLiveView = createLiveView<TsxStreamsContext, TsxStreamsEv
   },
   render(_ctx, meta) {
     return (
-      <section class="streams-demo">
+      <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h1>Activity Stream</h1>
-        <div class="actions">
+        <div class="my-4 flex flex-wrap gap-2">
           <button type="button" phx-click="prepend">
             Prepend event
           </button>
@@ -53,7 +53,7 @@ export const tsxStreamsLiveView = createLiveView<TsxStreamsContext, TsxStreamsEv
             Reset stream
           </button>
         </div>
-        <ul id="events" phx-update="stream">
+        <ul id="events" phx-update="stream" class="mt-4 flex list-none flex-col gap-2 p-0">
           {meta.streams.events.map(([domId, item]: [string, ActivityEvent]) => (
             <li id={domId}>
               <span>{item.title}</span>

@@ -75,16 +75,22 @@ export const GALLERY_CARDS: readonly GalleryCard[] = [
 ];
 
 export const GalleryLayout: LayoutComponent = ({ children, url }) => (
-  <div id="examples-gallery-shell">
-    <header class="gallery-header">
-      <div class="gallery-header-inner">
-        <Link id="gallery-home-link" navigate="/">
+  <div id="examples-gallery-shell" class="min-h-screen">
+    <header class="sticky top-0 z-20 border-b border-slate-800 bg-slate-900 px-6 py-3.5 text-white">
+      <div class="mx-auto flex max-w-5xl items-center justify-between gap-4">
+        <Link
+          id="gallery-home-link"
+          navigate="/"
+          class="text-base font-bold text-white no-underline transition hover:text-sky-300"
+        >
           LiveViewJS TSX Examples Gallery
         </Link>
-        <span class="gallery-path">{url?.pathname ?? "/"}</span>
+        <span class="rounded-full bg-slate-800 px-3 py-0.5 font-mono text-xs text-slate-300">
+          {url?.pathname ?? "/"}
+        </span>
       </div>
     </header>
-    <div class="gallery-content">{children}</div>
+    <div class="mx-auto my-7 max-w-5xl px-6">{children}</div>
   </div>
 );
 
@@ -96,14 +102,21 @@ export const galleryIndexLiveView = createLiveView({
     return (
       <main id="gallery-index">
         <h1>LiveViewJS Examples Gallery</h1>
-        <p>Explore all 13 server-rendered TSX demos running live over WebSockets.</p>
-        <div id="gallery-grid" class="gallery-grid">
+        <p class="text-sm text-slate-600">
+          Explore all 13 server-rendered TSX demos running live over WebSockets.
+        </p>
+        <div id="gallery-grid" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {GALLERY_CARDS.map((card) => (
-            <article class="gallery-card">
-              <h2>
-                <Link navigate={card.path}>{card.title}</Link>
+            <article class="gallery-card group rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:-translate-y-0.5 hover:border-blue-400 hover:shadow-md">
+              <h2 class="mb-2 text-base font-semibold">
+                <Link
+                  navigate={card.path}
+                  class="text-blue-600 no-underline group-hover:text-blue-700 group-hover:underline"
+                >
+                  {card.title}
+                </Link>
               </h2>
-              <p>{card.summary}</p>
+              <p class="m-0 text-sm text-slate-600">{card.summary}</p>
             </article>
           ))}
         </div>
@@ -118,10 +131,22 @@ export const workspaceSummaryLiveView = createLiveView({
   },
   render(_ctx, meta) {
     return (
-      <main id="workspace-summary">
+      <main id="workspace-summary" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h1>Workspace Summary</h1>
-        {meta.flash?.info && <p id="summary-flash">{meta.flash.info}</p>}
-        <Link navigate="/navigation">Back to Navigation Demo</Link>
+        {meta.flash?.info && (
+          <p
+            id="summary-flash"
+            class="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900"
+          >
+            {meta.flash.info}
+          </p>
+        )}
+        <Link
+          navigate="/navigation"
+          class="inline-flex items-center text-sm font-medium text-blue-600 hover:underline"
+        >
+          Back to Navigation Demo
+        </Link>
       </main>
     );
   },

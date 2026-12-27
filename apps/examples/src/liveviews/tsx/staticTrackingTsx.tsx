@@ -43,21 +43,30 @@ export const tsxStaticTrackingLiveView = createLiveView<
     const trackedHref =
       mode === "stale" ? "/assets/demo-theme-v1.css" : "/assets/demo-theme-v2.css";
     return (
-      <section className="tsx-static-tracking">
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h1>Tracked Static Assets</h1>
         <link id="demo-tracked-css" phx-track-static rel="stylesheet" href={trackedHref} />
-        <p id="mounts">Reconnect count: {ctx.mounts}</p>
-        <p id="asset-mode">
-          Staged asset: <strong>{mode}</strong> (<code>{trackedHref}</code>)
+        <p id="mounts" className="text-sm text-slate-600">
+          Reconnect count: {ctx.mounts}
+        </p>
+        <p id="asset-mode" className="mt-1 mb-4 text-sm text-slate-700">
+          Staged asset: <strong>{mode}</strong> (
+          <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs">{trackedHref}</code>)
         </p>
         {ctx.assetsStale ? (
-          <div id="reload-banner" role="alert">
+          <div
+            id="reload-banner"
+            role="alert"
+            className="mb-4 flex items-center justify-between rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900"
+          >
             A new version of the app was deployed. Please refresh to load the latest assets.
           </div>
         ) : (
-          <p id="assets-ok">Assets are up to date.</p>
+          <p id="assets-ok" className="mb-4 text-sm font-medium text-emerald-700">
+            Assets are up to date.
+          </p>
         )}
-        <div className="controls">
+        <div className="flex flex-wrap gap-2">
           <button id="stage-stale-btn" type="button" phx-click="stage-stale">
             Stage stale asset (v1)
           </button>

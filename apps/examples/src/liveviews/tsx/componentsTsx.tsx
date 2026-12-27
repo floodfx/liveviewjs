@@ -24,13 +24,17 @@ export const Panel: LiveViewFC<{ title: string; header?: JSXChild; footer?: JSXC
   footer,
   children,
 }) => (
-  <section class="panel">
-    <header class="panel-header">
-      <h2>{title}</h2>
+  <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+    <header class="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-3.5">
+      <h2 class="m-0">{title}</h2>
       {header}
     </header>
-    <div class="panel-body">{children}</div>
-    {footer && <footer class="panel-footer">{footer}</footer>}
+    <div class="p-5">{children}</div>
+    {footer && (
+      <footer class="border-t border-slate-200 bg-slate-50 px-5 py-3 text-xs text-slate-500">
+        {footer}
+      </footer>
+    )}
   </section>
 );
 
@@ -70,16 +74,28 @@ export const tsxCounterCardComponent = createLiveComponent<
   },
   render(ctx, meta) {
     return (
-      <article id={`card-${ctx.cardId}`} class="counter-card">
+      <article
+        id={`card-${ctx.cardId}`}
+        class="rounded-xl border border-slate-200 bg-slate-50 p-5 shadow-xs"
+      >
         <h3>{ctx.title}</h3>
-        <output id={`clicks-${ctx.cardId}`}>{ctx.clicks}</output>
-        <p id={`note-${ctx.cardId}`}>{ctx.note}</p>
-        <button type="button" phx-click="bump" phx-target={meta.myself}>
-          Bump
-        </button>
-        <button type="button" phx-click="notify" phx-target={meta.myself}>
-          Notify Parent
-        </button>
+        <output
+          id={`clicks-${ctx.cardId}`}
+          class="my-3 block font-mono text-4xl font-extrabold tracking-tight text-slate-900"
+        >
+          {ctx.clicks}
+        </output>
+        <p class="mb-3 text-sm text-slate-600" id={`note-${ctx.cardId}`}>
+          {ctx.note}
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" phx-click="bump" phx-target={meta.myself}>
+            Bump
+          </button>
+          <button type="button" phx-click="notify" phx-target={meta.myself}>
+            Notify Parent
+          </button>
+        </div>
       </article>
     );
   },
@@ -113,13 +129,13 @@ export const tsxComponentsLiveView = createLiveView<TsxComponentsContext, never,
       { id: "beta", cardId: "beta", title: "Beta", note: ctx.betaNote },
     ]);
     return (
-      <main id="tsx-components-demo">
+      <main id="tsx-components-demo" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <Panel
           title="LiveComponent + TSX Composition"
           header={<span class="badge">{ctx.lastEvent}</span>}
           footer={<small>Stateful LiveComponents with isolated diffs and parent-child messaging</small>}
         >
-          <div class="cards-grid">{cards}</div>
+          <div class="grid gap-4 sm:grid-cols-2">{cards}</div>
         </Panel>
       </main>
     );

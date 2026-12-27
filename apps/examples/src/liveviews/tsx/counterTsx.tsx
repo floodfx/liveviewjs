@@ -48,17 +48,17 @@ export const tsxCounterLiveView = createLiveView<
   },
   render(ctx) {
     return (
-      <main id="tsx-counter" className="counter-card">
+      <main id="tsx-counter" className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h1>TSX Counter</h1>
         <StatusBadge status={ctx.status} />
         <output id="count">{ctx.count}</output>
-        <div className="controls">
+        <div className="my-4 flex flex-wrap gap-2">
           <button type="button" phx-click="step" phx-value-delta="-1">-1</button>
           <button type="button" phx-click="step" phx-value-delta="1">+1</button>
           <button type="button" phx-click="step" phx-value-delta="5">+5</button>
           <button type="button" phx-click="reset">Reset</button>
         </div>
-        <ul id="history">
+        <ul id="history" className="mt-4 flex list-none flex-wrap gap-2 p-0">
           {ctx.history.map((entry) => (
             <li className="history-entry">{entry}</li>
           ))}
