@@ -34,6 +34,7 @@ jobs:
       - name: Run workspace tests
         run: npm test
       - name: Validate changesets
+        if: github.head_ref != 'changeset-release/main'
         run: npx changeset status --since=origin/main
       - name: Verify roadmap and compatibility contract
         run: npm run verify:roadmap
