@@ -108,10 +108,12 @@ export function normalizeTrace(raw) {
     if (key === "html" || key === "dom") return normalizeHtml(value);
     if (/^lv:phx-/.test(value)) return `lv:${views(value.slice(3))}`;
     if (/^phx-[A-Za-z0-9_-]+$/.test(value)) return views(value);
-    return normalizeUrl(value).replace(
-      /((?:id|data-phx-root-id|data-phx-view|data-phx-upload-ref)=")(phx-[A-Za-z0-9_-]+)(")/g,
-      (_all, before, token, after) => `${before}${views(token)}${after}`,
-    );
+    return normalizeUrl(value)
+      .replace(
+        /((?:id|data-phx-root-id|data-phx-view|data-phx-upload-ref)=")(phx-[A-Za-z0-9_-]+)(")/g,
+        (_all, before, token, after) => `${before}${views(token)}${after}`,
+      )
+      .replace(/((?:^|&)_csrf_token=)([^&]*)/g, (_all, prefix, token) => `${prefix}${csrf(decodeURIComponent(token))}`);
   }
 
   function normalizeObjectKey(key) {

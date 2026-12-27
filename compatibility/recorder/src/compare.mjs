@@ -129,6 +129,17 @@ function isNoopTransportFrame(frame) {
   return false;
 }
 
+function normalizeJoinPayload(payload) {
+  if (!payload || typeof payload !== "object") return canonicalizeJsonValue(payload);
+  const out = structuredClone(payload);
+  if (Array.isArray(out.params?._track_static)) {
+    out.params._track_static = out.params._track_static.map((entry) =>
+      typeof entry === "string" ? entry.replace(/\/assets\/js\/app\.js$/, "/assets/app.js") : entry,
+    );
+  }
+  return canonicalizeJsonValue(out);
+}
+
 function protocolLifecycle(events) {
   return events.filter((frame) => !isNoopTransportFrame(frame)).map((frame) => {
     if (frame.encoding === "binary") {
@@ -154,87 +165,24 @@ function protocolLifecycle(events) {
     };
 
     if (event === "phx_join") {
-      lifecycle.payload = {
-        keys: Object.keys(payload).sort(),
-        parameterKeys: Object.keys(payload.params ?? {}).sort(),
-      };
+      lifecycle.payload = normalizeJoinPayload(payload);
     } else if (event === "event") {
-      if (typeof payload.value === "string") {
-        lifecycle.payload = {
-          event: payload.event,
-          type: payload.type,
-          formKeys: [...new URLSearchParams(payload.value).keys()].sort(),
-        };
-      } else {
-        lifecycle.payload = {
-          event: payload.event,
-          type: payload.type,
-          valueKeys: Object.keys(payload.value ?? {}).sort(),
-        };
-      }
+      lifecycle.payload = canonicalizeJsonValue(payload);
     } else if (event === "phx_reply") {
       const rawTree = payload.response?.rendered ?? payload.response?.diff;
+      const { rendered: _rendered, diff: _diff, ...restResponse } = payload.response ?? {};
       lifecycle.payload = {
         status: payload.status,
         responseKeys: Object.keys(payload.response ?? {}).sort(),
-        liveViewVersion: payload.response?.liveview_version,
         tree: normalizeTreeTemplates(rawTree),
-      };
-      if (payload.response?.live_redirect !== undefined) {
-        lifecycle.payload.liveRedirect = payload.response.live_redirect;
-      }
-      if (payload.response?.redirect !== undefined) {
-        lifecycle.payload.redirect = payload.response.redirect;
-      }
-      if (payload.response?.config !== undefined) {
-        lifecycle.payload.config = payload.response.config;
-      }
-      if (payload.response?.entries !== undefined) {
-        lifecycle.payload.entries = payload.response.entries;
-      }
-      if (payload.response?.errors !== undefined) {
-        lifecycle.payload.errors = payload.response.errors;
-      }
-      if (payload.response?.error !== undefined) {
-        lifecycle.payload.error = payload.response.error;
-      }
-      if (payload.response?.ref !== undefined) {
-        lifecycle.payload.ref = payload.response.ref;
-      }
-    } else if (event === "allow_upload") {
-      lifecycle.payload = {
-        ref: payload.ref,
-        entries: (payload.entries ?? []).map((entry) => ({
-          ref: entry.ref,
-          name: entry.name,
-          size: entry.size,
-          type: entry.type,
-        })),
-      };
-    } else if (event === "progress") {
-      lifecycle.payload = {
-        ref: payload.ref,
-        entry_ref: payload.entry_ref,
-        progress: payload.progress,
+        extraResponse: canonicalizeJsonValue(restResponse),
       };
     } else if (event === "diff") {
       lifecycle.payload = {
         tree: normalizeTreeTemplates(payload),
       };
-    } else if (event === "live_patch") {
-      if (payload?.url !== undefined) {
-        lifecycle.payload = { url: payload.url };
-      } else {
-        lifecycle.payload = { kind: payload?.kind, to: payload?.to };
-      }
-    } else if (event === "live_redirect") {
-      lifecycle.payload = {
-        kind: payload?.kind,
-        to: payload?.to,
-        ...(payload?.flash !== undefined ? { flash: payload.flash } : {}),
-      };
-    } else if (event === "phx_leave") {
-      lifecycle.payload = {};
+    } else {
+      lifecycle.payload = canonicalizeJsonValue(payload);
     }
 
     return lifecycle;
@@ -253,20 +201,19 @@ function uploadProtocolLifecycle(events) {
   // For upload traces, Elixir's UploadChannel emits async OTP `diff` frames after
   // `lvu:*` join and after `consume_uploaded_entries`, and re-evaluates unchanged
   // `@uploads` slots inside diffs. Verify:
-  // 1) Initial `lv:*` phx_join + rendered tree + liveViewVersion verbatim
-  // 2) Exact sequence of client-to-server `event`, `allow_upload`, `progress` frames
-  // 3) Exact `allow_upload` reply metadata (`config`, `entries`, `errors`, `error`, `ref`)
+  // 1) Initial `lv:*` phx_join + rendered tree + extraResponse verbatim
+  // 2) Exact sequence and payloads of client-to-server `event`, `allow_upload`, `progress` frames
+  // 3) Exact `phx_reply` `status`, `responseKeys`, and `extraResponse` (`config`, `entries`, `errors`, `error`, `ref`)
   // 4) Exact sequence of `lvu:*` join/reply + binary `chunk` (length + SHA-256) + reply frames
-  // 5) Exact `status` of every `phx_reply`
   return protocolLifecycle(events)
     .filter((entry) => entry.event !== "diff")
     .map((entry) => {
       if (entry.event === "phx_reply" && entry.payload) {
-        const isInitialJoinReply = entry.payload.liveViewVersion !== undefined;
+        const isInitialJoinReply = entry.payload.extraResponse?.liveview_version !== undefined;
         if (isInitialJoinReply) {
           return entry;
         }
-        const { tree: _tree, responseKeys: _responseKeys, ...restPayload } = entry.payload;
+        const { tree: _tree, ...restPayload } = entry.payload;
         return {
           ...entry,
           payload: restPayload,

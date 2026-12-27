@@ -41,6 +41,7 @@ export const tsxFormValidationLiveView = createLiveView<ContactContext, ContactE
           id="contact-form"
           for={ctx.form}
           csrfToken={meta.csrfToken}
+          novalidate
           phx-change="validate"
           phx-auto-recover="validate"
           phx-submit="save"

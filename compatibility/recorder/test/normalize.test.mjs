@@ -48,3 +48,61 @@ test("binary frames preserve their encoding, byte length, and content hash", () 
     sha256: "ae4b3280e56e2faf83f414a6e3dabe9d5fbe18976544c05fed121accb85b53fc",
   });
 });
+
+test("URL-encoded _csrf_token inside event.value normalizes deterministically to match phx_join and meta csrf-token", () => {
+  const rawToken = "tok+abc/123=";
+  const encodedToken = encodeURIComponent(rawToken);
+  const normalized = normalizeTrace({
+    schemaVersion: 1,
+    scenarioId: "forms.validation.recovery",
+    capabilityId: "forms.validation-and-recovery",
+    metadata: { seed: 182 },
+    http: { request: { url: "http://127.0.0.1:4103/forms" }, response: { status: 200 }, cookies: [] },
+    webSocket: {
+      url: `ws://127.0.0.1:4103/live/websocket?_csrf_token=${encodedToken}`,
+      events: [
+        {
+          direction: "client-to-server",
+          encoding: "text",
+          payload: ["4", "4", "lv:phx-abc", "phx_join", { params: { _csrf_token: rawToken }, session: "s1" }],
+        },
+        {
+          direction: "client-to-server",
+          encoding: "text",
+          payload: [
+            "4",
+            "5",
+            "lv:phx-abc",
+            "event",
+            {
+              event: "validate",
+              type: "form",
+              value: `_csrf_token=${encodedToken}&contact%5Bname%5D=Alice`,
+            },
+          ],
+        },
+        {
+          direction: "client-to-server",
+          encoding: "text",
+          payload: [
+            "4",
+            "6",
+            "lv:phx-abc",
+            "event",
+            {
+              event: "save",
+              type: "form",
+              value: `contact%5Bname%5D=Alice&_csrf_token=${encodedToken}`,
+            },
+          ],
+        },
+      ],
+    },
+    domCheckpoints: [{ name: "connected", dom: `<meta name="csrf-token" content="${rawToken}">` }],
+  });
+
+  assert.equal(normalized.webSocket.events[0].payload[4].params._csrf_token, "CSRF_1");
+  assert.equal(normalized.webSocket.events[1].payload[4].value, "_csrf_token=CSRF_1&contact%5Bname%5D=Alice");
+  assert.equal(normalized.webSocket.events[2].payload[4].value, "contact%5Bname%5D=Alice&_csrf_token=CSRF_1");
+  assert.match(normalized.domCheckpoints[0].dom, /content="CSRF_1"/);
+});
