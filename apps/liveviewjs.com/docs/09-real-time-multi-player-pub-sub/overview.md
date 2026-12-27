@@ -4,94 +4,83 @@ sidebar_position: 1
 
 # Overview
 
-LiveViewJS natively supports real-time, multi-player user experiences. This is because **LiveViewJS** (and Phoenix
-LiveView for that matter) are built on top of Pub/Sub primatives.
+LiveViewJS natively supports real-time, multi-player user experiences via runtime-neutral Pub/Sub primitives (`socket.subscribe`, `socket.unsubscribe`, `socket.sendInfo`, and `PubSub.broadcast`) that work across Node, Bun, and Cloudflare Workers (`workerd`).
 
-Pub/Sub is a common pattern for decoupling processes by allowing messages to be sent to a topic by one process and
-received asynchronously by another. In LiveViewJS, pub/sub is used to enable real-time, multi-player web application.
+## Built-in PubSub Implementations
 
-## Pub/Sub in LiveViewJS
+**LiveViewJS** ships with four Pub/Sub options:
 
-There are two main ways to enable real-time, multi-player experiences in LiveViewJS:
+- `SingleProcessPubSub` — pure Web-Standard in-memory Pub/Sub (zero Node `events` dependency). Defaults to a shared process-wide bus; pass `{ isolated: true }` for isolated instances in tests or multi-tenant apps.
+- `BroadcastChannelPubSub` — Web-Standard `BroadcastChannel`-backed Pub/Sub (exported from `liveviewjs` and `liveviewjs/web`), with graceful fallback to local in-memory fan-out when `BroadcastChannel` is unavailable.
+- `createDistributedPubSub(adapter)` — runtime-neutral distributed adapter contract (`PubSubAdapter`) with automatic per-topic reference counting (opens a remote subscription on `0 -> 1` local subscribers and closes it on `1 -> 0`), ideal for Redis, NATS, Postgres `LISTEN/NOTIFY`, or Cloudflare Durable Objects.
+- `RedisPubSub` (from `liveviewjs/node`) — Redis-backed Pub/Sub with lazy `redis` loading, clean subscriber connection shutdown on `unsubscribe`, and `close()`.
 
-- **subscribe to topics** - If you have a LiveView that needs to receive messages from a topic, you can subscribe to the
-  topic in the `mount` method and receive "Info" messages in the `handleInfo` method.
-- **broadcast to topics** - If you have a LiveView (or data model) that needs to send messages to a topic, you can
-  broadcast to the topic using an implementation of the `PubSub` interface.
+## Subscribing and Unsubscribing
 
-:::info
+Subscribe to topics in `mount` (only when `socket.connected` is `true` so HTTP-only renders do not register listeners) and unsubscribe dynamically at any time via `socket.unsubscribe(topic)`:
 
-**LiveViewJS** ships with three implementations of the `PubSub` interface:
-
-- `SingleProcessPubSub` - A pub/sub implementation (backed by `EventEmitter` that is useful for testing and development
-  (as it only works in a single process).
-- `RedisPubSub` - A pub/sub implementation that uses Redis as the pub/sub backend. This is useful for production
-  deployments that are running on NodeJS
-- `BroadcastChannelPubSub` - A pub/sub implementation that uses the `BroadcastChannel` API which is a server enabled
-  pub/sub implementation that is useful for production deployments on Deno Deploy.
-  
-:::
-
-## Subscribe to Topics
-
-If you have a LiveView that needs to receive messages from a topic, you can subscribe to the topic in the `mount` method
-and receive "Info" messages in the `handleInfo` method.
-
-For example:
-
-```ts
-...
-mount: (socket) => {
-  // subscribe to Info events on the "my_topic" topic
-  socket.subscribe("my_topic");
-},
-...
+```tsx
+export const roomLiveView = createLiveView<
+  { subscribed: boolean; messages: string[] },
+  { type: "leave" } | { type: "send-self" },
+  { type: "room_msg"; text: string }
+>({
+  async mount(socket) {
+    if (socket.connected) {
+      await socket.subscribe("room:lobby");
+    }
+    socket.assign({ subscribed: socket.connected, messages: [] });
+  },
+  async handleEvent(event, socket) {
+    if (event.type === "leave") {
+      await socket.unsubscribe("room:lobby");
+      socket.assign({ subscribed: false });
+    } else if (event.type === "send-self") {
+      socket.sendInfo({ type: "room_msg", text: "local ping" });
+    }
+  },
+  handleInfo(info, socket) {
+    socket.assign({ messages: [...socket.context.messages, info.text] });
+  },
+  render(ctx) {
+    return (
+      <div>
+        <p>{ctx.subscribed ? "Connected to lobby" : "Left lobby"}</p>
+        <ul>
+          {ctx.messages.map((m) => (
+            <li>{m}</li>
+          ))}
+        </ul>
+      </div>
+    );
+  },
+});
 ```
 
-This will cause the `handleInfo` method to be called with any messages that are broadcast to the "my_topic" topic.
+`socket.subscribe(topic)` is idempotent per socket+topic, and all active subscriptions are automatically unsubscribed when the WebSocket disconnects.
+
+## Broadcasting and Custom Distributed Adapters
+
+Broadcast from any LiveView or backend service using `pubSub.broadcast(topic, data)`:
 
 ```ts
-...
-handleInfo: (info, socket) => {
-  // handle info messages
-  switch (info.type) {
-    ...
-    case "my_topic":
-      // handle my_topic messages
-      break;
-    ...
-  }
-},
-...
+await pubSub.broadcast("room:lobby", { type: "room_msg", text: "Hello everyone" });
 ```
 
-## Broadcast to Topics
-
-If you have a LiveView (or data model) that needs to send messages to a topic, you can broadcast to the topic using an
-implementation of the `PubSub` interface.
-
-For example:
+To plug in any distributed broker, implement `PubSubAdapter` and wrap it with `createDistributedPubSub`:
 
 ```ts
-...
-// create a pubsub instance
-const pubSub = new SingleProcessPubSub();
-...
-// broadcast a message to the "my_topic" topic
-pubSub.publish("my_topic", { message: "Hello World" });
-...
+import { createDistributedPubSub, PubSubAdapter } from "liveviewjs";
+
+const adapter: PubSubAdapter = {
+  async publish(topic, serialized) {
+    await broker.publish(topic, serialized);
+  },
+  async subscribe(topic, onMessage) {
+    const sub = await broker.subscribe(topic, onMessage);
+    return () => sub.close();
+  },
+};
+
+export const pubSub = createDistributedPubSub(adapter);
 ```
-
-This will cause the `handleInfo` method to be called with any messages that are broadcast to the "my_topic" topic.
-
-## Connecting with other LiveViews
-
-It should be clear at this point that if you want to connect LiveView with a different LiveView (either the same type or
-a different type) all you need to do is broadcast a message to a topic that the other LiveView is subscribed to.
-
-## Connecting with External Events
-
-Let's say you have an event that is happening outside of the LiveViewJS. All you have to do is connect that event with
-the **LiveViewJS** by broadcasting a message to a topic that the **LiveViewJS** is subscribed to. This means you either
-need to use the `PubSub` implementation (with the same configuration) in that different code or you need to use the same
-pub/sub backend (e.g.,  Redis or BroadcastChannel).

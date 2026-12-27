@@ -5,6 +5,7 @@ import { componentsStatefulLiveView } from "./componentsStatefulLive";
 import { formsValidationLiveView } from "./formsValidationLive";
 import { jsCommandsLiveView } from "./jsCommandsLive";
 import { lifecycleCallbacksLiveView } from "./lifecycleCallbacksLive";
+import { messagingPubSubLiveView } from "./messagingPubSubLive";
 import { navigationDestinationLiveView, navigationPatchRedirectLiveView } from "./navigationLive";
 import { renderingStaticsLiveView } from "./renderingStaticsLive";
 import { streamsLifecycleLiveView } from "./streamsLifecycleLive";
@@ -57,6 +58,7 @@ export const routes: LiveViewRouter = {
   "/scenarios/client.js.commands": jsCommandsLiveView,
   "/scenarios/client.hooks.lifecycle": clientHooksLiveView,
   "/scenarios/uploads.lifecycle": uploadsLifecycleLiveView,
+  "/scenarios/messaging.pubsub.broadcast": messagingPubSubLiveView,
 };
 
 export const pageTemplate: LiveViewHtmlPageTemplate = (title, csrfToken, liveViewContent) => html`<!DOCTYPE html>

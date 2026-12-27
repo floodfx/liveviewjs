@@ -463,10 +463,10 @@ for (const scenario of scenarios.scenarios ?? []) {
   expect(Array.isArray(scenario.actions), `${prefix} actions must be an array`);
   for (const action of scenario.actions ?? []) {
     expect(
-      new Set(["click", "fill", "setInputFiles", "reconnect"]).has(action.type),
+      new Set(["click", "fill", "setInputFiles", "openPeer", "peerClick", "closePeer", "reconnect"]).has(action.type),
       `${prefix} has unsupported action type ${action.type}`,
     );
-    if (action.type === "click" || action.type === "fill" || action.type === "setInputFiles") {
+    if (action.type === "click" || action.type === "fill" || action.type === "setInputFiles" || action.type === "peerClick") {
       expect(typeof action.selector === "string" && action.selector.length > 0, `${prefix} action needs a selector`);
     }
     if (action.type === "fill") {

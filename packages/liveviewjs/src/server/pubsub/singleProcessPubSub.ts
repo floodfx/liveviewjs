@@ -1,41 +1,83 @@
-import EventEmitter from "events";
-import { Publisher, Subscriber, SubscriberFunction } from "./pubSub";
+import { PubSub, PubSubPayload, SubscriberFunction } from "./pubSub";
+
+export interface SingleProcessPubSubOptions {
+  /**
+   * When `true`, creates an isolated in-memory topic map instead of sharing
+   * the default process-wide in-memory bus. Useful for unit tests and multi-tenant isolation.
+   * Defaults to `false` for backwards compatibility with existing single-process apps.
+   */
+  isolated?: boolean;
+}
+
+const defaultTopicBus = new Map<string, Map<string, SubscriberFunction<any>>>();
 
 /**
- * A PubSub implementation that uses the Node.js EventEmitter as a backend.
- *
- * Should only be used in single process environments like local development
- * or a single instance.  In a multi-process environment, use RedisPubSub.
+ * Pure Web-Standard in-memory PubSub (zero Node `events` dependency).
+ * Works identically on Node, Bun, and Cloudflare Workers (`workerd`).
  */
-const eventEmitter = new EventEmitter(); // use this singleton for all pubSub events
+export class SingleProcessPubSub implements PubSub {
+  #topics: Map<string, Map<string, SubscriberFunction<any>>>;
 
-export class SingleProcessPubSub implements Subscriber, Publisher {
-  private subscribers: Record<string, SubscriberFunction<any>> = {};
+  constructor(options?: SingleProcessPubSubOptions) {
+    this.#topics = options?.isolated ? new Map() : defaultTopicBus;
+  }
 
-  public async subscribe<T>(topic: string, subscriber: SubscriberFunction<T>): Promise<string> {
-    await eventEmitter.addListener(topic, subscriber);
-    // store connection id for unsubscribe and return for caller
+  public async subscribe<T = any>(
+    topic: string,
+    subscriber: SubscriberFunction<T>
+  ): Promise<string> {
     const subId = globalThis.crypto.randomUUID();
-    this.subscribers[subId] = subscriber;
+    let topicSubs = this.#topics.get(topic);
+    if (!topicSubs) {
+      topicSubs = new Map();
+      this.#topics.set(topic, topicSubs);
+    }
+    topicSubs.set(subId, subscriber as SubscriberFunction<any>);
     return subId;
   }
 
-  public async broadcast<T>(topic: string, data: T) {
-    await eventEmitter.emit(topic, data);
+  public async broadcast<T = any>(topic: string, data: T): Promise<void> {
+    const topicSubs = this.#topics.get(topic);
+    if (!topicSubs || topicSubs.size === 0) {
+      return;
+    }
+    // Snapshot listeners so subscribe/unsubscribe during broadcast cannot corrupt iteration
+    const listeners = Array.from(topicSubs.values());
+    for (const listener of listeners) {
+      try {
+        await listener(data);
+      } catch (err) {
+        console.error("PubSub subscriber threw while handling topic", topic, err);
+      }
+    }
   }
 
-  public async unsubscribe(topic: string, subscriberId: string) {
-    try {
-      // get subscriber function from id
-      const subscriber = this.subscribers[subscriberId];
-
-      if (subscriber) {
-        await eventEmitter.removeListener(topic, subscriber);
-      }
-      // remove subscriber from subscribers
-      delete this.subscribers[subscriberId];
-    } catch (err) {
-      console.warn("error unsubscribing from topic", topic, err);
+  public async unsubscribe(topic: string, subscriberId: string): Promise<void> {
+    const topicSubs = this.#topics.get(topic);
+    if (!topicSubs) {
+      return;
     }
+    topicSubs.delete(subscriberId);
+    if (topicSubs.size === 0) {
+      this.#topics.delete(topic);
+    }
+  }
+
+  /**
+   * Returns the number of active subscribers for a specific topic, or across all topics when omitted.
+   */
+  public subscriberCount(topic?: string): number {
+    if (topic !== undefined) {
+      return this.#topics.get(topic)?.size ?? 0;
+    }
+    let total = 0;
+    for (const subs of this.#topics.values()) {
+      total += subs.size;
+    }
+    return total;
+  }
+
+  public async close(): Promise<void> {
+    this.#topics.clear();
   }
 }

@@ -373,6 +373,63 @@
           "waitForText": "cloud.txt:ext/cloud.txt"
         }
       ]
+    },
+    {
+      "id": "messaging.pubsub.broadcast",
+      "capabilityId": "messaging.pubsub",
+      "path": "/scenarios/messaging.pubsub.broadcast",
+      "actions": [
+        {
+          "type": "click",
+          "selector": "#send-self",
+          "checkpoint": "after-send-self",
+          "waitForSelector": "[data-oracle-state='lastMessage']",
+          "waitForText": "self:1"
+        },
+        {
+          "type": "openPeer",
+          "peerId": "peer",
+          "checkpoint": "after-open-peer"
+        },
+        {
+          "type": "peerClick",
+          "peerId": "peer",
+          "selector": "#broadcast-room",
+          "checkpoint": "after-peer-broadcast",
+          "peerWaitForSelector": "[data-oracle-state='lastMessage']",
+          "peerWaitForText": "peer:wave-4-hello",
+          "waitForSelector": "[data-oracle-state='lastMessage']",
+          "waitForText": "peer:wave-4-hello"
+        },
+        {
+          "type": "click",
+          "selector": "#leave-room",
+          "checkpoint": "after-leave-room",
+          "waitForSelector": "[data-oracle-state='subscribed']",
+          "waitForText": "false"
+        },
+        {
+          "type": "peerClick",
+          "peerId": "peer",
+          "selector": "#broadcast-room",
+          "checkpoint": "after-peer-broadcast-unsubscribed",
+          "peerWaitForSelector": "[data-oracle-state='peerCount']",
+          "peerWaitForText": "2",
+          "settleMs": 75
+        },
+        {
+          "type": "closePeer",
+          "peerId": "peer",
+          "checkpoint": "after-close-peer"
+        },
+        {
+          "type": "click",
+          "selector": "#send-self",
+          "checkpoint": "after-final-send-self",
+          "waitForSelector": "[data-oracle-state='lastMessage']",
+          "waitForText": "self:2"
+        }
+      ]
     }
   ]
 }

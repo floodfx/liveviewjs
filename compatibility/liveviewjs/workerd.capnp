@@ -13,6 +13,13 @@ const liveviewWorker :Workerd.Worker = (
   modules = [
     (name = "worker", esModule = embed "server-workerd.mjs"),
   ],
+  bindings = [
+    (name = "ORACLE_ROOM", durableObjectNamespace = "OracleRoom"),
+  ],
+  durableObjectNamespaces = [
+    (className = "OracleRoom", uniqueKey = "liveviewjs-oracle-room"),
+  ],
+  durableObjectStorage = (inMemory = void),
   compatibilityDate = "2026-12-01",
   compatibilityFlags = ["nodejs_compat"],
 );

@@ -63,17 +63,40 @@ class WorkerdWebSocketAdaptor implements WsAdaptor {
   }
 }
 
-export default {
+async function handleWorkerdFetch(req: Request): Promise<Response> {
+  const url = new URL(req.url);
+  if (url.pathname === "/live/websocket" && req.headers.get("upgrade")?.toLowerCase() === "websocket") {
+    const pair = new WebSocketPair();
+    const client = pair[0];
+    const server = pair[1];
+    server.accept();
+    createWsHandler(new WorkerdWebSocketAdaptor(server));
+    return new Response(null, { status: 101, webSocket: client } as ResponseInit);
+  }
+  return handleHttpRequest(req);
+}
+
+interface DurableObjectStub {
+  fetch(req: Request): Promise<Response>;
+}
+
+interface DurableObjectNamespace {
+  idFromName(name: string): unknown;
+  get(id: unknown): DurableObjectStub;
+}
+
+export class OracleRoom {
   async fetch(req: Request): Promise<Response> {
-    const url = new URL(req.url);
-    if (url.pathname === "/live/websocket" && req.headers.get("upgrade")?.toLowerCase() === "websocket") {
-      const pair = new WebSocketPair();
-      const client = pair[0];
-      const server = pair[1];
-      server.accept();
-      createWsHandler(new WorkerdWebSocketAdaptor(server));
-      return new Response(null, { status: 101, webSocket: client } as ResponseInit);
+    return handleWorkerdFetch(req);
+  }
+}
+
+export default {
+  async fetch(req: Request, env?: { ORACLE_ROOM?: DurableObjectNamespace }): Promise<Response> {
+    if (env?.ORACLE_ROOM) {
+      const stub = env.ORACLE_ROOM.get(env.ORACLE_ROOM.idFromName("oracle"));
+      return stub.fetch(req);
     }
-    return handleHttpRequest(req);
+    return handleWorkerdFetch(req);
   },
 };

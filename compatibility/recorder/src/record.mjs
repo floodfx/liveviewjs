@@ -307,6 +307,30 @@ async function recordScenario(browser, baseUrl, scenario, metadata, expectedLive
     { name: "after-connected-mount", dom: connectedDom, outcome: await browserOutcome(page) },
   ];
 
+  const peers = new Map();
+  async function closePeerEntry(peerId) {
+    const peer = peers.get(peerId);
+    if (!peer) return;
+    peers.delete(peerId);
+    peer.intentionalDisconnect = true;
+    try {
+      await peer.page.evaluate(() => window.liveSocket?.disconnect());
+      await Promise.race([
+        peer.socketClosed,
+        new Promise((resolvePromise) => setTimeout(resolvePromise, 1_000)),
+      ]);
+    } catch {
+      // peer page may already be closed
+    }
+    await peer.page.close();
+    await peer.context.close();
+    assertRuntimeHygiene(
+      { ...peer.diagnostics, webSocketEvents: peer.webSocketEvents },
+      `${targetId ?? "target"}:${scenario.id}:peer(${peerId})`,
+    );
+  }
+
+  try {
   for (const action of scenario.actions) {
     if (action.type === "click") {
       if (action.waitForSelector !== undefined && action.waitForText !== undefined) {
@@ -411,6 +435,101 @@ async function recordScenario(browser, baseUrl, scenario, metadata, expectedLive
           beforeHtml,
         );
       }
+    } else if (action.type === "openPeer") {
+      const peerId = action.peerId ?? "peer";
+      const peerContext = await browser.newContext();
+      const peerPage = await peerContext.newPage();
+      const peerDiagnostics = {
+        consoleMessages: [],
+        consoleErrors: [],
+        protocolWarnings: [],
+        pageErrors: [],
+        requestFailures: [],
+        socketErrors: [],
+        unexpectedSocketCloses: 0,
+      };
+      const peerWebSocketEvents = [];
+      let peerResolveClosed = () => {};
+      let peerSocketClosed = new Promise((resolvePromise) => {
+        peerResolveClosed = resolvePromise;
+      });
+      const peerEntry = {
+        context: peerContext,
+        page: peerPage,
+        diagnostics: peerDiagnostics,
+        webSocketEvents: peerWebSocketEvents,
+        intentionalDisconnect: false,
+        get socketClosed() {
+          return peerSocketClosed;
+        },
+      };
+      peerPage.on("console", (msg) => {
+        const entry = { type: msg.type(), text: msg.text() };
+        peerDiagnostics.consoleMessages.push(entry);
+        if (msg.type() === "error") peerDiagnostics.consoleErrors.push(entry);
+        if (PROTOCOL_WARNING_PATTERN.test(msg.text())) peerDiagnostics.protocolWarnings.push(entry);
+      });
+      peerPage.on("pageerror", (err) => peerDiagnostics.pageErrors.push(String(err)));
+      peerPage.on("requestfailed", (req) => {
+        peerDiagnostics.requestFailures.push({
+          url: req.url(),
+          method: req.method(),
+          errorText: req.failure()?.errorText ?? "failed",
+        });
+      });
+      peerPage.on("websocket", (socket) => {
+        peerSocketClosed = new Promise((resolvePromise) => {
+          peerResolveClosed = resolvePromise;
+        });
+        peerWebSocketEvents.push({ type: "open" });
+        socket.on("framesent", (ev) => peerWebSocketEvents.push({ direction: "client-to-server", ...decodeFrame(ev.payload) }));
+        socket.on("framereceived", (ev) => peerWebSocketEvents.push({ direction: "server-to-client", ...decodeFrame(ev.payload) }));
+        socket.on("socketerror", (error) => {
+          peerDiagnostics.socketErrors.push(String(error));
+          peerWebSocketEvents.push({ type: "error", message: String(error) });
+        });
+        socket.on("close", () => {
+          if (!peerEntry.intentionalDisconnect) {
+            peerDiagnostics.unexpectedSocketCloses += 1;
+          }
+          peerWebSocketEvents.push({ type: "close" });
+          peerResolveClosed();
+        });
+      });
+      peers.set(peerId, peerEntry);
+      await peerPage.goto(`${baseUrl}${action.path ?? scenario.path}`, { waitUntil: "domcontentloaded" });
+      await peerPage.waitForFunction(
+        () => document.querySelector("#connection-state")?.textContent?.trim() === "connected",
+      );
+    } else if (action.type === "peerClick") {
+      const peerId = action.peerId ?? "peer";
+      const peer = peers.get(peerId);
+      assert.ok(peer, `peer "${peerId}" is not open for peerClick`);
+      await peer.page.locator(action.selector).click();
+      if (action.peerWaitForSelector !== undefined && action.peerWaitForText !== undefined) {
+        await peer.page.waitForFunction(
+          ({ selector, expected }) => {
+            const root = document.querySelector("#oracle-root");
+            if (root?.querySelector(".phx-click-loading, .phx-change-loading, .phx-submit-loading")) return false;
+            return document.querySelector(selector)?.textContent?.trim() === expected;
+          },
+          { selector: action.peerWaitForSelector, expected: action.peerWaitForText },
+        );
+      }
+      if (action.waitForSelector !== undefined && action.waitForText !== undefined) {
+        await page.waitForFunction(
+          ({ selector, expected }) => {
+            const root = document.querySelector("#oracle-root");
+            if (root?.querySelector(".phx-click-loading, .phx-change-loading, .phx-submit-loading")) return false;
+            return document.querySelector(selector)?.textContent?.trim() === expected;
+          },
+          { selector: action.waitForSelector, expected: action.waitForText },
+        );
+      } else if (action.settleMs) {
+        await new Promise((resolvePromise) => setTimeout(resolvePromise, action.settleMs));
+      }
+    } else if (action.type === "closePeer") {
+      await closePeerEntry(action.peerId ?? "peer");
     } else if (action.type === "reconnect") {
       const previousOpenCount = socketOpenCount;
       allowExpectedSocketClose = true;
@@ -453,6 +572,15 @@ async function recordScenario(browser, baseUrl, scenario, metadata, expectedLive
       dom: await page.locator("html").evaluate((element) => element.outerHTML),
       outcome: await browserOutcome(page),
     });
+  }
+  } finally {
+    for (const peerId of Array.from(peers.keys())) {
+      try {
+        await closePeerEntry(peerId);
+      } catch {
+        // best-effort teardown if an earlier assertion failed
+      }
+    }
   }
 
   intentionalDisconnect = true;

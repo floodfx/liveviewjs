@@ -5,6 +5,7 @@ import session from "express-session";
 import { WebSocketServer } from "ws";
 import { NodeExpressLiveViewServer } from "liveviewjs/node";
 import { LIVEVIEW_VERSION, pageTemplate, routes, signingSecret, titleOptions } from "./scenarios";
+import { sharedPubSub } from "./sharedPubSub";
 
 // Serves shared compatibility scenarios including protocol.lifecycle.basic.
 const liveServer = new NodeExpressLiveViewServer(
@@ -12,7 +13,7 @@ const liveServer = new NodeExpressLiveViewServer(
   pageTemplate,
   signingSecret,
   titleOptions,
-  { liveViewVersion: LIVEVIEW_VERSION }
+  { liveViewVersion: LIVEVIEW_VERSION, pubSub: sharedPubSub }
 );
 
 const app = express();

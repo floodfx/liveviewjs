@@ -200,6 +200,12 @@ export interface LiveViewSocket<TContext extends LiveContext = AnyLiveContext, T
    */
   subscribe(topic: string): Promise<void>;
   /**
+   * Unsubscribe this `LiveView` from a previously subscribed pub/sub topic.
+   *
+   * @param topic the topic to unsubscribe from
+   */
+  unsubscribe(topic: string): Promise<void>;
+  /**
    * Allows file uploads for the given `LiveView`and configures the upload
    * options (filetypes, size, etc).
    * @param name the name of the upload
@@ -375,6 +381,11 @@ abstract class BaseLiveViewSocket<TContext extends LiveContext = AnyLiveContext,
     return Promise.resolve();
   }
   subscribe(topic: string) {
+    // no-op
+    // istanbul ignore next
+    return Promise.resolve();
+  }
+  unsubscribe(topic: string) {
     // no-op
     // istanbul ignore next
     return Promise.resolve();
@@ -605,6 +616,7 @@ export class WsLiveViewSocket<
   private getFlashCallback?: () => Record<string, string>;
   private redirectCallback?: (to: string) => Promise<void> | void;
   private replyCallback?: (payload: Record<string, unknown>) => void;
+  private unsubscribeCallback?: (topic: string) => Promise<void> | void;
 
   constructor(
     id: string,
@@ -676,6 +688,13 @@ export class WsLiveViewSocket<
     this.replyCallback = callback;
   }
 
+  /**
+   * Internal helper used by `WsHandler` to bind the PubSub `unsubscribe` callback.
+   */
+  setUnsubscribeCallback(callback: (topic: string) => Promise<void> | void): void {
+    this.unsubscribeCallback = callback;
+  }
+
   override get flash(): Record<string, string> {
     return this.getFlashCallback ? { ...this.getFlashCallback() } : {};
   }
@@ -735,6 +754,11 @@ export class WsLiveViewSocket<
   }
   override async subscribe(topic: string) {
     await this.subscribeCallback(topic);
+  }
+  override async unsubscribe(topic: string) {
+    if (this.unsubscribeCallback) {
+      await this.unsubscribeCallback(topic);
+    }
   }
   override async allowUpload(name: string, options?: UploadConfigOptions | undefined): Promise<void> {
     await this.allowUploadCallback(name, options);
