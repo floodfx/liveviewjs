@@ -38,6 +38,10 @@ export const tsxHooksLiveView = createLiveView<TsxHooksContext, TsxHooksEvents>(
         {ctx.active && (
           <div id="telemetry-widget" phx-hook="TelemetryHook">
             <span id="ping-count">Pings: {ctx.pings}</span>
+            <span id="hook-reply" phx-update="ignore"></span>
+            <button id="hook-ping-btn" type="button">
+              Ping server from hook
+            </button>
           </div>
         )}
         <button type="button" phx-click="notify-client">

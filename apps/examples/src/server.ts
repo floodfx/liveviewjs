@@ -434,6 +434,16 @@ progress {
   background: #f8fafc;
   margin: 12px 0 16px;
 }
+#telemetry-widget {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+#hook-reply {
+  color: #166534;
+  font-weight: 600;
+}
 #hook-notification {
   min-height: 1.5em;
   color: #0369a1;
@@ -508,6 +518,7 @@ export async function startGalleryServer(options?: {
     pubSub: tsxDemoPubSub,
     staticManifest: {
       "assets/client.js": "assets/client.js",
+      "assets/demo-theme.css": "assets/demo-theme-v2.css",
     },
   });
 
@@ -524,6 +535,24 @@ export async function startGalleryServer(options?: {
           status: 200,
           headers: {
             "content-type": "text/javascript; charset=utf-8",
+            "cache-control": "public, max-age=0",
+          },
+        });
+      }
+      if (url.pathname === "/assets/demo-theme-v1.css") {
+        return new Response("/* demo theme v1 (stale) */\n", {
+          status: 200,
+          headers: {
+            "content-type": "text/css; charset=utf-8",
+            "cache-control": "public, max-age=0",
+          },
+        });
+      }
+      if (url.pathname === "/assets/demo-theme-v2.css") {
+        return new Response("/* demo theme v2 (latest) */\n", {
+          status: 200,
+          headers: {
+            "content-type": "text/css; charset=utf-8",
             "cache-control": "public, max-age=0",
           },
         });

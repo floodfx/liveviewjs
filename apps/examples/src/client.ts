@@ -18,3 +18,11 @@ const liveSocket = new LiveSocket("/live", Socket, {
 liveSocket.enableDebug();
 liveSocket.connect();
 (window as unknown as { liveSocket?: LiveSocket }).liveSocket = liveSocket;
+
+// Interactive reconnect trigger used by the /static-tracking demo
+window.addEventListener("phx:trigger-reconnect", () => {
+  const socket = (window as unknown as { liveSocket?: LiveSocket }).liveSocket;
+  socket?.disconnect(() => {
+    socket.connect();
+  });
+});
