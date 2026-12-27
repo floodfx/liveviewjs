@@ -4,17 +4,17 @@ sidebar_position: 3
 
 # Packages & Runtimes
 
-LiveViewJS is published as a single unified TypeScript package (`liveviewjs`) with dedicated subpath exports for Web Standard runtimes and servers: **Node 24+**, **Bun 1.3+**, and **Cloudflare `workerd`**.
+LiveViewJS is published as a single unified TypeScript package (`liveviewjs`) with dedicated subpath exports for Web Standard runtimes and servers: **Node.js (24+)**, **Bun (1.3+)**, and **Cloudflare Workers (`workerd`)**.
 
 ## Supported Runtimes
 
-The core server engine, JSX/TSX renderer, and Web Standard handler (`liveviewjs/web`) avoid Node-only startup side effects so the exact same LiveViews run identically across:
+The core server engine, TSX renderer, and Web Standard handler (`liveviewjs/web`) avoid Node-only startup side effects so the exact same LiveViews run identically across:
 
-- **Node.js (24+)** — Use `serveNode` (wrapping `node:http` + `ws`) or `NodeExpressLiveViewServer` (Express + `ws`) from `liveviewjs/node`, with optional `RedisPubSub` for multi-process PubSub.
-- **Bun (1.3+)** — Use `serveBun` and `BunWebSocketAdaptor` from `liveviewjs/bun` backed by `Bun.serve` native WebSockets.
-- **Cloudflare `workerd` / Workers** — Use `createWorkerdHandler` and `WorkerdWebSocketAdaptor` from `liveviewjs/workerd` backed by `WebSocketPair` and WebCrypto HMAC sessions (`liveviewjs/web`).
+- **Node.js (24+)** — Use `serveNode` (wrapping `node:http` + `ws`) or `NodeExpressLiveViewServer` (Express + `ws`) from `liveviewjs/node`, with `createFileSystemRouter` for disk route discovery and optional `RedisPubSub` for multi-process PubSub.
+- **Bun (1.3+)** — Use `serveBun` and `BunWebSocketAdaptor` from `liveviewjs/bun` backed by native `Bun.serve` WebSockets.
+- **Cloudflare Workers (`workerd`)** — Use `createWorkerdHandler`, `createWorkerdDurableObjectClass`, and `routeWorkerdToDurableObject` from `liveviewjs/workerd` backed by `WebSocketPair` and WebCrypto HMAC sessions (`liveviewjs/web`).
 
-Every runtime is verified differentially against the pinned **Phoenix LiveView 1.2.18** browser client and Elixir oracle in CI.
+See [Protocol & Compatibility](../13-misc/protocol-and-compatibility.md) for the live CI-verified runtime matrix.
 
 ## Unified `liveviewjs` Subpath Exports
 
@@ -26,14 +26,14 @@ npm install liveviewjs
 
 | Import path | Purpose |
 | --- | --- |
-| `liveviewjs` | Core LiveView API (`createLiveView`, `createLiveComponent`, `html`, `JS`, changesets, PubSub, router, diff engine) |
+| `liveviewjs` | Core LiveView API (`createLiveView`, `createLiveComponent`, `createModuleMapRouter`, `defineRoute`, `JS`, `AsyncResult`, `Form`, `Input`, `ErrorTag`, `Link`, `LiveFileInput`, `defineHooks`, PubSub, `html`, `safe`) |
 | `liveviewjs/jsx-runtime` | Automatic TypeScript JSX/TSX runtime (`jsxImportSource: "liveviewjs"`) |
 | `liveviewjs/jsx-dev-runtime` | Development JSX runtime entrypoint |
-| `liveviewjs/web` | Runtime-neutral `createLiveViewHandler`, `WebLiveViewHandler`, WebCrypto `WebHmacSerDe`, signed cookies, and `WebRequestAdaptor` |
-| `liveviewjs/node` | `serveNode`, `NodeExpressLiveViewServer`, `NodeJwtSerDe`, `NodeWsAdaptor`, `NodeFileSystemAdaptor`, and lazy-loaded `RedisPubSub` |
+| `liveviewjs/web` | Runtime-neutral `createLiveViewHandler`, `WebLiveViewHandler`, `isOriginAllowed`, WebCrypto `WebHmacSerDe`, `MemoryFileSystemAdaptor`, signed cookies, and `staticChanged` |
+| `liveviewjs/node` | `serveNode`, `NodeExpressLiveViewServer`, `createFileSystemRouter`, `createFileSystemRouterAsync`, `NodeJwtSerDe`, `NodeFileSystemAdaptor`, and lazy-loaded `RedisPubSub` |
 | `liveviewjs/bun` | `serveBun` and `BunWebSocketAdaptor` for `Bun.serve` |
-| `liveviewjs/workerd` | `createWorkerdHandler` and `WorkerdWebSocketAdaptor` for Cloudflare Workers / `workerd` |
-| `liveviewjs/vite` | Compile-time static-hoisting TSX plugins (`liveViewVitePlugin`, `liveViewEsbuildPlugin`, `compileTsxToLiveView`) |
+| `liveviewjs/workerd` | `createWorkerdHandler`, `createWorkerdDurableObjectClass`, `routeWorkerdToDurableObject`, and `WorkerdWebSocketAdaptor` |
+| `liveviewjs/vite` | Compile-time static-hoisting TSX plugins (`liveViewVitePlugin`, `liveViewPlugin`, `liveViewEsbuildPlugin`, `createHotReloadLiveViewProxy`) |
 
 ## Quick Runtime Examples
 
@@ -43,7 +43,7 @@ npm install liveviewjs
 import { createLiveViewHandler } from "liveviewjs/web";
 
 export const handler = createLiveViewHandler({
-  router: { "/": myLiveView },
+  router,
   htmlPageTemplate: pageTemplate,
   signingSecret: process.env.SESSION_SECRET ?? "change-me",
 });
@@ -67,19 +67,31 @@ import { handler } from "./handler";
 serveBun(handler, { port: 3000 });
 ```
 
-### Cloudflare `workerd` (`liveviewjs/workerd`)
+### Cloudflare Workers & Durable Objects (`liveviewjs/workerd`)
 
 ```ts
-import { createWorkerdHandler } from "liveviewjs/workerd";
+import {
+  createWorkerdDurableObjectClass,
+  routeWorkerdToDurableObject,
+  type WorkerdDurableObjectNamespace,
+} from "liveviewjs/workerd";
 import { handler } from "./handler";
 
-export default createWorkerdHandler(handler);
+export const LiveViewRoom = createWorkerdDurableObjectClass(() => handler);
+
+export default {
+  fetch(req: Request, env: { LIVEVIEW_ROOM: WorkerdDurableObjectNamespace }) {
+    return routeWorkerdToDurableObject(req, env.LIVEVIEW_ROOM, "default");
+  },
+};
 ```
 
 ## Scaffolding (`create-liveviewjs`)
 
-To scaffold a starter LiveViewJS project, use the CLI package `create-liveviewjs`:
+Scaffold a ready-to-run TypeScript & TSX project for Node.js, Bun, or Cloudflare Workers:
 
 ```bash
-npx create-liveviewjs
+npx create-liveviewjs my-app --runtime node
+npx create-liveviewjs my-app --runtime bun
+npx create-liveviewjs my-app --runtime workerd
 ```

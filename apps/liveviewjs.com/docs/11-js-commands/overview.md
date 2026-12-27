@@ -6,7 +6,7 @@ sidebar_position: 1
 
 LiveViewJS user events (clicks, etc.) typically trigger a server-side event which updates the state of the LiveView and re-renders the HTML. Sometimes you want to update the DOM immediately on the client without (or in addition to) initiating a server round trip. That is what **JS Commands** are for.
 
-LiveViewJS implements the complete **Phoenix LiveView 1.2.18 `JS` command surface**, supporting both **static entrypoints** (`JS.show(...)`, `JS.push(...)`) and **fluent chaining** (`JS.show(...).setAttribute(...).focus(...)`), in both **camelCase** and **snake_case**:
+LiveViewJS provides a composable **`JS` command builder** supporting both **static entrypoints** (`JS.show(...)`, `JS.push(...)`) and **fluent chaining** (`JS.show(...).setAttribute(...).focus(...)`), in both **camelCase** and **snake_case**:
 
 - **Visibility & Transitions**: `show`, `hide`, `toggle`, `transition`
 - **CSS Classes**: `addClass`/`add_class`, `removeClass`/`remove_class`, `toggleClass`/`toggle_class`
@@ -15,7 +15,7 @@ LiveViewJS implements the complete **Phoenix LiveView 1.2.18 `JS` command surfac
 - **Navigation & Composition**: `navigate`, `patch`, `exec`, `JS.concat`/`.concat`
 - **Events & Server Push**: `dispatch`, `push`
 
-All selector-accepting commands support plain CSS selectors (`"#modal"`) as well as Phoenix 1.2.x scoped selectors: `{ inner: ".menu" }`, `{ closest: ".card" }`, and `{ document: "#modal" }`.
+All selector-accepting commands support plain CSS selectors (`"#modal"`) as well as scoped selectors: `{ inner: ".menu" }`, `{ closest: ".card" }`, and `{ document: "#modal" }`.
 
 ## Native TSX Usage
 
@@ -52,7 +52,7 @@ export const drawerLiveView = createLiveView({
 
 ## DOM-Patch Persistence
 
-Client-side mutations applied via `JS` commands (`show`, `addClass`, `setAttribute`, `toggleAttribute`, etc.) are tracked by the Phoenix LiveView 1.2.18 client runtime and **persist across subsequent server DOM patches**.
+Client-side mutations applied via `JS` commands (`show`, `addClass`, `setAttribute`, `toggleAttribute`, etc.) are tracked by the browser client and **persist across subsequent server DOM patches**.
 
 ## Example JS Commands LiveViews
 

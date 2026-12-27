@@ -4,7 +4,7 @@ sidebar_position: 1
 
 # Forms, Validation & Auto-Recovery
 
-LiveViewJS implements Phoenix LiveView `1.2.18` form bindings, nested Plug/Phoenix bracket parameter decoding, `_unused_*` untouched-field tracking, CSRF validation, and automatic reconnect recovery (`phx-auto-recover`).
+LiveViewJS provides typed form bindings, nested bracket parameter decoding, `_unused_*` untouched-field tracking, CSRF validation, and automatic reconnect recovery (`phx-auto-recover`).
 
 ## Recommended TSX Form API (`createFormFactory`, `<Form>`, `<Input>`)
 
@@ -91,7 +91,7 @@ Passing `{ id: "profile-name" }` into `input("name", overrides)` merges override
 
 ## Form Bindings, Nested Params & CSRF
 
-- `phx-change` — Fires whenever an input changes, sending URL-encoded form data (including nested fields like `profile[name]` and Phoenix `1.2.x` `_unused_*` markers for untouched fields).
+- `phx-change` — Fires whenever an input changes, sending URL-encoded form data (including nested fields like `profile[name]` and `_unused_*` markers for untouched fields).
 - `phx-submit` — Fires on form submission (omitting `_unused_*` markers so all validation errors become visible).
 - `phx-auto-recover` — Automatically replays unsaved form inputs after a WebSocket disconnect/reconnect when the `<form>` has an `id` attribute (defaults to the `phx-change` event unless a custom event name or `"ignore"` is specified).
 - `decodeFormParams` decodes flat keys (`seats=3`), Plug bracket notation (`user[name]=Alice&user[roles][]=admin`), and `_unused_*` markers (checked with `isFieldUsed(params, ["profile", "email"])`).

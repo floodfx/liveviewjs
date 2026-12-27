@@ -45,11 +45,11 @@ liveSocket.connect();
 
 ## Server ↔ Client Communication (`socket.reply` & `socket.pushEvent`)
 
-LiveViewJS implements full Phoenix LiveView 1.2.18 bidirectional hook messaging on both `LiveViewSocket` and `LiveComponentSocket`:
+LiveViewJS provides bidirectional hook messaging on both `LiveViewSocket` and `LiveComponentSocket`:
 
-- **`socket.reply(payload)`** — attaches a JSON reply payload (`r`) onto the outgoing `phx_reply` diff so a client hook's `this.pushEvent(event, data, (reply, ref) => ...)` callback receives the server response directly (matching Phoenix `{:reply, map, socket}`).
-- **`socket.pushEvent({ type, ...payload })`** — emits a server-to-client event tuple (`e: [[type, payload]]`) delivered to `this.handleEvent(type, (payload) => ...)` on mounted hooks and `window.addEventListener("phx:" + type, ...)`.
-- **`phx-update="ignore"`** — tells morphdom to preserve client-managed DOM subtrees (charts, editors, canvas nodes) across server patches.
+- **`socket.reply(payload)`** — attaches a JSON reply payload to the outgoing event response so a client hook's `this.pushEvent(event, data, (reply, ref) => ...)` callback receives the server response directly.
+- **`socket.pushEvent({ type, ...payload })`** — emits a server-to-client event delivered to `this.handleEvent(type, (payload) => ...)` on mounted hooks and `window.addEventListener("phx:" + type, ...)`.
+- **`phx-update="ignore"`** — tells the client DOM patcher to preserve client-managed DOM subtrees (charts, editors, canvas nodes) across server patches.
 
 ```tsx
 import { createLiveView } from "liveviewjs";

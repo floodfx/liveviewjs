@@ -4,7 +4,7 @@ sidebar_position: 1
 
 # Overview
 
-**LiveViewJS** implements Phoenix LiveView `1.2.18`-compatible file uploads over binary WebSocket channels (`lvu:*`) as well as direct-to-cloud external uploaders (`external`), with native TSX components (`<LiveFileInput />`, `<LiveImgPreview />`), typed validation helpers (`uploadErrors`, `uploadErrorToString`), and cross-runtime temporary storage (`NodeFileSystemAdaptor` on Node and `MemoryFileSystemAdaptor` on Bun, Cloudflare `workerd`, and edge runtimes).
+**LiveViewJS** supports chunked file uploads over binary WebSocket channels as well as direct-to-cloud external uploaders (`external`), with native TSX components (`<LiveFileInput />`, `<LiveImgPreview />`), typed validation helpers (`uploadErrors`, `uploadErrorToString`), and cross-runtime temporary storage (`NodeFileSystemAdaptor` on Node.js and `MemoryFileSystemAdaptor` on Bun, Cloudflare Workers, and edge runtimes).
 
 ## TSX Example
 
@@ -99,7 +99,7 @@ await socket.allowUpload("avatar", {
 
 ## Standardized Error Codes
 
-LiveViewJS emits Phoenix `1.2.18` upload error codes via `uploadErrors(config)` (config-level) and `uploadErrors(config, entry)` (entry-level):
+LiveViewJS emits standardized upload error codes via `uploadErrors(config)` (config-level) and `uploadErrors(config, entry)` (entry-level):
 
 - `"too_large"` — file exceeds `max_file_size`
 - `"too_many_files"` — selected entries exceed `max_entries`

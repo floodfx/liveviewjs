@@ -3,6 +3,6 @@
   "position": 1,
   "link": {
     "type": "generated-index",
-    "description": "LiveViewJS is an open-source framework for \"LiveView\"-based, full-stack applications in NodeJS and Deno."
+    "description": "Real-time, multiplayer LiveView apps in TypeScript & TSX for Node.js, Bun, and Cloudflare Workers."
   }
 }

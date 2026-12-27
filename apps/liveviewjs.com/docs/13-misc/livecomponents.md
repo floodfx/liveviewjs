@@ -4,11 +4,11 @@ sidebar_position: 2
 
 # Live Components & TSX Composition
 
-LiveViewJS supports both **stateless TSX function components** (`LiveViewFC`) for pure UI composition and **stateful `LiveComponent`s** (`createLiveComponent`) with isolated state, targeted events, batch `preload`, and `sendUpdate` — matching Phoenix LiveView `1.2.18` wire semantics.
+LiveViewJS supports both **stateless TSX function components** (`LiveViewFC`) for pure UI composition and **stateful `LiveComponent`s** (`createLiveComponent`) with isolated state, targeted events, batch `preload`, and `sendUpdate`.
 
 ## Stateless TSX Function Components (`LiveViewFC`)
 
-Use plain TypeScript function components (`LiveViewFC<Props>`) for reusable markup, slots, and layout primitives. Single-root function components automatically participate in Phoenix LiveView `1.2.x` root change tracking (`r: 1`) and static template pooling (`p`).
+Use plain TypeScript function components (`LiveViewFC<Props>`) for reusable markup, slots, and layout primitives. Single-root function components automatically participate in root change tracking and shared static template deduplication.
 
 ```tsx
 import { JSXChild, LiveViewFC } from "liveviewjs";
@@ -120,8 +120,8 @@ export const CardsLiveView = createLiveView<{ lastEvent: string }, never, Parent
 });
 ```
 
-### Wire-Protocol Parity (`1.2.18`)
+### Isolation, Shared Templates & Cleanup
 
-- Stateful `LiveComponent` roots emit `data-phx-component="<cid>"` on disconnected HTTP SSR and `r: 1` inside `c[cid]` on WebSocket joins so Phoenix LiveView `1.2.18` DOM targeting (`phx-target={meta.myself}`) works identically.
-- Sibling instances of the same component share static templates via positive (`s: 1`) and negative (`s: -1`) CID references.
-- Component teardown (`cids_will_destroy` and `cids_destroyed`) prunes destroyed component state on the server.
+- Each stateful `LiveComponent` renders with a single root element so `phx-target={meta.myself}` targets that component cleanly on both initial SSR and live WebSocket updates.
+- Sibling instances of the same component automatically share static template markup to keep diffs compact.
+- When a stateful component is removed from the parent render tree, its server state is cleaned up automatically.

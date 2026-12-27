@@ -1,114 +1,42 @@
 ---
-sidebar_position: 3
+sidebar_position: 2
 ---
 
-# LiveViewServerAdaptor
+# Web Handler & Server Adaptors
 
-LiveViewJS provides an interface that you can implement to integrate with your webserver of choice. This interface is
-called `LiveViewServerAdaptor`. This is the interface that is implemented by the `NodeExpressLiveViewServer` (and
-`DenoOakLiveViewServer`).
+LiveViewJS exposes two complementary integration layers:
 
-## Required Methods
+1. **`WebLiveViewHandler` (`liveviewjs/web`)** — the recommended Web Standard `Request`/`Response` + `WsAdaptor` foundation used by `serveNode`, `serveBun`, and `createWorkerdHandler`.
+2. **`LiveViewServerAdaptor` (`liveviewjs`)** — middleware-oriented adaptor implemented by `NodeExpressLiveViewServer` (`liveviewjs/node`) for existing Express applications.
 
-`LiveViewServerAdaptor` requires that you implement the following methods:
+## Using `WebLiveViewHandler` Directly
 
-- `httpMiddleware()`
-- `wsMiddleware()`
+`createLiveViewHandler(options)` returns a `WebLiveViewHandler` with four core methods:
 
-## Digging into NodeExpressLiveViewServer
+- `handler.handleHttp(req: Request): Promise<Response | null>` — matches LiveView routes (including cascading layouts and redirects), returns `null` when no route matches so your server can fall through to static assets or other endpoints.
+- `handler.fetch(req: Request): Promise<Response>` — Web Standard `fetch` entrypoint returning `404` for unmatched paths.
+- `handler.verifyUpgradeRequest(req: Request): Response | null` — checks the WebSocket upgrade `Origin` header against `allowedOrigins` / `requireOrigin`, returning a `403 Forbidden` response when disallowed.
+- `handler.createWsHandler(adaptor: WsAdaptor): WsHandler` — attaches a runtime WebSocket connection (`NodeWsAdaptor`, `BunWebSocketAdaptor`, `WorkerdWebSocketAdaptor`, or a custom `WsAdaptor`) to the LiveView session engine.
 
-The implementation behind the `NodeExpressLiveViewServer` is where the magic of mapping HTTP and websocket requests to
-LiveViewJS routes happens.
+## Custom WebSocket Adaptor (`WsAdaptor`)
 
-### HTTP Middleware
-
-Let's look at the ExpressJS implementation of the `httpMiddleware` method:
+To integrate a custom server framework, implement the 4-method `WsAdaptor` interface:
 
 ```ts
-httpMiddleware(): RequestHandler {
-  return async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const adaptor = new ExpressRequestAdaptor(req, res, this.serDe);
-      const { getRequestPath } = adaptor;
+import type { WsAdaptor, WsCloseListener, WsMsgListener } from "liveviewjs";
 
-      // look up LiveView for route
-      const liveview = this.router[getRequestPath()];
-      if (!liveview) {
-        // no LiveView found for route so call next() to
-        // let a possible downstream route handle the request
-        next();
-        return;
-      }
-
-      // defer to liveviewjs to handle the request
-      const rootViewHtml = await handleHttpLiveView(
-        nanoid,
-        nanoid,
-        liveview,
-        adaptor,
-        this.htmlPageTemplate,
-        this.liveTitleOptions,
-        this.wrapperTemplate
-      );
-
-      // check if LiveView calls for a redirect and if so, do it
-      if (adaptor.redirect) {
-        res.redirect(adaptor.redirect);
-        return;
-      }
-
-      // otherwise render the LiveView HTML
-      res.format({
-        html: () => {
-          res.send(rootViewHtml);
-        },
-      });
-    } catch (error) {
-      next(error);
-    }
-  };
+export class CustomWsAdaptor implements WsAdaptor {
+  send(message: string, errorHandler?: (err: unknown) => void): void {
+    // send text frame over your runtime WebSocket
+  }
+  subscribeToMessages(msgListener: WsMsgListener): void {
+    // invoke msgListener(Buffer.from(data), isBinary) for incoming frames
+  }
+  subscribeToClose(closeListener: WsCloseListener): void {
+    // invoke closeListener() on socket close
+  }
+  isClosed(): boolean {
+    return false;
+  }
 }
 ```
-
-In summary, the `httpMiddleware` method does the following:
-
-1. It creates an `ExpressRequestAdaptor` instance that wraps the ExpressJS `Request` and `Response` objects so they can
-   be used by LiveViewJS.
-2. It uses the LiveViewRouter to see if there is a LiveView registered for the request path.
-3. If there is a LiveView registered for the request path, it calls `handleHttpLiveView` to handle the request.
-   `handleHttpLiveView` is provided by LiveViewJS that connect the request to the LiveView.
-4. If there is no LiveView registered for the request path, it calls `next()` to let the next middleware in the chain
-   handle the request.
-5. We check for redirects and if there is one, we do it.
-6. Otherwise, we render the LiveView HTML.
-
-### Websocket Middleware
-
-Let's look at the ExpressJS implementation of the `wsMiddleware` method:
-
-```ts
-wsMiddleware(): (wsServer: WebSocketServer) => Promise<void> {
-  return async (wsServer: WebSocketServer) => {
-    // send websocket requests to the LiveViewJS message router
-    wsServer.on("connection", (ws) => {
-      const connectionId = nanoid();
-      ws.on("message", async (message, isBinary) => {
-        // pass websocket messages to LiveViewJS
-        await this._wsRouter.onMessage(connectionId, message, new NodeWsAdaptor(ws), isBinary);
-      });
-      ws.on("close", async () => {
-        // pass websocket close events to LiveViewJS
-        await this._wsRouter.onClose(connectionId);
-      });
-    });
-  };
-}
-```
-
-In summary, the `wsMiddleware` method listens for websocket connections, messages, and close events and passes them to
-the LiveViewJS message router. The `wsRouter` knows how to route websocket messages to the correct LiveView and handle
-the websocket lifecycle. Not much to see here since it's all handled by LiveViewJS.
-
-That's more or less it modulo the `ExpressRequestAdaptor`. The `ExpressRequestAdaptor` is a wrapper around the ExpressJS
-`Request` and `Response` objects that provides a common interface for LiveViewJS to use. This is another necessary step
-to normalize any differences between webserver implementations.

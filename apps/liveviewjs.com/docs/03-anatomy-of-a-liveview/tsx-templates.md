@@ -4,7 +4,7 @@ sidebar_position: 4
 
 # TSX Templates (Native TypeScript JSX)
 
-LiveViewJS supports authoring LiveView templates directly in **TypeScript JSX (`.tsx`)** alongside `html` tagged template literals. With `jsxImportSource: "liveviewjs"`, your `render` callback returns a standard `HtmlSafeString` with full compile-time type checking for HTML, SVG, and Phoenix LiveView 1.2.18 `phx-*` bindings.
+LiveViewJS supports authoring LiveView templates directly in **TypeScript JSX (`.tsx`)** alongside `html` tagged template literals. With `jsxImportSource: "liveviewjs"`, your `render` callback returns a standard `HtmlSafeString` with full compile-time type checking for HTML, SVG, and LiveView `phx-*` bindings.
 
 ## Configure `tsconfig.json`
 
@@ -73,14 +73,14 @@ export const counterLiveView = createLiveView<CounterContext, CounterEvents>({
 
 ## Key Features
 
-- **Phoenix LiveView `phx-*` attribute types**: Built-in TypeScript types for `phx-click`, `phx-change`, `phx-submit`, `phx-debounce`, `phx-throttle`, `phx-hook`, `phx-target`, `phx-update`, `phx-value-*`, and more.
+- **LiveView `phx-*` attribute types**: Built-in TypeScript types for `phx-click`, `phx-change`, `phx-submit`, `phx-debounce`, `phx-throttle`, `phx-hook`, `phx-target`, `phx-update`, `phx-value-*`, and more.
 - **Attribute normalization & safety**: `className` normalizes to `class`, `htmlFor` normalizes to `for`, void elements (`<input>`, `<br>`, `<img>`, etc.) omit closing tags, falsy children (`false`, `null`, `undefined`, `true`) render empty, and all dynamic text and attribute values are HTML-escaped automatically.
-- **Comprehensions**: `.map()` arrays of JSX elements compile to Phoenix LiveView keyed comprehensions (`k` / `kc`) with incremental list diffs.
-- **Function components**: Uppercase components (`<StatusBadge />`) return `HtmlSafeString` values and participate in shared template pool deduplication (`p`) and root change tracking (`r: 1`).
+- **Comprehensions**: `.map()` arrays of JSX elements compile to keyed comprehensions with incremental list diffs.
+- **Function components**: Uppercase components (`<StatusBadge />`) return `HtmlSafeString` values and participate automatically in static template sharing and root change tracking.
 
 ## Compile-Time Static Hoisting (`liveviewjs/vite`)
 
-The runtime `liveviewjs/jsx-runtime` works out of the box with zero bundler plugins. For maximum wire-protocol efficiency (hoisting static intrinsic elements and static attributes into a single flat `statics` array matching Phoenix `~H`), enable the Vite or esbuild plugin exported from `liveviewjs/vite`:
+The runtime `liveviewjs/jsx-runtime` works out of the box with zero bundler plugins. For maximum diff efficiency (hoisting static intrinsic elements and static attributes into a single flat `statics` array at build time), enable the Vite or esbuild plugin exported from `liveviewjs/vite`:
 
 ```ts title="vite.config.ts"
 import { defineConfig } from "vite";
