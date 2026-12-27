@@ -1,0 +1,123 @@
+# Live Components & TSX Composition
+
+LiveViewJS supports both **stateless TSX function components** (`LiveViewFC`) for pure UI composition and **stateful `LiveComponent`s** (`createLiveComponent`) with isolated state, targeted events, batch `preload`, and `sendUpdate`.
+
+## Stateless TSX Function Components (`LiveViewFC`)
+
+Use plain TypeScript function components (`LiveViewFC<Props>`) for reusable markup, slots, and layout primitives. Single-root function components automatically participate in root change tracking and shared static template deduplication.
+
+```tsx
+import { JSXChild, LiveViewFC } from "liveviewjs";
+
+const Panel: LiveViewFC<{ title: string; header?: JSXChild; footer?: JSXChild }> = ({
+  title,
+  header,
+  footer,
+  children,
+}) => (
+  <section class="panel">
+    <header class="panel-header">
+      <h2>{title}</h2>
+      {header}
+    </header>
+    <div class="panel-body">{children}</div>
+    {footer && <footer>{footer}</footer>}
+  </section>
+);
+```
+
+## Stateful `LiveComponent` API
+
+Create a stateful component with `createLiveComponent<TContext, TEvents, TInfos>(...)` and mount it with an `id` via `meta.live_component` (or batch-load sibling instances via `meta.live_components`):
+
+- `preload(assignsList)` (optional) — batch-loads data for sibling instances before `mount` / `update` (solving N+1 queries when used with `meta.live_components`).
+- `mount(socket)` (optional) — runs once when a stateful component first mounts (every render for stateless `LiveComponent`s).
+- `update(socket, assigns)` (optional) — runs on initial mount, subsequent parent re-renders, and `socket.sendUpdate(...)`. Incoming parent assigns (excluding `id`) are merged into `socket.context` and also passed as the second `assigns` argument.
+- `handleEvent(event, socket)` (optional) — handles events targeted at this component via `phx-target={meta.myself}` or a DOM selector.
+- `render(context, meta)` (required) — returns a `LiveViewTemplate` (TSX or `html` tagged template literal) with a single root HTML element.
+
+### Lifecycle
+
+- **First load**: `preload => mount => update(socket, assigns) => render`
+- **Subsequent parent renders / `sendUpdate`**: `preload => update(socket, assigns) => render`
+- **Targeted events (`phx-target={meta.myself}`)**: `handleEvent => render`
+
+### Targeting, Parent Info & `sendUpdate`
+
+```tsx
+import { createLiveComponent, createLiveView } from "liveviewjs";
+
+type CardContext = { cardId: string; title: string; clicks: number; note: string };
+type CardEvents = { type: "bump" } | { type: "notify" };
+type ParentInfo = { type: "card_notified"; cardId: string; clicks: number };
+
+const CounterCard = createLiveComponent<CardContext, CardEvents, ParentInfo>({
+  preload(assignsList) {
+    return assignsList.map((a) => ({ ...a, note: a.note ?? "ready" }));
+  },
+  mount(socket) {
+    socket.assign({ clicks: 0, note: socket.context.note ?? "ready" });
+  },
+  update(socket, assigns) {
+    if (assigns) socket.assign(assigns);
+  },
+  handleEvent(event, socket) {
+    if (event.type === "bump") {
+      socket.assign((ctx) => ({ clicks: ctx.clicks + 1 }));
+    } else if (event.type === "notify") {
+      socket.sendParentInfo({
+        type: "card_notified",
+        cardId: socket.context.cardId,
+        clicks: socket.context.clicks,
+      });
+    }
+  },
+  render(ctx, meta) {
+    return (
+      <article id={`card-${ctx.cardId}`} class="counter-card">
+        <h3>{ctx.title}</h3>
+        <output>{ctx.clicks}</output>
+        <p>{ctx.note}</p>
+        <button type="button" phx-click="bump" phx-target={meta.myself}>
+          Bump
+        </button>
+        <button type="button" phx-click="notify" phx-target={meta.myself}>
+          Notify Parent
+        </button>
+      </article>
+    );
+  },
+});
+
+export const CardsLiveView = createLiveView<{ lastEvent: string }, never, ParentInfo>({
+  mount(socket) {
+    socket.assign({ lastEvent: "none" });
+  },
+  async handleInfo(info, socket) {
+    if (info.type === "card_notified") {
+      const summary = `${info.cardId}:${info.clicks}`;
+      socket.assign({ lastEvent: summary });
+      // Push updated assigns directly to another mounted stateful component
+      await socket.sendUpdate(CounterCard, { id: "beta", note: `synced:${summary}` });
+    }
+  },
+  async render(ctx, meta) {
+    const cards = await meta.live_components!(CounterCard, [
+      { id: "alpha", cardId: "alpha", title: "Alpha" },
+      { id: "beta", cardId: "beta", title: "Beta" },
+    ]);
+    return (
+      <main>
+        <p>{ctx.lastEvent}</p>
+        <div id="cards">{cards}</div>
+      </main>
+    );
+  },
+});
+```
+
+### Isolation, Shared Templates & Cleanup
+
+- Each stateful `LiveComponent` renders with a single root element so `phx-target={meta.myself}` targets that component cleanly on both initial SSR and live WebSocket updates.
+- Sibling instances of the same component automatically share static template markup to keep diffs compact.
+- When a stateful component is removed from the parent render tree, its server state is cleaned up automatically.

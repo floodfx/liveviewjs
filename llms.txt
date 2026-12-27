@@ -1,0 +1,43 @@
+# LiveViewJS
+
+> Real-time, multiplayer LiveView apps in TypeScript & TSX for Node.js, Bun, and Cloudflare Workers.
+
+## Mental Model
+- Server renders TSX templates (`jsxImportSource: "liveviewjs"`) on initial HTTP SSR and pushes minimal DOM diffs over WebSockets.
+- Bind events with `phx-click`, `phx-change`, `phx-submit`, `phx-target`, or `JS.*` commands. Update state on the server via `socket.assign`, `socket.stream`, or `socket.assignAsync`.
+- NEVER use React hooks (`useState`, `useEffect`, `onClick`) or retired `@liveviewjs/*` packages.
+
+## Subpath Import Map
+- `liveviewjs`: `createLiveView`, `createLiveComponent`, `createModuleMapRouter`, `defineRoute`, `createFormFactory`, `Form`, `Input`, `ErrorTag`, `Link`, `AsyncResult`, `JS`, `defineHooks`, `LiveFileInput`, `LiveImgPreview`, PubSub, `html`, `safe`
+- `liveviewjs/web`: `createLiveViewHandler`, `isOriginAllowed`, `WebHmacSerDe`, `MemoryFileSystemAdaptor`, `staticChanged`
+- `liveviewjs/node`: `serveNode`, `NodeExpressLiveViewServer`, `createFileSystemRouter`, `RedisPubSub`
+- `liveviewjs/bun`: `serveBun`, `BunWebSocketAdaptor`
+- `liveviewjs/workerd`: `createWorkerdHandler`, `createWorkerdDurableObjectClass`, `routeWorkerdToDurableObject`
+- `liveviewjs/vite`: `liveViewVitePlugin`, `liveViewEsbuildPlugin`, `createHotReloadLiveViewProxy`
+
+## Full Reference & Offline Agent Guides
+- [Complete Documentation Bundle (llms-full.txt)](https://www.liveviewjs.com/llms-full.txt)
+- Offline npm guide: `./node_modules/liveviewjs/AGENTS.md`
+- Installable agent skill: `skills/liveviewjs/SKILL.md`
+
+## Documentation Pages (Raw Markdown)
+- [Introduction](https://www.liveviewjs.com/llms/overview/introduction.md)
+- [Packages & Runtimes](https://www.liveviewjs.com/llms/overview/runtimes.md)
+- [Project Setup](https://www.liveviewjs.com/llms/quick-starts/project-setup.md)
+- [Build Your First LiveView](https://www.liveviewjs.com/llms/quick-starts/build-first-liveview.md)
+- [TSX Templates (Native TypeScript JSX)](https://www.liveviewjs.com/llms/anatomy-of-a-liveview/tsx-templates.md)
+- [LiveViewSocket API — Push & Live Navigation](https://www.liveviewjs.com/llms/liveview-socket/liveviewsocket-api-push.md)
+- [Forms, Validation & Auto-Recovery](https://www.liveviewjs.com/llms/forms-and-changesets/overview.md)
+- [Overview](https://www.liveviewjs.com/llms/file-upload/overview.md)
+- [Overview](https://www.liveviewjs.com/llms/real-time-multi-player-pub-sub/overview.md)
+- [Client Hooks & Server Interop](https://www.liveviewjs.com/llms/client-javascript/client-hooks.md)
+- [Overview](https://www.liveviewjs.com/llms/js-commands/overview.md)
+- [Webserver & Runtime Integration](https://www.liveviewjs.com/llms/webserver-integration/overview.md)
+- [Routing and Cascading Layouts](https://www.liveviewjs.com/llms/webserver-integration/routing-and-layouts.md)
+- [Vite, esbuild & Hot Module Reloading](https://www.liveviewjs.com/llms/webserver-integration/vite-and-hmr.md)
+- [Live Components & TSX Composition](https://www.liveviewjs.com/llms/misc/livecomponents.md)
+- [LiveView Streams](https://www.liveviewjs.com/llms/misc/streams.md)
+- [Async Operations & `AsyncResult`](https://www.liveviewjs.com/llms/misc/async-operations.md)
+- [Static Change Tracking (`staticChanged` & `connectParams`)](https://www.liveviewjs.com/llms/misc/static-change-tracking.md)
+- [Migrating from v0.10 to Single-Package LiveViewJS](https://www.liveviewjs.com/llms/misc/migration-v0.10-to-v1.md)
+- [Protocol & Compatibility Reference](https://www.liveviewjs.com/llms/misc/protocol-and-compatibility.md)
