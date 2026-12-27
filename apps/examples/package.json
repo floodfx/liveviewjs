@@ -41,7 +41,7 @@
     "esbuild": "^0.25.0",
     "nprogress": "^0.2.0",
     "phoenix": "1.8.15",
-    "phoenix_html": "4.3.0",
+    "phoenix_html": "4.4.0",
     "phoenix_live_view": "1.2.18",
     "ts-node": "^10.9.2",
     "typescript": "^7.1.2"
