@@ -2,12 +2,12 @@
 name: liveviewjs
 description: >
   Build, debug, and deploy real-time, multiplayer LiveView applications in TypeScript & TSX with LiveViewJS
-  across Node.js, Bun, and Cloudflare Workers. Use whenever creating or editing LiveViews,
+  across Node.js, Bun, Cloudflare Workers, and Browser Web Worker / WASM (`liveviewjs/wasm`). Use whenever creating or editing LiveViews,
   LiveComponents, TSX templates (`jsxImportSource: "liveviewjs"`), typed routes and cascading
   `_layout.tsx`, Zod forms (`createFormFactory`/`<Form>`/`<Input>`/`<ErrorTag>`), streams
   (`socket.stream`), async assigns (`socket.assignAsync`/`<AsyncResult>`), client `JS` commands,
   `defineHooks`, chunked/external uploads (`<LiveFileInput>`), PubSub, or `serveNode`/`serveBun`/
-  `createWorkerdHandler`/`createWorkerdDurableObjectClass` runtime handlers.
+  `createWorkerdHandler`/`createWorkerdDurableObjectClass`/`createWasmWorkerHost`/`createWasmSocketTransport` runtime handlers.
 ---
 
 # LiveViewJS Skill
@@ -38,6 +38,7 @@ And enable `liveViewVitePlugin()` (Vite) or `liveViewEsbuildPlugin()` (esbuild) 
 - `"liveviewjs/node"` — `serveNode`, `NodeExpressLiveViewServer`, `createFileSystemRouter`, `createFileSystemRouterAsync`, `NodeJwtSerDe`, `NodeFileSystemAdaptor`, `RedisPubSub`
 - `"liveviewjs/bun"` — `serveBun`, `BunWebSocketAdaptor`
 - `"liveviewjs/workerd"` — `createWorkerdHandler`, `WorkerdWebSocketAdaptor`, `createWorkerdDurableObjectClass`, `routeWorkerdToDurableObject`
+- `"liveviewjs/wasm"` — `createWasmWorkerHost`, `createWasmSocketTransport`, `WasmMessagePortAdaptor`, `BroadcastChannelPubSub`, `renderStaticRoutes`
 - `"liveviewjs/vite"` — `liveViewVitePlugin`, `liveViewPlugin`, `liveViewEsbuildPlugin`, `compileTsxToLiveView`, `createHotReloadLiveViewProxy`
 
 ## Anti-Hallucination Guardrails
@@ -123,6 +124,14 @@ import {
   createWorkerdDurableObjectClass,
   routeWorkerdToDurableObject,
 } from "liveviewjs/workerd";                        // Cloudflare Workers + Durable Objects
+import {
+  createWasmWorkerHost,
+  createWasmSocketTransport,
+  BroadcastChannelPubSub,
+  renderStaticRoutes,
+} from "liveviewjs/wasm";                           // Static / Offline Browser Web Worker
+
+// Scaffold with: npx create-liveviewjs my-app --runtime node|bun|workerd|wasm
 
 const handler = createLiveViewHandler({
   router,

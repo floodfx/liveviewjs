@@ -2,6 +2,8 @@
 sidebar_position: 1
 ---
 
+import LiveExample from "@site/src/components/LiveExample";
+
 # Forms, Validation & Auto-Recovery
 
 LiveViewJS provides typed form bindings, nested bracket parameter decoding, `_unused_*` untouched-field tracking, CSRF validation, and automatic reconnect recovery (`phx-auto-recover`).
@@ -61,6 +63,10 @@ export const contactFormLiveView = createLiveView<
 
 - `<Form for={ctx.form} csrfToken={meta.csrfToken} ...>` strips `for` before emitting HTML and prepends `<CsrfInput token={meta.csrfToken} />` when `csrfToken` is provided.
 - `<Input for={ctx.form} name="email" ...>` typechecks `name` against `keyof T & string`, computes `id` / `name` / `value`, supports `type="textarea"` and `type="checkbox"`, and renders pre-filtered `<ErrorTag />` output automatically.
+
+Try live Zod validation and submission below:
+
+<LiveExample path="/forms" title="Interactive Form Validation LiveView" height={480} />
 
 ## Headless Inputs with `bindInputs` and `<ErrorTag>`
 

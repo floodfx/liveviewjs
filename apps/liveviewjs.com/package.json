@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "docusaurus": "docusaurus",
-    "start": "node scripts/generate-llms-docs.mjs && docusaurus start",
-    "build": "node scripts/generate-llms-docs.mjs && docusaurus build && node scripts/verify-llms-build.mjs",
+    "start": "node scripts/build-wasm-examples.mjs && node scripts/generate-llms-docs.mjs && docusaurus start",
+    "build": "node scripts/build-wasm-examples.mjs && node scripts/generate-llms-docs.mjs && docusaurus build && node scripts/verify-llms-build.mjs",
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",
     "clear": "docusaurus clear",

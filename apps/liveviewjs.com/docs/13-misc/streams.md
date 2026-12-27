@@ -2,6 +2,8 @@
 sidebar_position: 7
 ---
 
+import LiveExample from "@site/src/components/LiveExample";
+
 # LiveView Streams
 
 Streams let you render and update large lists in the browser without keeping the list in server memory. After every render cycle, LiveViewJS automatically prunes pending `inserts` and `deletes` from the server-side stream while Phoenix LiveView's `phx-update="stream"` client runtime patches the DOM in place.
@@ -55,6 +57,10 @@ export const feedLiveView = createLiveView({
   },
 });
 ```
+
+Try prepending, deleting, and resetting stream items live below:
+
+<LiveExample path="/streams" title="Interactive Streams LiveView" height={460} />
 
 ## Rendering & Memory Pruning
 

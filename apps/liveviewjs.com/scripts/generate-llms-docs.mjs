@@ -54,8 +54,9 @@ This page is the single source of truth on liveviewjs.com for the pinned Phoenix
 | Node.js | ${compatibility.runtimePolicy.node.join(", ")} | \`liveviewjs/node\` (\`serveNode\`, \`NodeExpressLiveViewServer\`) |
 | Bun | ${compatibility.runtimePolicy.bun.join(", ")} | \`liveviewjs/bun\` (\`serveBun\`, \`BunWebSocketAdaptor\`) |
 | Cloudflare Workers (\`workerd\`) | ${compatibility.runtimePolicy.workerd.join(", ")} | \`liveviewjs/workerd\` (\`createWorkerdHandler\`, \`createWorkerdDurableObjectClass\`) |
+| Browser Web Worker / WASM | Chromium (ES2022 Web Worker + \`MessageChannel\`) | \`liveviewjs/wasm\` (\`createWasmWorkerHost\`, \`createWasmSocketTransport\`, \`BroadcastChannelPubSub\`, \`renderStaticRoutes\`) |
 
-Every scenario in \`compatibility/scenarios.json\` is differentially verified against the live Phoenix \`${compatibility.target.phoenixLiveViewVersion}\` Elixir oracle in headless Chromium across Node.js, Bun, and Cloudflare \`workerd\` with zero console, page, socket, or protocol errors.
+Every scenario in \`compatibility/scenarios.json\` is differentially verified against the live Phoenix \`${compatibility.target.phoenixLiveViewVersion}\` Elixir oracle in headless Chromium across Node.js, Bun, and Cloudflare \`workerd\` with zero console, page, socket, or protocol errors. In addition, \`liveviewjs/wasm\` runs the exact same LiveViewJS engine inside a browser Web Worker for static sites, offline-first apps, and zero-server interactive playgrounds (verified across all 13 examples in Playwright Chromium).
 
 ## Capability Parity Ledger
 
@@ -69,10 +70,26 @@ ${rows}
   return content;
 }
 
+function normalizeExampleLinkPath(rawPath) {
+  const [rawPathname, rawQuery = ""] = String(rawPath || "/counter").trim().split("?");
+  const withLeading = rawPathname.startsWith("/") ? rawPathname : `/${rawPathname}`;
+  const withTrailing = withLeading.endsWith("/") ? withLeading : `${withLeading}/`;
+  return rawQuery ? `${withTrailing}?${rawQuery}` : withTrailing;
+}
+
 function stripFrontmatter(md) {
   return md
     .replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n*/, "")
     .replace(/<!--[\s\S]*?-->\r?\n*/g, "")
+    .replace(/^\s*import\s+LiveExample\s+from\s+["'][^"']+["'];?\s*\r?\n*/gm, "")
+    .replace(/<LiveExample\b([^>]*?)\/>/g, (_match, attrs) => {
+      const pathMatch = /\bpath\s*=\s*(?:["']([^"']+)["']|\{\s*["']([^"']+)["']\s*\})/.exec(attrs);
+      const examplePath = normalizeExampleLinkPath(pathMatch?.[1] ?? pathMatch?.[2] ?? "/");
+      const displayPath = `/examples${examplePath}`;
+      return `> Interactive LiveView Demo: [Open ${displayPath}](${siteUrl}${displayPath})`;
+    })
+    .replace(/\(pathname:\/\/\/([^)]*)\)/g, `(${siteUrl}/$1)`)
+    .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
 
@@ -171,11 +188,11 @@ const docLinks = curatedSlugs
 
 const llmsTxt = `# LiveViewJS
 
-> Real-time, multiplayer LiveView apps in TypeScript & TSX for Node.js, Bun, and Cloudflare Workers.
+> Real-time LiveView apps in TypeScript & TSX for Node.js, Bun, Cloudflare Workers, and WASM.
 
 ## Mental Model
-- Server renders TSX templates (\`jsxImportSource: "liveviewjs"\`) on initial HTTP SSR and pushes minimal DOM diffs over WebSockets.
-- Bind events with \`phx-click\`, \`phx-change\`, \`phx-submit\`, \`phx-target\`, or \`JS.*\` commands. Update state on the server via \`socket.assign\`, \`socket.stream\`, or \`socket.assignAsync\`.
+- Server (or browser Web Worker via \`liveviewjs/wasm\`) renders TSX templates (\`jsxImportSource: "liveviewjs"\`) on initial HTML render and pushes minimal DOM diffs over WebSockets or \`MessagePort\`.
+- Bind events with \`phx-click\`, \`phx-change\`, \`phx-submit\`, \`phx-target\`, or \`JS.*\` commands. Update state via \`socket.assign\`, \`socket.stream\`, or \`socket.assignAsync\`.
 - NEVER use React hooks (\`useState\`, \`useEffect\`, \`onClick\`) or retired \`@liveviewjs/*\` packages.
 
 ## Subpath Import Map
@@ -184,6 +201,7 @@ const llmsTxt = `# LiveViewJS
 - \`liveviewjs/node\`: \`serveNode\`, \`NodeExpressLiveViewServer\`, \`createFileSystemRouter\`, \`RedisPubSub\`
 - \`liveviewjs/bun\`: \`serveBun\`, \`BunWebSocketAdaptor\`
 - \`liveviewjs/workerd\`: \`createWorkerdHandler\`, \`createWorkerdDurableObjectClass\`, \`routeWorkerdToDurableObject\`
+- \`liveviewjs/wasm\`: \`createWasmWorkerHost\`, \`createWasmSocketTransport\`, \`BroadcastChannelPubSub\`, \`renderStaticRoutes\`
 - \`liveviewjs/vite\`: \`liveViewVitePlugin\`, \`liveViewEsbuildPlugin\`, \`createHotReloadLiveViewProxy\`
 
 ## Full Reference & Offline Agent Guides

@@ -2,6 +2,8 @@
 sidebar_position: 1
 ---
 
+import LiveExample from "@site/src/components/LiveExample";
+
 # Overview
 
 LiveViewJS natively supports real-time, multi-player user experiences via runtime-neutral Pub/Sub primitives (`socket.subscribe`, `socket.unsubscribe`, `socket.sendInfo`, and `PubSub.broadcast`) that work across Node, Bun, and Cloudflare Workers (`workerd`).
@@ -58,6 +60,10 @@ export const roomLiveView = createLiveView<
 ```
 
 `socket.subscribe(topic)` is idempotent per socket+topic, and all active subscriptions are automatically unsubscribed when the WebSocket disconnects.
+
+Try subscribing, sending self messages, and broadcasting below (use **Open standalone ↗** in two browser tabs to see real-time cross-tab delivery via `BroadcastChannelPubSub`):
+
+<LiveExample path="/pubsub" title="Interactive PubSub LiveView" height={460} />
 
 ## Broadcasting and Custom Distributed Adapters
 
