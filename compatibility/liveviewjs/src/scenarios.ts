@@ -4,6 +4,7 @@ import { formsValidationLiveView } from "./formsValidationLive";
 import { lifecycleCallbacksLiveView } from "./lifecycleCallbacksLive";
 import { navigationDestinationLiveView, navigationPatchRedirectLiveView } from "./navigationLive";
 import { renderingStaticsLiveView } from "./renderingStaticsLive";
+import { streamsLifecycleLiveView } from "./streamsLifecycleLive";
 
 export const LIVEVIEW_VERSION = "1.2.18";
 export const signingSecret = "liveviewjs-compatibility-signing-secret";
@@ -47,6 +48,7 @@ export const routes: LiveViewRouter = {
   "/scenarios/forms.validation.recovery": formsValidationLiveView,
   "/scenarios/navigation.patch.redirect": navigationPatchRedirectLiveView,
   "/scenarios/navigation.destination": navigationDestinationLiveView,
+  "/scenarios/collections.streams.lifecycle": streamsLifecycleLiveView,
 };
 
 export const pageTemplate: LiveViewHtmlPageTemplate = (title, csrfToken, liveViewContent) => html`<!DOCTYPE html>

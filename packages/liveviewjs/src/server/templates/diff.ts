@@ -5,6 +5,18 @@ import { Parts } from ".";
 export function deepDiff(oldParts: Parts, newParts: Parts): Parts {
   let diff: Parts = {};
 
+  // Stream comprehensions always emit their mutation delta (and omit `s` once sent)
+  if (Array.isArray(newParts.stream)) {
+    const out: Parts = { d: newParts.d, stream: newParts.stream };
+    if (
+      Array.isArray(newParts.s) &&
+      (!Array.isArray(oldParts.s) || diffArrays(oldParts.s as unknown[], newParts.s as unknown[]))
+    ) {
+      out.s = newParts.s;
+    }
+    return out;
+  }
+
   // ok to use JSON stringify here since Parts is ordered
   if (JSON.stringify(oldParts) === JSON.stringify(newParts)) {
     // same parts so no diff thus return empty diff

@@ -1,5 +1,6 @@
 import { FileSystemAdaptor } from "../adaptor";
 import { AnyLiveContext, AnyLiveEvent, AnyLiveInfo, AnyLivePushEvent, LiveComponent, LiveContext, LiveEvent, LiveInfo } from "../live";
+import { LiveStream, LiveStreamRegistry, StreamConfigureOptions, StreamInsertOptions, StreamOptions } from "../stream";
 import { UploadConfig, UploadEntry } from "../upload";
 import { UploadConfigOptions } from "../upload/uploadConfig";
 
@@ -177,6 +178,26 @@ export interface LiveViewSocket<TContext extends LiveContext = AnyLiveContext, T
     completed: UploadEntry[];
     inProgress: UploadEntry[];
   }>;
+  /**
+   * Configures a stream (such as custom `domId` generation) before items are streamed.
+   */
+  streamConfigure<T = any>(name: string, options: StreamConfigureOptions<T>): void;
+  /**
+   * Streams a collection of items to the client (creating the stream if not yet defined).
+   */
+  stream<T = any>(name: string, items: Iterable<T>, options?: StreamOptions<T>): void;
+  /**
+   * Inserts a new item or updates an existing item in a previously defined stream.
+   */
+  streamInsert<T = any>(name: string, item: T, options?: StreamInsertOptions): void;
+  /**
+   * Deletes an item from a stream using its configured `domId` function.
+   */
+  streamDelete<T = any>(name: string, item: T): void;
+  /**
+   * Deletes an item from a stream by its precomputed DOM ID.
+   */
+  streamDeleteByDomId(name: string, domId: string): void;
 }
 
 abstract class BaseLiveViewSocket<TContext extends LiveContext = AnyLiveContext, TInfo extends LiveInfo = AnyLiveInfo>
@@ -188,6 +209,7 @@ abstract class BaseLiveViewSocket<TContext extends LiveContext = AnyLiveContext,
 
   private _context: TContext;
   private _tempContext: Partial<TContext> = {}; // values to reset the context to post render cycle
+  private _streams: LiveStreamRegistry = new LiveStreamRegistry();
 
   get flash(): Record<string, string> {
     return {};
@@ -284,6 +306,38 @@ abstract class BaseLiveViewSocket<TContext extends LiveContext = AnyLiveContext,
     // no-op
     // istanbul ignore next
     return Promise.resolve({ completed: [], inProgress: [] });
+  }
+
+  streamConfigure<T = any>(name: string, options: StreamConfigureOptions<T>): void {
+    this._streams.streamConfigure(name, options);
+  }
+
+  stream<T = any>(name: string, items: Iterable<T>, options?: StreamOptions<T>): void {
+    this._streams.stream(name, items, options);
+  }
+
+  streamInsert<T = any>(name: string, item: T, options?: StreamInsertOptions): void {
+    this._streams.streamInsert(name, item, options);
+  }
+
+  streamDelete<T = any>(name: string, item: T): void {
+    this._streams.streamDelete(name, item);
+  }
+
+  streamDeleteByDomId(name: string, domId: string): void {
+    this._streams.streamDeleteByDomId(name, domId);
+  }
+
+  getStreams(): Record<string, LiveStream<any>> {
+    return this._streams.getStreamsObject();
+  }
+
+  getStream<T = any>(name: string): LiveStream<T> | undefined {
+    return this._streams.getStream<T>(name);
+  }
+
+  pruneStreams(): void {
+    this._streams.pruneAll();
   }
 
   updateContextWithTempAssigns() {

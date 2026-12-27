@@ -1,0 +1,958 @@
+{
+  "capabilityId": "collections.streams",
+  "domCheckpoints": [
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_2\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/app.js\"></script>\n  </head>\n  <body>\n    <div data-phx-main=\"true\" data-phx-session=\"SESSION_2\" data-phx-static=\"STATIC_2\" id=\"VIEW_2\">\n      <main id=\"oracle-root\" data-capability-id=\"collections.streams\"><h1>LiveView streams</h1><p id=\"connection-state\">disconnected</p><p id=\"stream-step\" data-oracle-state=\"step\">mounted</p><ul id=\"items\" phx-update=\"stream\" data-oracle-list=\"items\"><li id=\"items-1\">Alpha</li><li id=\"items-2\">Beta</li></ul><button id=\"prepend-item\" type=\"button\" phx-click=\"prepend\">Prepend</button><button id=\"append-limited\" type=\"button\" phx-click=\"append-limited\">Append limited</button><button id=\"update-item\" type=\"button\" phx-click=\"update-item\">Update item</button><button id=\"delete-item\" type=\"button\" phx-click=\"delete-item\">Delete item</button><button id=\"reset-items\" type=\"button\" phx-click=\"reset-items\">Reset items</button></main>\n    </div>\n  \n</body></html>",
+      "name": "before-connection",
+      "outcome": {
+        "activeElement": "body",
+        "connectionState": "disconnected",
+        "controls": [
+          {
+            "click": "prepend",
+            "id": "prepend-item",
+            "tagName": "button",
+            "text": "Prepend",
+            "type": "button"
+          },
+          {
+            "click": "append-limited",
+            "id": "append-limited",
+            "tagName": "button",
+            "text": "Append limited",
+            "type": "button"
+          },
+          {
+            "click": "update-item",
+            "id": "update-item",
+            "tagName": "button",
+            "text": "Update item",
+            "type": "button"
+          },
+          {
+            "click": "delete-item",
+            "id": "delete-item",
+            "tagName": "button",
+            "text": "Delete item",
+            "type": "button"
+          },
+          {
+            "click": "reset-items",
+            "id": "reset-items",
+            "tagName": "button",
+            "text": "Reset items",
+            "type": "button"
+          }
+        ],
+        "count": null,
+        "forms": [],
+        "hooks": [],
+        "lists": {
+          "items": [
+            {
+              "id": "items-1",
+              "text": "Alpha"
+            },
+            {
+              "id": "items-2",
+              "text": "Beta"
+            }
+          ]
+        },
+        "location": "/scenarios/collections.streams.lifecycle",
+        "root": {
+          "capabilityId": "collections.streams",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "step": "mounted"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/app.js\"></script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div data-phx-main=\"true\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" id=\"VIEW_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"collections.streams\"><h1>LiveView streams</h1><p id=\"connection-state\">connected</p><p id=\"stream-step\" data-oracle-state=\"step\">mounted</p><ul id=\"items\" phx-update=\"stream\" data-oracle-list=\"items\"><li id=\"items-1\" data-phx-stream=\"0\">Alpha</li><li id=\"items-2\" data-phx-stream=\"0\">Beta</li></ul><button id=\"prepend-item\" type=\"button\" phx-click=\"prepend\">Prepend</button><button id=\"append-limited\" type=\"button\" phx-click=\"append-limited\">Append limited</button><button id=\"update-item\" type=\"button\" phx-click=\"update-item\">Update item</button><button id=\"delete-item\" type=\"button\" phx-click=\"delete-item\">Delete item</button><button id=\"reset-items\" type=\"button\" phx-click=\"reset-items\">Reset items</button></main></div>\n  \n</body></html>",
+      "name": "after-connected-mount",
+      "outcome": {
+        "activeElement": "body",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": "prepend",
+            "id": "prepend-item",
+            "tagName": "button",
+            "text": "Prepend",
+            "type": "button"
+          },
+          {
+            "click": "append-limited",
+            "id": "append-limited",
+            "tagName": "button",
+            "text": "Append limited",
+            "type": "button"
+          },
+          {
+            "click": "update-item",
+            "id": "update-item",
+            "tagName": "button",
+            "text": "Update item",
+            "type": "button"
+          },
+          {
+            "click": "delete-item",
+            "id": "delete-item",
+            "tagName": "button",
+            "text": "Delete item",
+            "type": "button"
+          },
+          {
+            "click": "reset-items",
+            "id": "reset-items",
+            "tagName": "button",
+            "text": "Reset items",
+            "type": "button"
+          }
+        ],
+        "count": null,
+        "forms": [],
+        "hooks": [],
+        "lists": {
+          "items": [
+            {
+              "id": "items-1",
+              "text": "Alpha"
+            },
+            {
+              "id": "items-2",
+              "text": "Beta"
+            }
+          ]
+        },
+        "location": "/scenarios/collections.streams.lifecycle",
+        "root": {
+          "capabilityId": "collections.streams",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "step": "mounted"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/app.js\"></script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div data-phx-main=\"true\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" id=\"VIEW_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"collections.streams\"><h1>LiveView streams</h1><p id=\"connection-state\">connected</p><p id=\"stream-step\" data-oracle-state=\"step\">prepended</p><ul id=\"items\" phx-update=\"stream\" data-oracle-list=\"items\"><li id=\"items-3\" data-phx-stream=\"0\">Gamma</li><li id=\"items-1\" data-phx-stream=\"0\">Alpha</li><li id=\"items-2\" data-phx-stream=\"0\">Beta</li></ul><button id=\"prepend-item\" type=\"button\" phx-click=\"prepend\">Prepend</button><button id=\"append-limited\" type=\"button\" phx-click=\"append-limited\">Append limited</button><button id=\"update-item\" type=\"button\" phx-click=\"update-item\">Update item</button><button id=\"delete-item\" type=\"button\" phx-click=\"delete-item\">Delete item</button><button id=\"reset-items\" type=\"button\" phx-click=\"reset-items\">Reset items</button></main></div>\n  \n</body></html>",
+      "name": "after-prepend",
+      "outcome": {
+        "activeElement": "#prepend-item",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": "prepend",
+            "id": "prepend-item",
+            "tagName": "button",
+            "text": "Prepend",
+            "type": "button"
+          },
+          {
+            "click": "append-limited",
+            "id": "append-limited",
+            "tagName": "button",
+            "text": "Append limited",
+            "type": "button"
+          },
+          {
+            "click": "update-item",
+            "id": "update-item",
+            "tagName": "button",
+            "text": "Update item",
+            "type": "button"
+          },
+          {
+            "click": "delete-item",
+            "id": "delete-item",
+            "tagName": "button",
+            "text": "Delete item",
+            "type": "button"
+          },
+          {
+            "click": "reset-items",
+            "id": "reset-items",
+            "tagName": "button",
+            "text": "Reset items",
+            "type": "button"
+          }
+        ],
+        "count": null,
+        "forms": [],
+        "hooks": [],
+        "lists": {
+          "items": [
+            {
+              "id": "items-3",
+              "text": "Gamma"
+            },
+            {
+              "id": "items-1",
+              "text": "Alpha"
+            },
+            {
+              "id": "items-2",
+              "text": "Beta"
+            }
+          ]
+        },
+        "location": "/scenarios/collections.streams.lifecycle",
+        "root": {
+          "capabilityId": "collections.streams",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "step": "prepended"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/app.js\"></script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div data-phx-main=\"true\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" id=\"VIEW_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"collections.streams\"><h1>LiveView streams</h1><p id=\"connection-state\">connected</p><p id=\"stream-step\" data-oracle-state=\"step\">appended-limited</p><ul id=\"items\" phx-update=\"stream\" data-oracle-list=\"items\"><li id=\"items-1\" data-phx-stream=\"0\">Alpha</li><li id=\"items-2\" data-phx-stream=\"0\">Beta</li><li id=\"items-4\" data-phx-stream=\"0\">Delta</li></ul><button id=\"prepend-item\" type=\"button\" phx-click=\"prepend\">Prepend</button><button id=\"append-limited\" type=\"button\" phx-click=\"append-limited\">Append limited</button><button id=\"update-item\" type=\"button\" phx-click=\"update-item\">Update item</button><button id=\"delete-item\" type=\"button\" phx-click=\"delete-item\">Delete item</button><button id=\"reset-items\" type=\"button\" phx-click=\"reset-items\">Reset items</button></main></div>\n  \n</body></html>",
+      "name": "after-append-limited",
+      "outcome": {
+        "activeElement": "#append-limited",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": "prepend",
+            "id": "prepend-item",
+            "tagName": "button",
+            "text": "Prepend",
+            "type": "button"
+          },
+          {
+            "click": "append-limited",
+            "id": "append-limited",
+            "tagName": "button",
+            "text": "Append limited",
+            "type": "button"
+          },
+          {
+            "click": "update-item",
+            "id": "update-item",
+            "tagName": "button",
+            "text": "Update item",
+            "type": "button"
+          },
+          {
+            "click": "delete-item",
+            "id": "delete-item",
+            "tagName": "button",
+            "text": "Delete item",
+            "type": "button"
+          },
+          {
+            "click": "reset-items",
+            "id": "reset-items",
+            "tagName": "button",
+            "text": "Reset items",
+            "type": "button"
+          }
+        ],
+        "count": null,
+        "forms": [],
+        "hooks": [],
+        "lists": {
+          "items": [
+            {
+              "id": "items-1",
+              "text": "Alpha"
+            },
+            {
+              "id": "items-2",
+              "text": "Beta"
+            },
+            {
+              "id": "items-4",
+              "text": "Delta"
+            }
+          ]
+        },
+        "location": "/scenarios/collections.streams.lifecycle",
+        "root": {
+          "capabilityId": "collections.streams",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "step": "appended-limited"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/app.js\"></script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div data-phx-main=\"true\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" id=\"VIEW_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"collections.streams\"><h1>LiveView streams</h1><p id=\"connection-state\">connected</p><p id=\"stream-step\" data-oracle-state=\"step\">updated</p><ul id=\"items\" phx-update=\"stream\" data-oracle-list=\"items\"><li id=\"items-1\" data-phx-stream=\"0\">Alpha</li><li id=\"items-2\" data-phx-stream=\"0\">Beta (edited)</li><li id=\"items-4\" data-phx-stream=\"0\">Delta</li></ul><button id=\"prepend-item\" type=\"button\" phx-click=\"prepend\">Prepend</button><button id=\"append-limited\" type=\"button\" phx-click=\"append-limited\">Append limited</button><button id=\"update-item\" type=\"button\" phx-click=\"update-item\">Update item</button><button id=\"delete-item\" type=\"button\" phx-click=\"delete-item\">Delete item</button><button id=\"reset-items\" type=\"button\" phx-click=\"reset-items\">Reset items</button></main></div>\n  \n</body></html>",
+      "name": "after-update-in-place",
+      "outcome": {
+        "activeElement": "#update-item",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": "prepend",
+            "id": "prepend-item",
+            "tagName": "button",
+            "text": "Prepend",
+            "type": "button"
+          },
+          {
+            "click": "append-limited",
+            "id": "append-limited",
+            "tagName": "button",
+            "text": "Append limited",
+            "type": "button"
+          },
+          {
+            "click": "update-item",
+            "id": "update-item",
+            "tagName": "button",
+            "text": "Update item",
+            "type": "button"
+          },
+          {
+            "click": "delete-item",
+            "id": "delete-item",
+            "tagName": "button",
+            "text": "Delete item",
+            "type": "button"
+          },
+          {
+            "click": "reset-items",
+            "id": "reset-items",
+            "tagName": "button",
+            "text": "Reset items",
+            "type": "button"
+          }
+        ],
+        "count": null,
+        "forms": [],
+        "hooks": [],
+        "lists": {
+          "items": [
+            {
+              "id": "items-1",
+              "text": "Alpha"
+            },
+            {
+              "id": "items-2",
+              "text": "Beta (edited)"
+            },
+            {
+              "id": "items-4",
+              "text": "Delta"
+            }
+          ]
+        },
+        "location": "/scenarios/collections.streams.lifecycle",
+        "root": {
+          "capabilityId": "collections.streams",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "step": "updated"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/app.js\"></script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div data-phx-main=\"true\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" id=\"VIEW_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"collections.streams\"><h1>LiveView streams</h1><p id=\"connection-state\">connected</p><p id=\"stream-step\" data-oracle-state=\"step\">deleted</p><ul id=\"items\" phx-update=\"stream\" data-oracle-list=\"items\"><li id=\"items-2\" data-phx-stream=\"0\">Beta (edited)</li><li id=\"items-4\" data-phx-stream=\"0\">Delta</li></ul><button id=\"prepend-item\" type=\"button\" phx-click=\"prepend\">Prepend</button><button id=\"append-limited\" type=\"button\" phx-click=\"append-limited\">Append limited</button><button id=\"update-item\" type=\"button\" phx-click=\"update-item\">Update item</button><button id=\"delete-item\" type=\"button\" phx-click=\"delete-item\">Delete item</button><button id=\"reset-items\" type=\"button\" phx-click=\"reset-items\">Reset items</button></main></div>\n  \n</body></html>",
+      "name": "after-delete-by-id",
+      "outcome": {
+        "activeElement": "#delete-item",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": "prepend",
+            "id": "prepend-item",
+            "tagName": "button",
+            "text": "Prepend",
+            "type": "button"
+          },
+          {
+            "click": "append-limited",
+            "id": "append-limited",
+            "tagName": "button",
+            "text": "Append limited",
+            "type": "button"
+          },
+          {
+            "click": "update-item",
+            "id": "update-item",
+            "tagName": "button",
+            "text": "Update item",
+            "type": "button"
+          },
+          {
+            "click": "delete-item",
+            "id": "delete-item",
+            "tagName": "button",
+            "text": "Delete item",
+            "type": "button"
+          },
+          {
+            "click": "reset-items",
+            "id": "reset-items",
+            "tagName": "button",
+            "text": "Reset items",
+            "type": "button"
+          }
+        ],
+        "count": null,
+        "forms": [],
+        "hooks": [],
+        "lists": {
+          "items": [
+            {
+              "id": "items-2",
+              "text": "Beta (edited)"
+            },
+            {
+              "id": "items-4",
+              "text": "Delta"
+            }
+          ]
+        },
+        "location": "/scenarios/collections.streams.lifecycle",
+        "root": {
+          "capabilityId": "collections.streams",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "step": "deleted"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/app.js\"></script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div data-phx-main=\"true\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" id=\"VIEW_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"collections.streams\"><h1>LiveView streams</h1><p id=\"connection-state\">connected</p><p id=\"stream-step\" data-oracle-state=\"step\">reset</p><ul id=\"items\" phx-update=\"stream\" data-oracle-list=\"items\"><li id=\"items-10\" data-phx-stream=\"0\">Reset One</li><li id=\"items-11\" data-phx-stream=\"0\">Reset Two</li></ul><button id=\"prepend-item\" type=\"button\" phx-click=\"prepend\">Prepend</button><button id=\"append-limited\" type=\"button\" phx-click=\"append-limited\">Append limited</button><button id=\"update-item\" type=\"button\" phx-click=\"update-item\">Update item</button><button id=\"delete-item\" type=\"button\" phx-click=\"delete-item\">Delete item</button><button id=\"reset-items\" type=\"button\" phx-click=\"reset-items\">Reset items</button></main></div>\n  \n</body></html>",
+      "name": "after-reset",
+      "outcome": {
+        "activeElement": "#reset-items",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": "prepend",
+            "id": "prepend-item",
+            "tagName": "button",
+            "text": "Prepend",
+            "type": "button"
+          },
+          {
+            "click": "append-limited",
+            "id": "append-limited",
+            "tagName": "button",
+            "text": "Append limited",
+            "type": "button"
+          },
+          {
+            "click": "update-item",
+            "id": "update-item",
+            "tagName": "button",
+            "text": "Update item",
+            "type": "button"
+          },
+          {
+            "click": "delete-item",
+            "id": "delete-item",
+            "tagName": "button",
+            "text": "Delete item",
+            "type": "button"
+          },
+          {
+            "click": "reset-items",
+            "id": "reset-items",
+            "tagName": "button",
+            "text": "Reset items",
+            "type": "button"
+          }
+        ],
+        "count": null,
+        "forms": [],
+        "hooks": [],
+        "lists": {
+          "items": [
+            {
+              "id": "items-10",
+              "text": "Reset One"
+            },
+            {
+              "id": "items-11",
+              "text": "Reset Two"
+            }
+          ]
+        },
+        "location": "/scenarios/collections.streams.lifecycle",
+        "root": {
+          "capabilityId": "collections.streams",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "step": "reset"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    }
+  ],
+  "http": {
+    "cookies": [
+      {
+        "cookieValue": "COOKIE_1",
+        "domain": "localhost",
+        "httpOnly": true,
+        "name": "connect.sid",
+        "path": "/",
+        "sameSite": "Lax",
+        "secure": false
+      }
+    ],
+    "redirects": [],
+    "request": {
+      "headers": {
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "user-agent": "BROWSER_USER_AGENT_1"
+      },
+      "method": "GET",
+      "url": "http://HOST:PORT/scenarios/collections.streams.lifecycle"
+    },
+    "response": {
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "date": "TIMESTAMP_1",
+        "set-cookie": "connect.sid=COOKIE_1; Path=/; HttpOnly; SameSite=Lax"
+      },
+      "html": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    <meta name=\"csrf-token\" content=\"CSRF_1\" />\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer phx-track-static type=\"text/javascript\" src=\"/assets/app.js\"></script>\n  </head>\n  <body>\n    <div\n      data-phx-main=\"true\"\n      data-phx-session=\"SESSION_1\"\n      data-phx-static=\"STATIC_1\"\n      id=\"VIEW_1\">\n      <main id=\"oracle-root\" data-capability-id=\"collections.streams\"><h1>LiveView streams</h1><p id=\"connection-state\">disconnected</p><p id=\"stream-step\" data-oracle-state=\"step\">mounted</p><ul id=\"items\" phx-update=\"stream\" data-oracle-list=\"items\"><li id=\"items-1\">Alpha</li><li id=\"items-2\">Beta</li></ul><button id=\"prepend-item\" type=\"button\" phx-click=\"prepend\">Prepend</button><button id=\"append-limited\" type=\"button\" phx-click=\"append-limited\">Append limited</button><button id=\"update-item\" type=\"button\" phx-click=\"update-item\">Update item</button><button id=\"delete-item\" type=\"button\" phx-click=\"delete-item\">Delete item</button><button id=\"reset-items\" type=\"button\" phx-click=\"reset-items\">Reset items</button></main>\n    </div>\n  </body>\n</html>",
+      "status": 200
+    }
+  },
+  "metadata": {
+    "browser": "chromium",
+    "browserVersion": "156.0.8078.4",
+    "liveViewJsVersion": "0.10.4",
+    "phoenixClientVersion": "1.2.18",
+    "playwrightVersion": "1.64.0",
+    "recorderVersion": "1.0.0",
+    "seed": 182
+  },
+  "scenarioId": "collections.streams.lifecycle",
+  "schemaVersion": 1,
+  "webSocket": {
+    "events": [
+      {
+        "type": "open"
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_1",
+          "lv:VIEW_1",
+          "phx_join",
+          {
+            "params": {
+              "_csrf_token": "CSRF_1",
+              "_mount_attempts": 0,
+              "_mounts": 0,
+              "_track_static": [
+                "http://HOST:PORT/assets/app.js"
+              ]
+            },
+            "session": "SESSION_1",
+            "static": "STATIC_1",
+            "sticky": false,
+            "url": "http://HOST:PORT/scenarios/collections.streams.lifecycle"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          null,
+          "REF_2",
+          "phoenix",
+          "heartbeat",
+          {}
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_1",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "liveview_version": "1.2.18",
+              "rendered": {
+                "0": "connected",
+                "1": "mounted",
+                "2": {
+                  "k": {
+                    "0": {
+                      "0": " id=\"items-1\"",
+                      "1": "Alpha"
+                    },
+                    "1": {
+                      "0": " id=\"items-2\"",
+                      "1": "Beta"
+                    },
+                    "kc": 2
+                  },
+                  "s": 0,
+                  "stream": [
+                    "0",
+                    [
+                      [
+                        "items-2",
+                        -1,
+                        null,
+                        null
+                      ],
+                      [
+                        "items-1",
+                        -1,
+                        null,
+                        null
+                      ]
+                    ],
+                    []
+                  ]
+                },
+                "p": {
+                  "0": [
+                    "<li",
+                    ">",
+                    "</li>"
+                  ],
+                  "1": [
+                    "<main id=\"oracle-root\" data-capability-id=\"collections.streams\"><h1>LiveView streams</h1><p id=\"connection-state\">",
+                    "</p><p id=\"stream-step\" data-oracle-state=\"step\">",
+                    "</p><ul id=\"items\" phx-update=\"stream\" data-oracle-list=\"items\">",
+                    "</ul><button id=\"prepend-item\" type=\"button\" phx-click=\"prepend\">Prepend</button><button id=\"append-limited\" type=\"button\" phx-click=\"append-limited\">Append limited</button><button id=\"update-item\" type=\"button\" phx-click=\"update-item\">Update item</button><button id=\"delete-item\" type=\"button\" phx-click=\"delete-item\">Delete item</button><button id=\"reset-items\" type=\"button\" phx-click=\"reset-items\">Reset items</button></main>"
+                  ]
+                },
+                "r": 1,
+                "s": 1
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          null,
+          "REF_2",
+          "phoenix",
+          "phx_reply",
+          {
+            "response": {},
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_3",
+          "lv:VIEW_1",
+          "event",
+          {
+            "event": "prepend",
+            "type": "click",
+            "value": {
+              "value": ""
+            }
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_3",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "diff": {
+                "1": "prepended",
+                "2": {
+                  "k": {
+                    "0": {
+                      "0": " id=\"items-3\"",
+                      "1": "Gamma"
+                    },
+                    "kc": 1
+                  },
+                  "stream": [
+                    "0",
+                    [
+                      [
+                        "items-3",
+                        0,
+                        null,
+                        false
+                      ]
+                    ],
+                    []
+                  ]
+                }
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_4",
+          "lv:VIEW_1",
+          "event",
+          {
+            "event": "append-limited",
+            "type": "click",
+            "value": {
+              "value": ""
+            }
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_4",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "diff": {
+                "1": "appended-limited",
+                "2": {
+                  "k": {
+                    "0": {
+                      "0": " id=\"items-4\"",
+                      "1": "Delta"
+                    },
+                    "kc": 1
+                  },
+                  "stream": [
+                    "0",
+                    [
+                      [
+                        "items-4",
+                        -1,
+                        -3,
+                        false
+                      ]
+                    ],
+                    []
+                  ]
+                }
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_5",
+          "lv:VIEW_1",
+          "event",
+          {
+            "event": "update-item",
+            "type": "click",
+            "value": {
+              "value": ""
+            }
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_5",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "diff": {
+                "1": "updated",
+                "2": {
+                  "k": {
+                    "0": {
+                      "0": " id=\"items-2\"",
+                      "1": "Beta (edited)"
+                    },
+                    "kc": 1
+                  },
+                  "stream": [
+                    "0",
+                    [
+                      [
+                        "items-2",
+                        -1,
+                        null,
+                        true
+                      ]
+                    ],
+                    []
+                  ]
+                }
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_6",
+          "lv:VIEW_1",
+          "event",
+          {
+            "event": "delete-item",
+            "type": "click",
+            "value": {
+              "value": ""
+            }
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_6",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "diff": {
+                "1": "deleted",
+                "2": {
+                  "k": {
+                    "kc": 0
+                  },
+                  "stream": [
+                    "0",
+                    [],
+                    [
+                      "items-1"
+                    ]
+                  ]
+                }
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_7",
+          "lv:VIEW_1",
+          "event",
+          {
+            "event": "reset-items",
+            "type": "click",
+            "value": {
+              "value": ""
+            }
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_7",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "diff": {
+                "1": "reset",
+                "2": {
+                  "k": {
+                    "0": {
+                      "0": " id=\"items-10\"",
+                      "1": "Reset One"
+                    },
+                    "1": {
+                      "0": " id=\"items-11\"",
+                      "1": "Reset Two"
+                    },
+                    "kc": 2
+                  },
+                  "stream": [
+                    "0",
+                    [
+                      [
+                        "items-11",
+                        -1,
+                        null,
+                        false
+                      ],
+                      [
+                        "items-10",
+                        -1,
+                        null,
+                        false
+                      ]
+                    ],
+                    [],
+                    true
+                  ]
+                }
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "type": "close"
+      }
+    ],
+    "url": "ws://HOST:PORT/live/websocket?_csrf_token=CSRF_1&_track_static%5B0%5D=http%3A%2F%2FHOST%3APORT%2Fassets%2Fapp.js&_mounts=0&_mount_attempts=0&_live_referer=undefined&vsn=2.0.0"
+  }
+}

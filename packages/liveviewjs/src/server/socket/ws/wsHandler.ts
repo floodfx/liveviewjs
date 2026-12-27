@@ -23,6 +23,7 @@ import {
   Parts,
   preserveEmptyComprehensions,
   safe,
+  stripStreamPayloadsForStorage,
 } from "../../templates";
 import { UploadConfig, UploadEntry } from "../../upload";
 import { ConsumeUploadedEntriesMeta, Info, WsLiveViewSocket } from "../liveSocket";
@@ -143,6 +144,7 @@ export class WsHandlerContext {
       url: this.url,
       uploads: this.uploadConfigs,
       flash: this.getFlashMap(),
+      streams: this.#socket.getStreams(),
     } as LiveViewMeta;
   }
 
@@ -583,6 +585,8 @@ export class WsHandler {
   private async cleanupPostReply() {
     // do post-send lifecycle step
     this.#ctx!.socket.updateContextWithTempAssigns();
+    this.#ctx!.socket.pruneStreams();
+    this.#ctx!.components.pruneStreams();
   }
 
   private async viewToDiff(view: LiveViewTemplate): Promise<Parts> {
@@ -593,8 +597,8 @@ export class WsHandler {
     const prevParts = this.#ctx!.parts;
     const newParts = preserveEmptyComprehensions(prevParts, view.partsTree(true));
     let diff = deepDiff(prevParts, newParts);
-    // store newParts (without transient c/e/t keys) for future diffs
-    this.#ctx!.parts = newParts;
+    // store newParts (without transient c/e/t keys or old stream item payloads) for future diffs
+    this.#ctx!.parts = stripStreamPayloadsForStorage(newParts, prevParts);
 
     // now add the changed components, events, and title parts
     const { c, previousComponents } = this.#ctx!.components.flushDiffs();
@@ -617,9 +621,9 @@ export class WsHandler {
     // step 1: if provided, wrap the rendered `LiveView` inside the root template
     view = await this.maybeWrapView(view);
 
-    // step 2: store raw root parts (without transient c/e/t keys) for later diffing
+    // step 2: store raw root parts (without transient c/e/t keys or retained stream item payloads) for later diffing
     const rawParts = view.partsTree(true);
-    this.#ctx!.parts = rawParts;
+    this.#ctx!.parts = stripStreamPayloadsForStorage(rawParts);
 
     // step 3: add any `LiveComponent` renderings to the parts tree
     let parts: Parts = rawParts;

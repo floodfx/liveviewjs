@@ -1,6 +1,7 @@
 import { LiveComponent, LiveViewTemplate } from ".";
 import { SessionData } from "../session";
 import { LiveViewSocket } from "../socket/liveSocket";
+import { LiveViewStreams } from "../stream";
 import { LiveTitleOptions } from "../templates";
 import { UploadConfig } from "../upload/uploadConfig";
 
@@ -144,7 +145,10 @@ export interface LiveView<
  * Provides readonly access to the `csrfToken`, `url`, and `uploads` for the `LiveView` along
  * with a helper for loading `LiveComponent`s within a `LiveView`.
  */
-export interface LiveViewMeta<TEvents extends LiveEvent = AnyLiveEvent> {
+export interface LiveViewMeta<
+  TEvents extends LiveEvent = AnyLiveEvent,
+  TStreams extends Record<string, any> = Record<string, any>
+> {
   /**
    * The cross site request forgery token from the `LiveView` html page which
    * should be used to validate form submissions.
@@ -187,6 +191,11 @@ export interface LiveViewMeta<TEvents extends LiveEvent = AnyLiveEvent> {
    * Active flash messages for the current LiveView render (e.g. `{ info: "Saved" }`).
    */
   readonly flash?: Record<string, string>;
+
+  /**
+   * Active streams registered via `socket.stream(...)`, keyed by stream name.
+   */
+  readonly streams: LiveViewStreams<TStreams>;
 
   // TODO -typesafe way to get an event string for use in 'render'?
   // export type Event<TEvent extends LiveEvent> = TEvent["type"];

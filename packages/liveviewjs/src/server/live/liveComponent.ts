@@ -2,6 +2,14 @@ import crypto from "crypto";
 import { LiveViewTemplate } from ".";
 import { Info } from "../socket";
 import {
+  LiveStream,
+  LiveStreamRegistry,
+  LiveViewStreams,
+  StreamConfigureOptions,
+  StreamInsertOptions,
+  StreamOptions,
+} from "../stream";
+import {
   AnyLiveContext,
   AnyLiveEvent,
   AnyLiveInfo,
@@ -11,7 +19,7 @@ import {
   LiveInfo,
 } from "./liveView";
 
-export interface LiveComponentMeta {
+export interface LiveComponentMeta<TStreams extends Record<string, any> = Record<string, any>> {
   /**
    * the id of the component if it is stateful or undefined if it is stateless.
    * Generally used to identify this component in a `phx-target` attribute of
@@ -21,6 +29,10 @@ export interface LiveComponentMeta {
    * is the index of the `LiveComponent` in the `LiveView`.
    */
   myself?: number;
+  /**
+   * Active streams registered on this `LiveComponent` via `socket.stream(...)`.
+   */
+  streams?: LiveViewStreams<TStreams>;
 }
 
 /**
@@ -70,6 +82,26 @@ export interface LiveComponentSocket<
     component: LiveComponent<TChildContext, TChildEvent, TChildInfo>,
     assigns: Partial<TChildContext> & { id: string | number }
   ): Promise<void>;
+  /**
+   * Configures a component-scoped stream before items are streamed.
+   */
+  streamConfigure<T = any>(name: string, options: StreamConfigureOptions<T>): void;
+  /**
+   * Streams a collection of items scoped to this `LiveComponent`.
+   */
+  stream<T = any>(name: string, items: Iterable<T>, options?: StreamOptions<T>): void;
+  /**
+   * Inserts or updates a single item in a component-scoped stream.
+   */
+  streamInsert<T = any>(name: string, item: T, options?: StreamInsertOptions): void;
+  /**
+   * Deletes an item from a component-scoped stream.
+   */
+  streamDelete<T = any>(name: string, item: T): void;
+  /**
+   * Deletes an item from a component-scoped stream by DOM ID.
+   */
+  streamDeleteByDomId(name: string, domId: string): void;
 }
 
 abstract class BaseLiveComponentSocket<
@@ -79,10 +111,12 @@ abstract class BaseLiveComponentSocket<
 {
   readonly id: string;
   private _context: TContext;
+  private _streams: LiveStreamRegistry;
 
-  constructor(id: string, context: TContext) {
+  constructor(id: string, context: TContext, streamRegistry?: LiveStreamRegistry) {
     this.id = id;
     this._context = context ?? ({} as TContext);
+    this._streams = streamRegistry ?? new LiveStreamRegistry();
   }
 
   get context(): TContext {
@@ -117,6 +151,34 @@ abstract class BaseLiveComponentSocket<
     return Promise.resolve();
   }
 
+  streamConfigure<T = any>(name: string, options: StreamConfigureOptions<T>): void {
+    this._streams.streamConfigure(name, options);
+  }
+
+  stream<T = any>(name: string, items: Iterable<T>, options?: StreamOptions<T>): void {
+    this._streams.stream(name, items, options);
+  }
+
+  streamInsert<T = any>(name: string, item: T, options?: StreamInsertOptions): void {
+    this._streams.streamInsert(name, item, options);
+  }
+
+  streamDelete<T = any>(name: string, item: T): void {
+    this._streams.streamDelete(name, item);
+  }
+
+  streamDeleteByDomId(name: string, domId: string): void {
+    this._streams.streamDeleteByDomId(name, domId);
+  }
+
+  getStreams(): Record<string, LiveStream<any>> {
+    return this._streams.getStreamsObject();
+  }
+
+  pruneStreams(): void {
+    this._streams.pruneAll();
+  }
+
   abstract connected: boolean;
 }
 
@@ -126,8 +188,8 @@ export class HttpLiveComponentSocket<
 > extends BaseLiveComponentSocket<TContext, TInfo> {
   readonly connected: boolean = false;
 
-  constructor(id: string, context: TContext) {
-    super(id, context);
+  constructor(id: string, context: TContext, streamRegistry?: LiveStreamRegistry) {
+    super(id, context, streamRegistry);
   }
 }
 
@@ -152,9 +214,10 @@ export class WsLiveComponentSocket<
     sendUpdateCallback?: (
       component: LiveComponent<any, any, any>,
       assigns: Partial<any> & { id: string | number }
-    ) => Promise<void>
+    ) => Promise<void>,
+    streamRegistry?: LiveStreamRegistry
   ) {
-    super(id, context);
+    super(id, context, streamRegistry);
     this.sendParentCallback = sendParentCallback;
     this.pushEventCallback = pushEventCallback;
     this.sendUpdateCallback = sendUpdateCallback;

@@ -147,6 +147,13 @@ async function browserOutcome(page) {
       el.getAttribute("data-oracle-state"),
       el.textContent?.trim() ?? "",
     ]);
+    const listEntries = Array.from(root.querySelectorAll("[data-oracle-list]")).map((el) => [
+      el.getAttribute("data-oracle-list"),
+      Array.from(el.children).map((child) => ({
+        id: child.id,
+        text: child.textContent?.trim() ?? "",
+      })),
+    ]);
 
     const outcome = {
       location: `${window.location.pathname}${window.location.search}${window.location.hash}`,
@@ -177,6 +184,9 @@ async function browserOutcome(page) {
     };
     if (stateEntries.length > 0) {
       outcome.state = Object.fromEntries(stateEntries);
+    }
+    if (listEntries.length > 0) {
+      outcome.lists = Object.fromEntries(listEntries);
     }
     return outcome;
   });

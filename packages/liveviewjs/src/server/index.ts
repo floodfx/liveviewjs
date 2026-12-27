@@ -7,5 +7,6 @@ export * from "./pubsub";
 export * from "./server";
 export * from "./session";
 export * from "./socket";
+export * from "./stream";
 export * from "./templates";
 export * from "./upload";

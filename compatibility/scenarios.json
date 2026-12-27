@@ -153,6 +153,48 @@
           "waitForText": "arrived"
         }
       ]
+    },
+    {
+      "id": "collections.streams.lifecycle",
+      "capabilityId": "collections.streams",
+      "path": "/scenarios/collections.streams.lifecycle",
+      "actions": [
+        {
+          "type": "click",
+          "selector": "#prepend-item",
+          "checkpoint": "after-prepend",
+          "waitForSelector": "[data-oracle-state='step']",
+          "waitForText": "prepended"
+        },
+        {
+          "type": "click",
+          "selector": "#append-limited",
+          "checkpoint": "after-append-limited",
+          "waitForSelector": "[data-oracle-state='step']",
+          "waitForText": "appended-limited"
+        },
+        {
+          "type": "click",
+          "selector": "#update-item",
+          "checkpoint": "after-update-in-place",
+          "waitForSelector": "[data-oracle-state='step']",
+          "waitForText": "updated"
+        },
+        {
+          "type": "click",
+          "selector": "#delete-item",
+          "checkpoint": "after-delete-by-id",
+          "waitForSelector": "[data-oracle-state='step']",
+          "waitForText": "deleted"
+        },
+        {
+          "type": "click",
+          "selector": "#reset-items",
+          "checkpoint": "after-reset",
+          "waitForSelector": "[data-oracle-state='step']",
+          "waitForText": "reset"
+        }
+      ]
     }
   ]
 }
