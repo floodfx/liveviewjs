@@ -5,7 +5,7 @@ import { sharedPubSub } from "./sharedPubSub";
 
 declare const __EMBEDDED_APP_JS__: string;
 
-const handler = createLiveViewHandler({
+export const handler = createLiveViewHandler({
   router: routes,
   htmlPageTemplate: pageTemplate,
   signingSecret,
@@ -18,7 +18,7 @@ const handler = createLiveViewHandler({
   },
 });
 
-export async function handleHttpRequest(req: Request): Promise<Response> {
+export function handleStaticFallback(req: Request): Response {
   const url = new URL(req.url);
 
   if (url.pathname === "/assets/app.js") {
@@ -51,7 +51,16 @@ export async function handleHttpRequest(req: Request): Promise<Response> {
     });
   }
 
-  return handler.fetch(req);
+  return new Response("Not Found", {
+    status: 404,
+    headers: { "content-type": "text/plain; charset=utf-8" },
+  });
+}
+
+export async function handleHttpRequest(req: Request): Promise<Response> {
+  const liveRes = await handler.handleHttp(req);
+  if (liveRes) return liveRes;
+  return handleStaticFallback(req);
 }
 
 export function createWsHandler(adaptor: WsAdaptor): WsHandler {

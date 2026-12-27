@@ -30,6 +30,75 @@ const textDecoder = new TextDecoder();
 export const DEFAULT_MAX_COOKIE_TOKEN_LENGTH = 4_096;
 export const DEFAULT_MAX_SESSION_TOKEN_LENGTH = 32_768;
 
+export type OriginPolicy =
+  | boolean
+  | readonly string[]
+  | ((origin: string | null, requestUrl: URL) => boolean);
+
+export interface CookieOptions {
+  secure?: boolean | "auto";
+  sameSite?: "lax" | "strict" | "none";
+  maxAge?: number;
+  path?: string;
+  domain?: string;
+}
+
+function matchesOriginPattern(origin: URL, pattern: string): boolean {
+  const trimmed = pattern.trim().replace(/\/+$/, "");
+  if (!trimmed) return false;
+  const wildcard = /^(https?):\/\/\*\.([^/:]+)(?::(\d+))?$/i.exec(trimmed);
+  if (wildcard) {
+    const [, proto, baseDomain, port = ""] = wildcard;
+    if (origin.protocol !== `${proto.toLowerCase()}:`) return false;
+    if (origin.port !== port) return false;
+    const suffix = `.${baseDomain.toLowerCase()}`;
+    const host = origin.hostname.toLowerCase();
+    return host.length > suffix.length && host.endsWith(suffix);
+  }
+  try {
+    const parsedPattern = new URL(trimmed);
+    return origin.origin === parsedPattern.origin;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Verifies whether a WebSocket upgrade `Origin` header is permitted for the given request URL.
+ */
+export function isOriginAllowed(
+  originHeader: string | null,
+  requestUrl: URL,
+  policy: OriginPolicy = true,
+  requireOrigin: boolean = false
+): boolean {
+  if (typeof policy === "function") {
+    return Boolean(policy(originHeader, requestUrl));
+  }
+  if (policy === false) {
+    return true;
+  }
+  if (originHeader === null || originHeader === "") {
+    return !requireOrigin;
+  }
+  let parsedOrigin: URL;
+  try {
+    parsedOrigin = new URL(originHeader);
+  } catch {
+    return false;
+  }
+  if (Array.isArray(policy)) {
+    return policy.some((pattern) => matchesOriginPattern(parsedOrigin, pattern));
+  }
+  if (parsedOrigin.host !== requestUrl.host) {
+    return false;
+  }
+  const reqIsSecure = requestUrl.protocol === "https:" || requestUrl.protocol === "wss:";
+  const originIsSecure = parsedOrigin.protocol === "https:" || parsedOrigin.protocol === "wss:";
+  const originIsPlain = parsedOrigin.protocol === "http:" || parsedOrigin.protocol === "ws:";
+  return reqIsSecure ? originIsSecure : originIsPlain;
+}
+
 export async function signValue(value: string, secret: string): Promise<string> {
   return new CompactSign(textEncoder.encode(value))
     .setProtectedHeader({ alg: "HS256" })
@@ -177,6 +246,11 @@ export interface WebLiveViewHandlerOptions {
   fileSystemAdaptor?: FileSystemAdaptor;
   sessionStore?: SessionStore;
   cookieName?: string;
+  cookieOptions?: CookieOptions;
+  allowedOrigins?: OriginPolicy;
+  requireOrigin?: boolean;
+  maxWsMessageBytes?: number;
+  maxWsBinaryMessageBytes?: number;
   wsPath?: string;
   liveViewVersion?: string;
   staticManifest?: StaticAssetManifest;
@@ -195,6 +269,9 @@ export class WebLiveViewHandler {
   #wrapperTemplate?: LiveViewWrapperTemplate;
   #sessionStore: SessionStore;
   #cookieName: string;
+  #cookieOptions?: CookieOptions;
+  #allowedOrigins: OriginPolicy;
+  #requireOrigin: boolean;
 
   constructor(options: WebLiveViewHandlerOptions) {
     this.router = options.router;
@@ -205,6 +282,9 @@ export class WebLiveViewHandler {
     this.serDe = options.serDe ?? new WebHmacSerDe(options.signingSecret);
     this.#sessionStore = options.sessionStore ?? new MemorySessionStore();
     this.#cookieName = options.cookieName ?? "connect.sid";
+    this.#cookieOptions = options.cookieOptions;
+    this.#allowedOrigins = options.allowedOrigins ?? true;
+    this.#requireOrigin = options.requireOrigin ?? false;
     this.wsPath = options.wsPath ?? "/live/websocket";
 
     this.wsConfig = {
@@ -216,9 +296,36 @@ export class WebLiveViewHandler {
       pubSub: options.pubSub ?? new SingleProcessPubSub(),
       liveViewVersion: options.liveViewVersion ?? DEFAULT_LIVEVIEW_VERSION,
       staticManifest: options.staticManifest,
+      maxWsMessageBytes: options.maxWsMessageBytes,
+      maxWsBinaryMessageBytes: options.maxWsBinaryMessageBytes,
       onError: options.onError,
       debug: options.debug,
     };
+  }
+
+  /**
+   * Verifies a WebSocket upgrade request against the configured origin policy.
+   * Returns a 403 Forbidden Response when disallowed, or null when permitted.
+   */
+  verifyUpgradeRequest(req: Request): Response | null {
+    const url = new URL(req.url);
+    const forwardedProto = req.headers.get("x-forwarded-proto")?.split(",")[0]?.trim().toLowerCase();
+    if (forwardedProto === "https" && url.protocol === "http:") {
+      url.protocol = "https:";
+    }
+    const allowed = isOriginAllowed(
+      req.headers.get("origin"),
+      url,
+      this.#allowedOrigins,
+      this.#requireOrigin
+    );
+    if (!allowed) {
+      return new Response("Forbidden", {
+        status: 403,
+        headers: { "content-type": "text/plain; charset=utf-8" },
+      });
+    }
+    return null;
   }
 
   async #getOrCreateSession(req: Request): Promise<{ sessionData: SessionData; setCookieHeader?: string }> {
@@ -242,12 +349,23 @@ export class WebLiveViewHandler {
     const sessionData: SessionData = {};
     await this.#sessionStore.set(sid, sessionData);
     const signedSid = await signValue(sid, this.#signingSecret);
+    const url = new URL(req.url);
+    const forwardedProto = req.headers.get("x-forwarded-proto")?.split(",")[0]?.trim().toLowerCase();
+    const secureSetting = this.#cookieOptions?.secure ?? "auto";
+    const isSecure =
+      secureSetting === "auto"
+        ? url.protocol === "https:" || forwardedProto === "https"
+        : Boolean(secureSetting);
+
     return {
       sessionData,
       setCookieHeader: serializeCookie(this.#cookieName, `s:${signedSid}`, {
-        path: "/",
+        path: this.#cookieOptions?.path ?? "/",
         httpOnly: true,
-        sameSite: "lax",
+        sameSite: this.#cookieOptions?.sameSite ?? "lax",
+        secure: isSecure,
+        ...(this.#cookieOptions?.maxAge !== undefined ? { maxAge: this.#cookieOptions.maxAge } : {}),
+        ...(this.#cookieOptions?.domain !== undefined ? { domain: this.#cookieOptions.domain } : {}),
       }),
     };
   }

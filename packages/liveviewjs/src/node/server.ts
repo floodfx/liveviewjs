@@ -1,3 +1,5 @@
+import type { IncomingMessage } from "node:http";
+import type { TLSSocket } from "node:tls";
 import { NextFunction, Request, RequestHandler, Response } from "express";
 import { nanoid } from "nanoid";
 import WebSocket from "ws";
@@ -22,6 +24,7 @@ import {
   WsHandler,
   WsHandlerConfig,
 } from "../server";
+import { isOriginAllowed, OriginPolicy } from "../web";
 import { NodeFileSystemAdaptor } from "./fsAdaptor";
 import { NodeJwtSerDe } from "./jwtSerDe";
 import { NodeWsAdaptor } from "./wsAdaptor";
@@ -36,6 +39,14 @@ export interface NodeExpressLiveViewServerOptions {
   liveViewVersion?: string;
   /** Latest tracked static asset manifest for Phoenix 1.2.18 `staticChanged` detection. */
   staticManifest?: StaticAssetManifest;
+  /** WebSocket origin verification policy (defaults to same-origin when Origin header is present). */
+  allowedOrigins?: OriginPolicy;
+  /** Require an Origin header on WebSocket upgrade requests. */
+  requireOrigin?: boolean;
+  /** Maximum byte size for incoming text WebSocket frames. */
+  maxWsMessageBytes?: number;
+  /** Maximum byte size for incoming binary WebSocket frames. */
+  maxWsBinaryMessageBytes?: number;
   onError?: (err: any) => void;
   debug?: (msg: string) => void;
 }
@@ -51,6 +62,8 @@ export class NodeExpressLiveViewServer implements LiveViewServerAdaptor<RequestH
   private htmlPageTemplate: LiveViewHtmlPageTemplate;
   private liveTitleOptions: LiveTitleOptions;
   private wrapperTemplate?: LiveViewWrapperTemplate;
+  #allowedOrigins: OriginPolicy;
+  #requireOrigin: boolean;
   #config: WsHandlerConfig;
 
   constructor(
@@ -68,6 +81,8 @@ export class NodeExpressLiveViewServer implements LiveViewServerAdaptor<RequestH
     this.htmlPageTemplate = htmlPageTemplate;
     this.liveTitleOptions = liveTitleOptions;
     this.wrapperTemplate = options?.wrapperTemplate;
+    this.#allowedOrigins = options?.allowedOrigins ?? true;
+    this.#requireOrigin = options?.requireOrigin ?? false;
     this.#config = {
       router: this.router,
       fileSysAdaptor: this.fileSystem,
@@ -77,9 +92,24 @@ export class NodeExpressLiveViewServer implements LiveViewServerAdaptor<RequestH
       pubSub: this.pubSub,
       liveViewVersion: options?.liveViewVersion ?? DEFAULT_LIVEVIEW_VERSION,
       staticManifest: options?.staticManifest,
+      maxWsMessageBytes: options?.maxWsMessageBytes,
+      maxWsBinaryMessageBytes: options?.maxWsBinaryMessageBytes,
       onError: options?.onError,
       debug: options?.debug,
     };
+  }
+
+  /**
+   * Verifies a Node.js HTTP upgrade IncomingMessage against the configured origin policy.
+   */
+  verifyUpgrade(req: IncomingMessage): boolean {
+    const proto =
+      (req.headers["x-forwarded-proto"] as string | undefined)?.split(",")[0]?.trim() ||
+      ((req.socket as TLSSocket | undefined)?.encrypted ? "https" : "http");
+    const host = req.headers.host ?? "localhost";
+    const requestUrl = new URL(req.url ?? "/", `${proto}://${host}`);
+    const originHeader = typeof req.headers.origin === "string" ? req.headers.origin : null;
+    return isOriginAllowed(originHeader, requestUrl, this.#allowedOrigins, this.#requireOrigin);
   }
 
   get wsMiddleware(): WsRequestHandler {
