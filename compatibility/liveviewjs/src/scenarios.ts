@@ -8,6 +8,7 @@ import { lifecycleCallbacksLiveView } from "./lifecycleCallbacksLive";
 import { navigationDestinationLiveView, navigationPatchRedirectLiveView } from "./navigationLive";
 import { renderingStaticsLiveView } from "./renderingStaticsLive";
 import { streamsLifecycleLiveView } from "./streamsLifecycleLive";
+import { uploadsLifecycleLiveView } from "./uploadsLifecycleLive";
 
 export const LIVEVIEW_VERSION = "1.2.18";
 export const signingSecret = "liveviewjs-compatibility-signing-secret";
@@ -55,6 +56,7 @@ export const routes: LiveViewRouter = {
   "/scenarios/async.operations.lifecycle": asyncOperationsLiveView,
   "/scenarios/client.js.commands": jsCommandsLiveView,
   "/scenarios/client.hooks.lifecycle": clientHooksLiveView,
+  "/scenarios/uploads.lifecycle": uploadsLifecycleLiveView,
 };
 
 export const pageTemplate: LiveViewHtmlPageTemplate = (title, csrfToken, liveViewContent) => html`<!DOCTYPE html>

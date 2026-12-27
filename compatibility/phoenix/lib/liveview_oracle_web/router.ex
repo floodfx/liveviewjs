@@ -28,6 +28,7 @@ defmodule LiveViewOracleWeb.Router do
     live "/scenarios/async.operations.lifecycle", AsyncOperationsLive
     live "/scenarios/client.js.commands", ClientJsCommandsLive
     live "/scenarios/client.hooks.lifecycle", ClientHooksLive
+    live "/scenarios/uploads.lifecycle", UploadsLifecycleLive
   end
 
   # Other scopes may use custom stacks.

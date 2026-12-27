@@ -10,6 +10,30 @@ function symbolTable(prefix) {
 
 export function binaryRecord(value) {
   const bytes = Buffer.from(value);
+  if (bytes.length >= 5 && bytes[0] === 0) {
+    const joinRefSize = bytes[1];
+    const msgRefSize = bytes[2];
+    const topicSize = bytes[3];
+    const eventSize = bytes[4];
+    const headerEnd = 5 + joinRefSize + msgRefSize + topicSize + eventSize;
+    if (headerEnd <= bytes.length) {
+      const header = bytes.subarray(5, headerEnd).toString("utf8");
+      const joinRef = header.slice(0, joinRefSize);
+      const msgRef = header.slice(joinRefSize, joinRefSize + msgRefSize);
+      const topic = header.slice(joinRefSize + msgRefSize, joinRefSize + msgRefSize + topicSize);
+      const event = header.slice(joinRefSize + msgRefSize + topicSize);
+      const payloadBytes = bytes.subarray(headerEnd);
+      return {
+        encoding: "binary",
+        joinRef,
+        msgRef,
+        topic,
+        event,
+        payloadLength: payloadBytes.length,
+        payloadSha256: createHash("sha256").update(payloadBytes).digest("hex"),
+      };
+    }
+  }
   return {
     encoding: "binary",
     length: bytes.length,
@@ -38,6 +62,8 @@ export function normalizeTrace(raw) {
   const views = symbolTable("VIEW");
   const joins = symbolTable("JOIN");
   const refs = symbolTable("REF");
+  const uploadTokens = symbolTable("UPLOAD_TOKEN");
+  const uuids = symbolTable("UUID");
 
   function normalizeUrl(value) {
     return value.replace(/(https?|wss?):\/\/(127\.0\.0\.1|localhost):\d+/g, "$1://HOST:PORT");
@@ -58,7 +84,7 @@ export function normalizeTrace(raw) {
       .replace(/(<meta[^>]+name="csrf-token"[^>]+content=")([^"]+)(")/g, (_all, before, token, after) => `${before}${csrf(token)}${after}`)
       .replace(/(data-phx-session=")([^"]+)(")/g, (_all, before, token, after) => `${before}${sessions(token)}${after}`)
       .replace(/(data-phx-static=")([^"]*)(")/g, (_all, before, token, after) => `${before}${statics(token)}${after}`)
-      .replace(/((?:id|data-phx-root-id|data-phx-view)=")(phx-[^"]+)(")/g, (_all, before, token, after) => `${before}${views(token)}${after}`)
+      .replace(/((?:id|data-phx-root-id|data-phx-view|data-phx-upload-ref)=")(phx-[^"]+)(")/g, (_all, before, token, after) => `${before}${views(token)}${after}`)
       .replace(/(data-phx-id="[mc]\d+-)(phx-[^"]+)(")/g, (_all, before, token, after) => `${before}${views(token)}${after}`);
   }
 
@@ -71,6 +97,8 @@ export function normalizeTrace(raw) {
     if (key === "session") return sessions(value);
     if (key === "static") return statics(value);
     if (key === "flash") return flashes(value);
+    if (key === "token") return uploadTokens(value);
+    if (key === "uuid") return uuids(value);
     if (key === "cookieValue") return cookies(value);
     if (key === "set-cookie") return normalizeCookieHeader(value);
     if (key === "date") return "TIMESTAMP_1";
@@ -80,26 +108,123 @@ export function normalizeTrace(raw) {
     if (key === "html" || key === "dom") return normalizeHtml(value);
     if (/^lv:phx-/.test(value)) return `lv:${views(value.slice(3))}`;
     if (/^phx-[A-Za-z0-9_-]+$/.test(value)) return views(value);
-    return normalizeUrl(value);
+    return normalizeUrl(value).replace(
+      /((?:id|data-phx-root-id|data-phx-view|data-phx-upload-ref)=")(phx-[A-Za-z0-9_-]+)(")/g,
+      (_all, before, token, after) => `${before}${views(token)}${after}`,
+    );
+  }
+
+  function normalizeObjectKey(key) {
+    if (/^phx-[A-Za-z0-9_-]+$/.test(key)) return views(key);
+    return key;
   }
 
   function normalizeValue(value, key = "") {
+    if (key === "last_modified" && typeof value === "number") return 0;
     if (typeof value === "string") return normalizeString(key, value);
     if (Array.isArray(value)) return value.map((entry) => normalizeValue(entry));
     if (value && typeof value === "object") {
+      const isUploadPreflightResponse =
+        Object.prototype.hasOwnProperty.call(value, "config") &&
+        Object.prototype.hasOwnProperty.call(value, "entries") &&
+        value.entries &&
+        typeof value.entries === "object" &&
+        !Array.isArray(value.entries);
+
       return Object.fromEntries(
-        Object.entries(value).map(([childKey, childValue]) => [childKey, normalizeValue(childValue, childKey)]),
+        Object.entries(value).map(([childKey, childValue]) => {
+          const normalizedKey = normalizeObjectKey(childKey);
+          if (isUploadPreflightResponse && childKey === "entries") {
+            const normalizedEntries = Object.fromEntries(
+              Object.entries(childValue).map(([entryRef, entryTokenOrMeta]) => [
+                entryRef,
+                typeof entryTokenOrMeta === "string"
+                  ? uploadTokens(entryTokenOrMeta)
+                  : normalizeValue(entryTokenOrMeta, entryRef),
+              ]),
+            );
+            return [normalizedKey, normalizedEntries];
+          }
+          return [normalizedKey, normalizeValue(childValue, childKey)];
+        }),
       );
     }
     return value;
   }
 
   function normalizeFrame(frame) {
+    if (frame.encoding === "binary" && typeof frame.event === "string") {
+      return {
+        ...frame,
+        joinRef: typeof frame.joinRef === "string" ? joins(frame.joinRef) : frame.joinRef,
+        msgRef: typeof frame.msgRef === "string" ? refs(frame.msgRef) : frame.msgRef,
+      };
+    }
     if (frame.encoding !== "text" || !Array.isArray(frame.payload)) return normalizeValue(frame);
     const payload = normalizeValue(frame.payload);
     if (typeof frame.payload[0] === "string") payload[0] = joins(frame.payload[0]);
     if (typeof frame.payload[1] === "string") payload[1] = refs(frame.payload[1]);
     return { ...frame, payload };
+  }
+
+  function canonicalizeUploadPipelining(events) {
+    const hasUploadFrames = events.some(
+      (frame) =>
+        (frame.encoding === "binary" && frame.event === "chunk") ||
+        (Array.isArray(frame.payload) && frame.payload[3] === "allow_upload"),
+    );
+    if (!hasUploadFrames) return events;
+
+    // Pair pipelined `progress` and binary `chunk` phx_reply frames directly after
+    // their originating request so concurrent lv:* / lvu:* server scheduling never
+    // introduces nondeterministic ordering drift across runs or runtimes.
+    const progressAndChunkRefs = new Set();
+    for (const frame of events) {
+      if (frame.direction === "client-to-server") {
+        if (frame.encoding === "binary" && frame.event === "chunk" && typeof frame.msgRef === "string") {
+          progressAndChunkRefs.add(frame.msgRef);
+        } else if (Array.isArray(frame.payload) && frame.payload[3] === "progress" && typeof frame.payload[1] === "string") {
+          progressAndChunkRefs.add(frame.payload[1]);
+        }
+      }
+    }
+
+    const deferredReplies = new Map();
+    const withoutReplies = [];
+    for (const frame of events) {
+      if (
+        frame.direction === "server-to-client" &&
+        Array.isArray(frame.payload) &&
+        frame.payload[3] === "phx_reply" &&
+        typeof frame.payload[1] === "string" &&
+        progressAndChunkRefs.has(frame.payload[1])
+      ) {
+        deferredReplies.set(frame.payload[1], frame);
+        continue;
+      }
+      withoutReplies.push(frame);
+    }
+
+    const ordered = [];
+    for (const frame of withoutReplies) {
+      ordered.push(frame);
+      if (frame.direction === "client-to-server") {
+        const ref =
+          frame.encoding === "binary" && frame.event === "chunk"
+            ? frame.msgRef
+            : Array.isArray(frame.payload) && frame.payload[3] === "progress"
+              ? frame.payload[1]
+              : undefined;
+        if (ref && deferredReplies.has(ref)) {
+          ordered.push(deferredReplies.get(ref));
+          deferredReplies.delete(ref);
+        }
+      }
+    }
+    for (const leftover of deferredReplies.values()) {
+      ordered.push(leftover);
+    }
+    return ordered;
   }
 
   return canonicalize({
@@ -110,7 +235,7 @@ export function normalizeTrace(raw) {
     http: normalizeValue(raw.http),
     webSocket: {
       url: normalizeString("webSocketUrl", raw.webSocket.url),
-      events: raw.webSocket.events.map(normalizeFrame),
+      events: canonicalizeUploadPipelining(raw.webSocket.events.map(normalizeFrame)),
     },
     domCheckpoints: raw.domCheckpoints.map((checkpoint) => normalizeValue(checkpoint)),
   });

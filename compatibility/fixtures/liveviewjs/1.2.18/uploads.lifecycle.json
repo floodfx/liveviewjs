@@ -1,0 +1,1560 @@
+{
+  "capabilityId": "uploads.lifecycle",
+  "domCheckpoints": [
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_2\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/app.js\"></script>\n  </head>\n  <body>\n    <div data-phx-main=\"true\" data-phx-session=\"SESSION_2\" data-phx-static=\"STATIC_2\" id=\"VIEW_6\">\n      <main id=\"oracle-root\" data-capability-id=\"uploads.lifecycle\"><h1>Uploads lifecycle</h1><p id=\"connection-state\">disconnected</p><p id=\"doc-errors\" data-oracle-state=\"docErrors\"></p><p id=\"doc-preflighted\" data-oracle-state=\"docPreflighted\"></p><p id=\"doc-progress\" data-oracle-state=\"docProgress\"></p><p id=\"consumed-summary\" data-oracle-state=\"consumed\">none</p><p id=\"ext-progress\" data-oracle-state=\"extProgress\"></p><p id=\"ext-consumed-summary\" data-oracle-state=\"external-consumed\">none</p><form id=\"doc-upload-form\" phx-change=\"validate\" phx-submit=\"save\"><input id=\"VIEW_7\" type=\"file\" name=\"doc\" accept=\".txt\" data-phx-hook=\"Phoenix.LiveFileUpload\" data-phx-upload-ref=\"VIEW_7\" data-phx-active-refs=\"\" data-phx-done-refs=\"\" data-phx-preflighted-refs=\"\" data-phx-auto-upload=\"\" multiple=\"\"><button id=\"save-doc\" type=\"submit\">Save Doc</button></form><ul id=\"doc-entries\" data-oracle-list=\"docEntries\"></ul><form id=\"ext-upload-form\" phx-change=\"validate-ext\" phx-submit=\"save-external\"><input id=\"VIEW_8\" type=\"file\" name=\"ext\" accept=\".txt\" data-phx-hook=\"Phoenix.LiveFileUpload\" data-phx-upload-ref=\"VIEW_8\" data-phx-active-refs=\"\" data-phx-done-refs=\"\" data-phx-preflighted-refs=\"\" data-phx-auto-upload=\"\"><button id=\"save-ext\" type=\"submit\">Save External</button></form></main>\n    </div>\n  \n</body></html>",
+      "name": "before-connection",
+      "outcome": {
+        "activeElement": "body",
+        "connectionState": "disconnected",
+        "controls": [
+          {
+            "click": null,
+            "id": "save-doc",
+            "tagName": "button",
+            "text": "Save Doc",
+            "type": "submit"
+          },
+          {
+            "click": null,
+            "id": "save-ext",
+            "tagName": "button",
+            "text": "Save External",
+            "type": "submit"
+          }
+        ],
+        "count": null,
+        "forms": [
+          {
+            "fields": [
+              [
+                "doc",
+                {
+                  "name": "",
+                  "size": 0,
+                  "type": "application/octet-stream"
+                }
+              ]
+            ],
+            "id": "doc-upload-form"
+          },
+          {
+            "fields": [
+              [
+                "ext",
+                {
+                  "name": "",
+                  "size": 0,
+                  "type": "application/octet-stream"
+                }
+              ]
+            ],
+            "id": "ext-upload-form"
+          }
+        ],
+        "hooks": [],
+        "lists": {
+          "docEntries": []
+        },
+        "location": "/scenarios/uploads.lifecycle",
+        "root": {
+          "capabilityId": "uploads.lifecycle",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "consumed": "none",
+          "docErrors": "",
+          "docPreflighted": "",
+          "docProgress": "",
+          "extProgress": "",
+          "external-consumed": "none"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/app.js\"></script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div data-phx-main=\"true\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" id=\"VIEW_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"uploads.lifecycle\"><h1>Uploads lifecycle</h1><p id=\"connection-state\">connected</p><p id=\"doc-errors\" data-oracle-state=\"docErrors\"></p><p id=\"doc-preflighted\" data-oracle-state=\"docPreflighted\"></p><p id=\"doc-progress\" data-oracle-state=\"docProgress\"></p><p id=\"consumed-summary\" data-oracle-state=\"consumed\">none</p><p id=\"ext-progress\" data-oracle-state=\"extProgress\"></p><p id=\"ext-consumed-summary\" data-oracle-state=\"external-consumed\">none</p><form id=\"doc-upload-form\" phx-change=\"validate\" phx-submit=\"save\"><input data-phx-id=\"m1-VIEW_1\" id=\"VIEW_4\" type=\"file\" name=\"doc\" accept=\".txt\" data-phx-hook=\"Phoenix.LiveFileUpload\" data-phx-upload-ref=\"VIEW_4\" data-phx-active-refs=\"\" data-phx-done-refs=\"\" data-phx-preflighted-refs=\"\" data-phx-auto-upload=\"\" multiple=\"\"><button id=\"save-doc\" type=\"submit\">Save Doc</button></form><ul id=\"doc-entries\" data-oracle-list=\"docEntries\"></ul><form id=\"ext-upload-form\" phx-change=\"validate-ext\" phx-submit=\"save-external\"><input data-phx-id=\"m2-VIEW_1\" id=\"VIEW_5\" type=\"file\" name=\"ext\" accept=\".txt\" data-phx-hook=\"Phoenix.LiveFileUpload\" data-phx-upload-ref=\"VIEW_5\" data-phx-active-refs=\"\" data-phx-done-refs=\"\" data-phx-preflighted-refs=\"\" data-phx-auto-upload=\"\"><button id=\"save-ext\" type=\"submit\">Save External</button></form></main></div>\n  \n</body></html>",
+      "name": "after-connected-mount",
+      "outcome": {
+        "activeElement": "body",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": null,
+            "id": "save-doc",
+            "tagName": "button",
+            "text": "Save Doc",
+            "type": "submit"
+          },
+          {
+            "click": null,
+            "id": "save-ext",
+            "tagName": "button",
+            "text": "Save External",
+            "type": "submit"
+          }
+        ],
+        "count": null,
+        "forms": [
+          {
+            "fields": [
+              [
+                "doc",
+                {
+                  "name": "",
+                  "size": 0,
+                  "type": "application/octet-stream"
+                }
+              ]
+            ],
+            "id": "doc-upload-form"
+          },
+          {
+            "fields": [
+              [
+                "ext",
+                {
+                  "name": "",
+                  "size": 0,
+                  "type": "application/octet-stream"
+                }
+              ]
+            ],
+            "id": "ext-upload-form"
+          }
+        ],
+        "hooks": [],
+        "lists": {
+          "docEntries": []
+        },
+        "location": "/scenarios/uploads.lifecycle",
+        "root": {
+          "capabilityId": "uploads.lifecycle",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "consumed": "none",
+          "docErrors": "",
+          "docPreflighted": "",
+          "docProgress": "",
+          "extProgress": "",
+          "external-consumed": "none"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/app.js\"></script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div data-phx-main=\"true\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" id=\"VIEW_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"uploads.lifecycle\"><h1>Uploads lifecycle</h1><p id=\"connection-state\">connected</p><p id=\"doc-errors\" data-oracle-state=\"docErrors\">not_accepted</p><p id=\"doc-preflighted\" data-oracle-state=\"docPreflighted\">0</p><p id=\"doc-progress\" data-oracle-state=\"docProgress\">bad.exe:0</p><p id=\"consumed-summary\" data-oracle-state=\"consumed\">none</p><p id=\"ext-progress\" data-oracle-state=\"extProgress\"></p><p id=\"ext-consumed-summary\" data-oracle-state=\"external-consumed\">none</p><form id=\"doc-upload-form\" phx-change=\"validate\" phx-submit=\"save\"><input data-phx-id=\"m1-VIEW_1\" id=\"VIEW_4\" type=\"file\" name=\"doc\" accept=\".txt\" data-phx-hook=\"Phoenix.LiveFileUpload\" data-phx-upload-ref=\"VIEW_4\" data-phx-active-refs=\"0\" data-phx-done-refs=\"\" data-phx-preflighted-refs=\"0\" data-phx-auto-upload=\"\" multiple=\"\" data-phx-error-refs=\"0\"><button id=\"save-doc\" type=\"submit\">Save Doc</button></form><ul id=\"doc-entries\" data-oracle-list=\"docEntries\"><li id=\"doc-entry-0\"><span>bad.exe:0%</span><button id=\"cancel-doc-0\" type=\"button\" phx-click=\"cancel-entry\" phx-value-ref=\"0\">Cancel</button></li></ul><form id=\"ext-upload-form\" phx-change=\"validate-ext\" phx-submit=\"save-external\"><input data-phx-id=\"m2-VIEW_1\" id=\"VIEW_5\" type=\"file\" name=\"ext\" accept=\".txt\" data-phx-hook=\"Phoenix.LiveFileUpload\" data-phx-upload-ref=\"VIEW_5\" data-phx-active-refs=\"\" data-phx-done-refs=\"\" data-phx-preflighted-refs=\"\" data-phx-auto-upload=\"\"><button id=\"save-ext\" type=\"submit\">Save External</button></form></main></div>\n  \n</body></html>",
+      "name": "after-invalid-file-selected",
+      "outcome": {
+        "activeElement": "body",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": null,
+            "id": "save-doc",
+            "tagName": "button",
+            "text": "Save Doc",
+            "type": "submit"
+          },
+          {
+            "click": "cancel-entry",
+            "id": "cancel-doc-0",
+            "tagName": "button",
+            "text": "Cancel",
+            "type": "button"
+          },
+          {
+            "click": null,
+            "id": "save-ext",
+            "tagName": "button",
+            "text": "Save External",
+            "type": "submit"
+          }
+        ],
+        "count": null,
+        "forms": [
+          {
+            "fields": [
+              [
+                "doc",
+                {
+                  "name": "",
+                  "size": 0,
+                  "type": "application/octet-stream"
+                }
+              ]
+            ],
+            "id": "doc-upload-form"
+          },
+          {
+            "fields": [
+              [
+                "ext",
+                {
+                  "name": "",
+                  "size": 0,
+                  "type": "application/octet-stream"
+                }
+              ]
+            ],
+            "id": "ext-upload-form"
+          }
+        ],
+        "hooks": [],
+        "lists": {
+          "docEntries": [
+            {
+              "id": "doc-entry-0",
+              "text": "bad.exe:0%Cancel"
+            }
+          ]
+        },
+        "location": "/scenarios/uploads.lifecycle",
+        "root": {
+          "capabilityId": "uploads.lifecycle",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "consumed": "none",
+          "docErrors": "not_accepted",
+          "docPreflighted": "0",
+          "docProgress": "bad.exe:0",
+          "extProgress": "",
+          "external-consumed": "none"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/app.js\"></script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div data-phx-main=\"true\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" id=\"VIEW_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"uploads.lifecycle\"><h1>Uploads lifecycle</h1><p id=\"connection-state\">connected</p><p id=\"doc-errors\" data-oracle-state=\"docErrors\"></p><p id=\"doc-preflighted\" data-oracle-state=\"docPreflighted\"></p><p id=\"doc-progress\" data-oracle-state=\"docProgress\"></p><p id=\"consumed-summary\" data-oracle-state=\"consumed\">none</p><p id=\"ext-progress\" data-oracle-state=\"extProgress\"></p><p id=\"ext-consumed-summary\" data-oracle-state=\"external-consumed\">none</p><form id=\"doc-upload-form\" phx-change=\"validate\" phx-submit=\"save\"><input data-phx-id=\"m1-VIEW_1\" id=\"VIEW_4\" type=\"file\" name=\"doc\" accept=\".txt\" data-phx-hook=\"Phoenix.LiveFileUpload\" data-phx-upload-ref=\"VIEW_4\" data-phx-active-refs=\"\" data-phx-done-refs=\"\" data-phx-preflighted-refs=\"\" data-phx-auto-upload=\"\" multiple=\"\"><button id=\"save-doc\" type=\"submit\">Save Doc</button></form><ul id=\"doc-entries\" data-oracle-list=\"docEntries\"></ul><form id=\"ext-upload-form\" phx-change=\"validate-ext\" phx-submit=\"save-external\"><input data-phx-id=\"m2-VIEW_1\" id=\"VIEW_5\" type=\"file\" name=\"ext\" accept=\".txt\" data-phx-hook=\"Phoenix.LiveFileUpload\" data-phx-upload-ref=\"VIEW_5\" data-phx-active-refs=\"\" data-phx-done-refs=\"\" data-phx-preflighted-refs=\"\" data-phx-auto-upload=\"\"><button id=\"save-ext\" type=\"submit\">Save External</button></form></main></div>\n  \n</body></html>",
+      "name": "after-cancel-invalid-entry",
+      "outcome": {
+        "activeElement": "body",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": null,
+            "id": "save-doc",
+            "tagName": "button",
+            "text": "Save Doc",
+            "type": "submit"
+          },
+          {
+            "click": null,
+            "id": "save-ext",
+            "tagName": "button",
+            "text": "Save External",
+            "type": "submit"
+          }
+        ],
+        "count": null,
+        "forms": [
+          {
+            "fields": [
+              [
+                "doc",
+                {
+                  "name": "",
+                  "size": 0,
+                  "type": "application/octet-stream"
+                }
+              ]
+            ],
+            "id": "doc-upload-form"
+          },
+          {
+            "fields": [
+              [
+                "ext",
+                {
+                  "name": "",
+                  "size": 0,
+                  "type": "application/octet-stream"
+                }
+              ]
+            ],
+            "id": "ext-upload-form"
+          }
+        ],
+        "hooks": [],
+        "lists": {
+          "docEntries": []
+        },
+        "location": "/scenarios/uploads.lifecycle",
+        "root": {
+          "capabilityId": "uploads.lifecycle",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "consumed": "none",
+          "docErrors": "",
+          "docPreflighted": "",
+          "docProgress": "",
+          "extProgress": "",
+          "external-consumed": "none"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/app.js\"></script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div data-phx-main=\"true\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" id=\"VIEW_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"uploads.lifecycle\"><h1>Uploads lifecycle</h1><p id=\"connection-state\">connected</p><p id=\"doc-errors\" data-oracle-state=\"docErrors\"></p><p id=\"doc-preflighted\" data-oracle-state=\"docPreflighted\">1</p><p id=\"doc-progress\" data-oracle-state=\"docProgress\">notes.txt:100</p><p id=\"consumed-summary\" data-oracle-state=\"consumed\">none</p><p id=\"ext-progress\" data-oracle-state=\"extProgress\"></p><p id=\"ext-consumed-summary\" data-oracle-state=\"external-consumed\">none</p><form id=\"doc-upload-form\" phx-change=\"validate\" phx-submit=\"save\"><input data-phx-id=\"m1-VIEW_1\" id=\"VIEW_4\" type=\"file\" name=\"doc\" accept=\".txt\" data-phx-hook=\"Phoenix.LiveFileUpload\" data-phx-upload-ref=\"VIEW_4\" data-phx-active-refs=\"1\" data-phx-done-refs=\"1\" data-phx-preflighted-refs=\"1\" data-phx-auto-upload=\"\" multiple=\"\"><button id=\"save-doc\" type=\"submit\">Save Doc</button></form><ul id=\"doc-entries\" data-oracle-list=\"docEntries\"><li id=\"doc-entry-1\"><span>notes.txt:100%</span><button id=\"cancel-doc-1\" type=\"button\" phx-click=\"cancel-entry\" phx-value-ref=\"1\">Cancel</button></li></ul><form id=\"ext-upload-form\" phx-change=\"validate-ext\" phx-submit=\"save-external\"><input data-phx-id=\"m2-VIEW_1\" id=\"VIEW_5\" type=\"file\" name=\"ext\" accept=\".txt\" data-phx-hook=\"Phoenix.LiveFileUpload\" data-phx-upload-ref=\"VIEW_5\" data-phx-active-refs=\"\" data-phx-done-refs=\"\" data-phx-preflighted-refs=\"\" data-phx-auto-upload=\"\"><button id=\"save-ext\" type=\"submit\">Save External</button></form></main></div>\n  \n</body></html>",
+      "name": "after-auto-upload-complete",
+      "outcome": {
+        "activeElement": "body",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": null,
+            "id": "save-doc",
+            "tagName": "button",
+            "text": "Save Doc",
+            "type": "submit"
+          },
+          {
+            "click": "cancel-entry",
+            "id": "cancel-doc-1",
+            "tagName": "button",
+            "text": "Cancel",
+            "type": "button"
+          },
+          {
+            "click": null,
+            "id": "save-ext",
+            "tagName": "button",
+            "text": "Save External",
+            "type": "submit"
+          }
+        ],
+        "count": null,
+        "forms": [
+          {
+            "fields": [
+              [
+                "doc",
+                {
+                  "name": "",
+                  "size": 0,
+                  "type": "application/octet-stream"
+                }
+              ]
+            ],
+            "id": "doc-upload-form"
+          },
+          {
+            "fields": [
+              [
+                "ext",
+                {
+                  "name": "",
+                  "size": 0,
+                  "type": "application/octet-stream"
+                }
+              ]
+            ],
+            "id": "ext-upload-form"
+          }
+        ],
+        "hooks": [],
+        "lists": {
+          "docEntries": [
+            {
+              "id": "doc-entry-1",
+              "text": "notes.txt:100%Cancel"
+            }
+          ]
+        },
+        "location": "/scenarios/uploads.lifecycle",
+        "root": {
+          "capabilityId": "uploads.lifecycle",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "consumed": "none",
+          "docErrors": "",
+          "docPreflighted": "1",
+          "docProgress": "notes.txt:100",
+          "extProgress": "",
+          "external-consumed": "none"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/app.js\"></script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div data-phx-main=\"true\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" id=\"VIEW_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"uploads.lifecycle\"><h1>Uploads lifecycle</h1><p id=\"connection-state\">connected</p><p id=\"doc-errors\" data-oracle-state=\"docErrors\"></p><p id=\"doc-preflighted\" data-oracle-state=\"docPreflighted\"></p><p id=\"doc-progress\" data-oracle-state=\"docProgress\"></p><p id=\"consumed-summary\" data-oracle-state=\"consumed\">notes.txt:40:LiveViewJS Wave 4 multi-chunk upload ok!</p><p id=\"ext-progress\" data-oracle-state=\"extProgress\"></p><p id=\"ext-consumed-summary\" data-oracle-state=\"external-consumed\">none</p><form id=\"doc-upload-form\" phx-change=\"validate\" phx-submit=\"save\"><input data-phx-id=\"m1-VIEW_1\" id=\"VIEW_4\" type=\"file\" name=\"doc\" accept=\".txt\" data-phx-hook=\"Phoenix.LiveFileUpload\" data-phx-upload-ref=\"VIEW_4\" data-phx-active-refs=\"\" data-phx-done-refs=\"\" data-phx-preflighted-refs=\"\" data-phx-auto-upload=\"\" multiple=\"\"><button id=\"save-doc\" type=\"submit\">Save Doc</button></form><ul id=\"doc-entries\" data-oracle-list=\"docEntries\"></ul><form id=\"ext-upload-form\" phx-change=\"validate-ext\" phx-submit=\"save-external\"><input data-phx-id=\"m2-VIEW_1\" id=\"VIEW_5\" type=\"file\" name=\"ext\" accept=\".txt\" data-phx-hook=\"Phoenix.LiveFileUpload\" data-phx-upload-ref=\"VIEW_5\" data-phx-active-refs=\"\" data-phx-done-refs=\"\" data-phx-preflighted-refs=\"\" data-phx-auto-upload=\"\"><button id=\"save-ext\" type=\"submit\">Save External</button></form></main></div>\n  \n</body></html>",
+      "name": "after-consume-uploaded-entry",
+      "outcome": {
+        "activeElement": "#save-doc",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": null,
+            "id": "save-doc",
+            "tagName": "button",
+            "text": "Save Doc",
+            "type": "submit"
+          },
+          {
+            "click": null,
+            "id": "save-ext",
+            "tagName": "button",
+            "text": "Save External",
+            "type": "submit"
+          }
+        ],
+        "count": null,
+        "forms": [
+          {
+            "fields": [
+              [
+                "doc",
+                {
+                  "name": "",
+                  "size": 0,
+                  "type": "application/octet-stream"
+                }
+              ]
+            ],
+            "id": "doc-upload-form"
+          },
+          {
+            "fields": [
+              [
+                "ext",
+                {
+                  "name": "",
+                  "size": 0,
+                  "type": "application/octet-stream"
+                }
+              ]
+            ],
+            "id": "ext-upload-form"
+          }
+        ],
+        "hooks": [],
+        "lists": {
+          "docEntries": []
+        },
+        "location": "/scenarios/uploads.lifecycle",
+        "root": {
+          "capabilityId": "uploads.lifecycle",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "consumed": "notes.txt:40:LiveViewJS Wave 4 multi-chunk upload ok!",
+          "docErrors": "",
+          "docPreflighted": "",
+          "docProgress": "",
+          "extProgress": "",
+          "external-consumed": "none"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/app.js\"></script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div data-phx-main=\"true\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" id=\"VIEW_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"uploads.lifecycle\"><h1>Uploads lifecycle</h1><p id=\"connection-state\">connected</p><p id=\"doc-errors\" data-oracle-state=\"docErrors\"></p><p id=\"doc-preflighted\" data-oracle-state=\"docPreflighted\"></p><p id=\"doc-progress\" data-oracle-state=\"docProgress\"></p><p id=\"consumed-summary\" data-oracle-state=\"consumed\">notes.txt:40:LiveViewJS Wave 4 multi-chunk upload ok!</p><p id=\"ext-progress\" data-oracle-state=\"extProgress\">cloud.txt:100</p><p id=\"ext-consumed-summary\" data-oracle-state=\"external-consumed\">none</p><form id=\"doc-upload-form\" phx-change=\"validate\" phx-submit=\"save\"><input data-phx-id=\"m1-VIEW_1\" id=\"VIEW_4\" type=\"file\" name=\"doc\" accept=\".txt\" data-phx-hook=\"Phoenix.LiveFileUpload\" data-phx-upload-ref=\"VIEW_4\" data-phx-active-refs=\"\" data-phx-done-refs=\"\" data-phx-preflighted-refs=\"\" data-phx-auto-upload=\"\" multiple=\"\"><button id=\"save-doc\" type=\"submit\">Save Doc</button></form><ul id=\"doc-entries\" data-oracle-list=\"docEntries\"></ul><form id=\"ext-upload-form\" phx-change=\"validate-ext\" phx-submit=\"save-external\"><input data-phx-id=\"m2-VIEW_1\" id=\"VIEW_5\" type=\"file\" name=\"ext\" accept=\".txt\" data-phx-hook=\"Phoenix.LiveFileUpload\" data-phx-upload-ref=\"VIEW_5\" data-phx-active-refs=\"2\" data-phx-done-refs=\"2\" data-phx-preflighted-refs=\"2\" data-phx-auto-upload=\"\"><button id=\"save-ext\" type=\"submit\">Save External</button></form></main></div>\n  \n</body></html>",
+      "name": "after-external-upload-complete",
+      "outcome": {
+        "activeElement": "#save-doc",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": null,
+            "id": "save-doc",
+            "tagName": "button",
+            "text": "Save Doc",
+            "type": "submit"
+          },
+          {
+            "click": null,
+            "id": "save-ext",
+            "tagName": "button",
+            "text": "Save External",
+            "type": "submit"
+          }
+        ],
+        "count": null,
+        "forms": [
+          {
+            "fields": [
+              [
+                "doc",
+                {
+                  "name": "",
+                  "size": 0,
+                  "type": "application/octet-stream"
+                }
+              ]
+            ],
+            "id": "doc-upload-form"
+          },
+          {
+            "fields": [
+              [
+                "ext",
+                {
+                  "name": "",
+                  "size": 0,
+                  "type": "application/octet-stream"
+                }
+              ]
+            ],
+            "id": "ext-upload-form"
+          }
+        ],
+        "hooks": [],
+        "lists": {
+          "docEntries": []
+        },
+        "location": "/scenarios/uploads.lifecycle",
+        "root": {
+          "capabilityId": "uploads.lifecycle",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "consumed": "notes.txt:40:LiveViewJS Wave 4 multi-chunk upload ok!",
+          "docErrors": "",
+          "docPreflighted": "",
+          "docProgress": "",
+          "extProgress": "cloud.txt:100",
+          "external-consumed": "none"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/app.js\"></script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div data-phx-main=\"true\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" id=\"VIEW_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"uploads.lifecycle\"><h1>Uploads lifecycle</h1><p id=\"connection-state\">connected</p><p id=\"doc-errors\" data-oracle-state=\"docErrors\"></p><p id=\"doc-preflighted\" data-oracle-state=\"docPreflighted\"></p><p id=\"doc-progress\" data-oracle-state=\"docProgress\"></p><p id=\"consumed-summary\" data-oracle-state=\"consumed\">notes.txt:40:LiveViewJS Wave 4 multi-chunk upload ok!</p><p id=\"ext-progress\" data-oracle-state=\"extProgress\"></p><p id=\"ext-consumed-summary\" data-oracle-state=\"external-consumed\">cloud.txt:ext/cloud.txt</p><form id=\"doc-upload-form\" phx-change=\"validate\" phx-submit=\"save\"><input data-phx-id=\"m1-VIEW_1\" id=\"VIEW_4\" type=\"file\" name=\"doc\" accept=\".txt\" data-phx-hook=\"Phoenix.LiveFileUpload\" data-phx-upload-ref=\"VIEW_4\" data-phx-active-refs=\"\" data-phx-done-refs=\"\" data-phx-preflighted-refs=\"\" data-phx-auto-upload=\"\" multiple=\"\"><button id=\"save-doc\" type=\"submit\">Save Doc</button></form><ul id=\"doc-entries\" data-oracle-list=\"docEntries\"></ul><form id=\"ext-upload-form\" phx-change=\"validate-ext\" phx-submit=\"save-external\"><input data-phx-id=\"m2-VIEW_1\" id=\"VIEW_5\" type=\"file\" name=\"ext\" accept=\".txt\" data-phx-hook=\"Phoenix.LiveFileUpload\" data-phx-upload-ref=\"VIEW_5\" data-phx-active-refs=\"\" data-phx-done-refs=\"\" data-phx-preflighted-refs=\"\" data-phx-auto-upload=\"\"><button id=\"save-ext\" type=\"submit\">Save External</button></form></main></div>\n  \n</body></html>",
+      "name": "after-external-consume",
+      "outcome": {
+        "activeElement": "#save-ext",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": null,
+            "id": "save-doc",
+            "tagName": "button",
+            "text": "Save Doc",
+            "type": "submit"
+          },
+          {
+            "click": null,
+            "id": "save-ext",
+            "tagName": "button",
+            "text": "Save External",
+            "type": "submit"
+          }
+        ],
+        "count": null,
+        "forms": [
+          {
+            "fields": [
+              [
+                "doc",
+                {
+                  "name": "",
+                  "size": 0,
+                  "type": "application/octet-stream"
+                }
+              ]
+            ],
+            "id": "doc-upload-form"
+          },
+          {
+            "fields": [
+              [
+                "ext",
+                {
+                  "name": "",
+                  "size": 0,
+                  "type": "application/octet-stream"
+                }
+              ]
+            ],
+            "id": "ext-upload-form"
+          }
+        ],
+        "hooks": [],
+        "lists": {
+          "docEntries": []
+        },
+        "location": "/scenarios/uploads.lifecycle",
+        "root": {
+          "capabilityId": "uploads.lifecycle",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "consumed": "notes.txt:40:LiveViewJS Wave 4 multi-chunk upload ok!",
+          "docErrors": "",
+          "docPreflighted": "",
+          "docProgress": "",
+          "extProgress": "",
+          "external-consumed": "cloud.txt:ext/cloud.txt"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    }
+  ],
+  "http": {
+    "cookies": [
+      {
+        "cookieValue": "COOKIE_1",
+        "domain": "localhost",
+        "httpOnly": true,
+        "name": "connect.sid",
+        "path": "/",
+        "sameSite": "Lax",
+        "secure": false
+      }
+    ],
+    "redirects": [],
+    "request": {
+      "headers": {
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "user-agent": "BROWSER_USER_AGENT_1"
+      },
+      "method": "GET",
+      "url": "http://HOST:PORT/scenarios/uploads.lifecycle"
+    },
+    "response": {
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "date": "TIMESTAMP_1",
+        "set-cookie": "connect.sid=COOKIE_1; Path=/; HttpOnly; SameSite=Lax"
+      },
+      "html": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    <meta name=\"csrf-token\" content=\"CSRF_1\" />\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer phx-track-static type=\"text/javascript\" src=\"/assets/app.js\"></script>\n  </head>\n  <body>\n    <div\n      data-phx-main=\"true\"\n      data-phx-session=\"SESSION_1\"\n      data-phx-static=\"STATIC_1\"\n      id=\"VIEW_1\">\n      <main id=\"oracle-root\" data-capability-id=\"uploads.lifecycle\"><h1>Uploads lifecycle</h1><p id=\"connection-state\">disconnected</p><p id=\"doc-errors\" data-oracle-state=\"docErrors\"></p><p id=\"doc-preflighted\" data-oracle-state=\"docPreflighted\"></p><p id=\"doc-progress\" data-oracle-state=\"docProgress\"></p><p id=\"consumed-summary\" data-oracle-state=\"consumed\">none</p><p id=\"ext-progress\" data-oracle-state=\"extProgress\"></p><p id=\"ext-consumed-summary\" data-oracle-state=\"external-consumed\">none</p><form id=\"doc-upload-form\" phx-change=\"validate\" phx-submit=\"save\"><input id=\"VIEW_2\" type=\"file\" name=\"doc\" accept=\".txt\" data-phx-hook=\"Phoenix.LiveFileUpload\" data-phx-upload-ref=\"VIEW_2\" data-phx-active-refs=\"\" data-phx-done-refs=\"\" data-phx-preflighted-refs=\"\" data-phx-auto-upload multiple><button id=\"save-doc\" type=\"submit\">Save Doc</button></form><ul id=\"doc-entries\" data-oracle-list=\"docEntries\"></ul><form id=\"ext-upload-form\" phx-change=\"validate-ext\" phx-submit=\"save-external\"><input id=\"VIEW_3\" type=\"file\" name=\"ext\" accept=\".txt\" data-phx-hook=\"Phoenix.LiveFileUpload\" data-phx-upload-ref=\"VIEW_3\" data-phx-active-refs=\"\" data-phx-done-refs=\"\" data-phx-preflighted-refs=\"\" data-phx-auto-upload><button id=\"save-ext\" type=\"submit\">Save External</button></form></main>\n    </div>\n  </body>\n</html>",
+      "status": 200
+    }
+  },
+  "metadata": {
+    "browser": "chromium",
+    "browserVersion": "156.0.8078.4",
+    "liveViewJsVersion": "0.10.4",
+    "phoenixClientVersion": "1.2.18",
+    "playwrightVersion": "1.64.0",
+    "recorderVersion": "1.0.0",
+    "seed": 182
+  },
+  "scenarioId": "uploads.lifecycle",
+  "schemaVersion": 1,
+  "webSocket": {
+    "events": [
+      {
+        "type": "open"
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_1",
+          "lv:VIEW_1",
+          "phx_join",
+          {
+            "params": {
+              "_csrf_token": "CSRF_1",
+              "_mount_attempts": 0,
+              "_mounts": 0,
+              "_track_static": [
+                "http://HOST:PORT/assets/app.js"
+              ]
+            },
+            "session": "SESSION_1",
+            "static": "STATIC_1",
+            "sticky": false,
+            "url": "http://HOST:PORT/scenarios/uploads.lifecycle"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          null,
+          "REF_2",
+          "phoenix",
+          "heartbeat",
+          {}
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_1",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "liveview_version": "1.2.18",
+              "rendered": {
+                "0": "connected",
+                "1": "",
+                "2": "",
+                "3": "",
+                "4": "none",
+                "5": "",
+                "6": "none",
+                "7": {
+                  "0": " id=\"VIEW_4\"",
+                  "1": " name=\"doc\"",
+                  "2": " accept=\".txt\"",
+                  "3": " data-phx-upload-ref=\"VIEW_4\"",
+                  "4": " data-phx-active-refs=\"\"",
+                  "5": " data-phx-done-refs=\"\"",
+                  "6": " data-phx-preflighted-refs=\"\"",
+                  "7": "",
+                  "8": " data-phx-auto-upload",
+                  "9": " multiple",
+                  "r": 1,
+                  "s": 0
+                },
+                "8": "",
+                "9": {
+                  "0": " id=\"VIEW_5\"",
+                  "1": " name=\"ext\"",
+                  "2": " accept=\".txt\"",
+                  "3": " data-phx-upload-ref=\"VIEW_5\"",
+                  "4": " data-phx-active-refs=\"\"",
+                  "5": " data-phx-done-refs=\"\"",
+                  "6": " data-phx-preflighted-refs=\"\"",
+                  "7": "",
+                  "8": " data-phx-auto-upload",
+                  "9": "",
+                  "r": 1,
+                  "s": 0
+                },
+                "p": {
+                  "0": [
+                    "<input",
+                    " type=\"file\"",
+                    "",
+                    " data-phx-hook=\"Phoenix.LiveFileUpload\"",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    ">"
+                  ],
+                  "1": [
+                    "<main id=\"oracle-root\" data-capability-id=\"uploads.lifecycle\"><h1>Uploads lifecycle</h1><p id=\"connection-state\">",
+                    "</p><p id=\"doc-errors\" data-oracle-state=\"docErrors\">",
+                    "</p><p id=\"doc-preflighted\" data-oracle-state=\"docPreflighted\">",
+                    "</p><p id=\"doc-progress\" data-oracle-state=\"docProgress\">",
+                    "</p><p id=\"consumed-summary\" data-oracle-state=\"consumed\">",
+                    "</p><p id=\"ext-progress\" data-oracle-state=\"extProgress\">",
+                    "</p><p id=\"ext-consumed-summary\" data-oracle-state=\"external-consumed\">",
+                    "</p><form id=\"doc-upload-form\" phx-change=\"validate\" phx-submit=\"save\">",
+                    "<button id=\"save-doc\" type=\"submit\">Save Doc</button></form><ul id=\"doc-entries\" data-oracle-list=\"docEntries\">",
+                    "</ul><form id=\"ext-upload-form\" phx-change=\"validate-ext\" phx-submit=\"save-external\">",
+                    "<button id=\"save-ext\" type=\"submit\">Save External</button></form></main>"
+                  ]
+                },
+                "r": 1,
+                "s": 1
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          null,
+          "REF_2",
+          "phoenix",
+          "phx_reply",
+          {
+            "response": {},
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_3",
+          "lv:VIEW_1",
+          "event",
+          {
+            "event": "validate",
+            "meta": {
+              "_target": "doc"
+            },
+            "type": "form",
+            "uploads": {
+              "VIEW_4": [
+                {
+                  "last_modified": 0,
+                  "name": "bad.exe",
+                  "path": "doc",
+                  "ref": "0",
+                  "relative_path": "",
+                  "size": 4,
+                  "type": "application/octet-stream"
+                }
+              ]
+            },
+            "value": ""
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_3",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "diff": {
+                "1": "not_accepted",
+                "3": "bad.exe:0",
+                "7": {
+                  "4": " data-phx-active-refs=\"0\"",
+                  "7": " data-phx-error-refs=\"0\""
+                },
+                "8": {
+                  "k": {
+                    "0": {
+                      "0": " id=\"doc-entry-0\"",
+                      "1": "bad.exe:0%",
+                      "2": " id=\"cancel-doc-0\"",
+                      "3": " phx-value-ref=\"0\""
+                    },
+                    "kc": 1
+                  },
+                  "s": 0
+                },
+                "p": {
+                  "0": [
+                    "<li",
+                    "><span>",
+                    "</span><button",
+                    " type=\"button\" phx-click=\"cancel-entry\"",
+                    ">Cancel</button></li>"
+                  ]
+                }
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_4",
+          "lv:VIEW_1",
+          "allow_upload",
+          {
+            "entries": [
+              {
+                "last_modified": 0,
+                "name": "bad.exe",
+                "ref": "0",
+                "relative_path": "",
+                "size": 4,
+                "type": "application/octet-stream"
+              }
+            ],
+            "ref": "VIEW_4"
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_4",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "config": {
+                "chunk_size": 16,
+                "chunk_timeout": 10000,
+                "max_entries": 2,
+                "max_file_size": 100
+              },
+              "diff": {
+                "2": "0",
+                "7": {
+                  "6": " data-phx-preflighted-refs=\"0\""
+                }
+              },
+              "entries": {},
+              "errors": {
+                "0": [
+                  "not_accepted"
+                ]
+              },
+              "ref": "VIEW_4"
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_5",
+          "lv:VIEW_1",
+          "event",
+          {
+            "event": "cancel-entry",
+            "type": "click",
+            "value": {
+              "ref": "0",
+              "value": ""
+            }
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_5",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "diff": {
+                "1": "",
+                "2": "",
+                "3": "",
+                "7": {
+                  "4": " data-phx-active-refs=\"\"",
+                  "6": " data-phx-preflighted-refs=\"\"",
+                  "7": ""
+                },
+                "8": {
+                  "k": {
+                    "kc": 0
+                  }
+                }
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_6",
+          "lv:VIEW_1",
+          "event",
+          {
+            "event": "validate",
+            "meta": {
+              "_target": "doc"
+            },
+            "type": "form",
+            "uploads": {
+              "VIEW_4": [
+                {
+                  "last_modified": 0,
+                  "name": "notes.txt",
+                  "path": "doc",
+                  "ref": "1",
+                  "relative_path": "",
+                  "size": 40,
+                  "type": "text/plain"
+                }
+              ]
+            },
+            "value": ""
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_6",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "diff": {
+                "3": "notes.txt:0",
+                "7": {
+                  "4": " data-phx-active-refs=\"1\""
+                },
+                "8": {
+                  "k": {
+                    "0": {
+                      "0": " id=\"doc-entry-1\"",
+                      "1": "notes.txt:0%",
+                      "2": " id=\"cancel-doc-1\"",
+                      "3": " phx-value-ref=\"1\""
+                    },
+                    "kc": 1
+                  }
+                }
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_7",
+          "lv:VIEW_1",
+          "allow_upload",
+          {
+            "entries": [
+              {
+                "last_modified": 0,
+                "name": "notes.txt",
+                "ref": "1",
+                "relative_path": "",
+                "size": 40,
+                "type": "text/plain"
+              }
+            ],
+            "ref": "VIEW_4"
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_7",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "config": {
+                "chunk_size": 16,
+                "chunk_timeout": 10000,
+                "max_entries": 2,
+                "max_file_size": 100
+              },
+              "diff": {
+                "2": "1",
+                "7": {
+                  "6": " data-phx-preflighted-refs=\"1\""
+                }
+              },
+              "entries": {
+                "1": "UPLOAD_TOKEN_1"
+              },
+              "errors": {},
+              "ref": "VIEW_4"
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_2",
+          "REF_8",
+          "lvu:1",
+          "phx_join",
+          {
+            "token": "UPLOAD_TOKEN_1"
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_2",
+          "REF_8",
+          "lvu:1",
+          "phx_reply",
+          {
+            "response": {},
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "binary",
+        "event": "chunk",
+        "joinRef": "JOIN_2",
+        "msgRef": "REF_9",
+        "payloadLength": 16,
+        "payloadSha256": "362da4b51530d9222cb9b5c2db51d544c058e724de1b2f462b837eba840cc302",
+        "topic": "lvu:1"
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_2",
+          "REF_9",
+          "lvu:1",
+          "phx_reply",
+          {
+            "response": {},
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_10",
+          "lv:VIEW_1",
+          "progress",
+          {
+            "entry_ref": "1",
+            "event": null,
+            "progress": 40,
+            "ref": "VIEW_4"
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_10",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "diff": {
+                "3": "notes.txt:40",
+                "8": {
+                  "k": {
+                    "0": {
+                      "1": "notes.txt:40%"
+                    },
+                    "kc": 1
+                  }
+                }
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "binary",
+        "event": "chunk",
+        "joinRef": "JOIN_2",
+        "msgRef": "REF_11",
+        "payloadLength": 16,
+        "payloadSha256": "8dc1e429a0afc4f0fed27ad120a0c1931969659d43055f050b7e29450ca58d56",
+        "topic": "lvu:1"
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_2",
+          "REF_11",
+          "lvu:1",
+          "phx_reply",
+          {
+            "response": {},
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_12",
+          "lv:VIEW_1",
+          "progress",
+          {
+            "entry_ref": "1",
+            "event": null,
+            "progress": 80,
+            "ref": "VIEW_4"
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_12",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "diff": {
+                "3": "notes.txt:80",
+                "8": {
+                  "k": {
+                    "0": {
+                      "1": "notes.txt:80%"
+                    },
+                    "kc": 1
+                  }
+                }
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "binary",
+        "event": "chunk",
+        "joinRef": "JOIN_2",
+        "msgRef": "REF_13",
+        "payloadLength": 8,
+        "payloadSha256": "295a1ca3aec0c95335770632b23f9fa4d1c4024ffab6189ee75618a07e3c0f7d",
+        "topic": "lvu:1"
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_2",
+          "REF_13",
+          "lvu:1",
+          "phx_reply",
+          {
+            "response": {},
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_14",
+          "lv:VIEW_1",
+          "progress",
+          {
+            "entry_ref": "1",
+            "event": null,
+            "progress": 100,
+            "ref": "VIEW_4"
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_14",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "diff": {
+                "3": "notes.txt:100",
+                "7": {
+                  "5": " data-phx-done-refs=\"1\""
+                },
+                "8": {
+                  "k": {
+                    "0": {
+                      "1": "notes.txt:100%"
+                    },
+                    "kc": 1
+                  }
+                }
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_15",
+          "lv:VIEW_1",
+          "event",
+          {
+            "event": "save",
+            "meta": {},
+            "type": "form",
+            "value": ""
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_2",
+          "REF_8",
+          "lvu:1",
+          "phx_close",
+          {}
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_15",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "diff": {
+                "2": "",
+                "3": "",
+                "4": "notes.txt:40:LiveViewJS Wave 4 multi-chunk upload ok!",
+                "7": {
+                  "4": " data-phx-active-refs=\"\"",
+                  "5": " data-phx-done-refs=\"\"",
+                  "6": " data-phx-preflighted-refs=\"\""
+                },
+                "8": {
+                  "k": {
+                    "kc": 0
+                  }
+                }
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_16",
+          "lv:VIEW_1",
+          "event",
+          {
+            "event": "validate-ext",
+            "meta": {
+              "_target": "ext"
+            },
+            "type": "form",
+            "uploads": {
+              "VIEW_5": [
+                {
+                  "last_modified": 0,
+                  "name": "cloud.txt",
+                  "path": "ext",
+                  "ref": "2",
+                  "relative_path": "",
+                  "size": 12,
+                  "type": "text/plain"
+                }
+              ]
+            },
+            "value": ""
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_16",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "diff": {
+                "5": "cloud.txt:0",
+                "9": {
+                  "4": " data-phx-active-refs=\"2\""
+                }
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_17",
+          "lv:VIEW_1",
+          "allow_upload",
+          {
+            "entries": [
+              {
+                "last_modified": 0,
+                "name": "cloud.txt",
+                "ref": "2",
+                "relative_path": "",
+                "size": 12,
+                "type": "text/plain"
+              }
+            ],
+            "ref": "VIEW_5"
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_17",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "config": {
+                "chunk_size": 64000,
+                "chunk_timeout": 10000,
+                "max_entries": 1,
+                "max_file_size": 100
+              },
+              "diff": {
+                "9": {
+                  "6": " data-phx-preflighted-refs=\"2\""
+                }
+              },
+              "entries": {
+                "2": {
+                  "key": "ext/cloud.txt",
+                  "uploader": "OracleExternal"
+                }
+              },
+              "errors": {},
+              "ref": "VIEW_5"
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_18",
+          "lv:VIEW_1",
+          "progress",
+          {
+            "entry_ref": "2",
+            "event": null,
+            "progress": 100,
+            "ref": "VIEW_5"
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_18",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "diff": {
+                "5": "cloud.txt:100",
+                "9": {
+                  "5": " data-phx-done-refs=\"2\""
+                }
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_19",
+          "lv:VIEW_1",
+          "event",
+          {
+            "event": "save-external",
+            "meta": {},
+            "type": "form",
+            "value": ""
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_19",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "diff": {
+                "5": "",
+                "6": "cloud.txt:ext&#x2F;cloud.txt",
+                "9": {
+                  "4": " data-phx-active-refs=\"\"",
+                  "5": " data-phx-done-refs=\"\"",
+                  "6": " data-phx-preflighted-refs=\"\""
+                }
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "type": "close"
+      }
+    ],
+    "url": "ws://HOST:PORT/live/websocket?_csrf_token=CSRF_1&_track_static%5B0%5D=http%3A%2F%2FHOST%3APORT%2Fassets%2Fapp.js&_mounts=0&_mount_attempts=0&_live_referer=undefined&vsn=2.0.0"
+  }
+}

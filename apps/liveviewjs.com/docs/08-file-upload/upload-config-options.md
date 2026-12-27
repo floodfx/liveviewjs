@@ -4,15 +4,13 @@ sidebar_position: 4
 
 # Upload Config Options
 
-These are the options you can pass into the `allowUpload` method to configure the upload.
+Options accepted by `socket.allowUpload(name, options)` (both Phoenix `snake_case` and `camelCase` aliases are supported):
 
-- `accept`: an array of strings that represent the file extensions and/or mime types that are allowed to be uploaded.
-  For example, `[".png", ".jpg", ".jpeg", ".gif"]` will only allow images to be uploaded. See
-  [unique file type specifiers](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/file#unique_file_type_specifiers)
-  for more information. Defaults to `[]` (no restrictions)
-- `maxEntries`: the maximum number of files that can be uploaded. If the user tries to upload more than this number of
-  files, an error will be present in the upload config. Defaults to `1`.
-- `maxFileSize`: the maximum file size (in bytes) that can be uploaded. If the user tries to upload a file that is
-  larger than this number, an error will be present in the upload config. Defaults to `10 * 1024 * 1024` (10MB).
-- `autoUpload`: if `true`, the file will be uploaded as soon as it is selected by the user. If `false`, the file will
-  not be uploaded until the user initiates the form's save event. The default is `false`.
+- `accept`: array of file extensions (e.g. `[".png", ".txt"]`), exact MIME types (`"application/json"`), wildcard MIME types (`"image/*"`, `"*/*"`), or `"any"` / `[]` to allow all file types. Defaults to `[]`.
+- `max_entries` / `maxEntries`: maximum number of files allowed at once. Exceeding this emits `"too_many_files"`. Defaults to `1`.
+- `max_file_size` / `maxFileSize`: maximum size in bytes per file (enforced during selection and on binary `lvu:*` chunk arrival). Defaults to `10 * 1024 * 1024` (10 MiB).
+- `auto_upload` / `autoUpload`: when `true`, valid files start preflighting and uploading immediately upon selection instead of waiting for form submit. Defaults to `false`.
+- `chunk_size` / `chunkSize`: size of each binary WebSocket upload chunk in bytes. Defaults to `64000`.
+- `chunk_timeout` / `chunkTimeout`: per-chunk timeout in milliseconds advertised to the client. Defaults to `10000`.
+- `progress`: optional `(name, entry, socket) => void | Promise<void>` callback invoked on client progress updates.
+- `external`: optional `(entry, socket) => { uploader: string; [key: string]: unknown } | Promise<...>` callback for direct-to-cloud presigned uploads.

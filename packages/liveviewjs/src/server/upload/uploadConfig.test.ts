@@ -1,4 +1,4 @@
-import { UploadConfig, UploadEntry } from ".";
+import { UploadConfig, UploadEntry, uploadErrors, uploadErrorToString } from ".";
 
 describe("additional uploadConfig test", () => {
   it("test too many files", async () => {
@@ -18,6 +18,8 @@ describe("additional uploadConfig test", () => {
     );
     doneEntry.updateProgress(100);
     uc.setEntries([activeEntry, doneEntry]);
-    expect(uc.errors).toContain("Too many files");
+    expect(uc.errors).toContain("too_many_files");
+    expect(uploadErrors(uc)).toEqual(["too_many_files"]);
+    expect(uploadErrorToString("too_many_files")).toBe("Too many files");
   });
 });

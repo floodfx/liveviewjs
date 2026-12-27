@@ -1,6 +1,5 @@
-import { AllowUploadEntries } from "../socket/ws/wsUploadHandler";
 import { Parts } from "../templates";
-import { UploadConfigOptions } from "../upload";
+import { UploadConfigOptions, UploadErrorPair } from "../upload";
 import { Phx } from "./phx";
 
 export const DEFAULT_LIVEVIEW_VERSION = "1.2.18";
@@ -17,7 +16,7 @@ export namespace PhxReply {
     joinRef: string | null,
     msgRef: string | null,
     topic: string,
-    event: "phx_reply" | "diff" | "live_redirect" | "live_patch" | "redirect",
+    event: "phx_reply" | "phx_close" | "diff" | "live_redirect" | "live_patch" | "redirect",
     payload:
       | {
           status?: Status;
@@ -38,6 +37,11 @@ export namespace PhxReply {
     diff?: { [key: string]: unknown };
     config?: UploadConfigOptions;
     entries?: { [key: string]: unknown };
+    errors?: Record<string, string[]>;
+    error?: UploadErrorPair[];
+    ref?: string;
+    reason?: string;
+    limit?: number;
     cids?: number[];
     live_redirect?: { to: string; kind: "push" | "replace"; flash?: string };
     redirect?: { to: string };
@@ -46,7 +50,7 @@ export namespace PhxReply {
   /**
    * Status is the status of the reply.
    */
-  export type Status = "ok";
+  export type Status = "ok" | "error";
 
   /**
    * renderedReply builds a reply that contains the full rendered HTML for a LiveView.
@@ -125,8 +129,15 @@ export namespace PhxReply {
   export function allowUploadReply(
     msg: Phx.Msg,
     diff: Parts,
-    config: UploadConfigOptions,
-    entries: AllowUploadEntries
+    ref: string,
+    config: {
+      chunk_size: number;
+      chunk_timeout: number;
+      max_entries: number;
+      max_file_size: number;
+    },
+    entries: { [key: string]: unknown },
+    errors: Record<string, string[]> = {}
   ): Reply {
     return [
       msg[Phx.MsgIdx.joinRef],
@@ -136,9 +147,36 @@ export namespace PhxReply {
       {
         status: "ok",
         response: {
-          diff,
+          ...(Object.keys(diff).length > 0 ? { diff } : {}),
           config,
           entries,
+          errors,
+          ref,
+        },
+      },
+    ];
+  }
+
+  /**
+   * allowUploadErrorReply builds a preflight rejection reply matching Phoenix 1.2.18.
+   */
+  export function allowUploadErrorReply(
+    msg: Phx.Msg,
+    diff: Parts,
+    ref: string,
+    error: UploadErrorPair[]
+  ): Reply {
+    return [
+      msg[Phx.MsgIdx.joinRef],
+      msg[Phx.MsgIdx.msgRef],
+      msg[Phx.MsgIdx.topic],
+      "phx_reply",
+      {
+        status: "ok",
+        response: {
+          ...(Object.keys(diff).length > 0 ? { diff } : {}),
+          ref,
+          error,
         },
       },
     ];
@@ -158,6 +196,29 @@ export namespace PhxReply {
         response,
       },
     ];
+  }
+
+  /**
+   * errorReply builds a generic `phx_reply` with status `"error"` and an error response payload.
+   */
+  export function errorReply(msg: Phx.Msg, response: Response = {}): Reply {
+    return [
+      msg[Phx.MsgIdx.joinRef],
+      msg[Phx.MsgIdx.msgRef],
+      msg[Phx.MsgIdx.topic],
+      "phx_reply",
+      {
+        status: "error",
+        response,
+      },
+    ];
+  }
+
+  /**
+   * close builds a `phx_close` message for closing a joined channel (such as `lvu:*`).
+   */
+  export function close(joinRef: string | null, msgRef: string | null, topic: string): Reply {
+    return [joinRef, msgRef, topic, "phx_close", {}];
   }
 
   /**

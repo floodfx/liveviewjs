@@ -24,7 +24,12 @@ import { HtmlSafeString, Parts, safe } from "../templates";
 import { deepDiff } from "../templates/diff";
 import { UploadConfig, UploadEntry } from "../upload";
 import { BinaryUploadSerDe } from "../upload/binaryUploadSerDe";
-import { ConsumeUploadedEntriesMeta, Info, WsLiveViewSocket } from "./liveSocket";
+import {
+  ConsumeUploadedEntriesMeta,
+  createConsumeUploadedEntriesMeta,
+  Info,
+  WsLiveViewSocket,
+} from "./liveSocket";
 import {
   PhxAllowUploadIncoming,
   PhxBlurPayload,
@@ -1246,9 +1251,16 @@ export class LiveViewManager {
           // noting is in progress so we can consume
           const entries = uploadConfig.consumeEntries();
           return await Promise.all(
-            entries.map(
-              async (entry) => await fn({ path: entry.getTempFile(), fileSystem: this.fileSystemAdaptor }, entry)
-            )
+            entries.map(async (entry) => {
+              const tempPath = entry.getTempFile();
+              try {
+                return await fn(createConsumeUploadedEntriesMeta(entry, this.fileSystemAdaptor), entry);
+              } finally {
+                if (tempPath) {
+                  await this.fileSystemAdaptor.deleteTempFile?.(tempPath);
+                }
+              }
+            })
           );
         }
         console.warn(`Upload config ${configName} not found for consumeUploadedEntries`);
