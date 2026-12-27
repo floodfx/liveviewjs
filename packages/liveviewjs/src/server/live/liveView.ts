@@ -1,4 +1,4 @@
-import { LiveComponent, LiveViewTemplate } from ".";
+import { LayoutComponent, LiveComponent, LiveViewTemplate } from ".";
 import { AsyncOutcome } from "../async";
 import { SessionData } from "../session";
 import { LiveViewSocket } from "../socket/liveSocket";
@@ -110,7 +110,11 @@ export interface LiveView<
    * @param url
    * @param socket
    */
-  handleParams(url: URL, socket: LiveViewSocket<TContext, TInfos>): void | Promise<void>;
+  handleParams(
+    url: URL,
+    socket: LiveViewSocket<TContext, TInfos>,
+    params?: TParams
+  ): void | Promise<void>;
 
   /**
    * Events initiated by the client (i.e. user interactions with the `LiveView` elements
@@ -146,6 +150,13 @@ export interface LiveView<
    * @param meta the `LiveViewMeta` for this `LiveView`
    */
   render(context: TContext, meta: LiveViewMeta<TEvents>): LiveViewTemplate | Promise<LiveViewTemplate>;
+
+  /**
+   * Optional per-view layout override:
+   * - `false` opts out of all cascading directory layouts
+   * - a `LayoutComponent` or array of `LayoutComponent`s wraps the view inside any inherited route layouts
+   */
+  layout?: false | LayoutComponent<any> | LayoutComponent<any>[];
 
   /**
    * `shutdown` is called when the `LiveView` is disconnected from the websocket. You can clean
@@ -244,7 +255,9 @@ export abstract class BaseLiveView<
     outcome: AsyncOutcome<any>,
     socket: LiveViewSocket<TContext, TInfos>
   ): void | Promise<void>;
-  handleParams(url: URL, socket: LiveViewSocket<TContext, TInfos>) {
+  layout?: false | LayoutComponent<any> | LayoutComponent<any>[];
+
+  handleParams(url: URL, socket: LiveViewSocket<TContext, TInfos>, _params?: TParams) {
     // no-op
   }
   shutdown(id: string, context: TContext): void | Promise<void> {
@@ -269,7 +282,11 @@ export interface BaseLiveViewParams<
     session: Partial<SessionData>,
     params: LiveViewMountParams<TParams>
   ) => void | Promise<void>;
-  handleParams?: (url: URL, socket: LiveViewSocket<TContext, TInfos>) => void | Promise<void>;
+  handleParams?: (
+    url: URL,
+    socket: LiveViewSocket<TContext, TInfos>,
+    params?: TParams
+  ) => void | Promise<void>;
   handleEvent?: (event: TEvents, socket: LiveViewSocket<TContext, TInfos>) => void | Promise<void>;
   handleInfo?: (info: TInfos, socket: LiveViewSocket<TContext, TInfos>) => void | Promise<void>;
   handleAsync?: (
@@ -277,6 +294,7 @@ export interface BaseLiveViewParams<
     outcome: AsyncOutcome<any>,
     socket: LiveViewSocket<TContext, TInfos>
   ) => void | Promise<void>;
+  layout?: false | LayoutComponent<any> | LayoutComponent<any>[];
   shutdown?: (id: string, context: TContext) => void | Promise<void>;
   terminate?: (id: string, context: TContext) => void | Promise<void>;
   render(context: TContext, meta: LiveViewMeta<TEvents>): LiveViewTemplate | Promise<LiveViewTemplate>;

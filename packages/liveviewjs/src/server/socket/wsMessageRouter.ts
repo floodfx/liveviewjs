@@ -1,4 +1,4 @@
-import { LiveViewRouter } from "..";
+import { LiveViewRouterInput } from "..";
 import { SerDe } from "../adaptor";
 import { FileSystemAdaptor } from "../adaptor/files";
 import { FlashAdaptor } from "../adaptor/flash";
@@ -13,7 +13,7 @@ import { PhxHeartbeatIncoming, PhxIncomingMessage, PhxJoinIncoming, PhxJoinUploa
  * to the correct LiveView based on the meta data.
  */
 export class WsMessageRouter {
-  private router: LiveViewRouter;
+  private router: LiveViewRouterInput;
   private pubSub: PubSub;
   private flashAdaptor: FlashAdaptor;
   private serDe: SerDe;
@@ -21,7 +21,7 @@ export class WsMessageRouter {
   private liveViewRootTemplate?: LiveViewWrapperTemplate;
 
   constructor(
-    router: LiveViewRouter,
+    router: LiveViewRouterInput,
     pubSub: PubSub,
     flashAdaptor: FlashAdaptor,
     serDe: SerDe,

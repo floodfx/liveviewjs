@@ -319,4 +319,29 @@ const staticStaleTemplate = await mod.tsxStaticTrackingLiveView.render(
 );
 assert.ok(staticStaleTemplate.toString().includes('id="reload-banner"'), "renders stale assets reload banner");
 
+const routerMatch = mod.tsxRouterLayoutsModuleRouter.match("/router-layouts/guides/quickstart");
+assert.ok(routerMatch, "tsxRouterLayoutsModuleRouter matches dynamic route");
+assert.deepEqual(routerMatch[1].params, { section: "guides", slug: "quickstart" });
+assert.equal(routerMatch[1].layouts?.length, 1, "discovers cascading _layout.tsx");
+const routedPage = await mod.tsxRouterLayoutsLiveView.render(
+  { section: "guides", slug: "quickstart", mode: "compact" },
+  {
+    csrfToken: "csrf-router-token",
+    url: new URL("http://localhost/router-layouts/guides/quickstart?mode=compact"),
+    uploads: {},
+    streams: {},
+    live_component: async () => {
+      throw new Error("unused");
+    },
+  }
+);
+const routedWrapped = await routerMatch[1].layouts[0]({
+  children: routedPage,
+  params: routerMatch[1].params,
+  url: new URL("http://localhost/router-layouts/guides/quickstart?mode=compact"),
+});
+assert.ok(routedWrapped instanceof HtmlSafeString, "layout wraps page as HtmlSafeString");
+assert.ok(routedWrapped.toString().includes('id="tsx-router-shell"'), "renders cascading layout shell");
+assert.ok(routedWrapped.toString().includes("guides/quickstart (compact)"), "renders typed route params");
+
 console.log("Verified TSX examples compile, typecheck, and render cleanly.");

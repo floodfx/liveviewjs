@@ -1,12 +1,15 @@
 import {
   AnyLiveContext,
+  applyLayouts,
   HttpLiveComponentSocket,
+  LayoutComponent,
   LiveComponent,
   LiveView,
   LiveViewHtmlPageTemplate,
   LiveViewTemplate,
   LiveViewWrapperTemplate,
   PathParams,
+  resolveCascadingLayout,
 } from "../live";
 import { SessionData } from "../session";
 import { DEFAULT_LIVEVIEW_VERSION } from "../protocol/reply";
@@ -80,7 +83,8 @@ export const handleHttpLiveView = async (
   pageRenderer: LiveViewHtmlPageTemplate,
   pathParams: PathParams,
   pageTitleDefaults?: LiveTitleOptions,
-  rootRenderer?: LiveViewWrapperTemplate
+  rootRenderer?: LiveViewWrapperTemplate,
+  layouts?: readonly LayoutComponent[]
 ) => {
   const { getSessionData, getRequestUrl, onRedirect } = adaptor;
   // new LiveViewId for each request
@@ -114,7 +118,7 @@ export const handleHttpLiveView = async (
   }
 
   // execute the `LiveView`'s `handleParams` function, passing in the data from the HTTP request
-  await liveView.handleParams(url, liveViewSocket);
+  await liveView.handleParams(url, liveViewSocket, pathParams);
 
   // check for redirects in `handleParams`
   if (liveViewSocket.redirect) {
@@ -210,11 +214,24 @@ export const handleHttpLiveView = async (
     id: `phx-${liveViewId}`,
   });
 
+  // Apply cascading route/view layouts before the optional global wrapperTemplate
+  const effectiveLayouts =
+    layouts !== undefined ? layouts : resolveCascadingLayout([], liveView.layout);
+  const layoutWrappedView =
+    effectiveLayouts.length > 0
+      ? await applyLayouts(view, effectiveLayouts, {
+          url,
+          params: pathParams,
+          session: { ...sessionData },
+          flash: liveViewSocket.flash,
+        })
+      : view;
+
   // optionally render the `LiveView` inside another template passing the session data
   // and the rendered `LiveView` to the template renderer
-  let liveViewContent = safe(view);
+  let liveViewContent = safe(layoutWrappedView);
   if (rootRenderer) {
-    liveViewContent = await rootRenderer({ ...sessionData }, safe(view));
+    liveViewContent = await rootRenderer({ ...sessionData }, safe(layoutWrappedView));
   }
 
   // wrap `LiveView` content inside the `phx-main` template along with the serialized

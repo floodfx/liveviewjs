@@ -31,6 +31,7 @@ defmodule LiveViewOracleWeb.Router do
     live "/scenarios/uploads.lifecycle", UploadsLifecycleLive
     live "/scenarios/messaging.pubsub.broadcast", MessagingPubSubLive
     live "/scenarios/assets.static.tracking", AssetsStaticTrackingLive
+    live "/scenarios/routing.params.layouts/:section/:slug", RoutingParamsLayoutsLive
   end
 
   # Other scopes may use custom stacks.

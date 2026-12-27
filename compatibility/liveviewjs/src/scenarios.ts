@@ -1,4 +1,12 @@
-import { createLiveView, html, LiveViewHtmlPageTemplate, LiveViewRouter, LiveTitleOptions, safe } from "liveviewjs";
+import {
+  createLiveView,
+  html,
+  LiveTitleOptions,
+  LiveViewHtmlPageTemplate,
+  LiveViewRouterInput,
+  mergeRouters,
+  safe,
+} from "liveviewjs";
 import { assetsStaticTrackingLiveView } from "./assetsStaticTrackingLive";
 import { asyncOperationsLiveView } from "./asyncOperationsLive";
 import { clientHooksLiveView } from "./clientHooksLive";
@@ -9,6 +17,7 @@ import { lifecycleCallbacksLiveView } from "./lifecycleCallbacksLive";
 import { messagingPubSubLiveView } from "./messagingPubSubLive";
 import { navigationDestinationLiveView, navigationPatchRedirectLiveView } from "./navigationLive";
 import { renderingStaticsLiveView } from "./renderingStaticsLive";
+import { routingParamsLayoutsRouter } from "./routingParamsLayoutsLive";
 import { streamsLifecycleLiveView } from "./streamsLifecycleLive";
 import { uploadsLifecycleLiveView } from "./uploadsLifecycleLive";
 
@@ -46,22 +55,25 @@ export const lifecycleLiveView = createLiveView<LifecycleContext>({
   },
 });
 
-export const routes: LiveViewRouter = {
-  "/scenarios/protocol.lifecycle.basic": lifecycleLiveView,
-  "/scenarios/rendering.statics.comprehensions": renderingStaticsLiveView,
-  "/scenarios/lifecycle.callbacks.core": lifecycleCallbacksLiveView,
-  "/scenarios/components.stateful.lifecycle": componentsStatefulLiveView,
-  "/scenarios/forms.validation.recovery": formsValidationLiveView,
-  "/scenarios/navigation.patch.redirect": navigationPatchRedirectLiveView,
-  "/scenarios/navigation.destination": navigationDestinationLiveView,
-  "/scenarios/collections.streams.lifecycle": streamsLifecycleLiveView,
-  "/scenarios/async.operations.lifecycle": asyncOperationsLiveView,
-  "/scenarios/client.js.commands": jsCommandsLiveView,
-  "/scenarios/client.hooks.lifecycle": clientHooksLiveView,
-  "/scenarios/uploads.lifecycle": uploadsLifecycleLiveView,
-  "/scenarios/messaging.pubsub.broadcast": messagingPubSubLiveView,
-  "/scenarios/assets.static.tracking": assetsStaticTrackingLiveView,
-};
+export const routes: LiveViewRouterInput = mergeRouters(
+  {
+    "/scenarios/protocol.lifecycle.basic": lifecycleLiveView,
+    "/scenarios/rendering.statics.comprehensions": renderingStaticsLiveView,
+    "/scenarios/lifecycle.callbacks.core": lifecycleCallbacksLiveView,
+    "/scenarios/components.stateful.lifecycle": componentsStatefulLiveView,
+    "/scenarios/forms.validation.recovery": formsValidationLiveView,
+    "/scenarios/navigation.patch.redirect": navigationPatchRedirectLiveView,
+    "/scenarios/navigation.destination": navigationDestinationLiveView,
+    "/scenarios/collections.streams.lifecycle": streamsLifecycleLiveView,
+    "/scenarios/async.operations.lifecycle": asyncOperationsLiveView,
+    "/scenarios/client.js.commands": jsCommandsLiveView,
+    "/scenarios/client.hooks.lifecycle": clientHooksLiveView,
+    "/scenarios/uploads.lifecycle": uploadsLifecycleLiveView,
+    "/scenarios/messaging.pubsub.broadcast": messagingPubSubLiveView,
+    "/scenarios/assets.static.tracking": assetsStaticTrackingLiveView,
+  },
+  routingParamsLayoutsRouter
+);
 
 export const pageTemplate: LiveViewHtmlPageTemplate = (title, csrfToken, liveViewContent) => html`<!DOCTYPE html>
 <html lang="en">

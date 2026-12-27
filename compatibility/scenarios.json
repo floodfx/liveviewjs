@@ -463,6 +463,27 @@
           "waitForText": "false"
         }
       ]
+    },
+    {
+      "id": "routing.params.layouts",
+      "capabilityId": "routing.typed-params-and-layouts",
+      "path": "/scenarios/routing.params.layouts/guides/quickstart?mode=compact",
+      "actions": [
+        {
+          "type": "click",
+          "selector": "#patch-reference-layouts",
+          "checkpoint": "after-link-patch-params",
+          "waitForSelector": "[data-oracle-state='slug']",
+          "waitForText": "layouts"
+        },
+        {
+          "type": "click",
+          "selector": "#server-patch-router",
+          "checkpoint": "after-server-patch-params",
+          "waitForSelector": "[data-oracle-state='slug']",
+          "waitForText": "router"
+        }
+      ]
     }
   ]
 }
