@@ -928,12 +928,13 @@ export class WsHandler {
   }
 
   handleSendInfo(info: Info<AnyLiveInfo>) {
+    if (!this.#ctx || this.#ws.isClosed()) {
+      return;
+    }
     // info can be a string or an object so check it
     // if it's a string, we need to convert it to a LiveInfo object
-    if (typeof info === "string") {
-      info = { type: info };
-    }
-    this.handleMsg([null, null, this.#ctx!.joinId, "info", info] as Phx.Msg);
+    const normalized = typeof info === "string" ? { type: info } : info;
+    this.handleMsg([null, null, this.#ctx.joinId, "info", normalized] as Phx.Msg);
   }
 
   handleAsyncComplete(completion: AsyncTaskCompletion) {
@@ -949,7 +950,7 @@ export class WsHandler {
   // liveview socket methods
   // TODO move this to context?
   private newSocket(joinId: string, url: URL) {
-    return new WsLiveViewSocket(
+    const socket = new WsLiveViewSocket(
       // id
       joinId,
       // url
@@ -974,11 +975,18 @@ export class WsHandler {
       },
       // sendInfoCallback
       this.handleSendInfo.bind(this),
-      // subscribeCallback
+      // subscribeCallback (idempotent per socket + topic)
       async (topic: string) => {
-        const subId = await this.#config.pubSub.subscribe<AnyLiveInfo>(topic, (info: AnyLiveInfo) => {
+        if (Object.prototype.hasOwnProperty.call(this.#subscriptionIds, topic)) {
+          return;
+        }
+        const subId = await this.#config.pubSub.subscribe<AnyLiveInfo | string>(topic, (rawInfo) => {
+          if (!this.#ctx || this.#ws.isClosed()) {
+            return;
+          }
+          const normalized = typeof rawInfo === "string" ? { type: rawInfo } : rawInfo;
           // dispatch as an "info" message
-          this.handleMsg([null, null, this.#ctx!.joinId, "info", info] as Phx.Msg);
+          this.handleMsg([null, null, this.#ctx.joinId, "info", normalized] as Phx.Msg);
         });
         this.#subscriptionIds[topic] = subId;
       },
@@ -1067,5 +1075,14 @@ export class WsHandler {
         }
       }
     );
+    socket.setUnsubscribeCallback(async (topic: string) => {
+      const subId = this.#subscriptionIds[topic];
+      if (!subId) {
+        return;
+      }
+      delete this.#subscriptionIds[topic];
+      await this.#config.pubSub.unsubscribe(topic, subId);
+    });
+    return socket;
   }
 }

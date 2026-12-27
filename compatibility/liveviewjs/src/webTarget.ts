@@ -1,6 +1,7 @@
 import type { WsAdaptor, WsHandler } from "liveviewjs";
 import { createLiveViewHandler } from "liveviewjs/web";
 import { LIVEVIEW_VERSION, pageTemplate, routes, signingSecret, titleOptions } from "./scenarios";
+import { sharedPubSub } from "./sharedPubSub";
 
 declare const __EMBEDDED_APP_JS__: string;
 
@@ -10,6 +11,7 @@ const handler = createLiveViewHandler({
   signingSecret,
   liveTitleOptions: titleOptions,
   liveViewVersion: LIVEVIEW_VERSION,
+  pubSub: sharedPubSub,
 });
 
 export async function handleHttpRequest(req: Request): Promise<Response> {

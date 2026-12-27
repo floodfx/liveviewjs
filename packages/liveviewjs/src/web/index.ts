@@ -116,6 +116,18 @@ export class MemorySessionStore implements SessionStore {
 
 export { MemoryFileSystemAdaptor } from "../server/adaptor/files";
 export type { MemoryFileSystemAdaptorOptions } from "../server/adaptor/files";
+export {
+  BroadcastChannelPubSub,
+  createDistributedPubSub,
+  SingleProcessPubSub,
+} from "../server/pubsub";
+export type {
+  BroadcastChannelPubSubOptions,
+  DistributedPubSub,
+  DistributedPubSubOptions,
+  PubSubAdapter,
+  SingleProcessPubSubOptions,
+} from "../server/pubsub";
 
 export const noopFileSystemAdaptor: FileSystemAdaptor = {
   tempPath(lastPathPart: string): string {

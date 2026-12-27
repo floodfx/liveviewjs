@@ -273,4 +273,21 @@ assert.ok(!uploadsHtml.includes('data-phx-upload-ref="' + uploadConfig.ref + '" 
 assert.ok(uploadsHtml.includes('data-phx-hook="Phoenix.LiveImgPreview"'), "renders LiveImgPreview for image entry");
 assert.ok(uploadsHtml.includes("Not allowed"), "renders humanized uploadErrorToString message");
 
+const pubSubTemplate = await mod.tsxPubSubLiveView.render(
+  { subscribed: true, messages: ["[self] Local self notification", "[room] Hello everyone"] },
+  {
+    csrfToken: "csrf-pubsub-token",
+    url: new URL("http://localhost/pubsub"),
+    uploads: {},
+    streams: {},
+    live_component: async () => {
+      throw new Error("unused");
+    },
+  }
+);
+assert.ok(pubSubTemplate instanceof HtmlSafeString, "tsxPubSubLiveView must render HtmlSafeString");
+const pubSubHtml = pubSubTemplate.toString();
+assert.ok(pubSubHtml.includes('<p id="sub-status">Subscribed</p>'), "renders PubSub subscription state");
+assert.ok(pubSubHtml.includes("[room] Hello everyone"), "renders broadcast room message");
+
 console.log("Verified TSX examples compile, typecheck, and render cleanly.");
