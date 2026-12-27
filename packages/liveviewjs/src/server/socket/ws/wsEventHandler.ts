@@ -1,3 +1,4 @@
+import qs from "qs";
 import { LiveViewTemplate } from "../../../server/live";
 import { Phx } from "../../../server/protocol/phx";
 import { UploadEntry } from "../../../server/upload";
@@ -50,13 +51,13 @@ type BlurPayload = Phx.EventPayload<"blur", { value: string }>;
 // {type: "hook", event: "edit", value: {id: "abc"}}
 type HookPayload = Phx.EventPayload<"hook", Record<string, string>>;
 
-function parseBracketKey(rawKey: string): string[] {
-  const firstBracket = rawKey.indexOf("[");
+function splitBracketPath(rawPath: string): string[] {
+  const firstBracket = rawPath.indexOf("[");
   if (firstBracket === -1) {
-    return [rawKey];
+    return [rawPath];
   }
-  const segments: string[] = [rawKey.slice(0, firstBracket)];
-  const rest = rawKey.slice(firstBracket);
+  const segments: string[] = [rawPath.slice(0, firstBracket)];
+  const rest = rawPath.slice(firstBracket);
   const bracketRe = /\[([^\]]*)\]/g;
   let match: RegExpExecArray | null;
   let matchedLen = 0;
@@ -65,51 +66,9 @@ function parseBracketKey(rawKey: string): string[] {
     matchedLen += match[0].length;
   }
   if (matchedLen !== rest.length) {
-    return [rawKey];
+    return [rawPath];
   }
   return segments;
-}
-
-function assignNestedValue(root: Record<string, any>, segments: string[], value: string): void {
-  let current: any = root;
-  for (let i = 0; i < segments.length; i++) {
-    const seg = segments[i];
-    const isLast = i === segments.length - 1;
-    const nextSeg = i + 1 < segments.length ? segments[i + 1] : undefined;
-
-    if (isLast) {
-      if (seg === "") {
-        if (Array.isArray(current)) {
-          current.push(value);
-        }
-      } else if (Object.prototype.hasOwnProperty.call(current, seg)) {
-        const existing = current[seg];
-        if (Array.isArray(existing)) {
-          existing.push(value);
-        } else if (seg.startsWith("_unused_") || seg === "_csrf_token" || seg === "_target") {
-          current[seg] = value;
-        } else {
-          current[seg] = [existing, value];
-        }
-      } else {
-        current[seg] = value;
-      }
-      return;
-    }
-
-    if (nextSeg === "") {
-      // Array segment (e.g. user[roles][])
-      if (!Array.isArray(current[seg])) {
-        current[seg] = [];
-      }
-      current = current[seg];
-    } else {
-      if (current[seg] === undefined || typeof current[seg] !== "object" || Array.isArray(current[seg])) {
-        current[seg] = {};
-      }
-      current = current[seg];
-    }
-  }
 }
 
 function decodeTargetValue(rawTarget: unknown): unknown {
@@ -120,7 +79,7 @@ function decodeTargetValue(rawTarget: unknown): unknown {
     if (rawTarget === "undefined" || rawTarget === "") {
       return rawTarget;
     }
-    return parseBracketKey(rawTarget).filter((s) => s !== "");
+    return splitBracketPath(rawTarget).filter((s) => s !== "");
   }
   return rawTarget;
 }
@@ -131,16 +90,18 @@ function decodeTargetValue(rawTarget: unknown): unknown {
  * repeated keys, `_target` path parsing, and Phoenix 1.2.x `_unused_*` markers.
  */
 export function decodeFormParams(encoded: string): Record<string, any> {
-  const result: Record<string, any> = {};
-  const searchParams = new URLSearchParams(encoded);
+  const result = qs.parse(encoded, {
+    depth: 5,
+    parameterLimit: 1000,
+    allowPrototypes: false,
+    plainObjects: false,
+    ignoreQueryPrefix: true,
+  }) as Record<string, any>;
 
-  for (const [rawKey, rawVal] of searchParams.entries()) {
-    if (rawKey === "_target") {
-      result._target = decodeTargetValue(rawVal);
-      continue;
-    }
-    const segments = parseBracketKey(rawKey);
-    assignNestedValue(result, segments, rawVal);
+  if (Object.prototype.hasOwnProperty.call(result, "_target")) {
+    const rawTarget = result._target;
+    const normalizedTarget = Array.isArray(rawTarget) ? rawTarget[rawTarget.length - 1] : rawTarget;
+    result._target = decodeTargetValue(normalizedTarget);
   }
 
   return result;
@@ -151,7 +112,7 @@ function normalizeFieldPath(fieldPath: string | string[]): string[] {
     return fieldPath.filter((s) => s.length > 0);
   }
   if (fieldPath.includes("[")) {
-    return parseBracketKey(fieldPath).filter((s) => s.length > 0);
+    return splitBracketPath(fieldPath).filter((s) => s.length > 0);
   }
   if (fieldPath.includes(".")) {
     return fieldPath.split(".").filter((s) => s.length > 0);

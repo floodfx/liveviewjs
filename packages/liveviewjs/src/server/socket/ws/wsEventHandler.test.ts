@@ -35,6 +35,32 @@ describe("decodeFormParams & isFieldUsed", () => {
     });
   });
 
+  it("blocks prototype pollution and bounds nesting depth and parameter count via qs", () => {
+    const protoAttempt = decodeFormParams(
+      "__proto__%5Bpolluted%5D=yes&constructor%5Bprototype%5D%5Bpolluted%5D=yes&safe=ok"
+    );
+    expect((Object.prototype as any).polluted).toBeUndefined();
+    expect(({} as any).polluted).toBeUndefined();
+    expect(protoAttempt.safe).toBe("ok");
+
+    // Nesting deeper than depth: 5 is bounded rather than recursing arbitrarily
+    const deep = decodeFormParams("a[b][c][d][e][f][g][h]=val");
+    expect(deep.a.b.c.d.e.f).toEqual({ "[g][h]": "val" });
+
+    // Large parameter counts are capped at parameterLimit: 1000
+    const many = Array.from({ length: 1200 }, (_, i) => `k${i}=${i}`).join("&");
+    const parsedMany = decodeFormParams(many);
+    expect(Object.keys(parsedMany)).toHaveLength(1000);
+    expect(parsedMany.k0).toBe("0");
+    expect(parsedMany.k999).toBe("999");
+    expect(parsedMany.k1000).toBeUndefined();
+
+    // Repeated _target uses the last target value
+    expect(decodeFormParams("_target=first&_target=user%5Bemail%5D")).toEqual({
+      _target: ["user", "email"],
+    });
+  });
+
   it("tracks used vs _unused_* fields across flat, bracket, dot, and array paths", () => {
     const changeParams = decodeFormParams(
       "profile%5Bname%5D=Alice&profile%5B_unused_email%5D=&profile%5Bemail%5D=&_unused_bio=&bio="
