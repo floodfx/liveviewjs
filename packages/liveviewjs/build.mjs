@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { rm } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
@@ -113,3 +114,22 @@ execFileSync(tscBin, ["-p", resolve(pkgRoot, "tsconfig.build.json")], {
   cwd: pkgRoot,
   stdio: "inherit",
 });
+
+const rootReadmePath = resolve(pkgRoot, "../../README.md");
+const pkgReadmePath = resolve(pkgRoot, "README.md");
+if (existsSync(rootReadmePath)) {
+  const rootReadme = await readFile(rootReadmePath, "utf8");
+  const npmReadme = rootReadme
+    .replaceAll(
+      "](liveviewjs-logo.png)",
+      "](https://raw.githubusercontent.com/floodfx/liveviewjs/main/liveviewjs-logo.png)"
+    )
+    .replace(
+      /\]\(((?:skills|packages|docs|compatibility)\/[^)]+)\)/g,
+      "](https://github.com/floodfx/liveviewjs/blob/main/$1)"
+    );
+  const existing = existsSync(pkgReadmePath) ? await readFile(pkgReadmePath, "utf8") : null;
+  if (existing !== npmReadme) {
+    await writeFile(pkgReadmePath, npmReadme, "utf8");
+  }
+}
