@@ -1,4 +1,4 @@
-import { createLiveView, fieldError, LiveViewChangeset, newChangesetFactory } from "liveviewjs";
+import { createFormFactory, createLiveView, LiveForm } from "liveviewjs";
 import { z } from "zod";
 
 const profileSchema = z.object({
@@ -12,89 +12,44 @@ const profileSchema = z.object({
 
 type Profile = z.infer<typeof profileSchema>;
 
-const profileChangeset = newChangesetFactory<Profile>(profileSchema);
+const profileForm = createFormFactory(profileSchema, { as: "profile" });
 
 export type FormsValidationContext = {
   connection: "connected" | "disconnected";
-  changeset: LiveViewChangeset<Profile>;
-  name: string;
-  email: string;
-  nameError: string;
-  emailError: string;
+  form: LiveForm<Profile>;
   status: string;
   savedSummary: string;
 };
 
-type ProfileFormParams = {
-  name?: string;
-  email?: string;
-  _unused_name?: string;
-  _unused_email?: string;
-};
-
 export type FormsValidationEvents =
-  | { type: "validate"; profile?: ProfileFormParams }
-  | { type: "recover"; profile?: ProfileFormParams }
-  | { type: "save"; profile?: ProfileFormParams };
-
-function applyValidation(
-  profileParams: ProfileFormParams | undefined,
-  prefix: "validated" | "recovered"
-): Partial<FormsValidationContext> {
-  const name = profileParams?.name ?? "";
-  const email = profileParams?.email ?? "";
-  const changeset = profileChangeset({}, { name, email }, "validate");
-  return {
-    changeset,
-    name,
-    email,
-    nameError: fieldError(changeset, "name", profileParams) ?? "",
-    emailError: fieldError(changeset, "email", profileParams) ?? "",
-    status: `${prefix}:${name}`,
-  };
-}
+  | { type: "validate"; profile?: Record<string, unknown> }
+  | { type: "recover"; profile?: Record<string, unknown> }
+  | { type: "save"; profile?: Record<string, unknown> };
 
 export const formsValidationLiveView = createLiveView<FormsValidationContext, FormsValidationEvents>({
   mount(socket) {
     socket.assign({
       connection: socket.connected ? "connected" : "disconnected",
-      changeset: profileChangeset({}, {}),
-      name: "",
-      email: "",
-      nameError: "",
-      emailError: "",
+      form: profileForm.empty(),
       status: "idle",
       savedSummary: "none",
     });
   },
   handleEvent(event, socket) {
-    if (event.type === "validate") {
-      socket.assign(applyValidation(event.profile, "validated"));
-    } else if (event.type === "recover") {
-      socket.assign(applyValidation(event.profile, "recovered"));
+    if (event.type === "validate" || event.type === "recover") {
+      const form = profileForm.validate(event);
+      const prefix = event.type === "validate" ? "validated" : "recovered";
+      socket.assign({ form, status: `${prefix}:${form.data.name ?? ""}` });
     } else if (event.type === "save") {
-      const name = event.profile?.name ?? "";
-      const email = event.profile?.email ?? "";
-      const changeset = profileChangeset({}, { name, email }, "save");
-      if (changeset.valid) {
+      const form = profileForm.submit(event);
+      if (form.result) {
         socket.assign({
-          changeset,
-          name,
-          email,
-          nameError: "",
-          emailError: "",
+          form,
           status: "saved",
-          savedSummary: `${name} <${email}>`,
+          savedSummary: `${form.result.name} <${form.result.email}>`,
         });
       } else {
-        socket.assign({
-          changeset,
-          name,
-          email,
-          nameError: fieldError(changeset, "name") ?? "",
-          emailError: fieldError(changeset, "email") ?? "",
-          status: "invalid-submit",
-        });
+        socket.assign({ form, status: "invalid-submit" });
       }
     }
   },
@@ -111,14 +66,14 @@ export const formsValidationLiveView = createLiveView<FormsValidationContext, Fo
         </p>
         <form id="profile-form" phx-change="validate" phx-auto-recover="recover" phx-submit="save">
           <label htmlFor="profile-name">Name</label>
-          <input id="profile-name" type="text" name="profile[name]" value={ctx.name} />
+          <input id="profile-name" type="text" name="profile[name]" value={ctx.form.data.name ?? ""} />
           <span id="error-name" data-oracle-state="nameError">
-            {ctx.nameError}
+            {ctx.form.errors.name ?? ""}
           </span>
           <label htmlFor="profile-email">Email</label>
-          <input id="profile-email" type="email" name="profile[email]" value={ctx.email} />
+          <input id="profile-email" type="email" name="profile[email]" value={ctx.form.data.email ?? ""} />
           <span id="error-email" data-oracle-state="emailError">
-            {ctx.emailError}
+            {ctx.form.errors.email ?? ""}
           </span>
           <button id="save-profile" type="submit">
             Save

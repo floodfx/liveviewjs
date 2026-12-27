@@ -1,5 +1,5 @@
 import { updatedDiff } from "deep-object-diff";
-import { SomeZodObject } from "zod";
+import { ZodType } from "zod";
 import { isFieldUsed } from "../socket/ws/wsEventHandler";
 
 /**
@@ -62,7 +62,7 @@ export type LiveViewChangesetFactory<T> = (
  * @param schema the zod schema to use for validation
  * @returns a LiveViewChangesetFactory for the provided schema and type
  */
-export const newChangesetFactory = <T>(schema: SomeZodObject): LiveViewChangesetFactory<T> => {
+export const newChangesetFactory = <T>(schema: ZodType<any, any, any>): LiveViewChangesetFactory<T> => {
   return (existing: Partial<T>, newAttrs: Partial<T>, action?: string): LiveViewChangeset<T> => {
     const merged = { ...existing, ...newAttrs };
     const result = schema.safeParse(merged);

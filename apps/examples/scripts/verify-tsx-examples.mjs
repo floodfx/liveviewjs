@@ -76,14 +76,9 @@ assert.ok(componentsHtml.includes('id="note-beta">synced:alpha:1</p>'), "renders
 
 const formTemplate = await mod.tsxFormValidationLiveView.render(
   {
-    changeset: {
-      action: "validate",
-      changes: { name: "A" },
-      data: { name: "A", email: "" },
-      valid: false,
-      errors: { name: "must be at least 2 characters", email: "must be a valid email" },
-    },
-    formParams: { name: "A", _unused_email: "", email: "" },
+    form: mod.contactForm.validate({
+      contact: { name: "A", _unused_email: "", email: "" },
+    }),
   },
   {
     csrfToken: "csrf-form-token",
@@ -97,6 +92,7 @@ const formTemplate = await mod.tsxFormValidationLiveView.render(
 assert.ok(formTemplate instanceof HtmlSafeString, "tsxFormValidationLiveView must render HtmlSafeString");
 const formHtml = formTemplate.toString();
 assert.ok(formHtml.includes('name="_csrf_token" value="csrf-form-token"'), "renders CsrfInput");
+assert.ok(formHtml.includes('name="contact[name]" value="A"'), "renders bound contact[name] input");
 assert.ok(formHtml.includes("must be at least 2 characters"), "renders error for touched field");
 assert.ok(!formHtml.includes("must be a valid email"), "hides error for untouched _unused_email field");
 

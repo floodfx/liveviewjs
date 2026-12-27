@@ -1,10 +1,4 @@
-import {
-  createLiveView,
-  CsrfInput,
-  fieldError,
-  LiveViewChangeset,
-  newChangesetFactory,
-} from "liveviewjs";
+import { createFormFactory, createLiveView, Form, Input, LiveForm } from "liveviewjs";
 import { z } from "zod";
 
 const contactSchema = z.object({
@@ -14,88 +8,47 @@ const contactSchema = z.object({
 
 type Contact = z.infer<typeof contactSchema>;
 
-const contactChangeset = newChangesetFactory<Contact>(contactSchema);
+export const contactForm = createFormFactory(contactSchema, { as: "contact" });
 
-type ContactParams = {
-  name?: string;
-  email?: string;
-  _unused_name?: string;
-  _unused_email?: string;
-};
-
-export type FormValidationContext = {
-  changeset: LiveViewChangeset<Contact>;
-  formParams?: ContactParams;
+export type ContactContext = {
+  form: LiveForm<Contact>;
   saved?: Contact;
 };
 
-export type FormValidationEvents =
-  | { type: "validate"; contact?: ContactParams }
-  | { type: "save"; contact?: ContactParams };
+export type ContactEvents =
+  | { type: "validate"; contact?: Record<string, unknown> }
+  | { type: "save"; contact?: Record<string, unknown> };
 
-export const tsxFormValidationLiveView = createLiveView<
-  FormValidationContext,
-  FormValidationEvents
->({
+export const tsxFormValidationLiveView = createLiveView<ContactContext, ContactEvents>({
   mount(socket) {
-    socket.assign({
-      changeset: contactChangeset({}, {}),
-    });
+    socket.assign({ form: contactForm.empty() });
   },
   handleEvent(event, socket) {
     if (event.type === "validate") {
-      const contact = event.contact ?? {};
-      socket.assign({
-        changeset: contactChangeset({}, { name: contact.name ?? "", email: contact.email ?? "" }, "validate"),
-        formParams: contact,
-      });
+      socket.assign({ form: contactForm.validate(event) });
     } else if (event.type === "save") {
-      const contact = event.contact ?? {};
-      const next = contactChangeset({}, { name: contact.name ?? "", email: contact.email ?? "" }, "save");
-      if (next.valid) {
-        socket.assign({
-          changeset: contactChangeset({}, {}),
-          formParams: undefined,
-          saved: next.data as Contact,
-        });
-      } else {
-        socket.assign({
-          changeset: next,
-          formParams: contact,
-        });
-      }
+      const form = contactForm.submit(event);
+      socket.assign(
+        form.result ? { form: contactForm.empty(), saved: form.result } : { form }
+      );
     }
   },
   render(ctx, meta) {
-    const nameErr = fieldError(ctx.changeset, "name", ctx.formParams);
-    const emailErr = fieldError(ctx.changeset, "email", ctx.formParams);
     return (
       <main id="tsx-form-validation">
         <h1>Contact Form</h1>
-        <form id="contact-form" phx-change="validate" phx-auto-recover="validate" phx-submit="save">
-          <CsrfInput token={meta.csrfToken} />
-          <div>
-            <label htmlFor="contact-name">Name</label>
-            <input
-              id="contact-name"
-              type="text"
-              name="contact[name]"
-              value={ctx.changeset.data.name ?? ""}
-            />
-            {nameErr && <span class="error">{nameErr}</span>}
-          </div>
-          <div>
-            <label htmlFor="contact-email">Email</label>
-            <input
-              id="contact-email"
-              type="email"
-              name="contact[email]"
-              value={ctx.changeset.data.email ?? ""}
-            />
-            {emailErr && <span class="error">{emailErr}</span>}
-          </div>
+        <Form
+          id="contact-form"
+          for={ctx.form}
+          csrfToken={meta.csrfToken}
+          phx-change="validate"
+          phx-auto-recover="validate"
+          phx-submit="save"
+        >
+          <Input for={ctx.form} name="name" label="Name" />
+          <Input for={ctx.form} name="email" type="email" label="Email" />
           <button type="submit">Save Contact</button>
-        </form>
+        </Form>
         {ctx.saved && (
           <p id="saved-contact">
             Saved: {ctx.saved.name} ({ctx.saved.email})
