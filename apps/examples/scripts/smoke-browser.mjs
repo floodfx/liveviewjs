@@ -56,9 +56,18 @@ try {
   page.on("requestfailed", (req) => {
     failedRequests.push(`${req.method()} ${req.url()} (${req.failure()?.errorText ?? "failed"})`);
   });
+  const wsSentFrames = [];
+  const wsReceivedFrames = [];
+
   page.on("websocket", (ws) => {
     ws.on("socketerror", (err) => {
       wsErrors.push(String(err));
+    });
+    ws.on("framesent", ({ payload }) => {
+      wsSentFrames.push(String(payload));
+    });
+    ws.on("framereceived", ({ payload }) => {
+      wsReceivedFrames.push(String(payload));
     });
   });
 
@@ -72,11 +81,66 @@ try {
   const cardCount = await page.locator(".gallery-card").count();
   assert.equal(cardCount, 13, "Gallery index should render all 13 TSX demo cards");
 
-  // 2. Counter
+  // 2. Counter (with WebSocket frame, layout separation, and wire inspector assertions)
   await gotoConnected("/counter");
+  const sentBeforeCounter = wsSentFrames.length;
+  const recvBeforeCounter = wsReceivedFrames.length;
+  let counterNavigations = 0;
+  const onFrameNav = (frame) => {
+    if (frame === page.mainFrame()) counterNavigations += 1;
+  };
+  page.on("framenavigated", onFrameNav);
+
   await page.getByRole("button", { name: "+1" }).click();
+  await page.locator("#count", { hasText: "1" }).waitFor({ timeout: 5_000 });
   await page.getByRole("button", { name: "+5" }).click();
   await page.locator("#count", { hasText: "6" }).waitFor({ timeout: 5_000 });
+  page.off("framenavigated", onFrameNav);
+
+  assert.equal(counterNavigations, 0, "Counter clicks must not trigger full-page reloads");
+
+  const counterSent = wsSentFrames.slice(sentBeforeCounter);
+  const counterRecv = wsReceivedFrames.slice(recvBeforeCounter);
+  assert.ok(
+    counterSent.some((frame) => frame.includes('"event"') && frame.includes('"step"')),
+    "Expected real WebSocket 'event' frame for 'step' on /counter"
+  );
+  assert.ok(
+    counterRecv.some((frame) => frame.includes('"phx_reply"') && frame.includes('"6"')),
+    "Expected WebSocket 'phx_reply' diff frame updating count to 6"
+  );
+  assert.ok(
+    counterRecv.some((frame) => frame.includes('"diff"') && frame.includes('"synced"')),
+    "Expected WebSocket 'diff' frame pushing status 'synced'"
+  );
+
+  // Assert computed CSS layout keeps .badge and #count cleanly stacked (never inline-jammed)
+  const counterLayout = await page.evaluate(() => {
+    const badge = document.querySelector("#tsx-counter .badge");
+    const count = document.querySelector("#count");
+    if (!badge || !count) return null;
+    const badgeRect = badge.getBoundingClientRect();
+    const countRect = count.getBoundingClientRect();
+    return {
+      countDisplay: getComputedStyle(count).display,
+      badgeBottom: badgeRect.bottom,
+      countTop: countRect.top,
+    };
+  });
+  assert.ok(counterLayout, "Expected .badge and #count elements on /counter");
+  assert.equal(counterLayout.countDisplay, "block", "#count must render with display: block");
+  assert.ok(
+    counterLayout.countTop >= counterLayout.badgeBottom,
+    `Expected #count (${counterLayout.countTop}) to sit below .badge (${counterLayout.badgeBottom})`
+  );
+
+  // Assert Live WebSocket Wire Inspector is visible and counting frames
+  await page.locator("#ws-wire-inspector").waitFor({ state: "visible", timeout: 5_000 });
+  const inspectorCountText = await page.locator("#ws-frame-count").textContent();
+  assert.ok(
+    Number(inspectorCountText) >= 4,
+    `Expected #ws-frame-count >= 4, got ${inspectorCountText}`
+  );
 
   // 3. Stateful LiveComponents
   await gotoConnected("/components");

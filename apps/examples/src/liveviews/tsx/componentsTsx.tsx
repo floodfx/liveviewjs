@@ -117,7 +117,7 @@ export const tsxComponentsLiveView = createLiveView<TsxComponentsContext, never,
         <Panel
           title="LiveComponent + TSX Composition"
           header={<span class="badge">{ctx.lastEvent}</span>}
-          footer={<small>Powered by Phoenix LiveView 1.2.18 wire parity</small>}
+          footer={<small>Stateful LiveComponents with isolated diffs and parent-child messaging</small>}
         >
           <div class="cards-grid">{cards}</div>
         </Panel>

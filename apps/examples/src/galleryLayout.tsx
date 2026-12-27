@@ -85,6 +85,26 @@ export const GalleryLayout: LayoutComponent = ({ children, url }) => (
       </div>
     </header>
     <div class="gallery-content">{children}</div>
+    <aside id="ws-wire-inspector" class="ws-inspector" phx-update="ignore" aria-label="Live WebSocket Wire Inspector">
+      <div class="ws-inspector-bar">
+        <div class="ws-inspector-title">
+          <strong>Live WebSocket Wire Inspector</strong>
+          <span id="ws-conn-status" class="ws-status ws-status-connecting">Connecting</span>
+          <span id="ws-conn-url" class="ws-url">/live/websocket</span>
+          <span class="ws-counter">
+            Frames: <strong id="ws-frame-count">0</strong>
+          </span>
+        </div>
+        <div class="ws-inspector-controls">
+          <button id="ws-pause-btn" type="button">Pause</button>
+          <button id="ws-clear-btn" type="button">Clear</button>
+          <button id="ws-collapse-btn" type="button">Collapse</button>
+        </div>
+      </div>
+      <div id="ws-inspector-body" class="ws-inspector-body">
+        <ul id="ws-frame-list" class="ws-frame-list"></ul>
+      </div>
+    </aside>
   </div>
 );
 
