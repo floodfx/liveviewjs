@@ -13,7 +13,9 @@
     "clean": "rm -rf build dist",
     "build": "node build.mjs",
     "dist": "npm run build",
+    "start": "npm run build && node dist/server.mjs",
     "test": "node scripts/verify-tsx-examples.mjs",
+    "test:browser": "node scripts/smoke-browser.mjs",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write '**/*.{ts,tsx,js,json,html,css}'"
   },

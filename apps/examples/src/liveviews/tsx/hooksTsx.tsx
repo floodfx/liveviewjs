@@ -1,4 +1,5 @@
 import { createLiveView, defineHooks } from "liveviewjs";
+import { tsxDemoHooks as baseDemoHooks } from "./demoHooks";
 
 export type TsxHooksContext = {
   pings: number;
@@ -13,20 +14,7 @@ export type TsxHooksEvents =
 /**
  * Strongly typed client hook definition ready to pass into `new LiveSocket("/live", Socket, { hooks })`.
  */
-export const tsxDemoHooks = defineHooks({
-  TelemetryHook: {
-    mounted() {
-      this.handleEvent<{ note: string }>("server-notify", ({ note }) => {
-        const out = document.getElementById("hook-notification");
-        if (out) out.textContent = note;
-      });
-    },
-    updated() {},
-    disconnected() {},
-    reconnected() {},
-    destroyed() {},
-  },
-});
+export const tsxDemoHooks = defineHooks(baseDemoHooks);
 
 export const tsxHooksLiveView = createLiveView<TsxHooksContext, TsxHooksEvents>({
   mount(socket) {
