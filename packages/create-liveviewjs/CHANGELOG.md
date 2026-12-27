@@ -1,5 +1,11 @@
 # create-liveviewjs
 
+## 1.1.0
+
+### Minor Changes
+
+- a8506f4: Add the browser-native `liveviewjs/wasm` runtime (`createWasmWorkerHost`, `createWasmSocketTransport`, `BroadcastChannelPubSub`, and `renderStaticRoutes`), make the `liveviewjs` core pure Web-Standard zero-Node using `@noble/hashes` and `Uint8Array` binary upload framing, and add `--runtime wasm` scaffolding to `create-liveviewjs`.
+
 ## 1.0.1
 
 ### Patch Changes

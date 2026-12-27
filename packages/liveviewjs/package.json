@@ -1,6 +1,6 @@
 {
   "name": "liveviewjs",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "LiveViewJS brings the power of LiveView to Typescript and Javascript developers and applications.",
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
