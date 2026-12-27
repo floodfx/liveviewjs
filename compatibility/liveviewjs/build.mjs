@@ -72,6 +72,18 @@ function nodeBuiltinPrefixPlugin() {
   };
 }
 
+function workerdUtilInspectPlugin() {
+  return {
+    name: "workerd-util-inspect",
+    setup(context) {
+      context.onLoad({ filter: /object-inspect[\\/]util\.inspect\.js$/ }, () => ({
+        contents: "module.exports = __nodeUtilInspect;",
+        loader: "js",
+      }));
+    },
+  };
+}
+
 await mkdir(resolve(appRoot, "build"), { recursive: true });
 await mkdir(resolve(appRoot, "public/assets"), { recursive: true });
 
@@ -137,9 +149,9 @@ await Promise.all([
       __EMBEDDED_APP_JS__: JSON.stringify(embeddedAppJs),
     },
     banner: {
-      js: 'import { Buffer as __NodeBuffer } from "node:buffer"; if (typeof globalThis.Buffer === "undefined") { globalThis.Buffer = __NodeBuffer; }',
+      js: 'import { Buffer as __NodeBuffer } from "node:buffer"; import { inspect as __nodeUtilInspect } from "node:util"; if (typeof globalThis.Buffer === "undefined") { globalThis.Buffer = __NodeBuffer; }',
     },
-    plugins: [liveViewEsbuildPlugin(), liveViewJsSourcePlugin(), nodeBuiltinPrefixPlugin()],
+    plugins: [liveViewEsbuildPlugin(), liveViewJsSourcePlugin(), workerdUtilInspectPlugin(), nodeBuiltinPrefixPlugin()],
   }),
   copyFile(resolve(appRoot, "workerd.capnp"), resolve(appRoot, "build/workerd.capnp")),
 ]);
