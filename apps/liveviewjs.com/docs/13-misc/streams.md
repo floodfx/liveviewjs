@@ -56,9 +56,9 @@ export const feedLiveView = createLiveView({
 });
 ```
 
-## Wire Protocol & Memory Pruning
+## Rendering & Memory Pruning
 
 - **Disconnected HTTP SSR**: renders all initial items inside `<ul id="items" phx-update="stream">` with their computed `id` attributes.
-- **Connected WebSocket**: emits Phoenix LiveView 1.2.18 `stream: [ref, inserts, deletes]` (or `[ref, inserts, deletes, true]` on reset) alongside `k`/`kc` entries for only the newly inserted items in that render cycle.
+- **Connected WebSocket**: pushes only the newly inserted, updated, or deleted stream entries (or a reset directive) on each render cycle without retaining the full collection on the server.
 - **Unchanged renders**: when a render does not mutate a stream, nothing is sent over the wire for that stream slot.
 - **Post-render pruning**: after each render, server-side `inserts`, `deletes`, and `reset` flags are cleared automatically so server memory stays bounded.

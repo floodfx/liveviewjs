@@ -2,23 +2,20 @@
 sidebar_position: 3
 ---
 
-# Support Webserver "X"
+# Integrating Custom Webservers
 
-If you want to use LiveViewJS with a webserver that is not supported out of the box, you can implement the
-`LiveViewServerAdaptor` interface and plug it into your webserver.
+Because `WebLiveViewHandler` (`liveviewjs/web`) speaks standard Web `Request`, `Response`, and `URL` objects with zero Node-only startup side effects, integrating any HTTP framework (Fastify, Hono, Koa, custom reverse proxies) takes only a few lines:
 
-Essentially, you'll need to be able to intercept HTTP and websocket requests and pass them to the LiveViewJS library.
-The LiveViewJS library will then handle the requests and return the appropriate responses.
+1. Forward HTTP requests to `handler.handleHttp(webReq)` and fall back to your existing routes when it returns `null`.
+2. On WebSocket upgrades targeting `handler.wsPath` (default `"/live/websocket"`), call `handler.verifyUpgradeRequest(webReq)` first and return `403` if non-null.
+3. Wrap the upgraded socket in a `WsAdaptor` and pass it to `handler.createWsHandler(adaptor)`.
 
-## Look at the existing integrations
+## Reference Implementations
 
-Checkout the LiveViewJS source code and look at the
-[`NodeExpressLiveViewServer`](https://github.com/floodfx/liveviewjs/blob/main/packages/express/src/node/server.ts) and
-[`DenoOakLiveViewServer`](https://github.com/floodfx/liveviewjs/blob/main/packages/deno/src/deno/server.ts) classes.
-These are the two webserver integrations that are supported out of the box.
+Browse the built-in adapters in `packages/liveviewjs/src/`:
+- `node/serveNode.ts` — Node.js `node:http` + `ws`
+- `node/server.ts` — Express + `ws` (`NodeExpressLiveViewServer`)
+- `bun/index.ts` — Bun `Bun.serve` native WebSockets
+- `workerd/index.ts` — Cloudflare Workers `WebSocketPair` + Durable Objects
 
-## Open an issue
-
-We are happy to help you get LiveViewJS working with your webserver. If you
-[open an issue](https://github.com/floodfx/liveviewjs/issues) on the LiveViewJS GitHub repo, we'll be happy to support
-you.
+If you'd like first-class support for another server or edge runtime, [open an issue](https://github.com/floodfx/liveviewjs/issues) on GitHub.

@@ -4,7 +4,7 @@ sidebar_position: 8
 
 # Async Operations & `AsyncResult`
 
-LiveViewJS provides typed, `AbortSignal`-driven asynchronous operations matching Phoenix LiveView 1.2.18 (`assignAsync`, colocated typed `startAsync`, `cancelAsync`, and declarative `<AsyncResult>` rendering).
+LiveViewJS provides typed, `AbortSignal`-driven asynchronous operations (`assignAsync`, colocated typed `startAsync`, `cancelAsync`, and declarative `<AsyncResult>` rendering).
 
 ## Quick Start: `assignAsync` & Declarative `<AsyncResult>`
 

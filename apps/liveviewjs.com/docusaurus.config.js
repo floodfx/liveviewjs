@@ -7,7 +7,7 @@ const darkCodeTheme = require("prism-react-renderer/themes/dracula");
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: "LiveViewJS",
-  tagline: "Simple yet powerful framework for LiveViews in NodeJS and Deno",
+  tagline: "Real-time server-rendered TypeScript & TSX apps for Node.js, Bun, and Cloudflare Workers",
   url: "https://www.liveviewjs.com",
   baseUrl: "/",
   onBrokenLinks: "throw",
@@ -84,10 +84,14 @@ const config = {
                 label: "Intro",
                 to: "/docs/overview/introduction",
               },
-              // {
-              //   label: 'Quick Starts',
-              //   to: '/docs/category/quick-starts',
-              // },
+              {
+                label: "Quick Starts",
+                to: "/docs/quick-starts/project-setup",
+              },
+              {
+                label: "llms.txt",
+                to: "pathname:///llms.txt",
+              },
             ],
           },
           {

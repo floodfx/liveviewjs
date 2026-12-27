@@ -15,3 +15,6 @@ build/
 *.tgz
 .turbo
 .todo.md
+apps/liveviewjs.com/static/llms.txt
+apps/liveviewjs.com/static/llms-full.txt
+apps/liveviewjs.com/static/llms/

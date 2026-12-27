@@ -4,7 +4,7 @@ sidebar_position: 9
 
 # Static Change Tracking (`staticChanged` & `connectParams`)
 
-When deploying a new version of your application, browsers with open LiveView tabs may reconnect to a new server deployment while still holding older JavaScript or CSS bundles in memory. **LiveViewJS** implements Phoenix LiveView `1.2.18`'s `[phx-track-static]` contract via `staticManifest`, `staticChanged(socket)` / `socket.staticChanged`, and `getConnectParams(socket)` / `socket.connectParams`.
+When deploying a new version of your application, browsers with open LiveView tabs may reconnect to a new server deployment while still holding older JavaScript or CSS bundles in memory. **LiveViewJS** tracks `[phx-track-static]` assets via `staticManifest`, `staticChanged(socket)` / `socket.staticChanged`, and `getConnectParams(socket)` / `socket.connectParams`.
 
 ## 1. Mark Tracked Assets in Your Page Template
 
@@ -41,7 +41,7 @@ const handler = createLiveViewHandler({
 });
 ```
 
-Matching follows Phoenix `1.2.18` `static_changed?/2` semantics:
+How asset matching works:
 
 - Any `?query` string (e.g. `?vsn=d`) is stripped from each client URL.
 - Every tracked client URL must end with either a non-digested key or its latest digested value in `staticManifest`.

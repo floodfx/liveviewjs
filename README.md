@@ -1,18 +1,42 @@
-## LiveViewJS
+# LiveViewJS
 
 ![LiveViewJS Logo](liveviewjs-logo.png)
 
-*An HTML-first, "Get Stuff Done"-focused library for building LiveViews in NodeJS and Deno*
+*Real-time server-rendered TypeScript & TSX apps for Node.js, Bun, and Cloudflare Workers.*
 
-Learn more at [LiveViewJS.com](https://www.liveviewjs.com)
+Learn more at [LiveViewJS.com](https://www.liveviewjs.com).
 
-## Project direction
+## Why LiveViewJS?
 
-LiveViewJS is working toward compatibility with the latest stable Phoenix
-LiveView protocol and browser client, with an equivalent, idiomatic developer
-experience for TypeScript and JavaScript.
+Write rich, reactive web apps entirely in TypeScript and TSX without building a separate REST/GraphQL API or client state store:
 
-- [Roadmap and definition of done](docs/roadmap/README.md)
-- [Phoenix LiveView compatibility baseline](compatibility/liveview.json)
-- [Capability parity ledger](docs/roadmap/capabilities.md)
-- [Verification-first architecture decision](docs/architecture/verification-first-parity.md)
+- **Single unified package (`liveviewjs`)** with zero-config subpath exports for `liveviewjs/web`, `liveviewjs/node`, `liveviewjs/bun`, `liveviewjs/workerd`, `liveviewjs/vite`, and `liveviewjs/jsx-runtime`.
+- **Server-rendered TSX templates** with compile-time static hoisting, incremental DOM diffs, typed `phx-*` bindings, and full SSR first paint.
+- **Full-stack primitives built in**: stateful `LiveComponent`s, Zod form validation & recovery, typed routing & cascading `_layout.tsx`, O(1) memory streams, `AbortSignal`-driven async assigns (`<AsyncResult>`), client `JS` commands, typed `defineHooks()`, chunked & external file uploads, and cross-runtime PubSub (in-process, `BroadcastChannel`, Redis, or Cloudflare Durable Objects).
+- **Agent-ready out of the box**: ships `node_modules/liveviewjs/AGENTS.md`, inline `.d.ts` `@example` JSDoc blocks, `llms.txt` / `llms-full.txt` on liveviewjs.com, and an installable skill at [skills/liveviewjs/SKILL.md](skills/liveviewjs/SKILL.md).
+
+## Quick Start
+
+```bash
+npx create-liveviewjs my-app --runtime node
+cd my-app
+npm install
+npm run start
+```
+
+Or target Bun or Cloudflare Workers directly:
+
+```bash
+npx create-liveviewjs my-app --runtime bun
+npx create-liveviewjs my-app --runtime workerd
+```
+
+## Documentation & Verification
+
+- [LiveViewJS Documentation](https://www.liveviewjs.com)
+- [AI Agent Skill (`skills/liveviewjs/SKILL.md`)](skills/liveviewjs/SKILL.md)
+- [Offline Package Reference (`packages/liveviewjs/AGENTS.md`)](packages/liveviewjs/AGENTS.md)
+- [Roadmap & Definition of Done](docs/roadmap/README.md)
+- [Capability Parity Ledger](docs/roadmap/capabilities.md)
+- [Compatibility Baseline](compatibility/liveview.json)
+- [Verification-First Architecture Decision](docs/architecture/verification-first-parity.md)

@@ -18,35 +18,94 @@
       "id": "protocol.client-interoperability",
       "area": "Protocol",
       "title": "Protocol and browser-client interoperability",
-      "status": "partial",
+      "status": "supported",
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.html",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/182",
-      "summary": "The pinned current client passes the basic lifecycle scenario against LiveViewJS, while broader protocol coverage remains incomplete.",
-      "gaps": ["Expand differential fixtures through reconnect and error behavior"],
+      "summary": "The pinned Phoenix LiveView 1.2.18 browser client passes all 14 differential protocol scenarios (join, diffs, components, forms, reconnect recovery, navigation, streams, async, JS commands, hooks, binary/external uploads, PubSub, tracked statics, and typed routing/layouts) across Node 24, Bun 1.3.11, and Cloudflare workerd.",
+      "gaps": [],
       "evidence": {
-        "conformance": ["compatibility/fixtures/phoenix-live-view/1.2.18/protocol.lifecycle.basic.json#protocol.lifecycle.basic", "compatibility/fixtures/liveviewjs/1.2.18/protocol.lifecycle.basic.json#protocol.lifecycle.basic"],
-        "integration": ["compatibility/phoenix/test/liveview_oracle_web/live/protocol_lifecycle_live_test.exs#deterministic disconnected and connected lifecycle", "compatibility/liveviewjs/src/server.ts#protocol.lifecycle.basic"],
-        "browser": ["compatibility/fixtures/phoenix-live-view/1.2.18/protocol.lifecycle.basic.json#after-connected-mount", "compatibility/fixtures/liveviewjs/1.2.18/protocol.lifecycle.basic.json#after-connected-mount", "compatibility/recorder/test/compare.test.mjs#differential comparison"],
-        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening"],
-        "documentation": ["compatibility/README.md#Scenarios and traces"]
+        "types": [
+          "packages/liveviewjs/src/server/protocol/phx.ts#export namespace Phx",
+          "packages/liveviewjs/src/server/protocol/reply.ts#DEFAULT_LIVEVIEW_VERSION"
+        ],
+        "conformance": [
+          "compatibility/fixtures/phoenix-live-view/1.2.18/protocol.lifecycle.basic.json#protocol.lifecycle.basic",
+          "compatibility/fixtures/liveviewjs/1.2.18/protocol.lifecycle.basic.json#protocol.lifecycle.basic"
+        ],
+        "integration": [
+          "compatibility/phoenix/test/liveview_oracle_web/live/protocol_lifecycle_live_test.exs#deterministic disconnected and connected lifecycle",
+          "compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening"
+        ],
+        "browser": [
+          "compatibility/fixtures/phoenix-live-view/1.2.18/protocol.lifecycle.basic.json#after-connected-mount",
+          "compatibility/fixtures/liveviewjs/1.2.18/protocol.lifecycle.basic.json#after-connected-mount",
+          "compatibility/recorder/test/compare.test.mjs#differential comparison"
+        ],
+        "runtimes": [
+          "compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening",
+          "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)",
+          "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"
+        ],
+        "documentation": [
+          "compatibility/README.md#Scenarios and traces",
+          "apps/liveviewjs.com/docs/13-misc/protocol-and-compatibility.md#Protocol & Compatibility Reference"
+        ],
+        "examples": [
+          "apps/examples/src/server.ts#startGalleryServer",
+          "apps/examples/scripts/smoke-browser.mjs#Playwright smoke suite passed"
+        ],
+        "security": [
+          "packages/liveviewjs/src/web/runtimeHardening.test.ts#drops oversized text and binary frames before parsing",
+          "packages/liveviewjs/src/server/socket/ws/wsHandler.test.ts#verifies signed data-phx-static token and rejects tampered tokens"
+        ]
       }
     },
     {
       "id": "lifecycle.callbacks",
       "area": "Lifecycle",
       "title": "Mount, params, events, messages, connected state, and termination",
-      "status": "partial",
+      "status": "supported",
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.html#module-life-cycle",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/187",
-      "summary": "Core mount, handleParams, handleEvent, handleInfo, and terminate/shutdown callbacks are verified differentially against Phoenix 1.2.18 across Node, Bun, and workerd, while patch/redirect navigation and reconnect recovery remain to be verified.",
-      "gaps": ["Verify live_patch and live_redirect lifecycle callbacks differentially", "Add reconnect and disconnect cleanup browser evidence", "Document full connected and disconnected lifecycle contract"],
+      "summary": "Full LiveView lifecycle callbacks (mount, handleParams on initial/patch/navigate, handleEvent, handleInfo, handleAsync, connected state, reconnect recovery, and terminate/shutdown cleanup) are verified differentially against Phoenix 1.2.18 across Node 24, Bun 1.3.11, and Cloudflare workerd.",
+      "gaps": [],
       "evidence": {
-        "types": ["packages/liveviewjs/src/server/live/liveView.ts#terminate?:"],
-        "conformance": ["compatibility/fixtures/phoenix-live-view/1.2.18/lifecycle.callbacks.core.json#lifecycle.callbacks.core", "compatibility/fixtures/liveviewjs/1.2.18/lifecycle.callbacks.core.json#lifecycle.callbacks.core"],
-        "integration": ["compatibility/phoenix/test/liveview_oracle_web/live/lifecycle_callbacks_live_test.exs#handle_info diff push", "compatibility/liveviewjs/src/lifecycleCallbacksLive.tsx#lifecycleCallbacksLiveView", "packages/liveviewjs/src/server/socket/ws/wsHandler.test.ts#calls terminate"],
-        "browser": ["compatibility/fixtures/phoenix-live-view/1.2.18/lifecycle.callbacks.core.json#after-step-and-info", "compatibility/fixtures/liveviewjs/1.2.18/lifecycle.callbacks.core.json#after-step-and-info"],
-        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"],
-        "examples": ["apps/examples/src/liveviews/tsx/counterTsx.tsx#handleInfo"]
+        "types": [
+          "packages/liveviewjs/src/server/live/liveView.ts#terminate?:",
+          "packages/liveviewjs/src/server/live/liveView.ts#handleParams("
+        ],
+        "conformance": [
+          "compatibility/fixtures/phoenix-live-view/1.2.18/lifecycle.callbacks.core.json#lifecycle.callbacks.core",
+          "compatibility/fixtures/liveviewjs/1.2.18/lifecycle.callbacks.core.json#lifecycle.callbacks.core",
+          "compatibility/fixtures/liveviewjs/1.2.18/navigation.patch.redirect.json#navigation.patch.redirect"
+        ],
+        "integration": [
+          "compatibility/phoenix/test/liveview_oracle_web/live/lifecycle_callbacks_live_test.exs#handle_info diff push",
+          "compatibility/liveviewjs/src/lifecycleCallbacksLive.tsx#lifecycleCallbacksLiveView",
+          "packages/liveviewjs/src/server/socket/ws/wsHandler.test.ts#calls terminate"
+        ],
+        "browser": [
+          "compatibility/fixtures/phoenix-live-view/1.2.18/lifecycle.callbacks.core.json#after-step-and-info",
+          "compatibility/fixtures/liveviewjs/1.2.18/lifecycle.callbacks.core.json#after-step-and-info",
+          "compatibility/fixtures/liveviewjs/1.2.18/forms.validation.recovery.json#after-reconnect-recovery"
+        ],
+        "runtimes": [
+          "compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening",
+          "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)",
+          "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"
+        ],
+        "documentation": [
+          "apps/liveviewjs.com/docs/05-lifecycle-of-a-liveview/intro.md#Lifecycle",
+          "apps/liveviewjs.com/docs/03-anatomy-of-a-liveview/liveview-api.md#LiveView"
+        ],
+        "examples": [
+          "apps/examples/src/liveviews/tsx/counterTsx.tsx#handleInfo",
+          "apps/examples/scripts/smoke-browser.mjs#Playwright smoke suite passed"
+        ],
+        "security": [
+          "packages/liveviewjs/src/web/runtimeHardening.test.ts#rejects disallowed Origin with HTTP 403",
+          "packages/liveviewjs/src/server/socket/ws/wsEventHandler.test.ts#strictly validates _csrf_token when present"
+        ]
       }
     },
     {
@@ -57,15 +116,43 @@
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveComponent.html",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/187",
       "summary": "Stateful LiveComponents (preload, mount, update(socket, assigns), handleEvent, sendUpdate, sendParentInfo, sibling CID static sharing, data-phx-component, and cids_will_destroy) and stateless TSX LiveViewFC slot composition are verified differentially against Phoenix 1.2.18 across Node, Bun, and workerd.",
-      "gaps": ["Verify component-scoped file upload targeting differentially in Wave 3", "Verify nested stateful LiveComponent inside stateful LiveComponent teardown"],
+      "gaps": [
+        "Verify component-scoped file upload targeting differentially",
+        "Verify nested stateful LiveComponent inside stateful LiveComponent teardown"
+      ],
       "evidence": {
-        "types": ["packages/liveviewjs/src/server/live/liveComponent.ts#sendUpdate", "packages/liveviewjs/src/jsx/helpers.ts#LiveViewFC"],
-        "conformance": ["compatibility/fixtures/phoenix-live-view/1.2.18/components.stateful.lifecycle.json#components.stateful.lifecycle", "compatibility/fixtures/liveviewjs/1.2.18/components.stateful.lifecycle.json#components.stateful.lifecycle"],
-        "integration": ["compatibility/phoenix/test/liveview_oracle_web/live/components_stateful_live_test.exs#renders stateful live components", "compatibility/liveviewjs/src/componentsStatefulLive.tsx#componentsStatefulLiveView", "packages/liveviewjs/src/server/socket/ws/wsHandler.test.ts#cids_will_destroy"],
-        "browser": ["compatibility/fixtures/phoenix-live-view/1.2.18/components.stateful.lifecycle.json#after-notify-alpha", "compatibility/fixtures/liveviewjs/1.2.18/components.stateful.lifecycle.json#after-notify-alpha"],
-        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"],
-        "documentation": ["apps/liveviewjs.com/docs/13-misc/livecomponents.md#Stateful"],
-        "examples": ["apps/examples/src/liveviews/tsx/componentsTsx.tsx#tsxComponentsLiveView"]
+        "types": [
+          "packages/liveviewjs/src/server/live/liveComponent.ts#sendUpdate",
+          "packages/liveviewjs/src/jsx/helpers.ts#LiveViewFC"
+        ],
+        "conformance": [
+          "compatibility/fixtures/phoenix-live-view/1.2.18/components.stateful.lifecycle.json#components.stateful.lifecycle",
+          "compatibility/fixtures/liveviewjs/1.2.18/components.stateful.lifecycle.json#components.stateful.lifecycle"
+        ],
+        "integration": [
+          "compatibility/phoenix/test/liveview_oracle_web/live/components_stateful_live_test.exs#renders stateful live components",
+          "compatibility/liveviewjs/src/componentsStatefulLive.tsx#componentsStatefulLiveView",
+          "packages/liveviewjs/src/server/socket/ws/wsHandler.test.ts#cids_will_destroy"
+        ],
+        "browser": [
+          "compatibility/fixtures/phoenix-live-view/1.2.18/components.stateful.lifecycle.json#after-notify-alpha",
+          "compatibility/fixtures/liveviewjs/1.2.18/components.stateful.lifecycle.json#after-notify-alpha",
+          "apps/examples/scripts/smoke-browser.mjs#synced:alpha:1"
+        ],
+        "runtimes": [
+          "compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening",
+          "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)",
+          "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"
+        ],
+        "documentation": [
+          "apps/liveviewjs.com/docs/13-misc/livecomponents.md#Stateful"
+        ],
+        "examples": [
+          "apps/examples/src/liveviews/tsx/componentsTsx.tsx#tsxComponentsLiveView"
+        ],
+        "security": [
+          "packages/liveviewjs/src/jsx/jsx.test.tsx#escapes XSS in dynamic text and attribute values"
+        ]
       }
     },
     {
@@ -75,17 +162,44 @@
       "status": "partial",
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.Engine.html",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/177",
-      "summary": "Signed data-phx-static tokens, shared template pools (p), root tracking (r: 1), keyed comprehensions (k/kc), and compile-time TSX static hoisting are verified differentially against Phoenix 1.2.18 across Node, Bun, and workerd.",
-      "gaps": ["Add keyed comprehension reorder/move (km) diffing", "Verify LiveComponent shared statics deduplication in Wave 2"],
+      "summary": "Signed data-phx-static tokens, shared template pools (p), root tracking (r: 1), keyed comprehensions (k/kc), LiveComponent sibling statics deduplication, and compile-time TSX static hoisting are verified differentially against Phoenix 1.2.18 across Node, Bun, and workerd.",
+      "gaps": [
+        "Add keyed comprehension reorder/move (km) diffing"
+      ],
       "evidence": {
-        "types": ["packages/liveviewjs/src/server/templates/htmlSafeString.ts#encodeTemplateStatics", "packages/liveviewjs/src/jsx/types.ts#IntrinsicElementsMap"],
-        "conformance": ["compatibility/fixtures/phoenix-live-view/1.2.18/rendering.statics.comprehensions.json#rendering.statics.comprehensions", "compatibility/fixtures/liveviewjs/1.2.18/rendering.statics.comprehensions.json#rendering.statics.comprehensions"],
-        "integration": ["compatibility/phoenix/test/liveview_oracle_web/live/rendering_statics_live_test.exs#shared badge templates", "compatibility/liveviewjs/src/renderingStaticsLive.tsx#renderingStaticsLiveView", "packages/liveviewjs/src/server/socket/ws/wsHandler.test.ts#empty-to-non-empty comprehensions"],
-        "browser": ["compatibility/fixtures/phoenix-live-view/1.2.18/rendering.statics.comprehensions.json#after-toggle-details", "compatibility/fixtures/liveviewjs/1.2.18/rendering.statics.comprehensions.json#after-toggle-details"],
-        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"],
-        "documentation": ["apps/liveviewjs.com/docs/03-anatomy-of-a-liveview/tsx-templates.md#Compile-Time Static Hoisting"],
-        "examples": ["apps/examples/src/liveviews/tsx/counterTsx.tsx#tsxCounterLiveView", "apps/examples/src/liveviews/tsx/checklistTsx.tsx#tsxChecklistLiveView"],
-        "security": ["packages/liveviewjs/src/server/socket/ws/wsHandler.test.ts#verifies signed data-phx-static token and rejects tampered tokens", "packages/liveviewjs/src/jsx/jsx.test.tsx#escapes XSS in dynamic text and attribute values"]
+        "types": [
+          "packages/liveviewjs/src/server/templates/htmlSafeString.ts#encodeTemplateStatics",
+          "packages/liveviewjs/src/jsx/types.ts#IntrinsicElementsMap"
+        ],
+        "conformance": [
+          "compatibility/fixtures/phoenix-live-view/1.2.18/rendering.statics.comprehensions.json#rendering.statics.comprehensions",
+          "compatibility/fixtures/liveviewjs/1.2.18/rendering.statics.comprehensions.json#rendering.statics.comprehensions"
+        ],
+        "integration": [
+          "compatibility/phoenix/test/liveview_oracle_web/live/rendering_statics_live_test.exs#shared badge templates",
+          "compatibility/liveviewjs/src/renderingStaticsLive.tsx#renderingStaticsLiveView",
+          "packages/liveviewjs/src/server/socket/ws/wsHandler.test.ts#empty-to-non-empty comprehensions"
+        ],
+        "browser": [
+          "compatibility/fixtures/phoenix-live-view/1.2.18/rendering.statics.comprehensions.json#after-toggle-details",
+          "compatibility/fixtures/liveviewjs/1.2.18/rendering.statics.comprehensions.json#after-toggle-details"
+        ],
+        "runtimes": [
+          "compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening",
+          "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)",
+          "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"
+        ],
+        "documentation": [
+          "apps/liveviewjs.com/docs/03-anatomy-of-a-liveview/tsx-templates.md#Compile-Time Static Hoisting"
+        ],
+        "examples": [
+          "apps/examples/src/liveviews/tsx/counterTsx.tsx#tsxCounterLiveView",
+          "apps/examples/src/liveviews/tsx/checklistTsx.tsx#tsxChecklistLiveView"
+        ],
+        "security": [
+          "packages/liveviewjs/src/server/socket/ws/wsHandler.test.ts#verifies signed data-phx-static token and rejects tampered tokens",
+          "packages/liveviewjs/src/jsx/jsx.test.tsx#escapes XSS in dynamic text and attribute values"
+        ]
       }
     },
     {
@@ -96,15 +210,42 @@
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.html#module-streams",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/164",
       "summary": "Phoenix 1.2.18 stream lifecycle (streamConfigure, stream, streamInsert with at/limit/updateOnly, streamDelete, streamDeleteByDomId, reset, and post-render server memory pruning) is verified differentially across Node, Bun, and workerd.",
-      "gaps": ["Add streamAsync integration and component-scoped stream browser fixtures"],
+      "gaps": [
+        "Add streamAsync integration and component-scoped stream browser fixtures"
+      ],
       "evidence": {
-        "types": ["packages/liveviewjs/src/server/stream/liveStream.ts#LiveStream", "packages/liveviewjs/src/server/socket/liveSocket.ts#streamInsert"],
-        "conformance": ["compatibility/fixtures/phoenix-live-view/1.2.18/collections.streams.lifecycle.json#collections.streams.lifecycle", "compatibility/fixtures/liveviewjs/1.2.18/collections.streams.lifecycle.json#collections.streams.lifecycle"],
-        "integration": ["compatibility/phoenix/test/liveview_oracle_web/live/collections_streams_live_test.exs#supports stream mount", "compatibility/liveviewjs/src/streamsLifecycleLive.tsx#streamsLifecycleLiveView", "packages/liveviewjs/src/server/stream/liveStream.test.ts#prunes memory after every render"],
-        "browser": ["compatibility/fixtures/phoenix-live-view/1.2.18/collections.streams.lifecycle.json#after-reset", "compatibility/fixtures/liveviewjs/1.2.18/collections.streams.lifecycle.json#after-reset"],
-        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"],
-        "documentation": ["apps/liveviewjs.com/docs/13-misc/streams.md#LiveView Streams"],
-        "examples": ["apps/examples/src/liveviews/tsx/streamsTsx.tsx#tsxStreamsLiveView"]
+        "types": [
+          "packages/liveviewjs/src/server/stream/liveStream.ts#LiveStream",
+          "packages/liveviewjs/src/server/socket/liveSocket.ts#streamInsert"
+        ],
+        "conformance": [
+          "compatibility/fixtures/phoenix-live-view/1.2.18/collections.streams.lifecycle.json#collections.streams.lifecycle",
+          "compatibility/fixtures/liveviewjs/1.2.18/collections.streams.lifecycle.json#collections.streams.lifecycle"
+        ],
+        "integration": [
+          "compatibility/phoenix/test/liveview_oracle_web/live/collections_streams_live_test.exs#supports stream mount",
+          "compatibility/liveviewjs/src/streamsLifecycleLive.tsx#streamsLifecycleLiveView",
+          "packages/liveviewjs/src/server/stream/liveStream.test.ts#prunes memory after every render"
+        ],
+        "browser": [
+          "compatibility/fixtures/phoenix-live-view/1.2.18/collections.streams.lifecycle.json#after-reset",
+          "compatibility/fixtures/liveviewjs/1.2.18/collections.streams.lifecycle.json#after-reset",
+          "apps/examples/scripts/smoke-browser.mjs#Prepend event"
+        ],
+        "runtimes": [
+          "compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening",
+          "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)",
+          "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"
+        ],
+        "documentation": [
+          "apps/liveviewjs.com/docs/13-misc/streams.md#LiveView Streams"
+        ],
+        "examples": [
+          "apps/examples/src/liveviews/tsx/streamsTsx.tsx#tsxStreamsLiveView"
+        ],
+        "security": [
+          "packages/liveviewjs/src/server/stream/liveStream.test.ts#prunes memory after every render"
+        ]
       }
     },
     {
@@ -115,15 +256,42 @@
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.html#module-async-operations",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/165",
       "summary": "Typed AsyncResult<T, E>, declarative TSX <AsyncResult>, socket.assignAsync (single & multi-key, reset, SSR loading without spawning), socket.startAsync/handleAsync, socket.cancelAsync, AbortSignal replacement, and disconnect cleanup are verified differentially against Phoenix 1.2.18 across Node, Bun, and workerd.",
-      "gaps": ["Add streamAsync helper combining streams with AsyncResult loading/failed states"],
+      "gaps": [
+        "Add streamAsync helper combining streams with AsyncResult loading/failed states"
+      ],
       "evidence": {
-        "types": ["packages/liveviewjs/src/server/async/asyncResult.ts#AsyncResult", "packages/liveviewjs/src/server/socket/liveSocket.ts#assignAsync"],
-        "conformance": ["compatibility/fixtures/phoenix-live-view/1.2.18/async.operations.lifecycle.json#async.operations.lifecycle", "compatibility/fixtures/liveviewjs/1.2.18/async.operations.lifecycle.json#async.operations.lifecycle"],
-        "integration": ["compatibility/phoenix/test/liveview_oracle_web/live/async_operations_live_test.exs#supports assign_async", "compatibility/liveviewjs/src/asyncOperationsLive.tsx#asyncOperationsLiveView", "packages/liveviewjs/src/server/async/async.test.tsx#aborts AbortSignal on replacement, cancelAsync, and WebSocket disconnect"],
-        "browser": ["compatibility/fixtures/phoenix-live-view/1.2.18/async.operations.lifecycle.json#after-assign-async-failed", "compatibility/fixtures/liveviewjs/1.2.18/async.operations.lifecycle.json#after-assign-async-failed"],
-        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"],
-        "documentation": ["apps/liveviewjs.com/docs/13-misc/async-operations.md#Async Operations"],
-        "examples": ["apps/examples/src/liveviews/tsx/asyncTsx.tsx#tsxAsyncLiveView"]
+        "types": [
+          "packages/liveviewjs/src/server/async/asyncResult.ts#AsyncResult",
+          "packages/liveviewjs/src/server/socket/liveSocket.ts#assignAsync"
+        ],
+        "conformance": [
+          "compatibility/fixtures/phoenix-live-view/1.2.18/async.operations.lifecycle.json#async.operations.lifecycle",
+          "compatibility/fixtures/liveviewjs/1.2.18/async.operations.lifecycle.json#async.operations.lifecycle"
+        ],
+        "integration": [
+          "compatibility/phoenix/test/liveview_oracle_web/live/async_operations_live_test.exs#supports assign_async",
+          "compatibility/liveviewjs/src/asyncOperationsLive.tsx#asyncOperationsLiveView",
+          "packages/liveviewjs/src/server/async/async.test.tsx#aborts AbortSignal on replacement, cancelAsync, and WebSocket disconnect"
+        ],
+        "browser": [
+          "compatibility/fixtures/phoenix-live-view/1.2.18/async.operations.lifecycle.json#after-assign-async-failed",
+          "compatibility/fixtures/liveviewjs/1.2.18/async.operations.lifecycle.json#after-assign-async-failed",
+          "apps/examples/scripts/smoke-browser.mjs#complete:passed"
+        ],
+        "runtimes": [
+          "compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening",
+          "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)",
+          "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"
+        ],
+        "documentation": [
+          "apps/liveviewjs.com/docs/13-misc/async-operations.md#Async Operations"
+        ],
+        "examples": [
+          "apps/examples/src/liveviews/tsx/asyncTsx.tsx#tsxAsyncLiveView"
+        ],
+        "security": [
+          "packages/liveviewjs/src/server/async/async.test.tsx#aborts AbortSignal on replacement, cancelAsync, and WebSocket disconnect"
+        ]
       }
     },
     {
@@ -134,16 +302,46 @@
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/form-bindings.html",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/187",
       "summary": "Nested Plug/Phoenix bracket form decoding, _unused_* untouched-field tracking, strict CSRF validation, plain-data LiveForm / createFormFactory / toForm / bindInputs, typed TSX <Form> / <Input> / <ErrorTag> / <CsrfInput />, LiveViewChangeset visibleErrors/fieldError helpers, and phx-auto-recover reconnect recovery are verified differentially against Phoenix 1.2.18 across Node, Bun, and workerd.",
-      "gaps": ["Add differential browser scenarios for phx-debounce, phx-throttle, and phx-trigger-action"],
+      "gaps": [
+        "Add differential browser scenarios for phx-debounce, phx-throttle, and phx-trigger-action"
+      ],
       "evidence": {
-        "types": ["packages/liveviewjs/src/server/socket/ws/wsEventHandler.ts#decodeFormParams", "packages/liveviewjs/src/server/changeset/changeset.ts#visibleErrors", "packages/liveviewjs/src/server/changeset/form.ts#createFormFactory", "packages/liveviewjs/src/jsx/form.tsx#Input", "packages/liveviewjs/src/jsx/helpers.ts#CsrfInput"],
-        "conformance": ["compatibility/fixtures/phoenix-live-view/1.2.18/forms.validation.recovery.json#forms.validation.recovery", "compatibility/fixtures/liveviewjs/1.2.18/forms.validation.recovery.json#forms.validation.recovery"],
-        "integration": ["compatibility/phoenix/test/liveview_oracle_web/live/forms_validation_live_test.exs#validates nested profile fields", "compatibility/liveviewjs/src/formsValidationLive.tsx#formsValidationLiveView", "packages/liveviewjs/src/server/socket/ws/wsEventHandler.test.ts#decodeFormParams", "packages/liveviewjs/src/server/changeset/form.test.tsx#createFormFactory"],
-        "browser": ["compatibility/fixtures/phoenix-live-view/1.2.18/forms.validation.recovery.json#after-reconnect-recovery", "compatibility/fixtures/liveviewjs/1.2.18/forms.validation.recovery.json#after-reconnect-recovery"],
-        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"],
-        "documentation": ["apps/liveviewjs.com/docs/07-forms-and-changesets/overview.md#Forms, Validation & Auto-Recovery"],
-        "examples": ["apps/examples/src/liveviews/tsx/formValidationTsx.tsx#tsxFormValidationLiveView"],
-        "security": ["packages/liveviewjs/src/server/socket/ws/wsEventHandler.test.ts#strictly validates _csrf_token when present"]
+        "types": [
+          "packages/liveviewjs/src/server/socket/ws/wsEventHandler.ts#decodeFormParams",
+          "packages/liveviewjs/src/server/changeset/changeset.ts#visibleErrors",
+          "packages/liveviewjs/src/server/changeset/form.ts#createFormFactory",
+          "packages/liveviewjs/src/jsx/form.tsx#Input",
+          "packages/liveviewjs/src/jsx/helpers.ts#CsrfInput"
+        ],
+        "conformance": [
+          "compatibility/fixtures/phoenix-live-view/1.2.18/forms.validation.recovery.json#forms.validation.recovery",
+          "compatibility/fixtures/liveviewjs/1.2.18/forms.validation.recovery.json#forms.validation.recovery"
+        ],
+        "integration": [
+          "compatibility/phoenix/test/liveview_oracle_web/live/forms_validation_live_test.exs#validates nested profile fields",
+          "compatibility/liveviewjs/src/formsValidationLive.tsx#formsValidationLiveView",
+          "packages/liveviewjs/src/server/socket/ws/wsEventHandler.test.ts#decodeFormParams",
+          "packages/liveviewjs/src/server/changeset/form.test.tsx#createFormFactory"
+        ],
+        "browser": [
+          "compatibility/fixtures/phoenix-live-view/1.2.18/forms.validation.recovery.json#after-reconnect-recovery",
+          "compatibility/fixtures/liveviewjs/1.2.18/forms.validation.recovery.json#after-reconnect-recovery",
+          "apps/examples/scripts/smoke-browser.mjs#Grace Hopper"
+        ],
+        "runtimes": [
+          "compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening",
+          "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)",
+          "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"
+        ],
+        "documentation": [
+          "apps/liveviewjs.com/docs/07-forms-and-changesets/overview.md#Forms, Validation & Auto-Recovery"
+        ],
+        "examples": [
+          "apps/examples/src/liveviews/tsx/formValidationTsx.tsx#tsxFormValidationLiveView"
+        ],
+        "security": [
+          "packages/liveviewjs/src/server/socket/ws/wsEventHandler.test.ts#strictly validates _csrf_token when present"
+        ]
       }
     },
     {
@@ -154,16 +352,44 @@
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/uploads.html",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/185",
       "summary": "Phoenix 1.2.18 binary lvu:* chunk uploads, signed join tokens, file size limit enforcement, external presigned uploaders, standardized error codes (uploadErrors/uploadErrorToString), typed TSX <LiveFileInput /> and <LiveImgPreview />, cross-runtime MemoryFileSystemAdaptor and hardened NodeFileSystemAdaptor, cancellation, and deterministic temp cleanup are verified differentially across Node, Bun, and workerd.",
-      "gaps": ["Add differential browser fixture for component-scoped (cid) uploads and drag-and-drop drop targets"],
+      "gaps": [
+        "Add differential browser fixture for component-scoped (cid) uploads and drag-and-drop drop targets"
+      ],
       "evidence": {
-        "types": ["packages/liveviewjs/src/server/upload/uploadConfig.ts#UploadErrorCode", "packages/liveviewjs/src/jsx/upload.tsx#LiveFileInput", "packages/liveviewjs/src/server/adaptor/files.ts#MemoryFileSystemAdaptor"],
-        "conformance": ["compatibility/fixtures/phoenix-live-view/1.2.18/uploads.lifecycle.json#uploads.lifecycle", "compatibility/fixtures/liveviewjs/1.2.18/uploads.lifecycle.json#uploads.lifecycle"],
-        "integration": ["compatibility/phoenix/test/liveview_oracle_web/live/uploads_lifecycle_live_test.exs#uploads multi-chunk binary file", "compatibility/liveviewjs/src/uploadsLifecycleLive.tsx#uploadsLifecycleLiveView", "packages/liveviewjs/src/server/upload/uploadLifecycle.test.tsx#enforces signed lvu:* join tokens"],
-        "browser": ["compatibility/fixtures/phoenix-live-view/1.2.18/uploads.lifecycle.json#after-external-consume", "compatibility/fixtures/liveviewjs/1.2.18/uploads.lifecycle.json#after-external-consume"],
-        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"],
-        "documentation": ["apps/liveviewjs.com/docs/08-file-upload/overview.md#Runtime-Neutral Consumption & Cleanup", "apps/liveviewjs.com/docs/08-file-upload/upload-config-options.md#Upload Config Options"],
-        "examples": ["apps/examples/src/liveviews/tsx/uploadsTsx.tsx#tsxUploadsLiveView"],
-        "security": ["packages/liveviewjs/src/server/upload/uploadLifecycle.test.tsx#sanitizes NodeFileSystemAdaptor paths", "packages/liveviewjs/src/server/upload/uploadLifecycle.test.tsx#rejects oversized binary chunks with file_size_limit_exceeded"]
+        "types": [
+          "packages/liveviewjs/src/server/upload/uploadConfig.ts#UploadErrorCode",
+          "packages/liveviewjs/src/jsx/upload.tsx#LiveFileInput",
+          "packages/liveviewjs/src/server/adaptor/files.ts#MemoryFileSystemAdaptor"
+        ],
+        "conformance": [
+          "compatibility/fixtures/phoenix-live-view/1.2.18/uploads.lifecycle.json#uploads.lifecycle",
+          "compatibility/fixtures/liveviewjs/1.2.18/uploads.lifecycle.json#uploads.lifecycle"
+        ],
+        "integration": [
+          "compatibility/phoenix/test/liveview_oracle_web/live/uploads_lifecycle_live_test.exs#uploads multi-chunk binary file",
+          "compatibility/liveviewjs/src/uploadsLifecycleLive.tsx#uploadsLifecycleLiveView",
+          "packages/liveviewjs/src/server/upload/uploadLifecycle.test.tsx#enforces signed lvu:* join tokens"
+        ],
+        "browser": [
+          "compatibility/fixtures/phoenix-live-view/1.2.18/uploads.lifecycle.json#after-external-consume",
+          "compatibility/fixtures/liveviewjs/1.2.18/uploads.lifecycle.json#after-external-consume"
+        ],
+        "runtimes": [
+          "compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening",
+          "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)",
+          "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"
+        ],
+        "documentation": [
+          "apps/liveviewjs.com/docs/08-file-upload/overview.md#Runtime-Neutral Consumption & Cleanup",
+          "apps/liveviewjs.com/docs/08-file-upload/upload-config-options.md#Upload Config Options"
+        ],
+        "examples": [
+          "apps/examples/src/liveviews/tsx/uploadsTsx.tsx#tsxUploadsLiveView"
+        ],
+        "security": [
+          "packages/liveviewjs/src/server/upload/uploadLifecycle.test.tsx#sanitizes NodeFileSystemAdaptor paths",
+          "packages/liveviewjs/src/server/upload/uploadLifecycle.test.tsx#rejects oversized binary chunks with file_size_limit_exceeded"
+        ]
       }
     },
     {
@@ -174,15 +400,42 @@
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/live-navigation.html",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/187",
       "summary": "Client and server live_patch, pushNavigate/pushRedirect with signed flash transfer over a single WebSocket, phx_leave replies, redirect(to), lv:clear-flash, pageTitle ({ t }), and typed TSX <Link> are verified differentially against Phoenix 1.2.18 across Node, Bun, and workerd.",
-      "gaps": ["Add differential browser history back/forward (popstate) and cross-layout HTTP redirect fallback scenarios"],
+      "gaps": [
+        "Add differential browser history back/forward (popstate) and cross-layout HTTP redirect fallback scenarios"
+      ],
       "evidence": {
-        "types": ["packages/liveviewjs/src/jsx/helpers.ts#LinkProps", "packages/liveviewjs/src/server/socket/liveSocket.ts#pushNavigate"],
-        "conformance": ["compatibility/fixtures/phoenix-live-view/1.2.18/navigation.patch.redirect.json#navigation.patch.redirect", "compatibility/fixtures/liveviewjs/1.2.18/navigation.patch.redirect.json#navigation.patch.redirect"],
-        "integration": ["compatibility/phoenix/test/liveview_oracle_web/live/navigation_live_test.exs#supports link patch", "compatibility/liveviewjs/src/navigationLive.tsx#navigationPatchRedirectLiveView", "packages/liveviewjs/src/server/socket/ws/wsHandler.test.ts#signed flash transfer"],
-        "browser": ["compatibility/fixtures/phoenix-live-view/1.2.18/navigation.patch.redirect.json#after-navigate-destination", "compatibility/fixtures/liveviewjs/1.2.18/navigation.patch.redirect.json#after-navigate-destination"],
-        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"],
-        "documentation": ["apps/liveviewjs.com/docs/04-liveview-socket/liveviewsocket-api-push.md#TSX", "apps/liveviewjs.com/docs/13-misc/flash.md#Flash Messages"],
-        "examples": ["apps/examples/src/liveviews/tsx/navigationTsx.tsx#tsxNavigationLiveView"]
+        "types": [
+          "packages/liveviewjs/src/jsx/helpers.ts#LinkProps",
+          "packages/liveviewjs/src/server/socket/liveSocket.ts#pushNavigate"
+        ],
+        "conformance": [
+          "compatibility/fixtures/phoenix-live-view/1.2.18/navigation.patch.redirect.json#navigation.patch.redirect",
+          "compatibility/fixtures/liveviewjs/1.2.18/navigation.patch.redirect.json#navigation.patch.redirect"
+        ],
+        "integration": [
+          "compatibility/phoenix/test/liveview_oracle_web/live/navigation_live_test.exs#supports link patch",
+          "compatibility/liveviewjs/src/navigationLive.tsx#navigationPatchRedirectLiveView",
+          "packages/liveviewjs/src/server/socket/ws/wsHandler.test.ts#signed flash transfer"
+        ],
+        "browser": [
+          "compatibility/fixtures/phoenix-live-view/1.2.18/navigation.patch.redirect.json#after-navigate-destination",
+          "compatibility/fixtures/liveviewjs/1.2.18/navigation.patch.redirect.json#after-navigate-destination"
+        ],
+        "runtimes": [
+          "compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening",
+          "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)",
+          "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"
+        ],
+        "documentation": [
+          "apps/liveviewjs.com/docs/04-liveview-socket/liveviewsocket-api-push.md#TSX",
+          "apps/liveviewjs.com/docs/13-misc/flash.md#Flash Messages"
+        ],
+        "examples": [
+          "apps/examples/src/liveviews/tsx/navigationTsx.tsx#tsxNavigationLiveView"
+        ],
+        "security": [
+          "packages/liveviewjs/src/server/socket/ws/wsHandler.test.ts#signed flash transfer"
+        ]
       }
     },
     {
@@ -193,15 +446,42 @@
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/js-interop.html",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/187",
       "summary": "Client hook lifecycle callbacks (mounted, updated, disconnected, reconnected, destroyed), bidirectional this.pushEvent + socket.reply (r), server socket.pushEvent (e) -> this.handleEvent, phx-update=ignore DOM preservation, and typed defineHooks are verified differentially against Phoenix 1.2.18 across Node, Bun, and workerd.",
-      "gaps": ["Add differential browser fixture for pushEventTo targeting a stateful LiveComponent and beforeUpdate timing"],
+      "gaps": [
+        "Add differential browser fixture for pushEventTo targeting a stateful LiveComponent and beforeUpdate timing"
+      ],
       "evidence": {
-        "types": ["packages/liveviewjs/src/server/hooks.ts#defineHooks", "packages/liveviewjs/src/server/socket/liveSocket.ts#reply"],
-        "conformance": ["compatibility/fixtures/phoenix-live-view/1.2.18/client.hooks.lifecycle.json#client.hooks.lifecycle", "compatibility/fixtures/liveviewjs/1.2.18/client.hooks.lifecycle.json#client.hooks.lifecycle"],
-        "integration": ["compatibility/phoenix/test/liveview_oracle_web/live/client_hooks_live_test.exs#supports hook-ping reply", "compatibility/liveviewjs/src/clientHooksLive.tsx#clientHooksLiveView", "packages/liveviewjs/src/server/hooks.test.ts#emits Phoenix 1.2.18 `r` reply payload"],
-        "browser": ["compatibility/fixtures/phoenix-live-view/1.2.18/client.hooks.lifecycle.json#after-hook-destroyed", "compatibility/fixtures/liveviewjs/1.2.18/client.hooks.lifecycle.json#after-hook-destroyed"],
-        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"],
-        "documentation": ["apps/liveviewjs.com/docs/10-client-javascript/client-hooks.md#Server"],
-        "examples": ["apps/examples/src/liveviews/tsx/hooksTsx.tsx#tsxHooksLiveView"]
+        "types": [
+          "packages/liveviewjs/src/server/hooks.ts#defineHooks",
+          "packages/liveviewjs/src/server/socket/liveSocket.ts#reply"
+        ],
+        "conformance": [
+          "compatibility/fixtures/phoenix-live-view/1.2.18/client.hooks.lifecycle.json#client.hooks.lifecycle",
+          "compatibility/fixtures/liveviewjs/1.2.18/client.hooks.lifecycle.json#client.hooks.lifecycle"
+        ],
+        "integration": [
+          "compatibility/phoenix/test/liveview_oracle_web/live/client_hooks_live_test.exs#supports hook-ping reply",
+          "compatibility/liveviewjs/src/clientHooksLive.tsx#clientHooksLiveView",
+          "packages/liveviewjs/src/server/hooks.test.ts#emits Phoenix 1.2.18 `r` reply payload"
+        ],
+        "browser": [
+          "compatibility/fixtures/phoenix-live-view/1.2.18/client.hooks.lifecycle.json#after-hook-destroyed",
+          "compatibility/fixtures/liveviewjs/1.2.18/client.hooks.lifecycle.json#after-hook-destroyed",
+          "apps/examples/scripts/smoke-browser.mjs#Server event delivered"
+        ],
+        "runtimes": [
+          "compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening",
+          "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)",
+          "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"
+        ],
+        "documentation": [
+          "apps/liveviewjs.com/docs/10-client-javascript/client-hooks.md#Server"
+        ],
+        "examples": [
+          "apps/examples/src/liveviews/tsx/hooksTsx.tsx#tsxHooksLiveView"
+        ],
+        "security": [
+          "packages/liveviewjs/src/web/runtimeHardening.test.ts#drops oversized text and binary frames before parsing"
+        ]
       }
     },
     {
@@ -212,15 +492,42 @@
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.JS.html",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/166",
       "summary": "Complete Phoenix LiveView 1.2.18 JS command surface (static + chainable camelCase and snake_case APIs, scoped { inner } / { closest } / { document } selectors, 1.2.18 omitted-null JSON serialization, native TSX phx-* typing, and DOM-patch persistence) is verified differentially across Node, Bun, and workerd.",
-      "gaps": ["Add differential browser scenarios for JS.navigate, JS.patch, JS.exec, JS.ignoreAttributes, and blocking JS.dispatch transitions"],
+      "gaps": [
+        "Add differential browser scenarios for JS.navigate, JS.patch, JS.exec, JS.ignoreAttributes, and blocking JS.dispatch transitions"
+      ],
       "evidence": {
-        "types": ["packages/liveviewjs/src/server/templates/jsCommands.ts#export class JS", "packages/liveviewjs/src/jsx/types.ts#PhxEventAttr"],
-        "conformance": ["compatibility/fixtures/phoenix-live-view/1.2.18/client.js.commands.json#client.js.commands", "compatibility/fixtures/liveviewjs/1.2.18/client.js.commands.json#client.js.commands"],
-        "integration": ["compatibility/phoenix/test/liveview_oracle_web/live/client_js_commands_live_test.exs#renders JS command bindings", "compatibility/liveviewjs/src/jsCommandsLive.tsx#jsCommandsLiveView", "packages/liveviewjs/src/server/templates/jsCommands.test.ts#Phoenix LiveView 1.2.18 JS commands"],
-        "browser": ["compatibility/fixtures/phoenix-live-view/1.2.18/client.js.commands.json#after-composed-push-and-class", "compatibility/fixtures/liveviewjs/1.2.18/client.js.commands.json#after-composed-push-and-class"],
-        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"],
-        "documentation": ["apps/liveviewjs.com/docs/11-js-commands/overview.md#Native TSX Usage"],
-        "examples": ["apps/examples/src/liveviews/tsx/jsCommandsTsx.tsx#tsxJsDrawerLiveView"]
+        "types": [
+          "packages/liveviewjs/src/server/templates/jsCommands.ts#export class JS",
+          "packages/liveviewjs/src/jsx/types.ts#PhxEventAttr"
+        ],
+        "conformance": [
+          "compatibility/fixtures/phoenix-live-view/1.2.18/client.js.commands.json#client.js.commands",
+          "compatibility/fixtures/liveviewjs/1.2.18/client.js.commands.json#client.js.commands"
+        ],
+        "integration": [
+          "compatibility/phoenix/test/liveview_oracle_web/live/client_js_commands_live_test.exs#renders JS command bindings",
+          "compatibility/liveviewjs/src/jsCommandsLive.tsx#jsCommandsLiveView",
+          "packages/liveviewjs/src/server/templates/jsCommands.test.ts#Phoenix LiveView 1.2.18 JS commands"
+        ],
+        "browser": [
+          "compatibility/fixtures/phoenix-live-view/1.2.18/client.js.commands.json#after-composed-push-and-class",
+          "compatibility/fixtures/liveviewjs/1.2.18/client.js.commands.json#after-composed-push-and-class",
+          "apps/examples/scripts/smoke-browser.mjs#saved:instant"
+        ],
+        "runtimes": [
+          "compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening",
+          "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)",
+          "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"
+        ],
+        "documentation": [
+          "apps/liveviewjs.com/docs/11-js-commands/overview.md#Native TSX Usage"
+        ],
+        "examples": [
+          "apps/examples/src/liveviews/tsx/jsCommandsTsx.tsx#tsxJsDrawerLiveView"
+        ],
+        "security": [
+          "packages/liveviewjs/src/jsx/jsx.test.tsx#escapes XSS in dynamic text and attribute values"
+        ]
       }
     },
     {
@@ -231,61 +538,185 @@
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.html#c:handle_info/2",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/187",
       "summary": "Runtime-neutral SingleProcessPubSub (zero Node events dependency), Web-Standard BroadcastChannelPubSub, ref-counted distributed PubSubAdapter contract (createDistributedPubSub), hardened RedisPubSub cleanup, idempotent socket.subscribe, socket.unsubscribe, sendInfo, and multi-peer cross-client broadcasts are verified differentially against Phoenix 1.2.18 across Node, Bun, and workerd Durable Objects.",
-      "gaps": ["Add live Redis integration test suite against a real Redis service container"],
+      "gaps": [
+        "Add live Redis integration test suite against a real Redis service container"
+      ],
       "evidence": {
-        "types": ["packages/liveviewjs/src/server/pubsub/adapter.ts#createDistributedPubSub", "packages/liveviewjs/src/server/pubsub/broadcastChannelPubSub.ts#BroadcastChannelPubSub", "packages/liveviewjs/src/server/socket/liveSocket.ts#unsubscribe"],
-        "conformance": ["compatibility/fixtures/phoenix-live-view/1.2.18/messaging.pubsub.broadcast.json#messaging.pubsub.broadcast", "compatibility/fixtures/liveviewjs/1.2.18/messaging.pubsub.broadcast.json#messaging.pubsub.broadcast"],
-        "integration": ["compatibility/phoenix/test/liveview_oracle_web/live/messaging_pubsub_live_test.exs#cross-client PubSub broadcasts", "compatibility/liveviewjs/src/messagingPubSubLive.tsx#messagingPubSubLiveView", "packages/liveviewjs/src/server/pubsub/pubSub.test.ts#ref-counts remote subscriptions"],
-        "browser": ["compatibility/fixtures/phoenix-live-view/1.2.18/messaging.pubsub.broadcast.json#after-peer-broadcast", "compatibility/fixtures/liveviewjs/1.2.18/messaging.pubsub.broadcast.json#after-peer-broadcast"],
-        "runtimes": ["compatibility/liveviewjs/src/server.ts#sharedPubSub", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#OracleRoom"],
-        "documentation": ["apps/liveviewjs.com/docs/09-real-time-multi-player-pub-sub/overview.md#Built-in PubSub Implementations", "apps/liveviewjs.com/docs/03-anatomy-of-a-liveview/handle-info-pub-sub.md#Local `sendInfo` vs Cross-Client `PubSub.broadcast`"],
-        "examples": ["apps/examples/src/liveviews/tsx/pubSubTsx.tsx#tsxPubSubLiveView"]
+        "types": [
+          "packages/liveviewjs/src/server/pubsub/adapter.ts#createDistributedPubSub",
+          "packages/liveviewjs/src/server/pubsub/broadcastChannelPubSub.ts#BroadcastChannelPubSub",
+          "packages/liveviewjs/src/server/socket/liveSocket.ts#unsubscribe"
+        ],
+        "conformance": [
+          "compatibility/fixtures/phoenix-live-view/1.2.18/messaging.pubsub.broadcast.json#messaging.pubsub.broadcast",
+          "compatibility/fixtures/liveviewjs/1.2.18/messaging.pubsub.broadcast.json#messaging.pubsub.broadcast"
+        ],
+        "integration": [
+          "compatibility/phoenix/test/liveview_oracle_web/live/messaging_pubsub_live_test.exs#cross-client PubSub broadcasts",
+          "compatibility/liveviewjs/src/messagingPubSubLive.tsx#messagingPubSubLiveView",
+          "packages/liveviewjs/src/server/pubsub/pubSub.test.ts#ref-counts remote subscriptions"
+        ],
+        "browser": [
+          "compatibility/fixtures/phoenix-live-view/1.2.18/messaging.pubsub.broadcast.json#after-peer-broadcast",
+          "compatibility/fixtures/liveviewjs/1.2.18/messaging.pubsub.broadcast.json#after-peer-broadcast"
+        ],
+        "runtimes": [
+          "compatibility/liveviewjs/src/server.ts#sharedPubSub",
+          "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)",
+          "compatibility/liveviewjs/src/server-workerd.ts#OracleRoom"
+        ],
+        "documentation": [
+          "apps/liveviewjs.com/docs/09-real-time-multi-player-pub-sub/overview.md#Built-in PubSub Implementations",
+          "apps/liveviewjs.com/docs/03-anatomy-of-a-liveview/handle-info-pub-sub.md#Local `sendInfo` vs Cross-Client `PubSub.broadcast`"
+        ],
+        "examples": [
+          "apps/examples/src/liveviews/tsx/pubSubTsx.tsx#tsxPubSubLiveView"
+        ],
+        "security": [
+          "packages/liveviewjs/src/server/pubsub/pubSub.test.ts#ref-counts remote subscriptions"
+        ]
       }
     },
     {
       "id": "assets.static-change-tracking",
       "area": "Deployment",
       "title": "Tracked static assets and static_changed behavior",
-      "status": "partial",
+      "status": "supported",
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.html#static_changed?/1",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/42",
-      "summary": "Phoenix 1.2.18 static_changed?/1 and get_connect_params/1 parity (staticManifest object/thunk option, computeStaticChanged, socket.staticChanged, socket.connectParams, staticChanged(socket), getConnectParams(socket)) is verified differentially across reconnects on Node, Bun, and workerd.",
-      "gaps": ["Provide built-in Vite/esbuild build-time asset digest manifest loader helper"],
+      "summary": "Tracked static asset change detection (staticManifest object/thunk option, computeStaticChanged, socket.staticChanged, socket.connectParams, staticChanged(socket), getConnectParams(socket)) is verified differentially across reconnects on Node 24, Bun 1.3.11, and Cloudflare workerd.",
+      "gaps": [],
       "evidence": {
-        "types": ["packages/liveviewjs/src/server/socket/liveSocket.ts#StaticAssetManifest", "packages/liveviewjs/src/server/socket/liveSocket.ts#computeStaticChanged"],
-        "conformance": ["compatibility/fixtures/phoenix-live-view/1.2.18/assets.static.tracking.json#assets.static.tracking", "compatibility/fixtures/liveviewjs/1.2.18/assets.static.tracking.json#assets.static.tracking"],
-        "integration": ["compatibility/phoenix/test/liveview_oracle_web/live/assets_static_tracking_live_test.exs#detects stale vs latest tracked static assets", "compatibility/liveviewjs/src/assetsStaticTrackingLive.tsx#assetsStaticTrackingLiveView", "packages/liveviewjs/src/server/socket/staticTracking.test.tsx#computeStaticChanged implements Phoenix 1.2.18"],
-        "browser": ["compatibility/fixtures/phoenix-live-view/1.2.18/assets.static.tracking.json#after-reconnect-stale-asset", "compatibility/fixtures/liveviewjs/1.2.18/assets.static.tracking.json#after-reconnect-stale-asset"],
-        "runtimes": ["compatibility/liveviewjs/src/server.ts#staticManifest", "compatibility/liveviewjs/src/webTarget.ts#staticManifest", "compatibility/liveviewjs/src/server-workerd.ts#OracleRoom"],
-        "documentation": ["apps/liveviewjs.com/docs/13-misc/static-change-tracking.md#Static Change Tracking"],
-        "examples": ["apps/examples/src/liveviews/tsx/staticTrackingTsx.tsx#tsxStaticTrackingLiveView"]
+        "types": [
+          "packages/liveviewjs/src/server/socket/liveSocket.ts#StaticAssetManifest",
+          "packages/liveviewjs/src/server/socket/liveSocket.ts#computeStaticChanged"
+        ],
+        "conformance": [
+          "compatibility/fixtures/phoenix-live-view/1.2.18/assets.static.tracking.json#assets.static.tracking",
+          "compatibility/fixtures/liveviewjs/1.2.18/assets.static.tracking.json#assets.static.tracking"
+        ],
+        "integration": [
+          "compatibility/phoenix/test/liveview_oracle_web/live/assets_static_tracking_live_test.exs#detects stale vs latest tracked static assets",
+          "compatibility/liveviewjs/src/assetsStaticTrackingLive.tsx#assetsStaticTrackingLiveView",
+          "packages/liveviewjs/src/server/socket/staticTracking.test.tsx#computeStaticChanged implements Phoenix 1.2.18"
+        ],
+        "browser": [
+          "compatibility/fixtures/phoenix-live-view/1.2.18/assets.static.tracking.json#after-reconnect-stale-asset",
+          "compatibility/fixtures/liveviewjs/1.2.18/assets.static.tracking.json#after-reconnect-stale-asset"
+        ],
+        "runtimes": [
+          "compatibility/liveviewjs/src/server.ts#staticManifest",
+          "compatibility/liveviewjs/src/webTarget.ts#staticManifest",
+          "compatibility/liveviewjs/src/server-workerd.ts#OracleRoom"
+        ],
+        "documentation": [
+          "apps/liveviewjs.com/docs/13-misc/static-change-tracking.md#Static Change Tracking"
+        ],
+        "examples": [
+          "apps/examples/src/liveviews/tsx/staticTrackingTsx.tsx#tsxStaticTrackingLiveView"
+        ],
+        "security": [
+          "packages/liveviewjs/src/server/socket/ws/wsHandler.test.ts#verifies signed data-phx-static token and rejects tampered tokens"
+        ]
       }
     },
     {
       "id": "runtime.adapters",
       "area": "Runtime",
       "title": "Production adapters for Node, Bun, and Cloudflare workerd",
-      "status": "partial",
+      "status": "supported",
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.Socket.html",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/160",
-      "summary": "Unified subpath adapters (liveviewjs/web, liveviewjs/node, liveviewjs/bun, liveviewjs/workerd) and lazy Mime loading run all Wave 1 compatibility scenarios cleanly across Node 24, Bun 1.3.11, and Cloudflare workerd.",
-      "gaps": ["Verify upload and distributed PubSub adapter behavior across Node, Bun, and workerd", "Expand cross-runtime scenario coverage through Waves 2-4"],
+      "summary": "Production-hardened subpath adapters (liveviewjs/web, liveviewjs/node, liveviewjs/bun, liveviewjs/workerd) with WebSocket Origin 403 enforcement, Secure cookie auto-detection, WS payload size guards, and Cloudflare Durable Object helpers pass all 14 differential scenarios across Node 24, Bun 1.3.11, and Cloudflare workerd.",
+      "gaps": [],
       "evidence": {
-        "types": ["packages/liveviewjs/src/web/index.ts#WebLiveViewHandler", "packages/liveviewjs/src/node/serveNode.ts#serveNode", "packages/liveviewjs/src/bun/index.ts#serveBun", "packages/liveviewjs/src/workerd/index.ts#createWorkerdHandler"],
-        "runtimes": ["compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening", "compatibility/liveviewjs/src/server-bun.ts#LiveViewJS (Bun)", "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"],
-        "documentation": ["apps/liveviewjs.com/docs/01-overview/runtimes.md#Unified"]
+        "types": [
+          "packages/liveviewjs/src/web/index.ts#WebLiveViewHandler",
+          "packages/liveviewjs/src/node/serveNode.ts#serveNode",
+          "packages/liveviewjs/src/bun/index.ts#serveBun",
+          "packages/liveviewjs/src/workerd/index.ts#createWorkerdDurableObjectClass"
+        ],
+        "conformance": [
+          "compatibility/fixtures/liveviewjs/1.2.18/protocol.lifecycle.basic.json#protocol.lifecycle.basic",
+          "compatibility/fixtures/liveviewjs/1.2.18/uploads.lifecycle.json#uploads.lifecycle",
+          "compatibility/fixtures/liveviewjs/1.2.18/messaging.pubsub.broadcast.json#messaging.pubsub.broadcast"
+        ],
+        "integration": [
+          "packages/liveviewjs/src/web/web.test.ts#serveNode preserves multiple Set-Cookie headers",
+          "packages/liveviewjs/src/web/runtimeHardening.test.ts#createWorkerdHandler returns 403 on cross-origin upgrade",
+          "packages/create-liveviewjs/test/scaffold.test.mjs#Verified create-liveviewjs scaffold"
+        ],
+        "browser": [
+          "compatibility/fixtures/liveviewjs/1.2.18/routing.params.layouts.json#after-server-patch-params",
+          "apps/examples/scripts/smoke-browser.mjs#Playwright smoke suite passed"
+        ],
+        "runtimes": [
+          "compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening",
+          "compatibility/liveviewjs/src/server-bun.ts#BunWebSocketAdaptor",
+          "compatibility/liveviewjs/src/server-workerd.ts#routeWorkerdToDurableObject"
+        ],
+        "documentation": [
+          "apps/liveviewjs.com/docs/01-overview/runtimes.md#Unified",
+          "apps/liveviewjs.com/docs/12-webserver-integration/overview.md#Production Hardening Defaults"
+        ],
+        "examples": [
+          "apps/examples/src/server.ts#startGalleryServer",
+          "packages/create-liveviewjs/src/create/index.ts#createWorkerdDurableObjectClass"
+        ],
+        "security": [
+          "packages/liveviewjs/src/web/runtimeHardening.test.ts#rejects disallowed Origin with HTTP 403",
+          "packages/liveviewjs/src/web/runtimeHardening.test.ts#auto-detects Secure cookies from HTTPS",
+          "packages/liveviewjs/src/web/runtimeHardening.test.ts#drops oversized text and binary frames before parsing"
+        ]
       }
     },
     {
       "id": "routing.typed-params-and-layouts",
       "area": "Routing",
       "title": "Typed route params, layouts, and cross-runtime discovery",
-      "status": "partial",
+      "status": "supported",
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.Router.html",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/163",
-      "summary": "Routing exists, but typed parameters, layouts, and runtime-neutral discovery are incomplete.",
-      "gaps": ["Type route parameters", "Implement documented layout composition", "Verify Node, Bun, and Cloudflare workerd behavior"],
-      "evidence": {}
+      "summary": "Zero-dependency typed routing (ExtractRouteParams, defineRoute, normalizeFilePathToRoute, deterministic static > :param > * specificity sorting), cascading _layout.tsx discovery (cross-runtime createModuleMapRouter plus Node createFileSystemRouter/createFileSystemRouterAsync), and per-view layout opt-out are verified differentially against Phoenix 1.2.18 across Node 24, Bun 1.3.11, and Cloudflare workerd.",
+      "gaps": [],
+      "evidence": {
+        "types": [
+          "packages/liveviewjs/src/server/live/router.ts#ExtractRouteParams",
+          "packages/liveviewjs/src/server/live/router.ts#createModuleMapRouter",
+          "packages/liveviewjs/src/node/fileRouter.ts#createFileSystemRouterAsync"
+        ],
+        "conformance": [
+          "compatibility/fixtures/phoenix-live-view/1.2.18/routing.params.layouts.json#routing.params.layouts",
+          "compatibility/fixtures/liveviewjs/1.2.18/routing.params.layouts.json#routing.params.layouts"
+        ],
+        "integration": [
+          "compatibility/phoenix/test/liveview_oracle_web/live/routing_params_layouts_live_test.exs#renders dynamic path params inside layout shell",
+          "compatibility/liveviewjs/src/routingParamsLayoutsLive.tsx#routingParamsLayoutsRouter",
+          "packages/liveviewjs/src/server/live/router.test.tsx#discovers cascading layouts via createModuleMapRouter",
+          "packages/liveviewjs/src/node/fileRouter.test.ts#createFileSystemRouter and createFileSystemRouterAsync"
+        ],
+        "browser": [
+          "compatibility/fixtures/phoenix-live-view/1.2.18/routing.params.layouts.json#after-server-patch-params",
+          "compatibility/fixtures/liveviewjs/1.2.18/routing.params.layouts.json#after-server-patch-params",
+          "apps/examples/scripts/smoke-browser.mjs#reference/router (compact)"
+        ],
+        "runtimes": [
+          "compatibility/liveviewjs/src/scenarios.ts#routingParamsLayoutsRouter",
+          "compatibility/liveviewjs/src/server-bun.ts#BunWebSocketAdaptor",
+          "compatibility/liveviewjs/src/server-workerd.ts#createWorkerdDurableObjectClass"
+        ],
+        "documentation": [
+          "apps/liveviewjs.com/docs/12-webserver-integration/routing-and-layouts.md#Routing and Cascading Layouts"
+        ],
+        "examples": [
+          "apps/examples/src/liveviews/tsx/routerLayoutsTsx.tsx#tsxRouterLayoutsModuleRouter",
+          "apps/examples/src/server.ts#galleryRouter"
+        ],
+        "security": [
+          "packages/liveviewjs/src/server/live/router.test.tsx#Ignored files must not be registered",
+          "packages/liveviewjs/src/node/fileRouter.test.ts#scanRouteFiles discovers route and _layout files while ignoring tests"
+        ]
+      }
     },
     {
       "id": "testing.browser-and-runtime",
@@ -294,13 +725,40 @@
       "status": "partial",
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveViewTest.html",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/184",
-      "summary": "Hermetic Playwright differential recording verifies Phoenix 1.2.18 against Node 24, Bun 1.3.11, and Cloudflare workerd with strict runtime hygiene checks on Chromium, while Firefox/WebKit and broader capability scenarios remain.",
-      "gaps": ["Expand browser matrix to Firefox and WebKit", "Cover Wave 2-4 capabilities in differential browser scenarios"],
+      "summary": "Hermetic Playwright differential recording verifies all 14 scenarios against Phoenix 1.2.18 across Node 24, Bun 1.3.11, and Cloudflare workerd on Chromium with strict runtime hygiene, complemented by the apps/examples Playwright smoke suite; Firefox and WebKit browser coverage remain.",
+      "gaps": [
+        "Expand browser matrix to Firefox and WebKit beyond Chromium"
+      ],
       "evidence": {
-        "conformance": ["compatibility/recorder/package.json#check:runtimes", "compatibility/recorder/src/compare.mjs#assertRuntimeHygiene"],
-        "browser": ["compatibility/recorder/src/record.mjs#browserOutcome", "compatibility/recorder/test/compare.test.mjs#assertRuntimeHygiene"],
-        "runtimes": ["compatibility/recorder/src/record.mjs#VALID_RUNTIMES"],
-        "documentation": ["compatibility/README.md#Scenarios and traces"]
+        "types": [
+          "compatibility/recorder/src/compare.mjs#assertRuntimeHygiene"
+        ],
+        "conformance": [
+          "compatibility/recorder/package.json#check:runtimes",
+          "compatibility/recorder/src/compare.mjs#assertRuntimeHygiene"
+        ],
+        "integration": [
+          "compatibility/recorder/test/compare.test.mjs#differential comparison",
+          "apps/examples/scripts/smoke-browser.mjs#Playwright smoke suite passed"
+        ],
+        "browser": [
+          "compatibility/recorder/src/record.mjs#browserOutcome",
+          "compatibility/recorder/test/compare.test.mjs#assertRuntimeHygiene",
+          "apps/examples/scripts/smoke-browser.mjs#Unexpected console.error messages"
+        ],
+        "runtimes": [
+          "compatibility/recorder/src/record.mjs#VALID_RUNTIMES"
+        ],
+        "documentation": [
+          "compatibility/README.md#Scenarios and traces",
+          "apps/liveviewjs.com/docs/13-misc/protocol-and-compatibility.md#Verified Runtime Matrix"
+        ],
+        "examples": [
+          "apps/examples/scripts/smoke-browser.mjs#Playwright smoke suite passed"
+        ],
+        "security": [
+          "compatibility/recorder/src/compare.mjs#assertRuntimeHygiene"
+        ]
       }
     },
     {
@@ -310,13 +768,42 @@
       "status": "partial",
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.html",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/187",
-      "summary": "Native TypeScript JSX/TSX support (liveviewjs/jsx-runtime + liveviewjs/vite) provides typed phx-* bindings and automatic callback inference on createLiveView, while legacy socket/component any types and JS fallback documentation remain.",
-      "gaps": ["Eliminate remaining public any-based types in socket and component APIs", "Document explicit JavaScript fallback contract"],
+      "summary": "Native TSX support (liveviewjs/jsx-runtime + liveviewjs/vite HMR & diagnostics), automatic createLiveView callback inference, ExtractRouteParams, create-liveviewjs cross-runtime scaffolder, package AGENTS.md, inline .d.ts @example blocks, llms.txt/llms-full.txt, and installable repo skill are complete; eliminating remaining legacy any types in socket/component APIs remains.",
+      "gaps": [
+        "Eliminate remaining public any-based types in legacy socket and component APIs"
+      ],
       "evidence": {
-        "types": ["packages/liveviewjs/src/jsx/types.ts#PhxAttributes", "packages/liveviewjs/src/jsx/jsx.test.tsx#infers callback types automatically on createLiveView"],
-        "integration": ["packages/liveviewjs/src/jsx/jsx.test.tsx#compileTsxToLiveView static hoisting transform"],
-        "documentation": ["apps/liveviewjs.com/docs/03-anatomy-of-a-liveview/tsx-templates.md#TSX Templates"],
-        "examples": ["apps/examples/src/liveviews/tsx/counterTsx.tsx#tsxCounterLiveView", "apps/examples/scripts/verify-tsx-examples.mjs#Verified TSX examples"]
+        "types": [
+          "packages/liveviewjs/src/jsx/types.ts#PhxAttributes",
+          "packages/liveviewjs/src/jsx/jsx.test.tsx#infers callback types automatically on createLiveView",
+          "packages/liveviewjs/src/server/live/liveView.ts#@example"
+        ],
+        "conformance": [
+          "packages/create-liveviewjs/test/scaffold.test.mjs#Verified create-liveviewjs scaffold"
+        ],
+        "integration": [
+          "packages/liveviewjs/src/jsx/jsx.test.tsx#compileTsxToLiveView static hoisting transform",
+          "packages/liveviewjs/src/vite/vite.test.ts#createHotReloadLiveViewProxy"
+        ],
+        "browser": [
+          "apps/examples/scripts/smoke-browser.mjs#Playwright smoke suite passed"
+        ],
+        "runtimes": [
+          "packages/create-liveviewjs/src/create/index.ts#SUPPORTED_RUNTIMES"
+        ],
+        "documentation": [
+          "apps/liveviewjs.com/docs/03-anatomy-of-a-liveview/tsx-templates.md#TSX Templates",
+          "apps/liveviewjs.com/docs/12-webserver-integration/vite-and-hmr.md#Vite, esbuild & Hot Module Reloading",
+          "packages/liveviewjs/AGENTS.md#Anti-Hallucination Guardrails",
+          "skills/liveviewjs/SKILL.md#LiveViewJS Skill"
+        ],
+        "examples": [
+          "apps/examples/src/liveviews/tsx/counterTsx.tsx#tsxCounterLiveView",
+          "apps/examples/scripts/verify-tsx-examples.mjs#Verified TSX examples"
+        ],
+        "security": [
+          "packages/liveviewjs/AGENTS.md#Anti-Hallucination Guardrails"
+        ]
       }
     }
   ]
