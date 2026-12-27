@@ -499,6 +499,22 @@ interface CreateLiveComponentParams<
  * Creates a `LiveComponent` given the `CreateLiveComponentParams` and shape of the `LiveContext`, `LiveEvent` and `LiveInfo`.
  * @param params the `CreateLiveComponentParams` with optionally implemented methods for each
  * @returns the `LiveComponent` instance
+ * @example
+ * ```tsx
+ * import { createLiveComponent } from "liveviewjs";
+ *
+ * export const badgeComponent = createLiveComponent<{ label: string; clicks: number }, { type: "bump" }>({
+ *   mount(socket) {
+ *     socket.assign({ clicks: 0 });
+ *   },
+ *   handleEvent(event, socket) {
+ *     if (event.type === "bump") socket.assign({ clicks: socket.context.clicks + 1 });
+ *   },
+ *   render(ctx, meta) {
+ *     return <button type="button" phx-click="bump" phx-target={meta.myself}>{ctx.label}: {ctx.clicks}</button>;
+ *   },
+ * });
+ * ```
  */
 export const createLiveComponent = <
   TContext extends LiveContext = AnyLiveContext,

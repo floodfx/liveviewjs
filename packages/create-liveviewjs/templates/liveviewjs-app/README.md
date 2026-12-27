@@ -1,12 +1,20 @@
-# LiveViewJS
-This is a [LiveViewJS](https://github.com/floodfx/liveviewjs) application!
+# LiveViewJS App
 
+Built with TypeScript, TSX, and `liveviewjs`.
 
-## To Run your LiveViewJS Application
- - `npm i`
- - `npm run start`
+## Getting Started
 
- [http://localhost:8080/employees](http://localhost:8080/employees)
+```bash
+npm install
+npm run typecheck
+npm run start
+```
 
-## Environment Configuration
- [dotenv](https://github.com/motdotla/dotenv) used to configure environment variables.  This requires a `.env` file in the root directory of the project.
+## Structure
+
+- `app/routes/_layout.tsx` — root cascading layout
+- `app/routes/index.tsx` — home interactive counter LiveView
+- `app/routes/about.tsx` — secondary LiveView route
+- `app/handler.ts` — runtime-neutral `createLiveViewHandler` + `createModuleMapRouter`
+- `app/client.ts` — browser LiveSocket entrypoint
+- `AGENTS.md` — conventions and guardrails for AI coding agents

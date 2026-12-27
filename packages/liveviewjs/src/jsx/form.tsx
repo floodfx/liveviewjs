@@ -13,6 +13,14 @@ export interface FormProps<T extends Record<string, any> = Record<string, any>>
 /**
  * Typed TSX `<form>` component that strips the `for` prop before rendering HTML
  * and optionally prepends `<CsrfInput />` when `csrfToken` is supplied.
+ * @example
+ * ```tsx
+ * <Form for={ctx.form} csrfToken={meta.csrfToken} phx-change="validate" phx-submit="save">
+ *   <Input for={ctx.form} name="email" />
+ *   <ErrorTag for={ctx.form} name="email" />
+ *   <button type="submit">Save</button>
+ * </Form>
+ * ```
  */
 export function Form<T extends Record<string, any> = Record<string, any>>(
   props: FormProps<T>

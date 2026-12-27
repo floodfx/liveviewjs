@@ -312,6 +312,22 @@ export type EventName<TEvents extends LiveEvent> = TEvents["type"];
  * Functional `LiveView` factory method for generating a `LiveView`.
  * @param params the BaseLiveViewParams with methods available to implement for a `LiveView`
  * @returns the `LiveView` instance
+ * @example
+ * ```tsx
+ * import { createLiveView } from "liveviewjs";
+ *
+ * export const counterView = createLiveView<{ count: number }, { type: "inc" }>({
+ *   mount(socket) {
+ *     socket.assign({ count: 0 });
+ *   },
+ *   handleEvent(event, socket) {
+ *     if (event.type === "inc") socket.assign({ count: socket.context.count + 1 });
+ *   },
+ *   render(ctx) {
+ *     return <button type="button" phx-click="inc">Count: {ctx.count}</button>;
+ *   },
+ * });
+ * ```
  */
 export const createLiveView = <
   TContext extends LiveContext = AnyLiveContext,

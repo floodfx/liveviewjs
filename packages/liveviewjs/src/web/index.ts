@@ -431,6 +431,22 @@ export class WebLiveViewHandler {
   }
 }
 
+/**
+ * Creates a runtime-neutral `WebLiveViewHandler` for HTTP SSR and WebSocket upgrades
+ * across Node.js (`serveNode`), Bun (`serveBun`), and Cloudflare Workers (`createWorkerdHandler`).
+ * @example
+ * ```ts
+ * import { createLiveViewHandler } from "liveviewjs/web";
+ * import { serveNode } from "liveviewjs/node";
+ *
+ * const handler = createLiveViewHandler({
+ *   router: { "/": homeView },
+ *   htmlPageTemplate,
+ *   signingSecret: process.env.SESSION_SECRET ?? "dev-secret",
+ * });
+ * serveNode(handler, { port: 3000 });
+ * ```
+ */
 export function createLiveViewHandler(options: WebLiveViewHandlerOptions): WebLiveViewHandler {
   return new WebLiveViewHandler(options);
 }

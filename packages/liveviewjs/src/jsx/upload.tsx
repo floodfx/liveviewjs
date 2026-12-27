@@ -15,8 +15,14 @@ export interface LiveFileInputProps
 }
 
 /**
- * Typed TSX `<LiveFileInput />` component matching Phoenix LiveView 1.2.18 `<.live_file_input />`
- * wire diff structure (`r: 1` root component with per-attribute dynamic slots).
+ * Typed TSX `<LiveFileInput />` component bound to an upload config from `meta.uploads`.
+ * @example
+ * ```tsx
+ * <form phx-change="validate" phx-submit="save">
+ *   <LiveFileInput upload={meta.uploads.documents} />
+ *   <button type="submit">Upload</button>
+ * </form>
+ * ```
  */
 export function LiveFileInput(props: LiveFileInputProps): HtmlSafeString {
   const { upload, accept: explicitAccept, ...rest } = props;
