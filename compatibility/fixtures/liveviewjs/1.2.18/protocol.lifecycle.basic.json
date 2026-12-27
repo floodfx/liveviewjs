@@ -2,7 +2,7 @@
   "capabilityId": "protocol.client-interoperability",
   "domCheckpoints": [
     {
-      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_2\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/app.js\"></script>\n  </head>\n  <body>\n    <div data-phx-main=\"true\" data-phx-session=\"SESSION_2\" data-phx-static=\"STATIC_1\" id=\"VIEW_2\">\n      <main id=\"oracle-root\" data-capability-id=\"protocol.lifecycle.basic\">\n  <h1>Protocol lifecycle</h1>\n  <p id=\"connection-state\">disconnected</p>\n  <output id=\"count\">0</output>\n  <button id=\"increment\" type=\"button\" phx-click=\"increment\">Increment</button>\n</main>\n    </div>\n  \n</body></html>",
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_2\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/app.js\"></script>\n  </head>\n  <body>\n    <div data-phx-main=\"true\" data-phx-session=\"SESSION_2\" data-phx-static=\"STATIC_2\" id=\"VIEW_2\">\n      <main id=\"oracle-root\" data-capability-id=\"protocol.lifecycle.basic\">\n  <h1>Protocol lifecycle</h1>\n  <p id=\"connection-state\">disconnected</p>\n  <output id=\"count\">0</output>\n  <button id=\"increment\" type=\"button\" phx-click=\"increment\">Increment</button>\n</main>\n    </div>\n  \n</body></html>",
       "name": "before-connection",
       "outcome": {
         "activeElement": "body",
@@ -148,7 +148,7 @@
               ]
             },
             "session": "SESSION_1",
-            "static": null,
+            "static": "STATIC_1",
             "sticky": false,
             "url": "http://HOST:PORT/scenarios/protocol.lifecycle.basic"
           }

@@ -163,7 +163,7 @@ Run \`npm run roadmap:write\` after changing it and
 const compatibility = loadJson(compatibilityPath);
 const manifest = loadJson(capabilitiesPath);
 const scenarios = loadJson(scenariosPath);
-const corePackage = loadJson(resolve(root, "packages/core/package.json"));
+const corePackage = loadJson(resolve(root, "packages/liveviewjs/package.json"));
 
 expect(compatibility.schemaVersion === 1, "liveview.json schemaVersion must be 1");
 expect(issueUrl(compatibility.trackingIssue), "liveview.json trackingIssue must be a repository issue URL");
@@ -182,7 +182,7 @@ expect(
 );
 expect(
   compatibility.release?.liveViewJsVersion === corePackage.version,
-  "release.liveViewJsVersion must match packages/core/package.json",
+  "release.liveViewJsVersion must match packages/liveviewjs/package.json",
 );
 expect(
   Array.isArray(compatibility.release?.verifiedPhoenixLiveViewVersions),
@@ -465,6 +465,12 @@ for (const scenario of scenarios.scenarios ?? []) {
     expect(action.type === "click", `${prefix} has unsupported action type ${action.type}`);
     expect(typeof action.selector === "string" && action.selector.length > 0, `${prefix} action needs a selector`);
     expect(typeof action.checkpoint === "string" && action.checkpoint.length > 0, `${prefix} action needs a checkpoint`);
+    if (action.waitForSelector !== undefined) {
+      expect(typeof action.waitForSelector === "string" && action.waitForSelector.length > 0, `${prefix} action waitForSelector must be a non-empty string`);
+    }
+    if (action.waitForText !== undefined) {
+      expect(typeof action.waitForText === "string", `${prefix} action waitForText must be a string`);
+    }
   }
 }
 

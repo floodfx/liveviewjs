@@ -6,8 +6,7 @@ on:
       - ".github/workflows/phoenix-compatibility.yml"
       - ".tool-versions"
       - "compatibility/**"
-      - "packages/core/src/**"
-      - "packages/express/src/**"
+      - "packages/liveviewjs/src/**"
       - "package.json"
       - "scripts/validate-roadmap.mjs"
   push:

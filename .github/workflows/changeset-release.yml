@@ -6,27 +6,21 @@ on:
 
 jobs:
   build:
-    name: AutoRelease
+    name: Changeset Release
     runs-on: ubuntu-latest
     steps:
-      # checkout the code
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      # setup node version
       - name: Setup Node
-        uses: actions/setup-node@v3.0.0
+        uses: actions/setup-node@v4
         with:
-          node-version: 18
-      # install dependencies
+          node-version: 24
       - name: Install dependencies
         run: npm ci
-
-      # run turbo publish
-      - name: Install dependencies
+      - name: Build and test packages
         run: npm run publish
-
       - name: Create Release Pull Request or Publish to npm
         id: changesets
         uses: changesets/action@v1
@@ -35,7 +29,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_TOKEN: ${{ secrets.NPM_PUBLISH_TOKEN }}
-
       - name: Print Release
         if: ${{ steps.release.outputs.released == 'true' }}
         run: echo Release ID ${{ steps.release.outputs.release_id }}

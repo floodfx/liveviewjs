@@ -18,6 +18,8 @@ defmodule LiveViewOracleWeb.Router do
     pipe_through :browser
 
     live "/scenarios/protocol.lifecycle.basic", ProtocolLifecycleLive
+    live "/scenarios/rendering.statics.comprehensions", RenderingStaticsLive
+    live "/scenarios/lifecycle.callbacks.core", LifecycleCallbacksLive
   end
 
   # Other scopes may use custom stacks.

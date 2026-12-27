@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import express from "express";
 import session from "express-session";
 import { WebSocketServer } from "ws";
-import { NodeExpressLiveViewServer } from "../../../packages/express/src/node/server";
+import { NodeExpressLiveViewServer } from "liveviewjs/node";
 import { LIVEVIEW_VERSION, pageTemplate, routes, signingSecret, titleOptions } from "./scenarios";
 
 // Serves shared compatibility scenarios including protocol.lifecycle.basic.

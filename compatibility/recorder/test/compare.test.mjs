@@ -60,6 +60,104 @@ test("differential protocol comparison requires correlated lifecycle envelopes",
   );
 });
 
+test("differential protocol comparison compares server-initiated diff frames", () => {
+  const oracle = [
+    { type: "open" },
+    { direction: "server-to-client", payload: ["JOIN_1", null, "lv:VIEW_1", "diff", { 3: "synced:2" }] },
+    { type: "close" },
+  ];
+  const liveViewJs = structuredClone(oracle);
+
+  assert.doesNotThrow(() => assertProtocolLifecycleMatches(liveViewJs, oracle, "lifecycle.callbacks.core"));
+  liveViewJs[1].payload[4] = { 3: "synced:99" };
+  assert.throws(
+    () => assertProtocolLifecycleMatches(liveViewJs, oracle, "lifecycle.callbacks.core"),
+    /protocol lifecycle drift: lifecycle\.callbacks\.core at protocolLifecycle\[1\]\.payload\.tree\.3/,
+  );
+});
+
+test("differential protocol comparison normalizes insignificant inter-tag static whitespace in p pools while catching meaningful diffs", () => {
+  const phoenixEvents = [
+    {
+      direction: "server-to-client",
+      payload: [
+        "JOIN_1",
+        "REF_1",
+        "lv:VIEW_1",
+        "phx_reply",
+        {
+          status: "ok",
+          response: {
+            liveview_version: "1.2.18",
+            rendered: {
+              0: "connected",
+              1: "expanded",
+              p: {
+                0: [
+                  "<main id=\"oracle-root\">\n  <h1>Title</h1>\n  <p id=\"connection-state\">",
+                  "</p>\n  <section id=\"details\">\n    <p>Details: ",
+                  "</p>\n  </section>\n</main>",
+                ],
+              },
+              r: 1,
+              s: 0,
+            },
+          },
+        },
+      ],
+    },
+  ];
+  const tsxEvents = [
+    {
+      direction: "server-to-client",
+      payload: [
+        "JOIN_1",
+        "REF_1",
+        "lv:VIEW_1",
+        "phx_reply",
+        {
+          status: "ok",
+          response: {
+            liveview_version: "1.2.18",
+            rendered: {
+              0: "connected",
+              1: "expanded",
+              p: {
+                0: [
+                  "<main id=\"oracle-root\"><h1>Title</h1><p id=\"connection-state\">",
+                  "</p><section id=\"details\"><p>Details: ",
+                  "</p></section></main>",
+                ],
+              },
+              r: 1,
+              s: 0,
+            },
+          },
+        },
+      ],
+    },
+  ];
+
+  assert.doesNotThrow(() => assertProtocolLifecycleMatches(tsxEvents, phoenixEvents, "rendering.statics.comprehensions"));
+
+  // Meaningful text spacing ("Details: " vs "Details:") must still fail
+  const missingSpace = structuredClone(tsxEvents);
+  missingSpace[0].payload[4].response.rendered.p[0][1] = "</p><section id=\"details\"><p>Details:";
+  assert.throws(
+    () => assertProtocolLifecycleMatches(missingSpace, phoenixEvents, "rendering.statics.comprehensions"),
+    /protocol lifecycle drift/,
+  );
+
+  // Attribute or tag changes must still fail
+  const changedAttr = structuredClone(tsxEvents);
+  changedAttr[0].payload[4].response.rendered.p[0][0] =
+    "<main id=\"other-root\"><h1>Title</h1><p id=\"connection-state\">";
+  assert.throws(
+    () => assertProtocolLifecycleMatches(changedAttr, phoenixEvents, "rendering.statics.comprehensions"),
+    /protocol lifecycle drift/,
+  );
+});
+
 function cleanDiagnostics() {
   return {
     consoleMessages: [],

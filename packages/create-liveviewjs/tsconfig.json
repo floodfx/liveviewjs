@@ -1,22 +1,20 @@
 {
   "compilerOptions": {
-    "target": "es5",
-    "module": "commonjs",
-    "lib": ["es5"],
+    "target": "ES2022",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "lib": ["ES2022"],
     "declaration": true,
     "types": ["node"],
     "strict": true,
-
-    "moduleResolution": "node",
     "resolveJsonModule": true,
     "esModuleInterop": true,
     "noEmitOnError": true,
-
     "skipLibCheck": true,
-
-    "outDir": "./dist",
-    "baseUrl": "."
+    "forceConsistentCasingInFileNames": true,
+    "rootDir": "./src/create",
+    "outDir": "./dist"
   },
-  "include": ["src/create/**/*", "src/foo/**/*"],
+  "include": ["src/create/**/*"],
   "exclude": ["dist", "node_modules", "**/*.test.ts"]
 }

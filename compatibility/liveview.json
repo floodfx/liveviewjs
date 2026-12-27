@@ -37,35 +37,14 @@
         "range": "1.2.18"
       },
       {
-        "manifest": "packages/deno/package.json",
-        "range": "1.2.18"
-      },
-      {
-        "manifest": "packages/examples/package.json",
-        "range": "1.2.18"
-      },
-      {
-        "manifest": "packages/express/package.json",
+        "manifest": "apps/examples/package.json",
         "range": "1.2.18"
       },
       {
         "manifest": "packages/create-liveviewjs/templates/liveviewjs-app/package.json",
         "range": "1.2.18"
-      },
-      {
-        "manifest": "apps/lambda-examples/package.json",
-        "range": "1.2.18"
       }
     ],
-    "scaffoldClientDependencies": [
-      {
-        "template": "packages/gen/_templates/node-project/new/package.json.ejs.t",
-        "range": "1.2.18"
-      },
-      {
-        "template": "packages/gen/_templates/deno-project/new/package.json.ejs.t",
-        "range": "1.2.18"
-      }
-    ]
+    "scaffoldClientDependencies": []
   }
 }

@@ -1,0 +1,46 @@
+{
+  "name": "@liveviewjs/examples",
+  "version": "0.10.4",
+  "private": true,
+  "description": "Example LiveViews showcasing LiveViewJS features and TSX templates",
+  "exports": {
+    "require": "./dist/liveviewjs-examples.cjs",
+    "import": "./dist/liveviewjs-examples.mjs"
+  },
+  "main": "dist/liveviewjs-examples.cjs",
+  "module": "dist/liveviewjs-examples.mjs",
+  "scripts": {
+    "clean": "rm -rf build dist",
+    "build": "node build.mjs",
+    "dist": "npm run build",
+    "test": "node scripts/verify-tsx-examples.mjs",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write '**/*.{ts,tsx,js,json,html,css}'"
+  },
+  "keywords": [
+    "liveviewjs",
+    "liveview",
+    "phoenix",
+    "typescript",
+    "javascript"
+  ],
+  "author": "Donnie Flood <donnie@floodfx.com>",
+  "license": "MIT",
+  "dependencies": {
+    "liveviewjs": "*",
+    "nanoid": "^3.2.0",
+    "zod": "^3.17.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/nprogress": "^0.2.0",
+    "@types/phoenix": "^1.5.4",
+    "esbuild": "^0.25.0",
+    "nprogress": "^0.2.0",
+    "phoenix": "1.8.15",
+    "phoenix_html": "4.3.0",
+    "phoenix_live_view": "1.2.18",
+    "ts-node": "^10.9.2",
+    "typescript": "^7.1.2"
+  }
+}
