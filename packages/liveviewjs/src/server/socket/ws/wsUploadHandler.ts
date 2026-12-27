@@ -79,7 +79,7 @@ export async function onJoinUpload(
 
 export async function onUploadBinary(
   ctx: WsHandlerContext | undefined,
-  msg: Phx.Msg<Buffer>,
+  msg: Phx.Msg<Uint8Array | Buffer>,
   fileSystem: FileSystemAdaptor
 ): Promise<PhxReply.Reply[]> {
   const [joinRef, msgRef, topic, event, payload] = msg;

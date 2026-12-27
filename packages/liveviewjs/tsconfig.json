@@ -27,6 +27,7 @@
       "liveviewjs/node": ["./src/node/index.ts"],
       "liveviewjs/bun": ["./src/bun/index.ts"],
       "liveviewjs/workerd": ["./src/workerd/index.ts"],
+      "liveviewjs/wasm": ["./src/wasm/index.ts"],
       "liveviewjs/vite": ["./src/vite/index.ts"]
     }
   },

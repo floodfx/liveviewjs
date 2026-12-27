@@ -56,6 +56,7 @@ try {
     { name: "node", entry: "app/server.ts", bundle: "dist/server.mjs", expectedImport: "liveviewjs/node" },
     { name: "bun", entry: "app/server.ts", bundle: "dist/server.mjs", expectedImport: "liveviewjs/bun" },
     { name: "workerd", entry: "app/worker.ts", bundle: "dist/worker.mjs", expectedImport: "liveviewjs/workerd" },
+    { name: "wasm", entry: "app/worker.ts", bundle: "dist/assets/worker.js", expectedImport: "liveviewjs/wasm" },
   ];
 
   for (const rt of runtimes) {
@@ -85,6 +86,11 @@ try {
     if (rt.name === "workerd") {
       assert.ok(existsSync(join(appDir, "wrangler.toml")), "[workerd] expected wrangler.toml");
     }
+    if (rt.name === "wasm") {
+      assert.ok(existsSync(join(appDir, "serve.mjs")), "[wasm] expected serve.mjs");
+      const clientSource = readFileSync(join(appDir, "app/client.ts"), "utf8");
+      assert.ok(clientSource.includes("createWasmSocketTransport"), "[wasm] client uses createWasmSocketTransport");
+    }
 
     const pkg = JSON.parse(readFileSync(join(appDir, "package.json"), "utf8"));
     assert.equal(pkg.dependencies.phoenix_live_view, "1.2.18");
@@ -103,8 +109,22 @@ try {
     execFileSync(tscBin, ["--noEmit"], { cwd: appDir, stdio: "pipe" });
     execFileSync(process.execPath, ["build.mjs"], { cwd: appDir, stdio: "pipe" });
 
-    assert.ok(existsSync(join(appDir, "public/assets/client.js")), `[${rt.name}] built client bundle`);
-    assert.ok(existsSync(join(appDir, rt.bundle)), `[${rt.name}] built server bundle ${rt.bundle}`);
+    if (rt.name === "wasm") {
+      assert.ok(existsSync(join(appDir, "dist/index.html")), "[wasm] pre-rendered dist/index.html");
+      assert.ok(existsSync(join(appDir, "dist/about/index.html")), "[wasm] pre-rendered dist/about/index.html");
+      assert.ok(existsSync(join(appDir, "dist/assets/client.js")), "[wasm] built dist/assets/client.js");
+      assert.ok(existsSync(join(appDir, "dist/assets/worker.js")), "[wasm] built dist/assets/worker.js");
+      const indexHtml = readFileSync(join(appDir, "dist/index.html"), "utf8");
+      assert.ok(indexHtml.includes("data-phx-session"), "[wasm] index.html includes signed data-phx-session");
+      const workerJs = readFileSync(join(appDir, "dist/assets/worker.js"), "utf8");
+      assert.ok(
+        !/["']node:(?:crypto|fs|path|http|https|net|os|stream|buffer|url|util|zlib)["']/.test(workerJs),
+        "[wasm] worker.js has zero Node built-in imports"
+      );
+    } else {
+      assert.ok(existsSync(join(appDir, "public/assets/client.js")), `[${rt.name}] built client bundle`);
+      assert.ok(existsSync(join(appDir, rt.bundle)), `[${rt.name}] built server bundle ${rt.bundle}`);
+    }
     console.log(`Verified create-liveviewjs scaffold (${rt.name}): files, AGENTS.md, tsc --noEmit, and build.mjs`);
   }
 } finally {

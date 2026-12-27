@@ -12,10 +12,10 @@ const help = `
   If <dir> is not provided up front you will be prompted for it (interactive TTY only).
 
   Flags:
-    --runtime, -r <node|bun|workerd>  Target runtime (default: node)
-    --install / --no-install          Run npm install after scaffolding
-    --help, -h                        Show this help message
-    --version, -v                     Show the version of this script
+    --runtime, -r <node|bun|workerd|wasm>  Target runtime (default: node)
+    --install / --no-install               Run npm install after scaffolding
+    --help, -h                             Show this help message
+    --version, -v                          Show the version of this script
 `;
 
 run().then(
@@ -87,6 +87,7 @@ async function run() {
           { name: "Node.js", value: "node" },
           { name: "Bun", value: "bun" },
           { name: "Cloudflare Workers (workerd)", value: "workerd" },
+          { name: "Browser Web Worker / Static (wasm)", value: "wasm" },
         ],
         default: "node",
       },

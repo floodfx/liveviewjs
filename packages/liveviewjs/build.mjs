@@ -10,6 +10,8 @@ const distDir = resolve(pkgRoot, "dist");
 
 const EXTERNAL_PACKAGES = [
   "@babel/parser",
+  "@noble/hashes",
+  "@noble/hashes/*",
   "cookie",
   "deep-object-diff",
   "esbuild",
@@ -66,6 +68,7 @@ const subpaths = [
   { entry: "src/node/index.ts", out: "node" },
   { entry: "src/bun/index.ts", out: "bun" },
   { entry: "src/workerd/index.ts", out: "workerd" },
+  { entry: "src/wasm/index.ts", out: "wasm" },
   { entry: "src/vite/index.ts", out: "vite" },
 ];
 

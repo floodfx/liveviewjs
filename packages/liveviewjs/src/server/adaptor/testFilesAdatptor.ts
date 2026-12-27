@@ -11,7 +11,7 @@ export class TestNodeFileSystemAdatptor implements FileSystemAdaptor {
   tempPath(lastPathPart: string): string {
     return path.join(os.tmpdir(), lastPathPart);
   }
-  writeTempFile(dest: string, data: Buffer) {
+  writeTempFile(dest: string, data: Uint8Array | Buffer) {
     fs.writeFileSync(dest, data);
   }
   createOrAppendFile(dest: string, src: string) {

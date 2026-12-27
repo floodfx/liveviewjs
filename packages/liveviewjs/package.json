@@ -41,6 +41,11 @@
       "import": "./dist/workerd.mjs",
       "require": "./dist/workerd.cjs"
     },
+    "./wasm": {
+      "types": "./dist/types/wasm/index.d.ts",
+      "import": "./dist/wasm.mjs",
+      "require": "./dist/wasm.cjs"
+    },
     "./vite": {
       "types": "./dist/types/vite/index.d.ts",
       "import": "./dist/vite.mjs",
@@ -86,6 +91,7 @@
   },
   "dependencies": {
     "@babel/parser": "^7.26.9",
+    "@noble/hashes": "^1.8.2",
     "cookie": "^1.1.1",
     "deep-object-diff": "^1.1.7",
     "jose": "^6.3.1",
