@@ -12,7 +12,7 @@
     "referenceDocumentation": "https://hexdocs.pm/phoenix_live_view/1.2.18/"
   },
   "release": {
-    "liveViewJsVersion": "1.0.1",
+    "liveViewJsVersion": "1.1.0",
     "verifiedPhoenixLiveViewVersions": []
   },
   "clientPolicy": {
