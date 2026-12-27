@@ -1,3 +1,4 @@
+export * from "./fileRouter";
 export * from "./fsAdaptor";
 export * from "./jwtSerDe";
 export * from "./redisPubSub";

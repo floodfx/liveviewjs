@@ -8,14 +8,17 @@ import {
   AnyLiveContext,
   AnyLiveInfo,
   AnyLivePushEvent,
+  applyLayouts,
+  LayoutComponent,
   LiveComponent,
   LiveContext,
   LiveView,
   LiveViewMeta,
-  LiveViewRouter,
+  LiveViewRouterInput,
   LiveViewTemplate,
   LiveViewWrapperTemplate,
   matchRoute,
+  PathParams,
 } from "../../live";
 import { Phx } from "../../protocol/phx";
 import { PhxReply } from "../../protocol/reply";
@@ -55,7 +58,7 @@ export const DEFAULT_MAX_WS_BINARY_MESSAGE_BYTES = 10 * 1024 * 1024;
 
 export interface WsHandlerConfig {
   serDe: SerDe;
-  router: LiveViewRouter;
+  router: LiveViewRouterInput;
   fileSysAdaptor: FileSystemAdaptor;
   wrapperTemplate?: LiveViewWrapperTemplate;
   flashAdaptor: FlashAdaptor;
@@ -86,6 +89,8 @@ export class WsHandlerContext {
   components: LiveComponentsContext;
   asyncTasks: AsyncTaskManager;
   url: URL;
+  routeParams: PathParams = {};
+  routeLayouts: readonly LayoutComponent[] = [];
   pendingNav?: PendingNavigation;
   pendingReply?: Record<string, unknown>;
   pushEvents: AnyLivePushEvent[] = [];
@@ -363,6 +368,8 @@ export class WsHandler {
               this.handleAsyncComplete.bind(this),
               this.handleComponentAsyncComplete.bind(this)
             );
+            this.#ctx.routeParams = pathParams.params;
+            this.#ctx.routeLayouts = pathParams.layouts ?? [];
             this.#ctx.onReplacedEntries = this.cleanupUploadEntries.bind(this);
 
             // run initial lifecycle steps for the liveview: mount => handleParams => render
@@ -372,7 +379,7 @@ export class WsHandler {
               ...payloadParams,
               ...pathParams.params,
             });
-            await this.#ctx.liveView.handleParams(url, this.#ctx.socket);
+            await this.#ctx.liveView.handleParams(url, this.#ctx.socket, pathParams.params);
             const view = await this.#ctx.liveView.render(this.#ctx.socket.context, this.#ctx!.newMeta());
 
             // convert the view into a parts tree
@@ -539,7 +546,14 @@ export class WsHandler {
               const url = new URL((payload as Phx.LivePatchPayload).url);
               this.#ctx!.url = url;
               this.#ctx!.socket.setUrl(url);
-              await this.#ctx!.liveView.handleParams(url, this.#ctx!.socket);
+              const patchedMatch = matchRoute(this.#config.router, url.pathname);
+              if (patchedMatch) {
+                this.#ctx!.routeParams = patchedMatch[1].params;
+                if (patchedMatch[0] === this.#ctx!.liveView && patchedMatch[1].layouts) {
+                  this.#ctx!.routeLayouts = patchedMatch[1].layouts;
+                }
+              }
+              await this.#ctx!.liveView.handleParams(url, this.#ctx!.socket, this.#ctx!.routeParams);
               if (this.#ctx!.pendingNav) {
                 await this.finalizePendingNav(msg);
                 break;
@@ -881,6 +895,14 @@ export class WsHandler {
   }
 
   private async maybeWrapView(view: LiveViewTemplate) {
+    if (this.#ctx && this.#ctx.routeLayouts.length > 0) {
+      view = await applyLayouts(view, this.#ctx.routeLayouts, {
+        url: this.#ctx.url,
+        params: this.#ctx.routeParams,
+        session: this.#ctx.sessionData,
+        flash: this.#ctx.getFlashMap(),
+      });
+    }
     if (this.#config.wrapperTemplate) {
       view = await this.#config.wrapperTemplate(this.#ctx!.sessionData, safe(view));
     }
@@ -898,7 +920,14 @@ export class WsHandler {
       const nextUrl = new URL(nav.to, this.#ctx.url);
       this.#ctx.url = nextUrl;
       this.#ctx.socket.setUrl(nextUrl);
-      await this.#ctx.liveView.handleParams(nextUrl, this.#ctx.socket);
+      const patchedMatch = matchRoute(this.#config.router, nextUrl.pathname);
+      if (patchedMatch) {
+        this.#ctx.routeParams = patchedMatch[1].params;
+        if (patchedMatch[0] === this.#ctx.liveView && patchedMatch[1].layouts) {
+          this.#ctx.routeLayouts = patchedMatch[1].layouts;
+        }
+      }
+      await this.#ctx.liveView.handleParams(nextUrl, this.#ctx.socket, this.#ctx.routeParams);
       if (this.#ctx.pendingNav) {
         await this.finalizePendingNav(replyMsg);
         return;

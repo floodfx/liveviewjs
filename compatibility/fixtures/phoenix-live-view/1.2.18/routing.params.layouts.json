@@ -1,0 +1,400 @@
+{
+  "capabilityId": "routing.typed-params-and-layouts",
+  "domCheckpoints": [
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_2\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">\n      Docs: guides/quickstart\n     · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body>\n    <div id=\"VIEW_2\" data-phx-main=\"\" data-phx-session=\"SESSION_2\" data-phx-static=\"STATIC_2\"><main id=\"oracle-root\" data-capability-id=\"routing.typed-params-and-layouts\" data-layout=\"section-shell\">\n  <header id=\"layout-banner\" data-oracle-state=\"layoutSection\">guides</header>\n  <section id=\"routing-page\">\n  <h1>Routing and layouts</h1>\n  <p id=\"connection-state\">disconnected</p>\n  <p id=\"route-section\" data-oracle-state=\"section\">guides</p>\n  <p id=\"route-slug\" data-oracle-state=\"slug\">quickstart</p>\n  <p id=\"route-mode\" data-oracle-state=\"mode\">compact</p>\n  <a href=\"/scenarios/routing.params.layouts/reference/layouts?mode=expanded\" data-phx-link=\"patch\" data-phx-link-state=\"push\" id=\"patch-reference-layouts\"><span>Reference Layouts</span></a>\n  <button id=\"server-patch-router\" type=\"button\" phx-click=\"server-patch-router\">Go to Router</button>\n</section>\n</main></div>\n  \n</body></html>",
+      "name": "before-connection",
+      "outcome": {
+        "activeElement": "body",
+        "connectionState": "disconnected",
+        "controls": [
+          {
+            "click": "server-patch-router",
+            "id": "server-patch-router",
+            "tagName": "button",
+            "text": "Go to Router",
+            "type": "button"
+          }
+        ],
+        "count": null,
+        "forms": [],
+        "hooks": [],
+        "location": "/scenarios/routing.params.layouts/guides/quickstart?mode=compact",
+        "root": {
+          "capabilityId": "routing.typed-params-and-layouts",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "layoutSection": "guides",
+          "mode": "compact",
+          "section": "guides",
+          "slug": "quickstart"
+        },
+        "title": "Docs: guides/quickstart · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">Docs: guides/quickstart · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div id=\"VIEW_1\" data-phx-main=\"\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"routing.typed-params-and-layouts\" data-layout=\"section-shell\">\n  <header id=\"layout-banner\" data-oracle-state=\"layoutSection\">guides</header>\n  <section id=\"routing-page\" data-phx-id=\"m1-VIEW_1\">\n  <h1>Routing and layouts</h1>\n  <p id=\"connection-state\">connected</p>\n  <p id=\"route-section\" data-oracle-state=\"section\">guides</p>\n  <p id=\"route-slug\" data-oracle-state=\"slug\">quickstart</p>\n  <p id=\"route-mode\" data-oracle-state=\"mode\">compact</p>\n  <a href=\"/scenarios/routing.params.layouts/reference/layouts?mode=expanded\" data-phx-link=\"patch\" data-phx-link-state=\"push\" id=\"patch-reference-layouts\" data-phx-id=\"m2-VIEW_1\"><span>Reference Layouts</span></a>\n  <button id=\"server-patch-router\" type=\"button\" phx-click=\"server-patch-router\">Go to Router</button>\n</section>\n</main></div>\n  \n</body></html>",
+      "name": "after-connected-mount",
+      "outcome": {
+        "activeElement": "body",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": "server-patch-router",
+            "id": "server-patch-router",
+            "tagName": "button",
+            "text": "Go to Router",
+            "type": "button"
+          }
+        ],
+        "count": null,
+        "forms": [],
+        "hooks": [],
+        "location": "/scenarios/routing.params.layouts/guides/quickstart?mode=compact",
+        "root": {
+          "capabilityId": "routing.typed-params-and-layouts",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "layoutSection": "guides",
+          "mode": "compact",
+          "section": "guides",
+          "slug": "quickstart"
+        },
+        "title": "Docs: guides/quickstart · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">Docs: reference/layouts · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div id=\"VIEW_1\" data-phx-main=\"\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"routing.typed-params-and-layouts\" data-layout=\"section-shell\">\n  <header id=\"layout-banner\" data-oracle-state=\"layoutSection\">reference</header>\n  <section id=\"routing-page\" data-phx-id=\"m1-VIEW_1\">\n  <h1>Routing and layouts</h1>\n  <p id=\"connection-state\">connected</p>\n  <p id=\"route-section\" data-oracle-state=\"section\">reference</p>\n  <p id=\"route-slug\" data-oracle-state=\"slug\">layouts</p>\n  <p id=\"route-mode\" data-oracle-state=\"mode\">expanded</p>\n  <a href=\"/scenarios/routing.params.layouts/reference/layouts?mode=expanded\" data-phx-link=\"patch\" data-phx-link-state=\"push\" id=\"patch-reference-layouts\" data-phx-id=\"m2-VIEW_1\"><span>Reference Layouts</span></a>\n  <button id=\"server-patch-router\" type=\"button\" phx-click=\"server-patch-router\">Go to Router</button>\n</section>\n</main></div>\n  \n</body></html>",
+      "name": "after-link-patch-params",
+      "outcome": {
+        "activeElement": "#patch-reference-layouts",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": "server-patch-router",
+            "id": "server-patch-router",
+            "tagName": "button",
+            "text": "Go to Router",
+            "type": "button"
+          }
+        ],
+        "count": null,
+        "forms": [],
+        "hooks": [],
+        "location": "/scenarios/routing.params.layouts/reference/layouts?mode=expanded",
+        "root": {
+          "capabilityId": "routing.typed-params-and-layouts",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "layoutSection": "reference",
+          "mode": "expanded",
+          "section": "reference",
+          "slug": "layouts"
+        },
+        "title": "Docs: reference/layouts · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">Docs: reference/router · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div id=\"VIEW_1\" data-phx-main=\"\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"routing.typed-params-and-layouts\" data-layout=\"section-shell\">\n  <header id=\"layout-banner\" data-oracle-state=\"layoutSection\">reference</header>\n  <section id=\"routing-page\" data-phx-id=\"m1-VIEW_1\">\n  <h1>Routing and layouts</h1>\n  <p id=\"connection-state\">connected</p>\n  <p id=\"route-section\" data-oracle-state=\"section\">reference</p>\n  <p id=\"route-slug\" data-oracle-state=\"slug\">router</p>\n  <p id=\"route-mode\" data-oracle-state=\"mode\">compact</p>\n  <a href=\"/scenarios/routing.params.layouts/reference/layouts?mode=expanded\" data-phx-link=\"patch\" data-phx-link-state=\"push\" id=\"patch-reference-layouts\" data-phx-id=\"m2-VIEW_1\"><span>Reference Layouts</span></a>\n  <button id=\"server-patch-router\" type=\"button\" phx-click=\"server-patch-router\">Go to Router</button>\n</section>\n</main></div>\n  \n</body></html>",
+      "name": "after-server-patch-params",
+      "outcome": {
+        "activeElement": "#server-patch-router",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": "server-patch-router",
+            "id": "server-patch-router",
+            "tagName": "button",
+            "text": "Go to Router",
+            "type": "button"
+          }
+        ],
+        "count": null,
+        "forms": [],
+        "hooks": [],
+        "location": "/scenarios/routing.params.layouts/reference/router?mode=compact",
+        "root": {
+          "capabilityId": "routing.typed-params-and-layouts",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "layoutSection": "reference",
+          "mode": "compact",
+          "section": "reference",
+          "slug": "router"
+        },
+        "title": "Docs: reference/router · Phoenix Framework"
+      }
+    }
+  ],
+  "http": {
+    "cookies": [
+      {
+        "cookieValue": "COOKIE_1",
+        "domain": "localhost",
+        "httpOnly": true,
+        "name": "_liveview_oracle_key",
+        "path": "/",
+        "sameSite": "Lax",
+        "secure": false
+      }
+    ],
+    "redirects": [],
+    "request": {
+      "headers": {
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "user-agent": "BROWSER_USER_AGENT_1"
+      },
+      "method": "GET",
+      "url": "http://HOST:PORT/scenarios/routing.params.layouts/guides/quickstart?mode=compact"
+    },
+    "response": {
+      "headers": {
+        "cache-control": "max-age=0, private, must-revalidate",
+        "content-type": "text/html; charset=utf-8",
+        "date": "TIMESTAMP_1",
+        "set-cookie": "_liveview_oracle_key=COOKIE_1; path=/; HttpOnly; SameSite=Lax"
+      },
+      "html": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">\n      Docs: guides/quickstart\n     · Phoenix Framework</title>\n    <script defer phx-track-static type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body>\n    <div id=\"VIEW_1\" data-phx-main data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\"><main id=\"oracle-root\" data-capability-id=\"routing.typed-params-and-layouts\" data-layout=\"section-shell\">\n  <header id=\"layout-banner\" data-oracle-state=\"layoutSection\">guides</header>\n  <section id=\"routing-page\">\n  <h1>Routing and layouts</h1>\n  <p id=\"connection-state\">disconnected</p>\n  <p id=\"route-section\" data-oracle-state=\"section\">guides</p>\n  <p id=\"route-slug\" data-oracle-state=\"slug\">quickstart</p>\n  <p id=\"route-mode\" data-oracle-state=\"mode\">compact</p>\n  <a href=\"/scenarios/routing.params.layouts/reference/layouts?mode=expanded\" data-phx-link=\"patch\" data-phx-link-state=\"push\" id=\"patch-reference-layouts\"><span>Reference Layouts</span></a>\n  <button id=\"server-patch-router\" type=\"button\" phx-click=\"server-patch-router\">Go to Router</button>\n</section>\n</main></div>\n  </body>\n</html>",
+      "status": 200
+    }
+  },
+  "metadata": {
+    "browser": "chromium",
+    "browserVersion": "156.0.8078.4",
+    "phoenixClientVersion": "1.2.18",
+    "phoenixLiveViewSourceChecksum": "c9f00643b82eb62ffb5c97f2c95ddfb79a1114aebc89d811e04672d2a78a1cbf",
+    "phoenixLiveViewVersion": "1.2.18",
+    "phoenixSourceChecksum": "7b83ed6b3d544f24a29277eab7f051be38b76f390bb511bb6ddb7ec6e8e05b95",
+    "phoenixVersion": "1.8.15",
+    "playwrightVersion": "1.64.0",
+    "recorderVersion": "1.0.0",
+    "seed": 182
+  },
+  "scenarioId": "routing.params.layouts",
+  "schemaVersion": 1,
+  "webSocket": {
+    "events": [
+      {
+        "type": "open"
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_1",
+          "lv:VIEW_1",
+          "phx_join",
+          {
+            "params": {
+              "_csrf_token": "CSRF_1",
+              "_mount_attempts": 0,
+              "_mounts": 0,
+              "_track_static": [
+                "http://HOST:PORT/assets/js/app.js"
+              ]
+            },
+            "session": "SESSION_1",
+            "static": "STATIC_1",
+            "sticky": false,
+            "url": "http://HOST:PORT/scenarios/routing.params.layouts/guides/quickstart?mode=compact"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          null,
+          "REF_2",
+          "phoenix",
+          "heartbeat",
+          {}
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_1",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "liveview_version": "1.2.18",
+              "rendered": {
+                "0": "guides",
+                "1": {
+                  "0": "connected",
+                  "1": "guides",
+                  "2": "quickstart",
+                  "3": "compact",
+                  "4": {
+                    "0": " href=\"/scenarios/routing.params.layouts/reference/layouts?mode=expanded\"",
+                    "1": " data-phx-link-state=\"push\"",
+                    "2": " id=\"patch-reference-layouts\"",
+                    "3": {
+                      "0": "Reference Layouts",
+                      "s": 0
+                    },
+                    "r": 1,
+                    "s": 1
+                  },
+                  "r": 1,
+                  "s": 2
+                },
+                "p": {
+                  "0": [
+                    "<span>",
+                    "</span>"
+                  ],
+                  "1": [
+                    "<a",
+                    " data-phx-link=\"patch\"",
+                    "",
+                    ">",
+                    "</a>"
+                  ],
+                  "2": [
+                    "<section id=\"routing-page\">\n  <h1>Routing and layouts</h1>\n  <p id=\"connection-state\">",
+                    "</p>\n  <p id=\"route-section\" data-oracle-state=\"section\">",
+                    "</p>\n  <p id=\"route-slug\" data-oracle-state=\"slug\">",
+                    "</p>\n  <p id=\"route-mode\" data-oracle-state=\"mode\">",
+                    "</p>\n  ",
+                    "\n  <button id=\"server-patch-router\" type=\"button\" phx-click=\"server-patch-router\">Go to Router</button>\n</section>"
+                  ],
+                  "3": [
+                    "<main id=\"oracle-root\" data-capability-id=\"routing.typed-params-and-layouts\" data-layout=\"section-shell\">\n  <header id=\"layout-banner\" data-oracle-state=\"layoutSection\">",
+                    "</header>\n  ",
+                    "\n</main>"
+                  ]
+                },
+                "r": 1,
+                "s": 3,
+                "t": "Docs: guides/quickstart"
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          null,
+          "REF_2",
+          "phoenix",
+          "phx_reply",
+          {
+            "response": {},
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_3",
+          "lv:VIEW_1",
+          "live_patch",
+          {
+            "url": "http://HOST:PORT/scenarios/routing.params.layouts/reference/layouts?mode=expanded"
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_3",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "diff": {
+                "0": "reference",
+                "1": {
+                  "1": "reference",
+                  "2": "layouts",
+                  "3": "expanded"
+                },
+                "t": "Docs: reference/layouts"
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_4",
+          "lv:VIEW_1",
+          "event",
+          {
+            "event": "server-patch-router",
+            "type": "click",
+            "value": {
+              "value": ""
+            }
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          null,
+          "lv:VIEW_1",
+          "live_patch",
+          {
+            "kind": "push",
+            "to": "/scenarios/routing.params.layouts/reference/router?mode=compact"
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_4",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "diff": {
+                "1": {
+                  "2": "router",
+                  "3": "compact"
+                },
+                "t": "Docs: reference/router"
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "type": "close"
+      }
+    ],
+    "url": "ws://HOST:PORT/live/websocket?_csrf_token=CSRF_1&_track_static%5B0%5D=http%3A%2F%2FHOST%3APORT%2Fassets%2Fjs%2Fapp.js&_mounts=0&_mount_attempts=0&_live_referer=undefined&vsn=2.0.0"
+  }
+}

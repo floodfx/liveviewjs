@@ -9,7 +9,7 @@ import {
   HttpRequestAdaptor,
   LiveTitleOptions,
   LiveViewHtmlPageTemplate,
-  LiveViewRouter,
+  LiveViewRouterInput,
   LiveViewWrapperTemplate,
   matchRoute,
   MemoryFileSystemAdaptor,
@@ -235,7 +235,7 @@ export class WebRequestAdaptor implements HttpRequestAdaptor {
 }
 
 export interface WebLiveViewHandlerOptions {
-  router: LiveViewRouter;
+  router: LiveViewRouterInput;
   htmlPageTemplate: LiveViewHtmlPageTemplate;
   signingSecret: string;
   liveTitleOptions?: LiveTitleOptions;
@@ -259,7 +259,7 @@ export interface WebLiveViewHandlerOptions {
 }
 
 export class WebLiveViewHandler {
-  readonly router: LiveViewRouter;
+  readonly router: LiveViewRouterInput;
   readonly serDe: SerDe;
   readonly wsPath: string;
   readonly wsConfig: WsHandlerConfig;
@@ -393,7 +393,8 @@ export class WebLiveViewHandler {
       this.#htmlPageTemplate,
       match.params,
       this.#liveTitleOptions,
-      this.#wrapperTemplate
+      this.#wrapperTemplate,
+      match.layouts
     );
 
     const headers = new Headers();

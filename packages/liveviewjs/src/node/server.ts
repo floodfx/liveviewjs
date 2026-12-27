@@ -11,7 +11,7 @@ import {
   HttpRequestAdaptor,
   LiveTitleOptions,
   LiveViewHtmlPageTemplate,
-  LiveViewRouter,
+  LiveViewRouterInput,
   LiveViewServerAdaptor,
   LiveViewWrapperTemplate,
   matchRoute,
@@ -54,7 +54,7 @@ export interface NodeExpressLiveViewServerOptions {
 type WsRequestHandler = (ws: WebSocket) => WsHandler;
 
 export class NodeExpressLiveViewServer implements LiveViewServerAdaptor<RequestHandler, WsRequestHandler> {
-  private router: LiveViewRouter;
+  private router: LiveViewRouterInput;
   private serDe: SerDe;
   private flashAdapter: FlashAdaptor;
   private pubSub: PubSub;
@@ -67,7 +67,7 @@ export class NodeExpressLiveViewServer implements LiveViewServerAdaptor<RequestH
   #config: WsHandlerConfig;
 
   constructor(
-    router: LiveViewRouter,
+    router: LiveViewRouterInput,
     htmlPageTemplate: LiveViewHtmlPageTemplate,
     signingSecret: string,
     liveTitleOptions: LiveTitleOptions,
@@ -141,7 +141,8 @@ export class NodeExpressLiveViewServer implements LiveViewServerAdaptor<RequestH
           this.htmlPageTemplate,
           mr.params,
           this.liveTitleOptions,
-          this.wrapperTemplate
+          this.wrapperTemplate,
+          mr.layouts
         );
 
         // check if LiveView calls for a redirect and if so, do it
