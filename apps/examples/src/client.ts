@@ -2,7 +2,10 @@ import NProgress from "nprogress";
 import "phoenix_html";
 import { Socket } from "phoenix";
 import { LiveSocket } from "phoenix_live_view";
+import { initGalleryTabsUi } from "./galleryClientUi";
 import { tsxDemoHooks } from "./liveviews/tsx/demoHooks";
+
+initGalleryTabsUi();
 
 // Progress bar for live navigation and form submissions
 NProgress.configure({ showSpinner: false });

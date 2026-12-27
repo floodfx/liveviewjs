@@ -1,4 +1,4 @@
-import { copyFile, mkdir } from "node:fs/promises";
+import { copyFile, mkdir, readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -11,47 +11,85 @@ const require = createRequire(import.meta.url);
 const tailwindBrowserBundle = require.resolve("@tailwindcss/browser");
 await mkdir(distDir, { recursive: true });
 
-const external = ["liveviewjs", "liveviewjs/*", "zod", "nanoid", "node-fetch", "ws", "node:*"];
-const plugins = [liveViewEsbuildPlugin()];
+export const TSX_ROUTE_SOURCE_FILES = {
+  "/counter": "counterTsx.tsx",
+  "/checklist": "checklistTsx.tsx",
+  "/components": "componentsTsx.tsx",
+  "/forms": "formValidationTsx.tsx",
+  "/navigation": "navigationTsx.tsx",
+  "/streams": "streamsTsx.tsx",
+  "/async": "asyncTsx.tsx",
+  "/js-commands": "jsCommandsTsx.tsx",
+  "/hooks": "hooksTsx.tsx",
+  "/uploads": "uploadsTsx.tsx",
+  "/pubsub": "pubSubTsx.tsx",
+  "/static-tracking": "staticTrackingTsx.tsx",
+  "/router-layouts": "routerLayoutsTsx.tsx",
+};
 
-await Promise.all([
-  copyFile(tailwindBrowserBundle, resolve(distDir, "tailwind.js")),
-  build({
-    entryPoints: [resolve(pkgRoot, "src/rollupEntry.ts")],
-    outfile: resolve(distDir, "liveviewjs-examples.mjs"),
-    bundle: true,
-    format: "esm",
-    platform: "node",
-    target: "es2022",
-    external,
-    plugins,
-  }),
-  build({
-    entryPoints: [resolve(pkgRoot, "src/rollupEntry.ts")],
-    outfile: resolve(distDir, "liveviewjs-examples.cjs"),
-    bundle: true,
-    format: "cjs",
-    platform: "node",
-    target: "es2022",
-    external,
-    plugins,
-  }),
-  build({
-    entryPoints: [resolve(pkgRoot, "src/client.ts")],
-    outfile: resolve(distDir, "client.js"),
-    bundle: true,
-    format: "esm",
-    platform: "browser",
-    target: "es2022",
-  }),
-  build({
-    entryPoints: [resolve(pkgRoot, "src/server.ts")],
-    outfile: resolve(distDir, "server.mjs"),
-    bundle: true,
-    format: "esm",
-    platform: "node",
-    target: "es2022",
-    external,
-    plugins,
-  }),
-]);
+export async function loadTsxSourcesMap(rootDir = pkgRoot) {
+  const entries = await Promise.all(
+    Object.entries(TSX_ROUTE_SOURCE_FILES).map(async ([route, filename]) => {
+      const source = await readFile(resolve(rootDir, "src/liveviews/tsx", filename), "utf8");
+      return [route, { filename, source }];
+    })
+  );
+  return Object.fromEntries(entries);
+}
+
+const isMainEntry =
+  process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url));
+
+if (isMainEntry) {
+  const tsxSources = await loadTsxSourcesMap(pkgRoot);
+  const external = ["liveviewjs", "liveviewjs/*", "zod", "nanoid", "node-fetch", "ws", "node:*"];
+  const plugins = [liveViewEsbuildPlugin()];
+  const define = {
+    __TSX_SOURCES__: JSON.stringify(tsxSources),
+  };
+
+  await Promise.all([
+    copyFile(tailwindBrowserBundle, resolve(distDir, "tailwind.js")),
+    build({
+      entryPoints: [resolve(pkgRoot, "src/rollupEntry.ts")],
+      outfile: resolve(distDir, "liveviewjs-examples.mjs"),
+      bundle: true,
+      format: "esm",
+      platform: "node",
+      target: "es2022",
+      external,
+      define,
+      plugins,
+    }),
+    build({
+      entryPoints: [resolve(pkgRoot, "src/rollupEntry.ts")],
+      outfile: resolve(distDir, "liveviewjs-examples.cjs"),
+      bundle: true,
+      format: "cjs",
+      platform: "node",
+      target: "es2022",
+      external,
+      define,
+      plugins,
+    }),
+    build({
+      entryPoints: [resolve(pkgRoot, "src/client.ts")],
+      outfile: resolve(distDir, "client.js"),
+      bundle: true,
+      format: "esm",
+      platform: "browser",
+      target: "es2022",
+    }),
+    build({
+      entryPoints: [resolve(pkgRoot, "src/server.ts")],
+      outfile: resolve(distDir, "server.mjs"),
+      bundle: true,
+      format: "esm",
+      platform: "node",
+      target: "es2022",
+      external,
+      define,
+      plugins,
+    }),
+  ]);
+}
