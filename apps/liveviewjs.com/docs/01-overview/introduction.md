@@ -4,7 +4,7 @@ sidebar_position: 1
 
 # Introduction
 
-LiveViewJS is an open-source TypeScript and TSX framework for building real-time, server-rendered web applications on **Node.js**, **Bun**, and **Cloudflare Workers**.
+LiveViewJS is an open-source framework for building real-time, multiplayer LiveView apps in TypeScript and TSX for **Node.js**, **Bun**, and **Cloudflare Workers**.
 
 The LiveView approach lets you build applications with rich interactive user experiences like React or Vue, **with far less client-side complexity and far faster first paint**.
 

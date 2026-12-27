@@ -171,7 +171,7 @@ const docLinks = curatedSlugs
 
 const llmsTxt = `# LiveViewJS
 
-> Real-time server-rendered TypeScript & TSX web applications for Node.js, Bun, and Cloudflare Workers.
+> Real-time, multiplayer LiveView apps in TypeScript & TSX for Node.js, Bun, and Cloudflare Workers.
 
 ## Mental Model
 - Server renders TSX templates (\`jsxImportSource: "liveviewjs"\`) on initial HTTP SSR and pushes minimal DOM diffs over WebSockets.

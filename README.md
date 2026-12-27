@@ -2,7 +2,7 @@
 
 ![LiveViewJS Logo](liveviewjs-logo.png)
 
-*Real-time server-rendered TypeScript & TSX apps for Node.js, Bun, and Cloudflare Workers.*
+*Real-time, multiplayer LiveView apps in TypeScript & TSX for Node.js, Bun, and Cloudflare Workers.*
 
 Learn more at [LiveViewJS.com](https://www.liveviewjs.com).
 

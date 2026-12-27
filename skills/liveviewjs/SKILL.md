@@ -1,7 +1,7 @@
 ---
 name: liveviewjs
 description: >
-  Build, debug, and deploy real-time server-rendered TypeScript & TSX applications with LiveViewJS
+  Build, debug, and deploy real-time, multiplayer LiveView applications in TypeScript & TSX with LiveViewJS
   across Node.js, Bun, and Cloudflare Workers. Use whenever creating or editing LiveViews,
   LiveComponents, TSX templates (`jsxImportSource: "liveviewjs"`), typed routes and cascading
   `_layout.tsx`, Zod forms (`createFormFactory`/`<Form>`/`<Input>`/`<ErrorTag>`), streams
