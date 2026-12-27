@@ -10,7 +10,13 @@ import {
   type LiveViewHtmlPageTemplate,
 } from "liveviewjs";
 import { BinaryUploadSerDe } from "../server/upload/binaryUploadSerDe";
-import { createLiveViewHandler, MemoryFileSystemAdaptor } from "liveviewjs/web";
+import {
+  createLiveViewHandler,
+  MemoryFileSystemAdaptor,
+  signValue,
+  verifySignedValue,
+  WebHmacSerDe,
+} from "liveviewjs/web";
 import {
   BroadcastChannelPubSub,
   createWasmSocketTransport,
@@ -548,5 +554,190 @@ describe("liveviewjs/wasm runtime", () => {
     expect(code.length).toBeGreaterThan(1000);
     // Ensure zero Node built-in dynamic/static requires leaked into the browser bundle
     expect(code).not.toMatch(/["']node:(?:crypto|fs|path|http|https|net|os|stream|buffer|url|util|zlib)["']/);
+  });
+
+  it("works in non-secure HTTP contexts where crypto.subtle and crypto.randomUUID are undefined (LAN / Tailscale IPs)", async () => {
+    const secret = "insecure-http-tailscale-secret";
+    const counterView = createLiveView<{ count: number }, { type: "inc" }>({
+      mount(socket) {
+        socket.assign({ count: 0 });
+      },
+      handleEvent(event, socket) {
+        if (event.type === "inc") {
+          socket.assign({ count: socket.context.count + 1 });
+        }
+      },
+      render(ctx) {
+        return (
+          <main id="lan-counter">
+            <output id="lan-count">{ctx.count}</output>
+            <button type="button" phx-click="inc">
+              +1
+            </button>
+          </main>
+        );
+      },
+    });
+
+    const pubSub = new BroadcastChannelPubSub({ channelPrefix: "lv-insecure-http-test:" });
+    const handler = createLiveViewHandler({
+      router: createModuleMapRouter({ "index.tsx": { default: counterView } }),
+      htmlPageTemplate,
+      signingSecret: secret,
+      pubSub,
+    });
+
+    // 1. Pre-render SSR HTML & sign tokens while crypto.subtle IS available (jose path, like build-wasm.mjs in Node)
+    expect(typeof globalThis.crypto?.subtle?.importKey).toBe("function");
+    const [ssrPage] = await renderStaticRoutes({ handler, routes: ["/"] });
+    const ssrMeta = extractSsrMetadata(ssrPage.html);
+    const joseSignedCookie = await signValue("sid-from-jose", secret);
+    const serDe = new WebHmacSerDe(secret);
+    const joseJwt = await serDe.serialize({ userId: "ada", role: "admin" });
+    const expiredJwt = await serDe.serialize({
+      userId: "ada",
+      exp: Math.floor(Date.now() / 1000) - 60,
+    });
+    const notYetValidJwt = await serDe.serialize({
+      userId: "ada",
+      nbf: Math.floor(Date.now() / 1000) + 3600,
+    });
+
+    // 2. Stub globalThis.crypto to simulate plain-HTTP non-localhost browser context
+    const originalCryptoDescriptor = Object.getOwnPropertyDescriptor(globalThis, "crypto");
+    const originalCrypto = globalThis.crypto;
+    const insecureCrypto = {
+      getRandomValues: originalCrypto.getRandomValues.bind(originalCrypto),
+      subtle: undefined,
+      randomUUID: undefined,
+    };
+
+    let fallbackSignedCookie = "";
+    let fallbackJwt = "";
+
+    Object.defineProperty(globalThis, "crypto", {
+      value: insecureCrypto,
+      configurable: true,
+      writable: true,
+    });
+
+    const host = createWasmWorkerHost({ handler, workerScope: null });
+    try {
+      expect(globalThis.crypto.subtle).toBeUndefined();
+      expect(globalThis.crypto.randomUUID).toBeUndefined();
+
+      // 2a. Verify jose-signed SSR session & join LiveView over MessagePort
+      const Transport = createWasmSocketTransport({
+        connectPort: (port, url) => host.connectPort(port, url),
+      });
+      const socket = new Transport("ws://100.97.130.25:3000/live/websocket");
+      await waitForOpen(socket);
+
+      const topic = `lv:${ssrMeta.phxId}`;
+      socket.send(
+        JSON.stringify([
+          "1",
+          "1",
+          topic,
+          "phx_join",
+          {
+            url: "http://100.97.130.25:3000/",
+            params: { _csrf_token: ssrMeta.csrfToken, _mounts: 0 },
+            session: ssrMeta.session,
+            static: ssrMeta.staticToken,
+          },
+        ])
+      );
+
+      const joinReply = await waitForReply(socket, (msg) => msg[1] === "1" && msg[3] === "phx_reply");
+      expect(joinReply[4]?.status).toBe("ok");
+      expect(JSON.stringify(joinReply[4]?.response?.rendered)).toContain("0");
+
+      socket.send(
+        JSON.stringify(["1", "2", topic, "event", { type: "click", event: "inc", value: {} }])
+      );
+      const incReply = await waitForReply(socket, (msg) => msg[1] === "2" && msg[3] === "phx_reply");
+      expect(incReply[4]?.status).toBe("ok");
+      expect(JSON.stringify(incReply[4]?.response?.diff)).toContain("1");
+      socket.close();
+
+      // 2b. Verify jose <-> @noble/hashes/hmac JWS & JWT interoperability
+      expect(await verifySignedValue(joseSignedCookie, secret)).toBe("sid-from-jose");
+      expect(await serDe.deserialize(joseJwt)).toEqual({ userId: "ada", role: "admin" });
+
+      fallbackSignedCookie = await signValue("sid-from-fallback", secret);
+      expect(await verifySignedValue(fallbackSignedCookie, secret)).toBe("sid-from-fallback");
+      expect(await verifySignedValue(await signValue("", secret), secret)).toBe("");
+
+      fallbackJwt = await serDe.serialize({
+        userId: "grace",
+        exp: Math.floor(Date.now() / 1000) + 3600,
+        nbf: Math.floor(Date.now() / 1000) - 10,
+      });
+      const decodedFallbackJwt = await serDe.deserialize<{ userId: string }>(fallbackJwt);
+      expect(decodedFallbackJwt.userId).toBe("grace");
+
+      // 2c. Verify BroadcastChannelPubSub (and SingleProcessPubSub) without crypto.randomUUID
+      const received: string[] = [];
+      const subId = await pubSub.subscribe<string>("lan:room", (msg) => {
+        received.push(msg);
+      });
+      expect(typeof subId).toBe("string");
+      expect(subId.length).toBeGreaterThan(0);
+      await pubSub.broadcast("lan:room", "hello-tailscale");
+      expect(received).toEqual(["hello-tailscale"]);
+      await pubSub.unsubscribe("lan:room", subId);
+
+      // 2d. Security negative tests on the @noble/hashes/hmac fallback
+      // Tampered payload
+      const [h, p, s] = joseJwt.split(".");
+      const tamperedPayload = Buffer.from(JSON.stringify({ userId: "evil", role: "admin" }))
+        .toString("base64url");
+      const tamperedPayloadJwt = `${h}.${tamperedPayload}.${s}`;
+      await expect(serDe.deserialize(tamperedPayloadJwt)).rejects.toThrow(/signature/i);
+      expect(await verifySignedValue(tamperedPayloadJwt, secret)).toBeNull();
+
+      // Tampered signature (flip last char)
+      const flippedSig = `${s.slice(0, -1)}${s.endsWith("A") ? "B" : "A"}`;
+      const tamperedSigJwt = `${h}.${p}.${flippedSig}`;
+      await expect(serDe.deserialize(tamperedSigJwt)).rejects.toThrow(/signature/i);
+      expect(await verifySignedValue(tamperedSigJwt, secret)).toBeNull();
+
+      // alg: "none" header (both unsigned and with 32-byte dummy sig)
+      const noneHeader = Buffer.from(JSON.stringify({ alg: "none" })).toString("base64url");
+      const dummySig32 = Buffer.alloc(32, 7).toString("base64url");
+      await expect(serDe.deserialize(`${noneHeader}.${p}.`)).rejects.toThrow();
+      await expect(serDe.deserialize(`${noneHeader}.${p}.${dummySig32}`)).rejects.toThrow(/alg/i);
+      expect(await verifySignedValue(`${noneHeader}.${p}.${dummySig32}`, secret)).toBeNull();
+
+      // Malformed segments & wrong secret
+      await expect(serDe.deserialize("not-a-jwt")).rejects.toThrow();
+      await expect(serDe.deserialize("a.b")).rejects.toThrow();
+      await expect(serDe.deserialize("a.b.c.d")).rejects.toThrow();
+      await expect(serDe.deserialize("..")).rejects.toThrow();
+      expect(await verifySignedValue(joseSignedCookie, "wrong-secret")).toBeNull();
+
+      // Expired exp and future nbf claims
+      await expect(serDe.deserialize(expiredJwt)).rejects.toThrow(/expired/i);
+      await expect(serDe.deserialize(notYetValidJwt)).rejects.toThrow(/not yet valid/i);
+    } finally {
+      host.close();
+      await pubSub.close();
+      if (originalCryptoDescriptor) {
+        Object.defineProperty(globalThis, "crypto", originalCryptoDescriptor);
+      } else {
+        Object.defineProperty(globalThis, "crypto", {
+          value: originalCrypto,
+          configurable: true,
+          writable: true,
+        });
+      }
+    }
+
+    // 3. Verify tokens signed by the fallback are byte-for-byte verifiable by jose once crypto.subtle is restored
+    expect(typeof globalThis.crypto?.subtle?.importKey).toBe("function");
+    expect(await verifySignedValue(fallbackSignedCookie, secret)).toBe("sid-from-fallback");
+    const verifiedByJose = await serDe.deserialize<{ userId: string }>(fallbackJwt);
+    expect(verifiedByJose.userId).toBe("grace");
   });
 });

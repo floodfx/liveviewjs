@@ -1,3 +1,5 @@
+import { hmac } from "@noble/hashes/hmac";
+import { sha256 } from "@noble/hashes/sha2";
 import { parse as parseCookieHeader, serialize as serializeCookie } from "cookie";
 import { CompactSign, compactVerify, jwtVerify, SignJWT } from "jose";
 import { nanoid } from "nanoid";
@@ -99,10 +101,117 @@ export function isOriginAllowed(
   return reqIsSecure ? originIsSecure : originIsPlain;
 }
 
+const BASE64URL_RE = /^[A-Za-z0-9_-]*$/;
+
+function hasWebCryptoSubtle(): boolean {
+  return typeof globalThis.crypto?.subtle?.importKey === "function";
+}
+
+function encodeBase64Url(bytes: Uint8Array): string {
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.byteLength; i += chunkSize) {
+    const slice = bytes.subarray(i, Math.min(i + chunkSize, bytes.byteLength));
+    binary += String.fromCharCode(...slice);
+  }
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function decodeBase64Url(segment: string): Uint8Array {
+  if (!BASE64URL_RE.test(segment)) {
+    throw new Error("Invalid base64url segment");
+  }
+  if (segment.length === 0) {
+    return new Uint8Array(0);
+  }
+  const rem = segment.length % 4;
+  if (rem === 1) {
+    throw new Error("Invalid base64url length");
+  }
+  const padded =
+    segment.replace(/-/g, "+").replace(/_/g, "/") +
+    (rem === 2 ? "==" : rem === 3 ? "=" : "");
+  const binary = atob(padded);
+  const out = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    out[i] = binary.charCodeAt(i);
+  }
+  return out;
+}
+
+function timingSafeEqualBytes(a: Uint8Array, b: Uint8Array): boolean {
+  if (a.byteLength !== b.byteLength) {
+    return false;
+  }
+  let diff = 0;
+  for (let i = 0; i < a.byteLength; i += 1) {
+    diff |= a[i] ^ b[i];
+  }
+  return diff === 0;
+}
+
+const HS256_HEADER_B64 = encodeBase64Url(textEncoder.encode(JSON.stringify({ alg: "HS256" })));
+
+function signCompactHs256Fallback(payloadBytes: Uint8Array, secret: string): string {
+  const payloadB64 = encodeBase64Url(payloadBytes);
+  const signingInput = `${HS256_HEADER_B64}.${payloadB64}`;
+  const mac = hmac(sha256, textEncoder.encode(secret), textEncoder.encode(signingInput));
+  return `${signingInput}.${encodeBase64Url(mac)}`;
+}
+
+function verifyCompactHs256Fallback(
+  token: string,
+  secret: string,
+  maxTokenLength: number
+): Uint8Array {
+  if (typeof token !== "string" || token.length === 0 || token.length > maxTokenLength) {
+    throw new Error("Invalid or oversized JWS token");
+  }
+  const parts = token.split(".");
+  if (parts.length !== 3) {
+    throw new Error("Malformed compact JWS token");
+  }
+  const [headerB64, payloadB64, sigB64] = parts;
+  if (headerB64.length === 0 || sigB64.length === 0) {
+    throw new Error("Malformed compact JWS segments");
+  }
+  const headerBytes = decodeBase64Url(headerB64);
+  let header: unknown;
+  try {
+    header = JSON.parse(textDecoder.decode(headerBytes));
+  } catch {
+    throw new Error("Invalid JWS protected header JSON");
+  }
+  if (
+    !header ||
+    typeof header !== "object" ||
+    Array.isArray(header) ||
+    (header as Record<string, unknown>).alg !== "HS256"
+  ) {
+    throw new Error("Unsupported or missing JWS alg");
+  }
+
+  const sigBytes = decodeBase64Url(sigB64);
+  const expectedMac = hmac(
+    sha256,
+    textEncoder.encode(secret),
+    textEncoder.encode(`${headerB64}.${payloadB64}`)
+  );
+  if (sigBytes.byteLength !== 32 || !timingSafeEqualBytes(sigBytes, expectedMac)) {
+    throw new Error("JWS signature verification failed");
+  }
+
+  return decodeBase64Url(payloadB64);
+}
+
 export async function signValue(value: string, secret: string): Promise<string> {
-  return new CompactSign(textEncoder.encode(value))
-    .setProtectedHeader({ alg: "HS256" })
-    .sign(textEncoder.encode(secret));
+  const payloadBytes = textEncoder.encode(value);
+  if (hasWebCryptoSubtle()) {
+    return new CompactSign(payloadBytes)
+      .setProtectedHeader({ alg: "HS256" })
+      .sign(textEncoder.encode(secret));
+  }
+  return signCompactHs256Fallback(payloadBytes, secret);
 }
 
 export async function verifySignedValue(
@@ -114,9 +223,13 @@ export async function verifySignedValue(
     return null;
   }
   try {
-    const { payload } = await compactVerify(signed, textEncoder.encode(secret), {
-      algorithms: ["HS256"],
-    });
+    if (hasWebCryptoSubtle()) {
+      const { payload } = await compactVerify(signed, textEncoder.encode(secret), {
+        algorithms: ["HS256"],
+      });
+      return textDecoder.decode(payload);
+    }
+    const payload = verifyCompactHs256Fallback(signed, secret, maxTokenLength);
     return textDecoder.decode(payload);
   } catch {
     return null;
@@ -124,7 +237,9 @@ export async function verifySignedValue(
 }
 
 /**
- * Web-Standard HMAC-SHA256 SerDe using WebCrypto via jose (works in Node, Bun, and workerd).
+ * Web-Standard HMAC-SHA256 SerDe using WebCrypto via jose when available, with a
+ * constant-time `@noble/hashes/hmac` RFC 7515 HS256 fallback for non-secure HTTP contexts
+ * (e.g. plain-HTTP LAN/Tailscale browser tabs where `crypto.subtle` is undefined).
  */
 export class WebHmacSerDe implements SerDe {
   #secret: string;
@@ -136,19 +251,48 @@ export class WebHmacSerDe implements SerDe {
   }
 
   async serialize<T extends SessionData>(data: T): Promise<string> {
-    return new SignJWT({ ...(data as Record<string, unknown>) })
-      .setProtectedHeader({ alg: "HS256" })
-      .sign(textEncoder.encode(this.#secret));
+    if (hasWebCryptoSubtle()) {
+      return new SignJWT({ ...(data as Record<string, unknown>) })
+        .setProtectedHeader({ alg: "HS256" })
+        .sign(textEncoder.encode(this.#secret));
+    }
+    const payloadBytes = textEncoder.encode(JSON.stringify({ ...(data as Record<string, unknown>) }));
+    return signCompactHs256Fallback(payloadBytes, this.#secret);
   }
 
   async deserialize<T extends SessionData>(token: string): Promise<T> {
     if (typeof token !== "string" || token.length === 0 || token.length > this.#maxTokenLength) {
       throw new Error("Invalid or oversized session token");
     }
-    const { payload } = await jwtVerify(token, textEncoder.encode(this.#secret), {
-      algorithms: ["HS256"],
-    });
-    return { ...payload } as unknown as T;
+    if (hasWebCryptoSubtle()) {
+      const { payload } = await jwtVerify(token, textEncoder.encode(this.#secret), {
+        algorithms: ["HS256"],
+      });
+      return { ...payload } as unknown as T;
+    }
+    const payloadBytes = verifyCompactHs256Fallback(token, this.#secret, this.#maxTokenLength);
+    let payload: unknown;
+    try {
+      payload = JSON.parse(textDecoder.decode(payloadBytes));
+    } catch {
+      throw new Error("Invalid JWT payload JSON");
+    }
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+      throw new Error("JWT payload must be a JSON object");
+    }
+    const claims = payload as Record<string, unknown>;
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (claims.exp !== undefined) {
+      if (typeof claims.exp !== "number" || !Number.isFinite(claims.exp) || nowSec >= claims.exp) {
+        throw new Error("JWT has expired");
+      }
+    }
+    if (claims.nbf !== undefined) {
+      if (typeof claims.nbf !== "number" || !Number.isFinite(claims.nbf) || nowSec < claims.nbf) {
+        throw new Error("JWT is not yet valid");
+      }
+    }
+    return { ...claims } as unknown as T;
   }
 }
 
