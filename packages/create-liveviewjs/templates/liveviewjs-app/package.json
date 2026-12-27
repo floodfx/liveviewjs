@@ -9,7 +9,7 @@
     "start": "npm run build && node dist/server.mjs"
   },
   "dependencies": {
-    "liveviewjs": "^0.10.4",
+    "liveviewjs": "^1.0.0",
     "phoenix": "1.8.15",
     "phoenix_html": "4.3.0",
     "phoenix_live_view": "1.2.18",
