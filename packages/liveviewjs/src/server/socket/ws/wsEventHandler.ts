@@ -189,20 +189,21 @@ export async function handleEvent(
         }
       }
 
-      // parse uploads into uploadConfig for given name
-      if (pl.uploads) {
-        const { uploads } = pl;
-        const rawTarget = value["_target"];
-        const target = Array.isArray(rawTarget) ? String(rawTarget[0]) : (rawTarget as string | undefined);
-        if (target && Object.prototype.hasOwnProperty.call(ctx.uploadConfigs, target)) {
-          const config = ctx.uploadConfigs[target];
-          // check config ref matches uploads key
-          if (Object.prototype.hasOwnProperty.call(uploads, config.ref)) {
-            const entries = uploads[config.ref].map((upload) => {
-              return new UploadEntry(upload, config);
-            });
-            config.setEntries(entries);
+      // sync all form uploads by matching UploadConfig.ref (Phoenix 1.2.18 semantics)
+      if (pl.uploads && typeof pl.uploads === "object") {
+        const replacedEntries: UploadEntry[] = [];
+        for (const [uploadRef, clientEntries] of Object.entries(pl.uploads)) {
+          if (!Array.isArray(clientEntries)) continue;
+          const config = Object.values(ctx.uploadConfigs).find((c) => c.ref === uploadRef);
+          if (config) {
+            const { replaced } = config.putEntries(clientEntries);
+            if (replaced.length > 0) {
+              replacedEntries.push(...replaced);
+            }
           }
+        }
+        if (replacedEntries.length > 0 && ctx.onReplacedEntries) {
+          await ctx.onReplacedEntries(replacedEntries);
         }
       }
       break;

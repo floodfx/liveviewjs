@@ -1,7 +1,18 @@
 import { nanoid } from "nanoid";
-import { UploadConfig } from ".";
+import type { UploadConfig } from "./uploadConfig";
 import { mime } from "../mime";
-import { PhxEventUpload } from "../socket/types";
+import { AllowUploadEntry, PhxEventUpload } from "../socket/types";
+
+export type UploadEntryInput = PhxEventUpload | AllowUploadEntry;
+
+function extractExtension(filename: string): string {
+  const base = String(filename || "").split(/[\\/]/).pop() ?? "";
+  const dotIdx = base.lastIndexOf(".");
+  if (dotIdx <= 0) {
+    return "";
+  }
+  return base.slice(dotIdx).toLowerCase();
+}
 
 /**
  * UploadEntry represents a file and related metadata selected for upload
@@ -32,7 +43,7 @@ export interface UploadEntry {
    */
   done: boolean;
   /**
-   * True if the file has been auto-uploaded. Defaults to false.
+   * True if the file has been preflighted. Defaults to false.
    */
   preflighted: boolean;
   /**
@@ -56,7 +67,7 @@ export interface UploadEntry {
    */
   valid: boolean;
   /**
-   * Errors that have occurred during selection or upload.
+   * Errors that have occurred during selection or upload (Phoenix 1.2.18 error codes).
    */
   errors: string[];
 }
@@ -66,9 +77,10 @@ export interface UploadEntry {
  */
 export class UploadEntry {
   #config: UploadConfig; // the parent upload config
-  #tempFile: string; // the temp file location where the file is stored
+  #tempFile?: string; // the temp file location where the file is stored
+  #externalMeta?: Record<string, unknown>; // metadata returned from `external` presigned uploader
 
-  constructor(upload: PhxEventUpload, config: UploadConfig) {
+  constructor(upload: UploadEntryInput, config: UploadConfig) {
     this.cancelled = false;
     this.last_modified = upload.last_modified;
     this.name = upload.name;
@@ -88,9 +100,8 @@ export class UploadEntry {
 
   /**
    * Takes in a progress percentage and updates the entry accordingly
-   * @param progress
    */
-  updateProgress(progress: number) {
+  updateProgress(progress: number): void {
     if (progress < 0) {
       progress = 0;
     }
@@ -98,45 +109,67 @@ export class UploadEntry {
       progress = 100;
     }
     this.progress = progress;
-    this.preflighted = progress > 0;
+    this.preflighted = this.preflighted || progress > 0;
     this.done = progress === 100;
   }
 
   /**
-   * Validates the file against the upload config
+   * Adds an error code to this entry and marks it invalid.
    */
-  validate() {
+  addError(code: string): void {
+    if (!this.errors.includes(code)) {
+      this.errors.push(code);
+    }
+    this.valid = false;
+  }
+
+  /**
+   * Validates the file against the upload config using Phoenix 1.2.18 error codes.
+   */
+  validate(): void {
     this.errors = [];
 
     // validate file size
     if (this.size > this.#config.max_file_size) {
-      this.errors.push("Too large");
+      this.errors.push("too_large");
     }
 
-    // validate mime type is allowed
-    if (this.#config.accept.length > 0) {
-      // client type is a mime type but accept list can be either a mime type or extension
-      // https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/file#unique_file_type_specifiers
+    // validate mime type / file extension is allowed
+    const accept = this.#config.accept;
+    if (accept !== "any" && Array.isArray(accept) && accept.length > 0) {
+      const entryType = (this.type || "").trim().toLowerCase();
+      const entryExt = extractExtension(this.name);
       let allowed = false;
-      for (let i = 0; i < this.#config.accept.length; i++) {
-        const acceptItem = this.#config.accept[i];
-        if (acceptItem.startsWith(".")) {
-          // extension so look up mime type (first trim off the leading dot)
+      for (let i = 0; i < accept.length; i++) {
+        const acceptItem = accept[i].trim().toLowerCase();
+        if (!acceptItem) continue;
+        if (acceptItem === "*/*") {
+          allowed = true;
+          break;
+        }
+        if (acceptItem.endsWith("/*")) {
+          const prefix = acceptItem.slice(0, -1); // e.g. "image/"
+          if (entryType.startsWith(prefix)) {
+            allowed = true;
+            break;
+          }
+        } else if (acceptItem.startsWith(".")) {
+          if (entryExt === acceptItem) {
+            allowed = true;
+            break;
+          }
           const mimeTypes = mime.lookupMimeType(acceptItem.slice(1));
-          if (mimeTypes.includes(this.type)) {
+          if (entryType && mimeTypes.some((m) => m.toLowerCase() === entryType)) {
             allowed = true;
             break;
           }
-        } else {
-          // mime type so check if it matches
-          if (acceptItem === this.type) {
-            allowed = true;
-            break;
-          }
+        } else if (entryType === acceptItem) {
+          allowed = true;
+          break;
         }
       }
       if (!allowed) {
-        this.errors.push("Not allowed");
+        this.errors.push("not_accepted");
       }
     }
     this.valid = this.errors.length === 0;
@@ -144,17 +177,29 @@ export class UploadEntry {
 
   /**
    * Sets the temp file path for the entry, used internally
-   * @param tempFilePath a path to the temp file
    */
-  setTempFile(tempFilePath: string) {
+  setTempFile(tempFilePath: string): void {
     this.#tempFile = tempFilePath;
   }
 
   /**
    * Gets the temp file path for the entry, used internally
-   * @returns the temp file path
    */
-  getTempFile() {
-    return this.#tempFile;
+  getTempFile(): string {
+    return this.#tempFile ?? "";
+  }
+
+  /**
+   * Sets external uploader metadata returned by `options.external`.
+   */
+  setExternalMeta(meta: Record<string, unknown>): void {
+    this.#externalMeta = meta;
+  }
+
+  /**
+   * Gets external uploader metadata returned by `options.external`.
+   */
+  getExternalMeta(): Record<string, unknown> | undefined {
+    return this.#externalMeta;
   }
 }

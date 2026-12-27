@@ -303,6 +303,76 @@
           "waitForText": "false"
         }
       ]
+    },
+    {
+      "id": "uploads.lifecycle",
+      "capabilityId": "uploads.lifecycle",
+      "path": "/scenarios/uploads.lifecycle",
+      "actions": [
+        {
+          "type": "setInputFiles",
+          "selector": "#doc-upload-form input[type='file']",
+          "files": [
+            {
+              "name": "bad.exe",
+              "mimeType": "application/octet-stream",
+              "content": "nope"
+            }
+          ],
+          "checkpoint": "after-invalid-file-selected",
+          "waitForSelector": "[data-oracle-state='docPreflighted']",
+          "waitForText": "0"
+        },
+        {
+          "type": "click",
+          "selector": "#cancel-doc-0",
+          "checkpoint": "after-cancel-invalid-entry",
+          "waitForSelector": "[data-oracle-state='docErrors']",
+          "waitForText": ""
+        },
+        {
+          "type": "setInputFiles",
+          "selector": "#doc-upload-form input[type='file']",
+          "files": [
+            {
+              "name": "notes.txt",
+              "mimeType": "text/plain",
+              "content": "LiveViewJS Wave 4 multi-chunk upload ok!"
+            }
+          ],
+          "checkpoint": "after-auto-upload-complete",
+          "waitForSelector": "[data-oracle-state='docProgress']",
+          "waitForText": "notes.txt:100"
+        },
+        {
+          "type": "click",
+          "selector": "#save-doc",
+          "checkpoint": "after-consume-uploaded-entry",
+          "waitForSelector": "[data-oracle-state='consumed']",
+          "waitForText": "notes.txt:40:LiveViewJS Wave 4 multi-chunk upload ok!"
+        },
+        {
+          "type": "setInputFiles",
+          "selector": "#ext-upload-form input[type='file']",
+          "files": [
+            {
+              "name": "cloud.txt",
+              "mimeType": "text/plain",
+              "content": "remote-bytes"
+            }
+          ],
+          "checkpoint": "after-external-upload-complete",
+          "waitForSelector": "[data-oracle-state='extProgress']",
+          "waitForText": "cloud.txt:100"
+        },
+        {
+          "type": "click",
+          "selector": "#save-ext",
+          "checkpoint": "after-external-consume",
+          "waitForSelector": "[data-oracle-state='external-consumed']",
+          "waitForText": "cloud.txt:ext/cloud.txt"
+        }
+      ]
     }
   ]
 }

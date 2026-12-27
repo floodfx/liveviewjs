@@ -463,14 +463,17 @@ for (const scenario of scenarios.scenarios ?? []) {
   expect(Array.isArray(scenario.actions), `${prefix} actions must be an array`);
   for (const action of scenario.actions ?? []) {
     expect(
-      new Set(["click", "fill", "reconnect"]).has(action.type),
+      new Set(["click", "fill", "setInputFiles", "reconnect"]).has(action.type),
       `${prefix} has unsupported action type ${action.type}`,
     );
-    if (action.type === "click" || action.type === "fill") {
+    if (action.type === "click" || action.type === "fill" || action.type === "setInputFiles") {
       expect(typeof action.selector === "string" && action.selector.length > 0, `${prefix} action needs a selector`);
     }
     if (action.type === "fill") {
       expect(typeof action.value === "string", `${prefix} fill action needs a string value`);
+    }
+    if (action.type === "setInputFiles") {
+      expect(Array.isArray(action.files) && action.files.length > 0, `${prefix} setInputFiles action needs a non-empty files array`);
     }
     expect(typeof action.checkpoint === "string" && action.checkpoint.length > 0, `${prefix} action needs a checkpoint`);
     if (action.waitForSelector !== undefined) {

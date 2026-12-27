@@ -57,11 +57,20 @@ const OracleHook = {
   },
 }
 
+const Uploaders = {
+  OracleExternal(entries, _onViewError) {
+    entries.forEach((entry) => {
+      entry.progress(100)
+    })
+  },
+}
+
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
   hooks: {OracleHook},
+  uploaders: Uploaders,
 })
 
 liveSocket.connect()

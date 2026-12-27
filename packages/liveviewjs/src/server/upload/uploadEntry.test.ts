@@ -1,4 +1,4 @@
-import { UploadConfig, UploadEntry } from ".";
+import { UploadConfig, UploadEntry, uploadErrors, uploadErrorToString } from ".";
 import { mime } from "../mime";
 
 describe("uploadEntry tests", () => {
@@ -19,7 +19,9 @@ describe("uploadEntry tests", () => {
       uc
     );
     uc.setEntries([activeEntry]);
-    expect(uc.errors).toContain("Too large");
+    expect(uc.errors).toContain("too_large");
+    expect(uploadErrors(uc, activeEntry)).toEqual(["too_large"]);
+    expect(uploadErrorToString("too_large")).toBe("Too large");
   });
 
   it("test found mime types", async () => {

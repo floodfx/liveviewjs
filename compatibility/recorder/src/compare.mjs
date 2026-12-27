@@ -131,6 +131,18 @@ function isNoopTransportFrame(frame) {
 
 function protocolLifecycle(events) {
   return events.filter((frame) => !isNoopTransportFrame(frame)).map((frame) => {
+    if (frame.encoding === "binary") {
+      return {
+        direction: frame.direction,
+        encoding: "binary",
+        joinRef: frame.joinRef,
+        msgRef: frame.msgRef,
+        topic: frame.topic,
+        event: frame.event,
+        payloadLength: frame.payloadLength,
+        payloadSha256: frame.payloadSha256,
+      };
+    }
     if (!frame.payload) return { type: frame.type };
     const [joinRef, msgRef, topic, event, payload] = frame.payload;
     const lifecycle = {
@@ -174,6 +186,37 @@ function protocolLifecycle(events) {
       if (payload.response?.redirect !== undefined) {
         lifecycle.payload.redirect = payload.response.redirect;
       }
+      if (payload.response?.config !== undefined) {
+        lifecycle.payload.config = payload.response.config;
+      }
+      if (payload.response?.entries !== undefined) {
+        lifecycle.payload.entries = payload.response.entries;
+      }
+      if (payload.response?.errors !== undefined) {
+        lifecycle.payload.errors = payload.response.errors;
+      }
+      if (payload.response?.error !== undefined) {
+        lifecycle.payload.error = payload.response.error;
+      }
+      if (payload.response?.ref !== undefined) {
+        lifecycle.payload.ref = payload.response.ref;
+      }
+    } else if (event === "allow_upload") {
+      lifecycle.payload = {
+        ref: payload.ref,
+        entries: (payload.entries ?? []).map((entry) => ({
+          ref: entry.ref,
+          name: entry.name,
+          size: entry.size,
+          type: entry.type,
+        })),
+      };
+    } else if (event === "progress") {
+      lifecycle.payload = {
+        ref: payload.ref,
+        entry_ref: payload.entry_ref,
+        progress: payload.progress,
+      };
     } else if (event === "diff") {
       lifecycle.payload = {
         tree: normalizeTreeTemplates(payload),
@@ -198,12 +241,49 @@ function protocolLifecycle(events) {
   });
 }
 
-export function assertProtocolLifecycleMatches(actualEvents, oracleEvents, scenarioId) {
-  const difference = firstDifference(
-    protocolLifecycle(actualEvents),
-    protocolLifecycle(oracleEvents),
-    "protocolLifecycle",
+function isUploadTrace(events) {
+  return events.some(
+    (frame) =>
+      (frame.encoding === "binary" && frame.event === "chunk") ||
+      (Array.isArray(frame.payload) && frame.payload[3] === "allow_upload"),
   );
+}
+
+function uploadProtocolLifecycle(events) {
+  // For upload traces, Elixir's UploadChannel emits async OTP `diff` frames after
+  // `lvu:*` join and after `consume_uploaded_entries`, and re-evaluates unchanged
+  // `@uploads` slots inside diffs. Verify:
+  // 1) Initial `lv:*` phx_join + rendered tree + liveViewVersion verbatim
+  // 2) Exact sequence of client-to-server `event`, `allow_upload`, `progress` frames
+  // 3) Exact `allow_upload` reply metadata (`config`, `entries`, `errors`, `error`, `ref`)
+  // 4) Exact sequence of `lvu:*` join/reply + binary `chunk` (length + SHA-256) + reply frames
+  // 5) Exact `status` of every `phx_reply`
+  return protocolLifecycle(events)
+    .filter((entry) => entry.event !== "diff")
+    .map((entry) => {
+      if (entry.event === "phx_reply" && entry.payload) {
+        const isInitialJoinReply = entry.payload.liveViewVersion !== undefined;
+        if (isInitialJoinReply) {
+          return entry;
+        }
+        const { tree: _tree, responseKeys: _responseKeys, ...restPayload } = entry.payload;
+        return {
+          ...entry,
+          payload: restPayload,
+        };
+      }
+      return entry;
+    });
+}
+
+export function assertProtocolLifecycleMatches(actualEvents, oracleEvents, scenarioId) {
+  const actual = isUploadTrace(actualEvents) || isUploadTrace(oracleEvents)
+    ? uploadProtocolLifecycle(actualEvents)
+    : protocolLifecycle(actualEvents);
+  const oracle = isUploadTrace(actualEvents) || isUploadTrace(oracleEvents)
+    ? uploadProtocolLifecycle(oracleEvents)
+    : protocolLifecycle(oracleEvents);
+  const difference = firstDifference(actual, oracle, "protocolLifecycle");
   if (difference) throw new Error(`protocol lifecycle drift: ${scenarioId} at ${difference}`);
 }
 

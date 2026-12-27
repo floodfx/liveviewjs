@@ -12,6 +12,7 @@ import {
   LiveViewRouter,
   LiveViewWrapperTemplate,
   matchRoute,
+  MemoryFileSystemAdaptor,
   PubSub,
   SerDe,
   SessionData,
@@ -113,6 +114,9 @@ export class MemorySessionStore implements SessionStore {
   }
 }
 
+export { MemoryFileSystemAdaptor } from "../server/adaptor/files";
+export type { MemoryFileSystemAdaptorOptions } from "../server/adaptor/files";
+
 export const noopFileSystemAdaptor: FileSystemAdaptor = {
   tempPath(lastPathPart: string): string {
     return `/tmp/${lastPathPart}`;
@@ -189,7 +193,7 @@ export class WebLiveViewHandler {
 
     this.wsConfig = {
       router: this.router,
-      fileSysAdaptor: options.fileSystemAdaptor ?? noopFileSystemAdaptor,
+      fileSysAdaptor: options.fileSystemAdaptor ?? new MemoryFileSystemAdaptor(),
       serDe: this.serDe,
       wrapperTemplate: this.#wrapperTemplate,
       flashAdaptor: options.flashAdaptor ?? new SessionFlashAdaptor(),

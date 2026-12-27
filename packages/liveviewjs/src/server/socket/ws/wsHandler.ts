@@ -31,11 +31,17 @@ import {
   stripStreamPayloadsForStorage,
 } from "../../templates";
 import { UploadConfig, UploadEntry } from "../../upload";
-import { ConsumeUploadedEntriesMeta, Info, WsLiveViewSocket } from "../liveSocket";
+import { ConsumeUploadedEntriesMeta, createConsumeUploadedEntriesMeta, Info, WsLiveViewSocket } from "../liveSocket";
 import { PhxJoinPayload } from "../types";
 import { handleEvent } from "./wsEventHandler";
 import { LiveComponentsContext } from "./wsLiveComponents";
-import { onAllowUpload, onProgressUpload, onUploadBinary } from "./wsUploadHandler";
+import {
+  onAllowUpload,
+  onJoinUpload,
+  onProgressUpload,
+  onUploadBinary,
+  UploadChannelState,
+} from "./wsUploadHandler";
 
 export interface WsHandlerConfig {
   serDe: SerDe;
@@ -72,6 +78,8 @@ export class WsHandlerContext {
   pushEvents: AnyLivePushEvent[] = [];
   activeUploadRef: string | null = null;
   uploadConfigs: { [key: string]: UploadConfig } = {};
+  uploadChannels: Map<string, UploadChannelState> = new Map();
+  onReplacedEntries?: (entries: UploadEntry[]) => Promise<void>;
   parts: Parts = {};
 
   constructor(
@@ -323,6 +331,7 @@ export class WsHandler {
               this.handleAsyncComplete.bind(this),
               this.handleComponentAsyncComplete.bind(this)
             );
+            this.#ctx.onReplacedEntries = this.cleanupUploadEntries.bind(this);
 
             // run initial lifecycle steps for the liveview: mount => handleParams => render
             const queryParams = Object.fromEntries(url.searchParams.entries());
@@ -352,12 +361,12 @@ export class WsHandler {
               }
             }, 30000);
           } else if (topic.startsWith("lvu:")) {
-            // const payload = msg[Phx.MsgIdx.payload] as Phx.JoinUploadPayload;
-            // perhaps we should check this token matches entries send in the "allow_upload" event?
-            // const { token } = payload;
-            // send ACK
-            // TODO? send more than ack? what?
-            this.send(PhxReply.renderedReply(msg, {}));
+            const reply = await onJoinUpload(
+              this.#ctx,
+              msg as Phx.Msg<Phx.JoinUploadPayload>,
+              this.#config.serDe
+            );
+            this.send(reply);
           } else {
             // istanbul ignore next
             throw new Error(`Unknown phx_join prefix: ${topic}`);
@@ -524,9 +533,21 @@ export class WsHandler {
         case "allow_upload":
           try {
             const payload = msg[Phx.MsgIdx.payload] as Phx.AllowUploadPayload;
-            const { view, config, entries } = await onAllowUpload(this.#ctx!, payload);
-            const diff = await this.viewToDiff(view);
-            this.send(PhxReply.allowUploadReply(msg, diff, config, entries));
+            const result = await onAllowUpload(
+              this.#ctx!,
+              payload,
+              this.#config.serDe,
+              this.cleanupUploadEntries.bind(this)
+            );
+            const diff = await this.viewToDiff(result.view);
+            if (result.kind === "error") {
+              this.send(PhxReply.allowUploadErrorReply(msg, diff, result.ref, result.error));
+            } else {
+              this.send(
+                PhxReply.allowUploadReply(msg, diff, result.ref, result.configMeta, result.entries, result.errors)
+              );
+            }
+            this.cleanupPostReply();
           } catch (e) {
             console.error("error handling allow_upload", e);
           }
@@ -575,6 +596,30 @@ export class WsHandler {
           this.send(PhxReply.heartbeat(msg));
           break;
         case "phx_leave":
+          if (topic.startsWith("lvu:")) {
+            try {
+              if (this.#ctx) {
+                const channel = this.#ctx.uploadChannels.get(topic);
+                this.#ctx.uploadChannels.delete(topic);
+                if (channel) {
+                  const config = Object.values(this.#ctx.uploadConfigs).find((c) => c.ref === channel.uploadRef);
+                  const entry = config?.entries.find((e) => e.ref === channel.entryRef);
+                  if (entry && (entry.cancelled || !entry.done)) {
+                    const tempPath = entry.getTempFile();
+                    if (tempPath) {
+                      await this.#config.fileSysAdaptor.deleteTempFile?.(tempPath);
+                    }
+                  }
+                }
+              }
+            } catch (e) {
+              console.error("error cleaning up upload channel on phx_leave", e);
+            }
+            if (msg[Phx.MsgIdx.msgRef] !== null) {
+              this.send(PhxReply.okReply(msg, {}));
+            }
+            break;
+          }
           try {
             // stop the heartbeat
             if (this.#hbInterval) {
@@ -585,11 +630,14 @@ export class WsHandler {
             console.error("error stopping heartbeat", e);
           }
           try {
-            // abort all in-flight async tasks and shutdown the liveview
+            // abort all in-flight async tasks, delete unconsumed temp files, and shutdown the liveview
             if (this.#ctx) {
-              this.#ctx.asyncTasks.abortAll();
-              this.#ctx.components.abortAllAsync();
-              await this.#ctx.liveView.shutdown(this.#ctx.joinId, this.#ctx.socket.context);
+              const ctxToClose = this.#ctx;
+              ctxToClose.asyncTasks.abortAll();
+              ctxToClose.components.abortAllAsync();
+              await this.cleanupAllUploadTempFiles(ctxToClose);
+              ctxToClose.uploadChannels.clear();
+              await ctxToClose.liveView.shutdown(ctxToClose.joinId, ctxToClose.socket.context);
               // clear out the context
               this.#ctx = undefined;
             }
@@ -679,6 +727,36 @@ export class WsHandler {
         this.#config.debug(msg);
       } catch (e) {
         console.error("error debugging message", e);
+      }
+    }
+  }
+
+  private closeUploadChannel(entryRef: string): void {
+    const topic = `lvu:${entryRef}`;
+    const channel = this.#ctx?.uploadChannels.get(topic);
+    if (channel) {
+      this.#ctx?.uploadChannels.delete(topic);
+      this.send(PhxReply.close(channel.joinRef, channel.joinMsgRef, topic));
+    }
+  }
+
+  private async cleanupUploadEntries(entries: UploadEntry[]): Promise<void> {
+    for (const entry of entries) {
+      this.closeUploadChannel(entry.ref);
+      const tempPath = entry.getTempFile();
+      if (tempPath) {
+        await this.#config.fileSysAdaptor.deleteTempFile?.(tempPath);
+      }
+    }
+  }
+
+  private async cleanupAllUploadTempFiles(ctx: WsHandlerContext): Promise<void> {
+    for (const config of Object.values(ctx.uploadConfigs)) {
+      for (const entry of config.entries) {
+        const tempPath = entry.getTempFile();
+        if (tempPath) {
+          await this.#config.fileSysAdaptor.deleteTempFile?.(tempPath);
+        }
       }
     }
   }
@@ -912,7 +990,12 @@ export class WsHandler {
       async (configName, ref) => {
         const uploadConfig = this.#ctx!.uploadConfigs[configName];
         if (uploadConfig) {
-          uploadConfig.removeEntry(ref);
+          const removed = uploadConfig.removeEntry(ref);
+          this.closeUploadChannel(ref);
+          const tempPath = removed?.getTempFile();
+          if (tempPath) {
+            await this.#config.fileSysAdaptor.deleteTempFile?.(tempPath);
+          }
         } else {
           // istanbul ignore next
           console.warn(`Upload config ${configName} not found for cancelUpload`);
@@ -926,12 +1009,20 @@ export class WsHandler {
           if (inProgress) {
             throw new Error("Cannot consume entries while uploads are still in progress");
           }
-          // noting is in progress so we can consume
+          // nothing is in progress so we can consume
           const entries = uploadConfig.consumeEntries();
           return await Promise.all(
-            entries.map(
-              async (entry) => await fn({ path: entry.getTempFile(), fileSystem: this.#config.fileSysAdaptor }, entry)
-            )
+            entries.map(async (entry) => {
+              const tempPath = entry.getTempFile();
+              try {
+                return await fn(createConsumeUploadedEntriesMeta(entry, this.#config.fileSysAdaptor), entry);
+              } finally {
+                this.closeUploadChannel(entry.ref);
+                if (tempPath) {
+                  await this.#config.fileSysAdaptor.deleteTempFile?.(tempPath);
+                }
+              }
+            })
           );
         }
         console.warn(`Upload config ${configName} not found for consumeUploadedEntries`);

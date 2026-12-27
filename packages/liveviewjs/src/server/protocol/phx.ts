@@ -53,6 +53,10 @@ export namespace Phx {
      * entries is an array of one or more entries to be uploaded
      */
     entries: AllowUploadEntry[];
+    /**
+     * Optional LiveComponent cid when the upload belongs to a LiveComponent
+     */
+    cid?: number;
   };
 
   /**
@@ -75,7 +79,8 @@ export namespace Phx {
     event: string | null;
     ref: string;
     entry_ref: string; // usually number as a string
-    progress: number;
+    progress: number | { error: string };
+    cid?: number;
   };
 
   /**

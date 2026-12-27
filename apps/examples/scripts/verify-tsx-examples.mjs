@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { AsyncResult, encodeTemplateStatics, HtmlSafeString, LiveStreamRegistry } from "liveviewjs";
+import { AsyncResult, encodeTemplateStatics, HtmlSafeString, LiveStreamRegistry, UploadConfig } from "liveviewjs";
 
 const pkgRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const tscBin = resolve(pkgRoot, "../../node_modules/.bin/tsc");
@@ -243,5 +243,34 @@ const hooksHtml = hooksTemplate.toString();
 assert.ok(hooksHtml.includes('phx-hook="TelemetryHook"'), "renders phx-hook binding");
 assert.ok(hooksHtml.includes('phx-update="ignore"'), "renders phx-update=ignore container");
 assert.equal(typeof mod.tsxDemoHooks.TelemetryHook.mounted, "function", "exports typed defineHooks map");
+
+const uploadConfig = new UploadConfig("documents", {
+  accept: [".txt", "image/*"],
+  max_entries: 3,
+  auto_upload: true,
+});
+uploadConfig.putEntries([
+  { ref: "0", name: "photo.png", type: "image/png", size: 120, last_modified: 1 },
+  { ref: "1", name: "bad.exe", type: "application/octet-stream", size: 50, last_modified: 2 },
+]);
+const uploadsTemplate = await mod.tsxUploadsLiveView.render(
+  { uploadedSummaries: ["notes.txt (40 bytes)"] },
+  {
+    csrfToken: "csrf-uploads-token",
+    url: new URL("http://localhost/uploads"),
+    uploads: { documents: uploadConfig },
+    streams: {},
+    live_component: async () => {
+      throw new Error("unused");
+    },
+  }
+);
+assert.ok(uploadsTemplate instanceof HtmlSafeString, "tsxUploadsLiveView must render HtmlSafeString");
+const uploadsHtml = uploadsTemplate.toString();
+assert.ok(uploadsHtml.includes('data-phx-hook="Phoenix.LiveFileUpload"'), "renders LiveFileInput hook");
+assert.ok(uploadsHtml.includes('data-phx-error-refs="1"'), "renders error refs on LiveFileInput");
+assert.ok(!uploadsHtml.includes('data-phx-upload-ref="' + uploadConfig.ref + '" data-phx-update="ignore"'), "does not ignore LiveFileInput morphing");
+assert.ok(uploadsHtml.includes('data-phx-hook="Phoenix.LiveImgPreview"'), "renders LiveImgPreview for image entry");
+assert.ok(uploadsHtml.includes("Not allowed"), "renders humanized uploadErrorToString message");
 
 console.log("Verified TSX examples compile, typecheck, and render cleanly.");

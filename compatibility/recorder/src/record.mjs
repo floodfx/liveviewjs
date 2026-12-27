@@ -184,7 +184,9 @@ async function browserOutcome(page) {
       })),
       forms: Array.from(root.querySelectorAll("form")).map((form) => ({
         id: form.id,
-        fields: Array.from(new FormData(form).entries()),
+        fields: Array.from(new FormData(form).entries()).map(([k, v]) =>
+          v instanceof File ? [k, { name: v.name, size: v.size, type: v.type }] : [k, v],
+        ),
       })),
       hooks: Array.from(root.querySelectorAll("[phx-hook]")).map((hook) => ({
         id: hook.id,
@@ -368,6 +370,34 @@ async function recordScenario(browser, baseUrl, scenario, metadata, expectedLive
       if (action.waitForSelector !== undefined && action.waitForText !== undefined) {
         await page.waitForFunction(
           ({ selector, expected }) => document.querySelector(selector)?.textContent?.trim() === expected,
+          { selector: action.waitForSelector, expected: action.waitForText },
+        );
+      } else {
+        await page.waitForFunction(
+          (previous) => {
+            const root = document.querySelector("#oracle-root");
+            if (!root) return false;
+            if (root.querySelector(".phx-click-loading, .phx-change-loading, .phx-submit-loading")) return false;
+            return root.innerHTML !== previous;
+          },
+          beforeHtml,
+        );
+      }
+    } else if (action.type === "setInputFiles") {
+      const files = (action.files ?? []).map((file) => ({
+        name: file.name,
+        mimeType: file.mimeType ?? "application/octet-stream",
+        buffer: Buffer.from(file.content ?? "", file.encoding ?? "utf8"),
+      }));
+      const beforeHtml = await page.locator("#oracle-root").evaluate((el) => el.innerHTML);
+      await page.locator(action.selector).setInputFiles(files);
+      if (action.waitForSelector !== undefined && action.waitForText !== undefined) {
+        await page.waitForFunction(
+          ({ selector, expected }) => {
+            const root = document.querySelector("#oracle-root");
+            if (root?.querySelector(".phx-click-loading, .phx-change-loading, .phx-submit-loading")) return false;
+            return document.querySelector(selector)?.textContent?.trim() === expected;
+          },
           { selector: action.waitForSelector, expected: action.waitForText },
         );
       } else {

@@ -22,14 +22,59 @@ export type Info<TInfo extends LiveInfo> = TInfo["type"] | TInfo;
  */
 export type ConsumeUploadedEntriesMeta = {
   /**
-   * The location of the file on the server
+   * The location of the file on the server (or virtual memory store path)
    */
   path: string;
   /**
-   * The FileSystemAdaptor for the platform (node or deno)
+   * The FileSystemAdaptor for the platform (Node, Bun, workerd, or memory)
    */
   fileSystem: FileSystemAdaptor;
+  /**
+   * Reads the uploaded file contents as raw bytes using the configured `FileSystemAdaptor`.
+   */
+  readBytes: () => Promise<Uint8Array>;
+  /**
+   * Reads the uploaded file contents decoded as UTF-8 text.
+   */
+  readText: () => Promise<string>;
+  /**
+   * Metadata returned by the `external` presigned uploader callback, if configured.
+   */
+  externalMeta?: Record<string, unknown>;
 };
+
+const consumeTextDecoder = new TextDecoder();
+
+/**
+ * Helper to construct `ConsumeUploadedEntriesMeta` consistently across server handlers.
+ */
+export function createConsumeUploadedEntriesMeta(
+  entry: UploadEntry,
+  fileSystem: FileSystemAdaptor
+): ConsumeUploadedEntriesMeta {
+  const filePath = entry.getTempFile();
+  const externalMeta = entry.getExternalMeta();
+  const readBytes = async (): Promise<Uint8Array> => {
+    if (!filePath) {
+      throw new Error(`No temporary file stored for upload entry "${entry.ref}"`);
+    }
+    if (!fileSystem.readTempFile) {
+      throw new Error("Configured FileSystemAdaptor does not implement readTempFile");
+    }
+    const raw = await fileSystem.readTempFile(filePath);
+    if (raw instanceof Uint8Array) {
+      return new Uint8Array(raw.buffer, raw.byteOffset, raw.byteLength);
+    }
+    return new Uint8Array(raw);
+  };
+  return {
+    path: filePath,
+    fileSystem,
+    readBytes,
+    readText: async () => consumeTextDecoder.decode(await readBytes()),
+    ...(externalMeta !== undefined ? { externalMeta } : {}),
+  };
+}
 
 /**
  * Main interface to update state, interact, message, and otherwise

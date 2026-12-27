@@ -1,67 +1,131 @@
 import { nanoid } from "nanoid";
-import { FileSystemAdaptor } from "../../../server/adaptor";
+import { FileSystemAdaptor, SerDe } from "../../../server/adaptor";
 import { LiveViewTemplate } from "../../../server/live";
 import { Phx } from "../../../server/protocol/phx";
 import { PhxReply } from "../../../server/protocol/reply";
-import { UploadConfig } from "../../../server/upload";
+import { UploadEntry, UploadErrorPair } from "../../../server/upload";
 import { WsHandlerContext } from "./wsHandler";
 
+export interface UploadChannelState {
+  uploadRef: string;
+  entryRef: string;
+  joinRef: string | null;
+  joinMsgRef: string | null;
+  uploadedBytes: number;
+  maxBytes: number;
+}
+
+export interface SignedUploadTokenPayload {
+  joinId: string;
+  uploadRef: string;
+  entryRef: string;
+  cid: number | null;
+}
+
+export async function onJoinUpload(
+  ctx: WsHandlerContext | undefined,
+  msg: Phx.Msg<Phx.JoinUploadPayload>,
+  serDe: SerDe
+): Promise<PhxReply.Reply> {
+  const topic = msg[Phx.MsgIdx.topic];
+  const payload = msg[Phx.MsgIdx.payload];
+  const topicEntryRef = topic.startsWith("lvu:") ? topic.slice(4) : "";
+
+  if (!ctx || !payload || typeof payload.token !== "string" || payload.token.length === 0) {
+    return PhxReply.errorReply(msg, { reason: "invalid_token" });
+  }
+
+  let decoded: Partial<SignedUploadTokenPayload>;
+  try {
+    decoded = (await serDe.deserialize(payload.token)) as Partial<SignedUploadTokenPayload>;
+  } catch {
+    return PhxReply.errorReply(msg, { reason: "invalid_token" });
+  }
+
+  if (
+    decoded.joinId !== ctx.joinId ||
+    typeof decoded.uploadRef !== "string" ||
+    typeof decoded.entryRef !== "string" ||
+    decoded.entryRef !== topicEntryRef
+  ) {
+    return PhxReply.errorReply(msg, { reason: "invalid_token" });
+  }
+
+  const config = Object.values(ctx.uploadConfigs).find((c) => c.ref === decoded.uploadRef);
+  if (!config) {
+    return PhxReply.errorReply(msg, { reason: "disallowed" });
+  }
+
+  const entry = config.entries.find((e) => e.ref === decoded.entryRef);
+  if (!entry || !entry.valid || !entry.preflighted || entry.cancelled) {
+    return PhxReply.errorReply(msg, { reason: "disallowed" });
+  }
+
+  if (ctx.uploadChannels.has(topic)) {
+    return PhxReply.errorReply(msg, { reason: "already_registered" });
+  }
+
+  ctx.uploadChannels.set(topic, {
+    uploadRef: config.ref,
+    entryRef: entry.ref,
+    joinRef: msg[Phx.MsgIdx.joinRef],
+    joinMsgRef: msg[Phx.MsgIdx.msgRef],
+    uploadedBytes: 0,
+    maxBytes: Math.min(entry.size, config.max_file_size),
+  });
+
+  return PhxReply.okReply(msg, {});
+}
+
 export async function onUploadBinary(
-  ctx: WsHandlerContext,
+  ctx: WsHandlerContext | undefined,
   msg: Phx.Msg<Buffer>,
   fileSystem: FileSystemAdaptor
 ): Promise<PhxReply.Reply[]> {
-  // generate a random temp file path
-  const randomTempFilePath = fileSystem.tempPath(nanoid());
-
   const [joinRef, msgRef, topic, event, payload] = msg;
+  const replyMsg: Phx.Msg = [joinRef, msgRef, topic, event, {}];
 
-  fileSystem.writeTempFile(randomTempFilePath, payload);
-  // console.log("wrote temp file", randomTempFilePath, header.length, `"${header.toString()}"`);
-
-  // split topic to get uploadRef
-  const ref = topic.split(":")[1];
-
-  // get activeUploadConfig by this.activeUploadRef
-  const activeUploadConfig = Object.values(ctx.uploadConfigs).find((c) => c.ref === ctx.activeUploadRef);
-  if (activeUploadConfig) {
-    // find entry from topic ref
-    const entry = activeUploadConfig.entries.find((e) => e.ref === ref);
-    if (!entry) {
-      // istanbul ignore next
-      throw Error(`Could not find entry for ref ${ref} in uploadConfig ${JSON.stringify(activeUploadConfig)}`);
-    }
-
-    // use fileSystemAdaptor to get path to a temp file
-    const entryTempFilePath = fileSystem.tempPath(entry.uuid);
-    // create or append to entry's temp file
-    fileSystem.createOrAppendFile(entryTempFilePath, randomTempFilePath);
-    // tell the entry where it's temp file is
-    entry.setTempFile(entryTempFilePath);
+  if (!ctx) {
+    return [PhxReply.errorReply(replyMsg, { reason: "disallowed" })];
   }
 
-  let returnDiff = true;
-  Object.keys(ctx.uploadConfigs).forEach((key) => {
-    const config = ctx.uploadConfigs[key];
-    // match upload config on the active upload ref
-    if (config.ref === ctx.activeUploadRef) {
-      // check if ref progress > 0
-      config.entries.forEach((entry) => {
-        if (entry.ref === ref) {
-          // only return diff if entry ref progress is 0
-          returnDiff = entry.progress === 0;
-        }
-      });
-    }
-  });
-  const replies = [];
-  if (returnDiff) {
-    replies.push(PhxReply.diff(joinRef, ctx.joinId, {}));
+  const channel = ctx.uploadChannels.get(topic);
+  if (!channel) {
+    return [PhxReply.errorReply(replyMsg, { reason: "disallowed" })];
   }
 
-  const m: Phx.Msg = [joinRef, msgRef, topic, event, {}];
-  replies.push(PhxReply.renderedReply(m, {}));
-  return replies;
+  const config = Object.values(ctx.uploadConfigs).find((c) => c.ref === channel.uploadRef);
+  const entry = config?.entries.find((e) => e.ref === channel.entryRef);
+  if (!config || !entry || entry.cancelled) {
+    ctx.uploadChannels.delete(topic);
+    return [PhxReply.errorReply(replyMsg, { reason: "disallowed" })];
+  }
+
+  const chunkSize = payload.byteLength;
+  if (channel.uploadedBytes + chunkSize > channel.maxBytes) {
+    const existingTemp = entry.getTempFile();
+    if (existingTemp) {
+      await fileSystem.deleteTempFile?.(existingTemp);
+    }
+    config.markEntryError(entry.ref, "too_large");
+    ctx.uploadChannels.delete(topic);
+    return [
+      PhxReply.errorReply(replyMsg, {
+        reason: "file_size_limit_exceeded",
+        limit: channel.maxBytes,
+      }),
+    ];
+  }
+
+  const chunkTempFilePath = fileSystem.tempPath(nanoid());
+  await fileSystem.writeTempFile(chunkTempFilePath, payload);
+
+  const entryTempFilePath = entry.getTempFile() || fileSystem.tempPath(entry.uuid);
+  await fileSystem.createOrAppendFile(entryTempFilePath, chunkTempFilePath);
+  entry.setTempFile(entryTempFilePath);
+  channel.uploadedBytes += chunkSize;
+
+  return [PhxReply.okReply(replyMsg, {})];
 }
 
 export async function onProgressUpload(
@@ -69,17 +133,20 @@ export async function onProgressUpload(
   payload: Phx.ProgressUploadPayload
 ): Promise<LiveViewTemplate> {
   const { ref, entry_ref, progress } = payload;
-  // console.log("onProgressUpload handle", ref, entry_ref, progress);
 
-  // iterate through uploadConfigs and find the one that matches the ref
   const uploadConfig = Object.values(ctx.uploadConfigs).find((config) => config.ref === ref);
   if (uploadConfig) {
-    uploadConfig.entries = uploadConfig.entries.map((entry) => {
-      if (entry.ref === entry_ref) {
+    const entry = uploadConfig.entries.find((e) => e.ref === entry_ref);
+    if (entry) {
+      if (typeof progress === "number") {
         entry.updateProgress(progress);
+      } else if (progress && typeof progress === "object" && typeof progress.error === "string") {
+        uploadConfig.markEntryError(entry.ref, "external_client_failure");
       }
-      return entry;
-    });
+      if (uploadConfig.progress) {
+        await uploadConfig.progress(uploadConfig.name, entry, ctx.socket);
+      }
+    }
     ctx.uploadConfigs[uploadConfig.name] = uploadConfig;
   } else {
     // istanbul ignore next
@@ -89,17 +156,35 @@ export async function onProgressUpload(
   return await ctx.liveView.render(ctx.socket.context, ctx.newMeta());
 }
 
-export type AllowUploadEntries = { [key: string]: string };
-export type AllowUploadResult = {
-  entries: AllowUploadEntries;
-  config: UploadConfig;
-  view: LiveViewTemplate;
-};
+export type AllowUploadEntries = { [key: string]: unknown };
+export type AllowUploadResult =
+  | {
+      kind: "ok";
+      ref: string;
+      configMeta: {
+        chunk_size: number;
+        chunk_timeout: number;
+        max_entries: number;
+        max_file_size: number;
+      };
+      entries: AllowUploadEntries;
+      errors: Record<string, string[]>;
+      view: LiveViewTemplate;
+    }
+  | {
+      kind: "error";
+      ref: string;
+      error: UploadErrorPair[];
+      view: LiveViewTemplate;
+    };
+
 export async function onAllowUpload(
   ctx: WsHandlerContext,
-  payload: Phx.AllowUploadPayload
+  payload: Phx.AllowUploadPayload,
+  serDe: SerDe,
+  onReplacedEntries?: (entries: UploadEntry[]) => Promise<void>
 ): Promise<AllowUploadResult> {
-  const { ref, entries } = payload;
+  const { ref, entries: incomingEntries, cid } = payload;
 
   ctx.activeUploadRef = ref;
   const uc = Object.values(ctx.uploadConfigs).find((c) => c.ref === ref);
@@ -108,53 +193,64 @@ export async function onAllowUpload(
     throw Error(`Could not find upload config for ref ${ref}`);
   }
 
-  const entriesReply: { [key: string]: string } = {
-    ref,
-  };
-  entries.forEach(async (entry) => {
-    try {
-      // this reply ends up been the "token" for the onPhxJoinUpload
-      entriesReply[entry.ref] = JSON.stringify(entry);
-    } catch (e) {
-      // istanbul ignore next
-      console.error("Error serializing entry", e);
+  const { replaced } = uc.putEntries(incomingEntries);
+  if (replaced.length > 0 && onReplacedEntries) {
+    await onReplacedEntries(replaced);
+  }
+
+  if (!uc.auto_upload && uc.errorPairs.length > 0) {
+    const view = await ctx.liveView.render(ctx.socket.context, ctx.newMeta());
+    return {
+      kind: "error",
+      ref: uc.ref,
+      error: uc.errorPairs,
+      view,
+    };
+  }
+
+  const incomingRefSet = new Set(incomingEntries.map((e) => e.ref));
+  const refsToPreflight: string[] = [];
+  for (let i = 0; i < uc.entries.length; i++) {
+    const entry = uc.entries[i];
+    if (i < uc.max_entries && incomingRefSet.has(entry.ref) && !entry.preflighted) {
+      refsToPreflight.push(entry.ref);
     }
-  });
+  }
+
+  const preflightedEntries = uc.markPreflighted(refsToPreflight);
+  const replyEntries: AllowUploadEntries = {};
+  const replyErrors: Record<string, string[]> = {};
+
+  for (const entry of preflightedEntries) {
+    if (!entry.valid) {
+      replyErrors[entry.ref] = [...entry.errors];
+      continue;
+    }
+    if (uc.external) {
+      const meta = await uc.external(entry, ctx.socket);
+      if (!meta || typeof meta !== "object" || typeof meta.uploader !== "string" || meta.uploader.length === 0) {
+        throw new Error(`External upload callback for "${uc.name}" must return { uploader: string, ... }`);
+      }
+      uc.setEntryMeta(entry.ref, meta);
+      replyEntries[entry.ref] = meta;
+    } else {
+      const tokenPayload: SignedUploadTokenPayload = {
+        joinId: ctx.joinId,
+        uploadRef: uc.ref,
+        entryRef: entry.ref,
+        cid: cid ?? null,
+      };
+      replyEntries[entry.ref] = await serDe.serialize(tokenPayload);
+    }
+  }
 
   const view = await ctx.liveView.render(ctx.socket.context, ctx.newMeta());
   return {
-    entries: entriesReply,
-    config: uc,
+    kind: "ok",
+    ref: uc.ref,
+    configMeta: uc.getClientConfigMeta(),
+    entries: replyEntries,
+    errors: replyErrors,
     view,
   };
-
-  // // wrap in root template if there is one
-  // view = await this.maybeWrapInRootTemplate(view);
-
-  // // diff the new view with the old view
-  // const newParts = view.partsTree(true);
-  // let diff = deepDiff(this._parts!, newParts);
-  // // reset parts to new parts
-  // this._parts = newParts;
-
-  // // add the rest of the things
-  // diff = this.maybeAddPageTitleToParts(diff);
-  // diff = this.maybeAddEventsToParts(diff);
-
-  // const replyPayload = {
-  //   response: {
-  //     diff,
-  //     config,
-  //     entries: entriesReply,
-  //   },
-  //   status: "ok",
-  // };
-
-  // this.sendPhxReply(newPhxReply(message, replyPayload));
-
-  // // maybe send any queued info messages
-  // await this.maybeSendInfos();
-
-  // // remove temp data
-  // this.socket.updateContextWithTempAssigns();
 }
