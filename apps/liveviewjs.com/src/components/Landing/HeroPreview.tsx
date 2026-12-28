@@ -19,7 +19,7 @@ const HERO_DEMOS: readonly HeroDemoItem[] = [
     path: "/counter",
     title: "LiveViewJS Counter live WASM preview",
     badge: "93 B diff · live WASM",
-    fileLabel: "counterTsx.tsx",
+    fileLabel: "counter.tsx",
   },
   {
     id: "qr-code",
@@ -27,7 +27,7 @@ const HERO_DEMOS: readonly HeroDemoItem[] = [
     path: "/qr-code",
     title: "LiveViewJS Live SVG QR Code WASM preview",
     badge: "Live SVG · live WASM",
-    fileLabel: "qrCodeTsx.tsx",
+    fileLabel: "qrCode.tsx",
   },
   {
     id: "table",
@@ -35,7 +35,7 @@ const HERO_DEMOS: readonly HeroDemoItem[] = [
     path: "/table",
     title: "LiveViewJS Sortable Table keyed diff WASM preview",
     badge: "Keyed km · live WASM",
-    fileLabel: "sortableTableTsx.tsx",
+    fileLabel: "sortableTable.tsx",
   },
 ];
 

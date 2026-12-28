@@ -99,7 +99,7 @@
           "apps/liveviewjs.com/docs/03-anatomy-of-a-liveview/liveview-api.md#LiveView"
         ],
         "examples": [
-          "apps/examples/src/liveviews/tsx/counterTsx.tsx#handleInfo",
+          "apps/examples/src/liveviews/tsx/counter.tsx#handleInfo",
           "apps/examples/scripts/smoke-browser.mjs#Playwright smoke suite passed"
         ],
         "security": [
@@ -157,7 +157,7 @@
           "apps/liveviewjs.com/docs/13-misc/livecomponents.md#Stateful"
         ],
         "examples": [
-          "apps/examples/src/liveviews/tsx/componentsTsx.tsx#tsxComponentsLiveView"
+          "apps/examples/src/liveviews/tsx/components.tsx#tsxComponentsLiveView"
         ],
         "security": [
           "packages/liveviewjs/src/jsx/jsx.test.tsx#escapes XSS in dynamic text and attribute values"
@@ -207,8 +207,8 @@
           "apps/liveviewjs.com/docs/03-anatomy-of-a-liveview/tsx-templates.md#Compile-Time Static Hoisting"
         ],
         "examples": [
-          "apps/examples/src/liveviews/tsx/counterTsx.tsx#tsxCounterLiveView",
-          "apps/examples/src/liveviews/tsx/checklistTsx.tsx#tsxChecklistLiveView"
+          "apps/examples/src/liveviews/tsx/counter.tsx#tsxCounterLiveView",
+          "apps/examples/src/liveviews/tsx/checklist.tsx#tsxChecklistLiveView"
         ],
         "security": [
           "packages/liveviewjs/src/server/socket/ws/wsHandler.test.ts#verifies signed data-phx-static token and rejects tampered tokens",
@@ -257,7 +257,7 @@
           "apps/liveviewjs.com/docs/13-misc/streams.md#LiveView Streams"
         ],
         "examples": [
-          "apps/examples/src/liveviews/tsx/streamsTsx.tsx#tsxStreamsLiveView"
+          "apps/examples/src/liveviews/tsx/streams.tsx#tsxStreamsLiveView"
         ],
         "security": [
           "packages/liveviewjs/src/server/stream/liveStream.test.ts#prunes memory after every render"
@@ -304,7 +304,7 @@
           "apps/liveviewjs.com/docs/13-misc/async-operations.md#Async Operations"
         ],
         "examples": [
-          "apps/examples/src/liveviews/tsx/asyncTsx.tsx#tsxAsyncLiveView"
+          "apps/examples/src/liveviews/tsx/async.tsx#tsxAsyncLiveView"
         ],
         "security": [
           "packages/liveviewjs/src/server/async/async.test.tsx#aborts AbortSignal on replacement, cancelAsync, and WebSocket disconnect"
@@ -363,7 +363,7 @@
           "apps/liveviewjs.com/docs/07-forms-and-changesets/overview.md#Forms, Validation & Auto-Recovery"
         ],
         "examples": [
-          "apps/examples/src/liveviews/tsx/formValidationTsx.tsx#tsxFormValidationLiveView"
+          "apps/examples/src/liveviews/tsx/formValidation.tsx#tsxFormValidationLiveView"
         ],
         "security": [
           "packages/liveviewjs/src/server/socket/ws/wsEventHandler.test.ts#strictly validates _csrf_token when present"
@@ -414,7 +414,7 @@
           "apps/liveviewjs.com/docs/08-file-upload/upload-config-options.md#Upload Config Options"
         ],
         "examples": [
-          "apps/examples/src/liveviews/tsx/uploadsTsx.tsx#tsxUploadsLiveView"
+          "apps/examples/src/liveviews/tsx/uploads.tsx#tsxUploadsLiveView"
         ],
         "security": [
           "packages/liveviewjs/src/server/upload/uploadLifecycle.test.tsx#sanitizes NodeFileSystemAdaptor paths",
@@ -467,7 +467,7 @@
           "apps/liveviewjs.com/docs/13-misc/flash.md#Flash Messages"
         ],
         "examples": [
-          "apps/examples/src/liveviews/tsx/navigationTsx.tsx#tsxNavigationLiveView"
+          "apps/examples/src/liveviews/tsx/navigation.tsx#tsxNavigationLiveView"
         ],
         "security": [
           "packages/liveviewjs/src/server/socket/ws/wsHandler.test.ts#signed flash transfer"
@@ -517,7 +517,7 @@
           "apps/liveviewjs.com/docs/10-client-javascript/client-hooks.md#Server"
         ],
         "examples": [
-          "apps/examples/src/liveviews/tsx/hooksTsx.tsx#tsxHooksLiveView"
+          "apps/examples/src/liveviews/tsx/hooks.tsx#tsxHooksLiveView"
         ],
         "security": [
           "packages/liveviewjs/src/web/runtimeHardening.test.ts#drops oversized text and binary frames before parsing"
@@ -567,7 +567,7 @@
           "apps/liveviewjs.com/docs/11-js-commands/overview.md#Native TSX Usage"
         ],
         "examples": [
-          "apps/examples/src/liveviews/tsx/jsCommandsTsx.tsx#tsxJsDrawerLiveView"
+          "apps/examples/src/liveviews/tsx/jsCommands.tsx#tsxJsDrawerLiveView"
         ],
         "security": [
           "packages/liveviewjs/src/jsx/jsx.test.tsx#escapes XSS in dynamic text and attribute values"
@@ -614,7 +614,7 @@
           "apps/liveviewjs.com/docs/03-anatomy-of-a-liveview/handle-info-pub-sub.md#Local `sendInfo` vs Cross-Client `PubSub.broadcast`"
         ],
         "examples": [
-          "apps/examples/src/liveviews/tsx/pubSubTsx.tsx#tsxPubSubLiveView"
+          "apps/examples/src/liveviews/tsx/pubSub.tsx#tsxPubSubLiveView"
         ],
         "security": [
           "packages/liveviewjs/src/server/pubsub/pubSub.test.ts#ref-counts remote subscriptions"
@@ -657,7 +657,7 @@
           "apps/liveviewjs.com/docs/13-misc/static-change-tracking.md#Static Change Tracking"
         ],
         "examples": [
-          "apps/examples/src/liveviews/tsx/staticTrackingTsx.tsx#tsxStaticTrackingLiveView"
+          "apps/examples/src/liveviews/tsx/staticTracking.tsx#tsxStaticTrackingLiveView"
         ],
         "security": [
           "packages/liveviewjs/src/server/socket/ws/wsHandler.test.ts#verifies signed data-phx-static token and rejects tampered tokens"
@@ -753,7 +753,7 @@
           "apps/liveviewjs.com/docs/12-webserver-integration/routing-and-layouts.md#Routing and Cascading Layouts"
         ],
         "examples": [
-          "apps/examples/src/liveviews/tsx/routerLayoutsTsx.tsx#tsxRouterLayoutsModuleRouter",
+          "apps/examples/src/liveviews/tsx/routerLayouts.tsx#tsxRouterLayoutsModuleRouter",
           "apps/examples/src/server.ts#galleryRouter"
         ],
         "security": [
@@ -842,7 +842,7 @@
           "skills/liveviewjs/SKILL.md#LiveViewJS Skill"
         ],
         "examples": [
-          "apps/examples/src/liveviews/tsx/counterTsx.tsx#tsxCounterLiveView",
+          "apps/examples/src/liveviews/tsx/counter.tsx#tsxCounterLiveView",
           "apps/examples/scripts/verify-tsx-examples.mjs#Verified TSX examples"
         ],
         "security": [

@@ -5,7 +5,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { serveNode, type NodeLiveViewServerHandle } from "liveviewjs/node";
 import { createGalleryHandler, createGalleryRouter } from "./galleryApp";
-import { createMemoryUploadsStore } from "./liveviews/tsx/uploadsTsx";
+import { createMemoryUploadsStore } from "./liveviews/tsx/uploads";
 
 const currentDir = dirname(fileURLToPath(import.meta.url));
 

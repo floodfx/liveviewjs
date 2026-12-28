@@ -17,48 +17,48 @@ import {
   createGalleryLayout,
   createWorkspaceSummaryLiveView,
 } from "./galleryLayout";
-import { createAgentChatLiveView } from "./liveviews/showcase/agentChatTsx";
-import { createHackerNewsLiveView } from "./liveviews/showcase/hackerNewsTsx";
-import { createLiveDashboardLiveView } from "./liveviews/showcase/liveDashboardTsx";
-import { createPresenceRoomLiveView } from "./liveviews/showcase/presenceRoomTsx";
-import { createShopLiveView } from "./liveviews/showcase/shopTsx";
+import { createAgentChatLiveView } from "./liveviews/showcase/agentChat";
+import { createHackerNewsLiveView } from "./liveviews/showcase/hackerNews";
+import { createLiveDashboardLiveView } from "./liveviews/showcase/liveDashboard";
+import { createPresenceRoomLiveView } from "./liveviews/showcase/presenceRoom";
+import { createShopLiveView } from "./liveviews/showcase/shop";
 import {
   createMemorySqliteBackend,
   createSqliteStudioLiveView,
   type SqliteNotebookBackend,
-} from "./liveviews/showcase/sqliteStudioTsx";
+} from "./liveviews/showcase/sqliteStudio";
 import {
   createMemoryTodosStore,
   createTodosLiveView,
   type TodosStore,
-} from "./liveviews/showcase/todosTsx";
-import { tsxAsyncLiveView } from "./liveviews/tsx/asyncTsx";
-import { tsxAutocompleteLiveView } from "./liveviews/tsx/autocompleteTsx";
-import { tsxChecklistLiveView } from "./liveviews/tsx/checklistTsx";
-import { tsxComponentsLiveView } from "./liveviews/tsx/componentsTsx";
-import { tsxCountdownLiveView } from "./liveviews/tsx/countdownTsx";
-import { tsxCounterLiveView } from "./liveviews/tsx/counterTsx";
-import { tsxDynamicFormLiveView } from "./liveviews/tsx/dynamicFormTsx";
-import { tsxFormValidationLiveView } from "./liveviews/tsx/formValidationTsx";
-import { tsxHooksLiveView } from "./liveviews/tsx/hooksTsx";
-import { tsxJsDrawerLiveView } from "./liveviews/tsx/jsCommandsTsx";
-import { tsxMapHookLiveView } from "./liveviews/tsx/mapHookTsx";
-import { createTsxNavigationLiveView } from "./liveviews/tsx/navigationTsx";
-import { createTsxPubSubLiveView, tsxDemoPubSub } from "./liveviews/tsx/pubSubTsx";
-import { tsxQrCodeLiveView } from "./liveviews/tsx/qrCodeTsx";
+} from "./liveviews/showcase/todos";
+import { tsxAsyncLiveView } from "./liveviews/tsx/async";
+import { tsxAutocompleteLiveView } from "./liveviews/tsx/autocomplete";
+import { tsxChecklistLiveView } from "./liveviews/tsx/checklist";
+import { tsxComponentsLiveView } from "./liveviews/tsx/components";
+import { tsxCountdownLiveView } from "./liveviews/tsx/countdown";
+import { tsxCounterLiveView } from "./liveviews/tsx/counter";
+import { tsxDynamicFormLiveView } from "./liveviews/tsx/dynamicForm";
+import { tsxFormValidationLiveView } from "./liveviews/tsx/formValidation";
+import { tsxHooksLiveView } from "./liveviews/tsx/hooks";
+import { tsxJsDrawerLiveView } from "./liveviews/tsx/jsCommands";
+import { tsxMapHookLiveView } from "./liveviews/tsx/mapHook";
+import { createTsxNavigationLiveView } from "./liveviews/tsx/navigation";
+import { createTsxPubSubLiveView, tsxDemoPubSub } from "./liveviews/tsx/pubSub";
+import { tsxQrCodeLiveView } from "./liveviews/tsx/qrCode";
 import {
   createTsxRouterLayoutsLiveView,
   TsxDocsShellLayout,
-} from "./liveviews/tsx/routerLayoutsTsx";
-import { createTsxSortableTableLiveView } from "./liveviews/tsx/sortableTableTsx";
-import { createTsxStaticTrackingLiveView } from "./liveviews/tsx/staticTrackingTsx";
-import { tsxStreamsLiveView } from "./liveviews/tsx/streamsTsx";
+} from "./liveviews/tsx/routerLayouts";
+import { createTsxSortableTableLiveView } from "./liveviews/tsx/sortableTable";
+import { createTsxStaticTrackingLiveView } from "./liveviews/tsx/staticTracking";
+import { tsxStreamsLiveView } from "./liveviews/tsx/streams";
 import {
   createMemoryUploadsStore,
   createTsxUploadsLiveView,
   type UploadsStore,
-} from "./liveviews/tsx/uploadsTsx";
-import { tsxVolumeLiveView } from "./liveviews/tsx/volumeTsx";
+} from "./liveviews/tsx/uploads";
+import { tsxVolumeLiveView } from "./liveviews/tsx/volume";
 
 export const WASM_GALLERY_SIGNING_SECRET = "liveviewjs-examples-wasm-gallery-secret";
 
