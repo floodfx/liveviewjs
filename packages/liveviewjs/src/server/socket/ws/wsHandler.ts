@@ -44,6 +44,7 @@ export class WsHandler {
   #config: WsHandlerConfig;
   #ctx?: WsHandlerContext;
   #activeMsg: boolean = false;
+  #closing: boolean = false;
   #msgQueue: Phx.Msg<unknown>[] = [];
   #subscriptionIds: { [key: string]: string } = {};
   #hbInterval?: ReturnType<typeof setInterval>;
@@ -60,7 +61,7 @@ export class WsHandler {
         const err = new Error(
           `WebSocket ${isBinary ? "binary" : "text"} message exceeds limit of ${maxBytes} bytes`
         );
-        this.#config.onError?.(err);
+        this.maybeHandleError(err);
         return;
       }
       try {
@@ -71,6 +72,7 @@ export class WsHandler {
         await this.handleMsg(Phx.parse(wsTextDecoder.decode(data)));
       } catch (e) {
         console.error("error parsing Phx message", e);
+        this.maybeHandleError(e);
       }
     });
     this.#ws.subscribeToClose(() => this.close());
@@ -82,7 +84,9 @@ export class WsHandler {
    * state transitions occur strictly in order.
    */
   async handleMsg(msg: Phx.Msg<unknown>): Promise<void> {
-    this.maybeDebug(JSON.stringify(msg));
+    if (this.#config.debug) {
+      this.maybeDebug(JSON.stringify(msg));
+    }
     if (this.#activeMsg) {
       this.#msgQueue.push(msg);
       return;
@@ -92,23 +96,39 @@ export class WsHandler {
     try {
       const event = msg[Phx.MsgIdx.event];
       const topic = msg[Phx.MsgIdx.topic];
+      if (this.#ws.isClosed() && event !== "phx_leave") {
+        return;
+      }
       switch (event) {
         case "phx_join":
           if (topic.startsWith("lv:")) {
-            const joined = await handleLiveViewJoin(msg, this.#config, {
-              createSocket: (joinId, url) => this.newSocket(joinId, url),
-              onContextCreated: (ctx) => {
-                this.#ctx = ctx;
-              },
-              onSendInfo: this.handleSendInfo.bind(this),
-              onPushEvent: this.handlePushEvent.bind(this),
-              onAsyncComplete: this.handleAsyncComplete.bind(this),
-              onComponentAsyncComplete: this.handleComponentAsyncComplete.bind(this),
-              onReplacedEntries: this.cleanupUploadEntries.bind(this),
-              send,
-            });
-            if (joined) {
-              this.startHeartbeatMonitor();
+            if (this.#ctx) {
+              await this.teardownActiveContext(true);
+            }
+            this.#closing = false;
+            try {
+              const joined = await handleLiveViewJoin(msg, this.#config, {
+                createSocket: (joinId, url) => this.newSocket(joinId, url),
+                onContextCreated: (ctx) => {
+                  this.#ctx = ctx;
+                },
+                onSendInfo: this.handleSendInfo.bind(this),
+                onPushEvent: this.handlePushEvent.bind(this),
+                onAsyncComplete: this.handleAsyncComplete.bind(this),
+                onComponentAsyncComplete: this.handleComponentAsyncComplete.bind(this),
+                onReplacedEntries: this.cleanupUploadEntries.bind(this),
+                send,
+              });
+              if (joined && !this.#ws.isClosed()) {
+                this.startHeartbeatMonitor();
+              }
+            } catch (e) {
+              console.error("error handling phx_join", e);
+              await this.teardownActiveContext(false);
+              this.maybeHandleError(e);
+              if (msg[Phx.MsgIdx.msgRef] !== null && !this.#ws.isClosed()) {
+                this.send(PhxReply.errorReply(msg, { reason: "join_error" }));
+              }
             }
           } else if (topic.startsWith("lvu:")) {
             const reply = await onJoinUpload(
@@ -124,121 +144,197 @@ export class WsHandler {
           break;
         case "event":
           try {
+            if (!this.#ctx) {
+              if (msg[Phx.MsgIdx.msgRef] !== null && !this.#ws.isClosed()) {
+                this.send(PhxReply.errorReply(msg, { reason: "unjoined" }));
+              }
+              break;
+            }
+            const ctx = this.#ctx;
             const payload = msg[Phx.MsgIdx.payload] as Phx.EventPayload;
-            const result = await handleEvent(this.#ctx!, payload);
-            if (this.#ctx!.pendingNav) {
-              await finalizePendingNav(this.#ctx!, this.#config, msg, send);
+            const result = await handleEvent(ctx, payload);
+            if (!this.#ctx || this.#ctx !== ctx || this.#ws.isClosed()) {
+              break;
+            }
+            if (ctx.pendingNav) {
+              await finalizePendingNav(ctx, this.#config, msg, send);
               break;
             }
             let diff: Parts;
             if (result instanceof HtmlSafeString) {
-              diff = await viewToDiff(this.#ctx!, this.#config, result);
+              diff = await viewToDiff(ctx, this.#config, result);
             } else {
-              diff = componentDiffToWire(this.#ctx!, result);
+              diff = componentDiffToWire(ctx, result);
             }
-            const replyPayload = this.#ctx!.consumeReply();
+            const replyPayload = ctx.consumeReply();
             if (replyPayload !== undefined) {
               diff = { ...diff, r: replyPayload };
             }
             this.send(Object.keys(diff).length > 0 ? PhxReply.diffReply(msg, diff) : PhxReply.okReply(msg, {}));
-            cleanupPostReply(this.#ctx!);
+            cleanupPostReply(ctx);
           } catch (e) {
+            this.resetTransientCtxState();
             console.error("error handling event", e);
+            this.maybeHandleError(e);
+            if (msg[Phx.MsgIdx.msgRef] !== null && !this.#ws.isClosed()) {
+              this.send(PhxReply.errorReply(msg, { reason: "error" }));
+            }
           }
           break;
         case "info":
           try {
-            const payload = msg[Phx.MsgIdx.payload] as AnyLiveInfo;
-            await this.#ctx!.liveView.handleInfo(payload, this.#ctx!.socket);
-            if (this.#ctx!.pendingNav) {
-              await finalizePendingNav(this.#ctx!, this.#config, null, send);
+            if (!this.#ctx || !this.matchesActiveContext(msg)) {
               break;
             }
-            const view = await this.#ctx!.liveView.render(this.#ctx!.socket.context, this.#ctx!.newMeta());
-            const diff = await viewToDiff(this.#ctx!, this.#config, view);
-            if (Object.keys(diff).length > 0) {
-              this.send(PhxReply.diff(this.#ctx!.joinRef, this.#ctx!.joinId, diff));
+            const ctx = this.#ctx;
+            const payload = msg[Phx.MsgIdx.payload] as AnyLiveInfo;
+            await ctx.liveView.handleInfo(payload, ctx.socket);
+            if (!this.#ctx || this.#ctx !== ctx || this.#ws.isClosed()) {
+              break;
             }
-            cleanupPostReply(this.#ctx!);
+            if (ctx.pendingNav) {
+              await finalizePendingNav(ctx, this.#config, null, send);
+              break;
+            }
+            const view = await ctx.liveView.render(ctx.socket.context, ctx.newMeta());
+            if (!this.#ctx || this.#ctx !== ctx || this.#ws.isClosed()) {
+              break;
+            }
+            const diff = await viewToDiff(ctx, this.#config, view);
+            if (Object.keys(diff).length > 0) {
+              this.send(PhxReply.diff(ctx.joinRef, ctx.joinId, diff));
+            }
+            cleanupPostReply(ctx);
           } catch (e) {
+            this.resetTransientCtxState();
             /* istanbul ignore next */
             console.error(`Error sending internal info`, e);
+            this.maybeHandleError(e);
+            this.sendPhxError(this.#ctx?.joinRef ?? msg[Phx.MsgIdx.joinRef], this.#ctx?.joinId ?? topic);
           }
           break;
         case "async_result":
           try {
-            if (!this.#ctx) break;
+            if (!this.#ctx || !this.matchesActiveContext(msg)) break;
+            const ctx = this.#ctx;
             const completion = msg[Phx.MsgIdx.payload] as AsyncTaskCompletion;
             if (completion.kind === "assign" && completion.keys) {
               const patch = buildAssignAsyncSettledPatch(
-                this.#ctx.socket.context,
+                ctx.socket.context,
                 completion.keys,
                 completion.outcome
               );
-              this.#ctx.socket.assign(patch);
+              ctx.socket.assign(patch);
             } else if (completion.kind === "start") {
               if (completion.onSettle) {
-                await completion.onSettle(completion.outcome, this.#ctx.socket);
-              } else if (this.#ctx.liveView.handleAsync) {
-                await this.#ctx.liveView.handleAsync(completion.name, completion.outcome, this.#ctx.socket);
+                await completion.onSettle(completion.outcome, ctx.socket);
+              } else if (ctx.liveView.handleAsync) {
+                await ctx.liveView.handleAsync(completion.name, completion.outcome, ctx.socket);
               } else {
                 console.warn(`handleAsync not implemented in LiveView for async task "${completion.name}"`);
               }
             }
-            if (this.#ctx.pendingNav) {
-              await finalizePendingNav(this.#ctx, this.#config, null, send);
+            if (!this.#ctx || this.#ctx !== ctx || this.#ws.isClosed()) break;
+            if (ctx.pendingNav) {
+              await finalizePendingNav(ctx, this.#config, null, send);
               break;
             }
-            const view = await this.#ctx.liveView.render(this.#ctx.socket.context, this.#ctx.newMeta());
-            const diff = await viewToDiff(this.#ctx, this.#config, view);
+            const view = await ctx.liveView.render(ctx.socket.context, ctx.newMeta());
+            if (!this.#ctx || this.#ctx !== ctx || this.#ws.isClosed()) break;
+            const diff = await viewToDiff(ctx, this.#config, view);
             if (Object.keys(diff).length > 0) {
-              this.send(PhxReply.diff(this.#ctx.joinRef, this.#ctx.joinId, diff));
+              this.send(PhxReply.diff(ctx.joinRef, ctx.joinId, diff));
             }
-            cleanupPostReply(this.#ctx);
+            cleanupPostReply(ctx);
           } catch (e) {
+            this.resetTransientCtxState();
             /* istanbul ignore next */
             console.error(`Error handling async_result`, e);
+            this.maybeHandleError(e);
+            this.sendPhxError(this.#ctx?.joinRef ?? msg[Phx.MsgIdx.joinRef], this.#ctx?.joinId ?? topic);
           }
           break;
         case "component_async_result":
           try {
-            if (!this.#ctx) break;
+            if (!this.#ctx || !this.matchesActiveContext(msg)) break;
+            const ctx = this.#ctx;
             const { cid, completion } = msg[Phx.MsgIdx.payload] as {
               cid: number;
               completion: AsyncTaskCompletion;
             };
-            const result = await this.#ctx.components.handleAsyncCompletion(cid, completion);
-            const diff = componentDiffToWire(this.#ctx, result);
+            const result = await ctx.components.handleAsyncCompletion(cid, completion);
+            if (!this.#ctx || this.#ctx !== ctx || this.#ws.isClosed()) break;
+            const diff = componentDiffToWire(ctx, result);
             if (Object.keys(diff).length > 0) {
-              this.send(PhxReply.diff(this.#ctx.joinRef, this.#ctx.joinId, diff));
+              this.send(PhxReply.diff(ctx.joinRef, ctx.joinId, diff));
             }
-            cleanupPostReply(this.#ctx);
+            cleanupPostReply(ctx);
           } catch (e) {
+            this.resetTransientCtxState();
             /* istanbul ignore next */
             console.error(`Error handling component_async_result`, e);
+            this.maybeHandleError(e);
+            this.sendPhxError(this.#ctx?.joinRef ?? msg[Phx.MsgIdx.joinRef], this.#ctx?.joinId ?? topic);
           }
           break;
         case "live_redirect":
-          await handleLiveRedirectMessage(this.#ctx!, msg, send);
+          try {
+            if (!this.#ctx) {
+              break;
+            }
+            await handleLiveRedirectMessage(this.#ctx, msg, send);
+          } catch (e) {
+            this.resetTransientCtxState();
+            console.error("Error handling live_redirect", e);
+            this.maybeHandleError(e);
+            if (msg[Phx.MsgIdx.msgRef] !== null && !this.#ws.isClosed()) {
+              this.send(PhxReply.errorReply(msg, { reason: "error" }));
+            } else {
+              this.sendPhxError(this.#ctx?.joinRef ?? msg[Phx.MsgIdx.joinRef], this.#ctx?.joinId ?? topic);
+            }
+          }
           break;
         case "live_patch":
           try {
-            await handleLivePatchMessage(this.#ctx!, this.#config, msg, send);
+            if (!this.#ctx) {
+              if (msg[Phx.MsgIdx.msgRef] !== null && !this.#ws.isClosed()) {
+                this.send(PhxReply.errorReply(msg, { reason: "unjoined" }));
+              }
+              break;
+            }
+            await handleLivePatchMessage(this.#ctx, this.#config, msg, send);
           } catch (e) {
+            this.resetTransientCtxState();
             /* istanbul ignore next */
             console.error("Error handling live_patch", e);
+            this.maybeHandleError(e);
+            if (msg[Phx.MsgIdx.msgRef] !== null && !this.#ws.isClosed()) {
+              this.send(PhxReply.errorReply(msg, { reason: "error" }));
+            } else {
+              this.sendPhxError(this.#ctx?.joinRef ?? msg[Phx.MsgIdx.joinRef], this.#ctx?.joinId ?? topic);
+            }
           }
           break;
         case "allow_upload":
           try {
+            if (!this.#ctx) {
+              if (msg[Phx.MsgIdx.msgRef] !== null && !this.#ws.isClosed()) {
+                this.send(PhxReply.errorReply(msg, { reason: "unjoined" }));
+              }
+              break;
+            }
+            const ctx = this.#ctx;
             const payload = msg[Phx.MsgIdx.payload] as Phx.AllowUploadPayload;
             const result = await onAllowUpload(
-              this.#ctx!,
+              ctx,
               payload,
               this.#config.serDe,
               this.cleanupUploadEntries.bind(this)
             );
-            const diff = await viewToDiff(this.#ctx!, this.#config, result.view);
+            if (!this.#ctx || this.#ctx !== ctx || this.#ws.isClosed()) {
+              break;
+            }
+            const diff = await viewToDiff(ctx, this.#config, result.view);
             if (result.kind === "error") {
               this.send(PhxReply.allowUploadErrorReply(msg, diff, result.ref, result.error));
             } else {
@@ -246,26 +342,46 @@ export class WsHandler {
                 PhxReply.allowUploadReply(msg, diff, result.ref, result.configMeta, result.entries, result.errors)
               );
             }
-            cleanupPostReply(this.#ctx!);
+            cleanupPostReply(ctx);
           } catch (e) {
+            this.resetTransientCtxState();
             console.error("error handling allow_upload", e);
+            this.maybeHandleError(e);
+            if (msg[Phx.MsgIdx.msgRef] !== null && !this.#ws.isClosed()) {
+              this.send(PhxReply.errorReply(msg, { reason: "error" }));
+            }
           }
           break;
         case "progress":
           try {
+            if (!this.#ctx) {
+              if (msg[Phx.MsgIdx.msgRef] !== null && !this.#ws.isClosed()) {
+                this.send(PhxReply.errorReply(msg, { reason: "unjoined" }));
+              }
+              break;
+            }
+            const ctx = this.#ctx;
             const payload = msg[Phx.MsgIdx.payload] as Phx.ProgressUploadPayload;
-            const view = await onProgressUpload(this.#ctx!, payload);
-            const diff = await viewToDiff(this.#ctx!, this.#config, view);
+            const view = await onProgressUpload(ctx, payload);
+            if (!this.#ctx || this.#ctx !== ctx || this.#ws.isClosed()) {
+              break;
+            }
+            const diff = await viewToDiff(ctx, this.#config, view);
             this.send(Object.keys(diff).length > 0 ? PhxReply.diffReply(msg, diff) : PhxReply.okReply(msg, {}));
-            cleanupPostReply(this.#ctx!);
+            cleanupPostReply(ctx);
           } catch (e) {
+            this.resetTransientCtxState();
             console.error("error handling progress", e);
+            this.maybeHandleError(e);
+            if (msg[Phx.MsgIdx.msgRef] !== null && !this.#ws.isClosed()) {
+              this.send(PhxReply.errorReply(msg, { reason: "error" }));
+            }
           }
           break;
         case "chunk":
           try {
             const replies = await onUploadBinary(
-              this.#ctx!,
+              this.#ctx,
               msg as Phx.Msg<Uint8Array | Buffer>,
               this.#config.fileSysAdaptor
             );
@@ -274,6 +390,11 @@ export class WsHandler {
             }
           } catch (e) {
             console.error("error handling chunk", e);
+            this.maybeHandleError(e);
+            if (msg[Phx.MsgIdx.msgRef] !== null && !this.#ws.isClosed()) {
+              const replyMsg: Phx.Msg = [msg[0], msg[1], msg[2], msg[3], {}];
+              this.send(PhxReply.errorReply(replyMsg, { reason: "error" }));
+            }
           }
           break;
         case "cids_will_destroy": {
@@ -309,7 +430,7 @@ export class WsHandler {
       this.#activeMsg = false;
       const nextMsg = this.#msgQueue.shift();
       if (nextMsg) {
-        this.handleMsg(nextMsg);
+        void this.handleMsg(nextMsg);
       }
     }
   }
@@ -326,7 +447,8 @@ export class WsHandler {
   }
 
   handlePushEvent(event: AnyLivePushEvent) {
-    this.#ctx!.pushEvents.push(event);
+    if (!this.#ctx) return;
+    this.#ctx.pushEvents.push(event);
   }
 
   handleSendInfo(info: Info<AnyLiveInfo>) {
@@ -334,30 +456,136 @@ export class WsHandler {
       return;
     }
     const normalized = typeof info === "string" ? { type: info } : info;
-    this.handleMsg([null, null, this.#ctx.joinId, "info", normalized] as Phx.Msg);
+    void this.handleMsg([this.#ctx.joinRef, null, this.#ctx.joinId, "info", normalized] as Phx.Msg);
   }
 
   handleAsyncComplete(completion: AsyncTaskCompletion) {
-    if (!this.#ctx) return;
-    this.handleMsg([null, null, this.#ctx.joinId, "async_result", completion] as Phx.Msg);
+    if (!this.#ctx || this.#ws.isClosed()) return;
+    void this.handleMsg([this.#ctx.joinRef, null, this.#ctx.joinId, "async_result", completion] as Phx.Msg);
   }
 
   handleComponentAsyncComplete(cid: number, completion: AsyncTaskCompletion) {
-    if (!this.#ctx) return;
-    this.handleMsg([null, null, this.#ctx.joinId, "component_async_result", { cid, completion }] as Phx.Msg);
+    if (!this.#ctx || this.#ws.isClosed()) return;
+    void this.handleMsg([
+      this.#ctx.joinRef,
+      null,
+      this.#ctx.joinId,
+      "component_async_result",
+      { cid, completion },
+    ] as Phx.Msg);
+  }
+
+  private matchesActiveContext(msg: Phx.Msg<unknown>): boolean {
+    if (!this.#ctx) {
+      return false;
+    }
+    const topic = msg[Phx.MsgIdx.topic];
+    const joinRef = msg[Phx.MsgIdx.joinRef];
+    if (topic !== this.#ctx.joinId) {
+      return false;
+    }
+    if (joinRef !== null && joinRef !== this.#ctx.joinRef) {
+      return false;
+    }
+    return true;
+  }
+
+  private resetTransientCtxState(): void {
+    if (!this.#ctx) {
+      return;
+    }
+    this.#ctx.pendingNav = undefined;
+    this.#ctx.consumeReply();
+    this.#ctx.pushEvents = [];
+  }
+
+  private sendPhxError(joinRef: string | null, topic: string): void {
+    try {
+      const shutdown = this.maybeShutdown();
+      if (!shutdown) {
+        this.#ws.send(JSON.stringify([joinRef, null, topic, "phx_error", {}]), this.maybeHandleError.bind(this));
+      }
+    } catch (e) {
+      this.maybeHandleError(e);
+    }
   }
 
   private startHeartbeatMonitor(): void {
+    this.stopHeartbeatMonitor();
     this.#lastHB = Date.now();
     this.#hbInterval = setInterval(() => {
       // shutdown if we haven't received a heartbeat in 60 seconds
       if (this.#lastHB && Date.now() - this.#lastHB > 60000) {
-        if (this.#hbInterval) {
-          clearInterval(this.#hbInterval);
-        }
+        this.stopHeartbeatMonitor();
         this.close();
       }
     }, 30000);
+    if (typeof this.#hbInterval === "object" && this.#hbInterval !== null && "unref" in this.#hbInterval) {
+      (this.#hbInterval as { unref?: () => void }).unref?.();
+    }
+  }
+
+  private stopHeartbeatMonitor(): void {
+    if (this.#hbInterval) {
+      clearInterval(this.#hbInterval);
+      this.#hbInterval = undefined;
+    }
+  }
+
+  private async unsubscribeAll(): Promise<void> {
+    const entries = Object.entries(this.#subscriptionIds);
+    this.#subscriptionIds = {};
+    for (const [subTopic, subId] of entries) {
+      try {
+        await this.#config.pubSub.unsubscribe(subTopic, subId);
+      } catch (e) {
+        console.error("error unsubscribing from pubsub", e);
+      }
+    }
+  }
+
+  private async teardownActiveContext(runShutdown: boolean): Promise<void> {
+    try {
+      this.stopHeartbeatMonitor();
+    } catch (e) {
+      console.error("error stopping heartbeat", e);
+    }
+
+    const ctxToClose = this.#ctx;
+    this.#ctx = undefined;
+
+    if (ctxToClose) {
+      // Drop queued internal messages belonging to the context being torn down
+      this.#msgQueue = this.#msgQueue.filter((queued) => {
+        const queuedEvent = queued[Phx.MsgIdx.event];
+        if (
+          queuedEvent === "info" ||
+          queuedEvent === "async_result" ||
+          queuedEvent === "component_async_result"
+        ) {
+          const sameTopic = queued[Phx.MsgIdx.topic] === ctxToClose.joinId;
+          const sameRef =
+            queued[Phx.MsgIdx.joinRef] === null || queued[Phx.MsgIdx.joinRef] === ctxToClose.joinRef;
+          return !(sameTopic && sameRef);
+        }
+        return true;
+      });
+
+      ctxToClose.asyncTasks.abortAll();
+      ctxToClose.components.abortAllAsync();
+      await this.cleanupAllUploadTempFiles(ctxToClose);
+      ctxToClose.uploadChannels.clear();
+      if (runShutdown) {
+        try {
+          await ctxToClose.liveView.shutdown(ctxToClose.joinId, ctxToClose.socket.context);
+        } catch (e) {
+          console.error("error shutting down liveview:" + ctxToClose.joinId, e);
+          this.maybeHandleError(e);
+        }
+      }
+    }
+
+    await this.unsubscribeAll();
   }
 
   private async handleLeave(msg: Phx.Msg<unknown>, topic: string): Promise<void> {
@@ -386,37 +614,7 @@ export class WsHandler {
       return;
     }
 
-    try {
-      if (this.#hbInterval) {
-        clearInterval(this.#hbInterval);
-        this.#hbInterval = undefined;
-      }
-    } catch (e) {
-      console.error("error stopping heartbeat", e);
-    }
-
-    try {
-      if (this.#ctx) {
-        const ctxToClose = this.#ctx;
-        ctxToClose.asyncTasks.abortAll();
-        ctxToClose.components.abortAllAsync();
-        await this.cleanupAllUploadTempFiles(ctxToClose);
-        ctxToClose.uploadChannels.clear();
-        await ctxToClose.liveView.shutdown(ctxToClose.joinId, ctxToClose.socket.context);
-        this.#ctx = undefined;
-      }
-    } catch (e) {
-      console.error("error shutting down liveview:" + this.#ctx?.joinId, e);
-    }
-
-    try {
-      for (const [subTopic, subId] of Object.entries(this.#subscriptionIds)) {
-        await this.#config.pubSub.unsubscribe(subTopic, subId);
-      }
-      this.#subscriptionIds = {};
-    } catch (e) {
-      console.error("error unsubscribing from pubsub", e);
-    }
+    await this.teardownActiveContext(true);
 
     if (msg[Phx.MsgIdx.msgRef] !== null) {
       this.send(PhxReply.okReply(msg, {}));
@@ -425,19 +623,24 @@ export class WsHandler {
   }
 
   private async close() {
+    this.stopHeartbeatMonitor();
     // abort in-flight async tasks immediately upon socket close
     if (this.#ctx) {
       this.#ctx.asyncTasks.abortAll();
       this.#ctx.components.abortAllAsync();
     }
+    if (this.#closing) {
+      return;
+    }
+    this.#closing = true;
     const joinId = this.#ctx?.joinId ?? "unknown";
-    this.handleMsg([null, null, joinId, "phx_leave", null]);
+    void this.handleMsg([null, null, joinId, "phx_leave", null]);
   }
 
   private maybeShutdown() {
     if (this.#ws.isClosed() && this.#ctx) {
       this.maybeDebug(`ws closed, shutting down liveview: ${this.#ctx?.joinId}`);
-      this.close();
+      void this.close();
       return true;
     }
     return this.#ws.isClosed();
@@ -446,7 +649,11 @@ export class WsHandler {
   private maybeHandleError(err: any) {
     this.maybeShutdown();
     if (err && this.#config && this.#config.onError) {
-      this.#config.onError(err);
+      try {
+        this.#config.onError(err);
+      } catch (onErr) {
+        console.error("error in onError callback", onErr);
+      }
     }
   }
 
@@ -474,7 +681,11 @@ export class WsHandler {
       this.closeUploadChannel(entry.ref);
       const tempPath = entry.getTempFile();
       if (tempPath) {
-        await this.#config.fileSysAdaptor.deleteTempFile?.(tempPath);
+        try {
+          await this.#config.fileSysAdaptor.deleteTempFile?.(tempPath);
+        } catch (e) {
+          console.error("error deleting replaced upload temp file", e);
+        }
       }
     }
   }
@@ -484,7 +695,11 @@ export class WsHandler {
       for (const entry of config.entries) {
         const tempPath = entry.getTempFile();
         if (tempPath) {
-          await this.#config.fileSysAdaptor.deleteTempFile?.(tempPath);
+          try {
+            await this.#config.fileSysAdaptor.deleteTempFile?.(tempPath);
+          } catch (e) {
+            console.error("error deleting upload temp file", e);
+          }
         }
       }
     }
@@ -497,7 +712,9 @@ export class WsHandler {
   private createSocketHost(): WsSocketHost {
     return {
       pageTitle: (newTitle: string) => {
-        this.#ctx!.pageTitle = newTitle;
+        if (this.#ctx) {
+          this.#ctx.pageTitle = newTitle;
+        }
       },
       pushEvent: this.handlePushEvent.bind(this),
       pushPatch: (path, params, replace) => {
@@ -507,12 +724,14 @@ export class WsHandler {
         setPendingNav(this.#ctx, "live_redirect", path, params, replace);
       },
       putFlash: async (key, value) => {
-        await this.#config.flashAdaptor.putFlash(this.#ctx!.sessionData, key, value);
+        if (!this.#ctx) return;
+        await this.#config.flashAdaptor.putFlash(this.#ctx.sessionData, key, value);
       },
       clearFlash: async (key?: string) => {
-        await this.#ctx!.clearFlash(key);
+        if (!this.#ctx) return;
+        await this.#ctx.clearFlash(key);
       },
-      getFlash: () => this.#ctx!.getFlashMap(),
+      getFlash: () => this.#ctx?.getFlashMap() ?? {},
       redirect: (to: string) => {
         if (this.#ctx) {
           this.#ctx.pendingNav = { type: "redirect", to };
@@ -520,19 +739,28 @@ export class WsHandler {
       },
       sendInfo: this.handleSendInfo.bind(this),
       sendUpdate: async (component, assigns) => {
-        await this.#ctx!.components.sendUpdate(component, assigns);
+        if (!this.#ctx) return;
+        await this.#ctx.components.sendUpdate(component, assigns);
       },
       subscribe: async (topic: string) => {
+        const ctx = this.#ctx;
+        if (!ctx || this.#ws.isClosed()) {
+          return;
+        }
         if (Object.prototype.hasOwnProperty.call(this.#subscriptionIds, topic)) {
           return;
         }
         const subId = await this.#config.pubSub.subscribe<AnyLiveInfo | string>(topic, (rawInfo) => {
-          if (!this.#ctx || this.#ws.isClosed()) {
+          if (!this.#ctx || this.#ctx !== ctx || this.#ws.isClosed()) {
             return;
           }
           const normalized = typeof rawInfo === "string" ? { type: rawInfo } : rawInfo;
-          this.handleMsg([null, null, this.#ctx.joinId, "info", normalized] as Phx.Msg);
+          void this.handleMsg([this.#ctx.joinRef, null, this.#ctx.joinId, "info", normalized] as Phx.Msg);
         });
+        if (!this.#ctx || this.#ctx !== ctx || this.#ws.isClosed()) {
+          await this.#config.pubSub.unsubscribe(topic, subId);
+          return;
+        }
         this.#subscriptionIds[topic] = subId;
       },
       unsubscribe: async (topic: string) => {
