@@ -54,14 +54,16 @@ export function createTsxStaticTrackingLiveView(basePath: string = "") {
           </p>
           <p id="asset-mode" className="mt-1 mb-4 text-sm text-slate-700">
             Staged asset: <strong>{mode}</strong> (
-            <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs">{trackedHref}</code>)
+            <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs">
+              {trackedHref}
+            </code>
+            )
           </p>
           {ctx.assetsStale ? (
             <div
               id="reload-banner"
               role="alert"
-              className="mb-4 flex items-center justify-between rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900"
-            >
+              className="mb-4 flex items-center justify-between rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">
               A new version of the app was deployed. Please refresh to load the latest assets.
             </div>
           ) : (

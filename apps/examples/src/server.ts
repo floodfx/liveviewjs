@@ -24,6 +24,12 @@ export async function startGalleryServer(options?: {
   const clientBundlePath = resolve(currentDir, "client.js");
   const clientJs = readFileSync(clientBundlePath, "utf8");
   const tailwindJs = readFileSync(resolve(currentDir, "tailwind.js"), "utf8");
+  const libreFranklinRegular = readFileSync(
+    resolve(currentDir, "fonts/LibreFranklin-VariableFont_wght.ttf")
+  );
+  const libreFranklinItalic = readFileSync(
+    resolve(currentDir, "fonts/LibreFranklin-Italic-VariableFont_wght.ttf")
+  );
 
   const handler = createGalleryHandler({
     signingSecret: process.env.SESSION_SECRET ?? "liveviewjs-examples-gallery-secret",
@@ -55,6 +61,24 @@ export async function startGalleryServer(options?: {
           headers: {
             "content-type": "text/javascript; charset=utf-8",
             "cache-control": "public, max-age=0",
+          },
+        });
+      }
+      if (url.pathname === "/assets/fonts/LibreFranklin-VariableFont_wght.ttf") {
+        return new Response(libreFranklinRegular, {
+          status: 200,
+          headers: {
+            "content-type": "font/ttf",
+            "cache-control": "public, max-age=31536000, immutable",
+          },
+        });
+      }
+      if (url.pathname === "/assets/fonts/LibreFranklin-Italic-VariableFont_wght.ttf") {
+        return new Response(libreFranklinItalic, {
+          status: 200,
+          headers: {
+            "content-type": "font/ttf",
+            "cache-control": "public, max-age=31536000, immutable",
           },
         });
       }

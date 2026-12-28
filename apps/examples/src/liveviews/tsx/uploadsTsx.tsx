@@ -8,12 +8,7 @@ import {
 
 export const MAX_UPLOADS_STORE_BYTES = 16 * 1024 * 1024;
 
-const ALLOWED_PREVIEW_MIMES = new Set([
-  "image/png",
-  "image/jpeg",
-  "image/gif",
-  "image/webp",
-]);
+const ALLOWED_PREVIEW_MIMES = new Set(["image/png", "image/jpeg", "image/gif", "image/webp"]);
 
 export interface SavedUploadRow {
   id: number;
@@ -218,8 +213,7 @@ export function createTsxUploadsLiveView(store: UploadsStore = createMemoryUploa
                 id="reset-uploads-btn"
                 type="button"
                 phx-click="reset-uploads"
-                className="text-xs"
-              >
+                className="text-xs">
                 Reset DB
               </button>
             </div>
@@ -228,12 +222,10 @@ export function createTsxUploadsLiveView(store: UploadsStore = createMemoryUploa
             id="tsx-upload-form"
             phx-change="validate"
             phx-submit="save"
-            className="flex max-w-lg flex-col gap-4"
-          >
+            className="flex max-w-lg flex-col gap-4">
             <div
               phx-drop-target={upload.ref}
-              className="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-5 text-center transition"
-            >
+              className="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-5 text-center transition">
               <LiveFileInput upload={upload} />
             </div>
             {configErrors.map((err) => (
@@ -243,11 +235,12 @@ export function createTsxUploadsLiveView(store: UploadsStore = createMemoryUploa
               {upload.entries.map((entry) => (
                 <li
                   id={`entry-${entry.ref}`}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm"
-                >
-                  {entry.type.startsWith("image/") ? <LiveImgPreview entry={entry} width={48} /> : null}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm">
+                  {entry.type.startsWith("image/") ? (
+                    <LiveImgPreview entry={entry} width={48} />
+                  ) : null}
                   <span className="font-medium text-slate-800">{entry.name}</span>
-                  <progress value={entry.progress} max={100} className="h-2.5 w-36 accent-blue-600" />
+                  <progress value={entry.progress} max={100} className="h-2.5 w-36 accent-brand" />
                   {uploadErrors(upload, entry).map((err) => (
                     <span className="entry-error">{uploadErrorToString(err)}</span>
                   ))}
@@ -266,8 +259,7 @@ export function createTsxUploadsLiveView(store: UploadsStore = createMemoryUploa
               ? savedRows.map((row) => (
                   <li
                     id={`saved-upload-${row.id}`}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-700"
-                  >
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-700">
                     <div className="flex flex-wrap items-center gap-3">
                       {row.previewDataUrl ? (
                         <img
@@ -284,11 +276,7 @@ export function createTsxUploadsLiveView(store: UploadsStore = createMemoryUploa
                         {row.sha256.slice(0, 12)}
                       </code>
                     </div>
-                    <button
-                      type="button"
-                      phx-click="delete-saved"
-                      phx-value-id={String(row.id)}
-                    >
+                    <button type="button" phx-click="delete-saved" phx-value-id={String(row.id)}>
                       Delete
                     </button>
                   </li>

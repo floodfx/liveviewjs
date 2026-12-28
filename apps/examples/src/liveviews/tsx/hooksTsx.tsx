@@ -34,17 +34,22 @@ export const tsxHooksLiveView = createLiveView<TsxHooksContext, TsxHooksEvents>(
     return (
       <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h1>Client Hooks Interop</h1>
-        <p id="hook-notification" phx-update="ignore" class="min-h-6 text-sm font-semibold text-sky-700"></p>
+        <p
+          id="hook-notification"
+          phx-update="ignore"
+          class="min-h-6 text-sm font-semibold text-brand-dark"></p>
         {ctx.active && (
           <div
             id="telemetry-widget"
             phx-hook="TelemetryHook"
-            class="my-3 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5"
-          >
+            class="my-3 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5">
             <span id="ping-count" class="font-mono text-sm font-semibold text-slate-800">
               Pings: {ctx.pings}
             </span>
-            <span id="hook-reply" phx-update="ignore" class="text-sm font-semibold text-emerald-700"></span>
+            <span
+              id="hook-reply"
+              phx-update="ignore"
+              class="text-sm font-semibold text-emerald-700"></span>
             <button id="hook-ping-btn" type="button">
               Ping server from hook
             </button>

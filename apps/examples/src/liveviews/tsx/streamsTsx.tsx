@@ -27,14 +27,24 @@ export const tsxStreamsLiveView = createLiveView<TsxStreamsContext, TsxStreamsEv
     const id = socket.context.nextId;
     if (event.type === "prepend") {
       socket.assign({ nextId: id + 1 });
-      socket.streamInsert<ActivityEvent>("events", { id, title: `Event #${id} (top)` }, { at: 0, limit: 10 });
+      socket.streamInsert<ActivityEvent>(
+        "events",
+        { id, title: `Event #${id} (top)` },
+        { at: 0, limit: 10 }
+      );
     } else if (event.type === "append") {
       socket.assign({ nextId: id + 1 });
-      socket.streamInsert<ActivityEvent>("events", { id, title: `Event #${id} (bottom)` }, { at: -1, limit: -10 });
+      socket.streamInsert<ActivityEvent>(
+        "events",
+        { id, title: `Event #${id} (bottom)` },
+        { at: -1, limit: -10 }
+      );
     } else if (event.type === "remove") {
       socket.streamDeleteByDomId("events", event.dom_id);
     } else if (event.type === "reset") {
-      socket.stream<ActivityEvent>("events", [{ id, title: `Reset snapshot #${id}` }], { reset: true });
+      socket.stream<ActivityEvent>("events", [{ id, title: `Reset snapshot #${id}` }], {
+        reset: true,
+      });
       socket.assign({ nextId: id + 1 });
     }
   },

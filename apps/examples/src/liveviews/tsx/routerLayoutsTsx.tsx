@@ -21,12 +21,12 @@ export const TsxDocsShellLayout: LayoutComponent = ({ children, params, url }) =
   <div
     id="tsx-router-shell"
     data-layout-section={params?.section ?? "guides"}
-    class="overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-sm"
-  >
+    class="overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-sm">
     <header class="border-b border-slate-200 bg-slate-100 px-5 py-2.5 text-sm text-slate-700">
       <strong>Section:</strong> <span id="shell-section">{params?.section ?? "guides"}</span>
       {" · "}
-      <strong>Mode:</strong> <span id="shell-mode">{url?.searchParams.get("mode") ?? "compact"}</span>
+      <strong>Mode:</strong>{" "}
+      <span id="shell-mode">{url?.searchParams.get("mode") ?? "compact"}</span>
     </header>
     <div class="p-6">{children}</div>
   </div>
@@ -34,8 +34,14 @@ export const TsxDocsShellLayout: LayoutComponent = ({ children, params, url }) =
 
 export function createTsxRouterLayoutsLiveView(basePath: string = "") {
   const normalizedBase = normalizeBasePath(basePath);
-  const layoutsPath = withBasePath(normalizedBase, "/router-layouts/reference/layouts?mode=expanded");
-  const quickstartPath = withBasePath(normalizedBase, "/router-layouts/guides/quickstart?mode=compact");
+  const layoutsPath = withBasePath(
+    normalizedBase,
+    "/router-layouts/reference/layouts?mode=expanded"
+  );
+  const quickstartPath = withBasePath(
+    normalizedBase,
+    "/router-layouts/guides/quickstart?mode=compact"
+  );
   const routerPath = withBasePath(normalizedBase, "/router-layouts/reference/router");
 
   return createLiveView<TsxRouterLayoutsContext, TsxRouterLayoutsEvents, any, TsxDocsParams>({
@@ -69,16 +75,14 @@ export function createTsxRouterLayoutsLiveView(basePath: string = "") {
             <Link
               id="link-layouts"
               patch={layoutsPath}
-              class="font-medium text-blue-600 hover:underline"
-            >
+              class="font-medium text-brand-dark hover:text-brand hover:underline">
               Reference: Layouts
             </Link>
             <span class="text-slate-300">|</span>
             <Link
               id="link-quickstart"
               patch={quickstartPath}
-              class="font-medium text-blue-600 hover:underline"
-            >
+              class="font-medium text-brand-dark hover:text-brand hover:underline">
               Guides: Quickstart
             </Link>
           </nav>

@@ -46,6 +46,7 @@
     "phoenix": "1.8.15",
     "phoenix_html": "4.4.0",
     "phoenix_live_view": "1.2.18",
+    "shiki": "^4.8.2",
     "ts-node": "^10.9.2",
     "typescript": "^7.1.2"
   }

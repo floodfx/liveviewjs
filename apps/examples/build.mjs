@@ -4,12 +4,29 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { liveViewEsbuildPlugin } from "liveviewjs/vite";
+import { createHighlighter } from "shiki";
 
 const pkgRoot = dirname(fileURLToPath(import.meta.url));
 const distDir = resolve(pkgRoot, "dist");
 const require = createRequire(import.meta.url);
 const tailwindBrowserBundle = require.resolve("@tailwindcss/browser");
-await mkdir(distDir, { recursive: true });
+
+export const SHIKI_THEME = "github-dark-default";
+
+export const LIBRE_FRANKLIN_FONTS = [
+  "LibreFranklin-VariableFont_wght.ttf",
+  "LibreFranklin-Italic-VariableFont_wght.ttf",
+];
+
+export async function copyLibreFranklinFonts(targetDir, rootDir = pkgRoot) {
+  const sourceFontsDir = resolve(rootDir, "../liveviewjs.com/static/fonts");
+  await mkdir(targetDir, { recursive: true });
+  await Promise.all(
+    LIBRE_FRANKLIN_FONTS.map((fontFile) =>
+      copyFile(resolve(sourceFontsDir, fontFile), resolve(targetDir, fontFile))
+    )
+  );
+}
 
 export const TSX_ROUTE_SOURCE_FILES = {
   "/counter": "counterTsx.tsx",
@@ -28,19 +45,32 @@ export const TSX_ROUTE_SOURCE_FILES = {
 };
 
 export async function loadTsxSourcesMap(rootDir = pkgRoot) {
-  const entries = await Promise.all(
-    Object.entries(TSX_ROUTE_SOURCE_FILES).map(async ([route, filename]) => {
-      const source = await readFile(resolve(rootDir, "src/liveviews/tsx", filename), "utf8");
-      return [route, { filename, source }];
-    })
-  );
-  return Object.fromEntries(entries);
+  const highlighter = await createHighlighter({
+    themes: [SHIKI_THEME],
+    langs: ["tsx"],
+  });
+  try {
+    const entries = await Promise.all(
+      Object.entries(TSX_ROUTE_SOURCE_FILES).map(async ([route, filename]) => {
+        const source = await readFile(resolve(rootDir, "src/liveviews/tsx", filename), "utf8");
+        const highlightedHtml = highlighter.codeToHtml(source.trimEnd(), {
+          lang: "tsx",
+          theme: SHIKI_THEME,
+        });
+        return [route, { filename, source, highlightedHtml }];
+      })
+    );
+    return Object.fromEntries(entries);
+  } finally {
+    highlighter.dispose();
+  }
 }
 
 const isMainEntry =
   process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url));
 
 if (isMainEntry) {
+  await mkdir(distDir, { recursive: true });
   const tsxSources = await loadTsxSourcesMap(pkgRoot);
   const external = ["liveviewjs", "liveviewjs/*", "zod", "nanoid", "node-fetch", "ws", "node:*"];
   const plugins = [liveViewEsbuildPlugin()];
@@ -50,6 +80,7 @@ if (isMainEntry) {
 
   await Promise.all([
     copyFile(tailwindBrowserBundle, resolve(distDir, "tailwind.js")),
+    copyLibreFranklinFonts(resolve(distDir, "fonts"), pkgRoot),
     build({
       entryPoints: [resolve(pkgRoot, "src/rollupEntry.ts")],
       outfile: resolve(distDir, "liveviewjs-examples.mjs"),

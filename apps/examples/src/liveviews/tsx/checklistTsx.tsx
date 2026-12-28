@@ -11,9 +11,7 @@ export interface ChecklistContext {
   showCompletedSummary: boolean;
 }
 
-export type ChecklistEvents =
-  | { type: "toggle"; id: string }
-  | { type: "toggle-summary" };
+export type ChecklistEvents = { type: "toggle"; id: string } | { type: "toggle-summary" };
 
 export const tsxChecklistLiveView = createLiveView<ChecklistContext, ChecklistEvents>({
   mount(socket) {
@@ -39,7 +37,9 @@ export const tsxChecklistLiveView = createLiveView<ChecklistContext, ChecklistEv
   render(ctx) {
     const completedCount = ctx.items.filter((item) => item.done).length;
     return (
-      <section id="tsx-checklist" className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section
+        id="tsx-checklist"
+        className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h1>TSX Checklist</h1>
         <ul className="my-4 flex list-none flex-col gap-2 p-0">
           {ctx.items.map((item) => (
@@ -48,8 +48,7 @@ export const tsxChecklistLiveView = createLiveView<ChecklistContext, ChecklistEv
                 item.done
                   ? "done flex items-center justify-between rounded-lg border border-slate-200 bg-slate-100 px-4 py-2.5 text-sm text-slate-500 line-through"
                   : "pending flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-800"
-              }
-            >
+              }>
               <label htmlFor={`item-${item.id}`}>
                 <input
                   id={`item-${item.id}`}
@@ -57,16 +56,20 @@ export const tsxChecklistLiveView = createLiveView<ChecklistContext, ChecklistEv
                   checked={item.done}
                   phx-click="toggle"
                   phx-value-id={item.id}
-                  className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                  className="h-4 w-4 rounded border-slate-300 accent-brand text-brand focus:ring-brand"
                 />
                 {item.label}
               </label>
             </li>
           ))}
         </ul>
-        <button type="button" phx-click="toggle-summary">Toggle summary</button>
+        <button type="button" phx-click="toggle-summary">
+          Toggle summary
+        </button>
         {ctx.showCompletedSummary && (
-          <p className="mt-4 text-sm font-medium text-slate-600" id="summary">Completed {completedCount} of {ctx.items.length}</p>
+          <p className="mt-4 text-sm font-medium text-slate-600" id="summary">
+            Completed {completedCount} of {ctx.items.length}
+          </p>
         )}
       </section>
     );

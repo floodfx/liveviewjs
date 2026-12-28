@@ -29,6 +29,8 @@ const MIME_TYPES = {
   ".png": "image/png",
   ".svg": "image/svg+xml",
   ".ico": "image/x-icon",
+  ".ttf": "font/ttf",
+  ".woff2": "font/woff2",
 };
 
 async function loadPlaywright() {
@@ -322,6 +324,8 @@ try {
   const framesBeforeTabToggle = await getRecordedFrameCount();
   await page.locator("#tab-tsx-source").click();
   await page.locator("#tsx-source-panel").waitFor({ state: "visible", timeout: 5_000 });
+  await page.locator("#tsx-source-panel pre.shiki .line").first().waitFor({ state: "visible", timeout: 5_000 });
+  await page.locator("#copy-tsx-btn").waitFor({ state: "visible", timeout: 5_000 });
   const sourceText = await page.locator("#tsx-source-panel code").textContent();
   assert.ok(sourceText && sourceText.includes("createLiveView"), "TSX Source tab must display createLiveView source");
   await page.locator("#tab-live-demo").click();

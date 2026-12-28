@@ -1,6 +1,7 @@
 export interface TsxSourceEntry {
   filename: string;
   source: string;
+  highlightedHtml?: string;
 }
 
 export type TsxSourcesMap = Record<string, TsxSourceEntry>;
