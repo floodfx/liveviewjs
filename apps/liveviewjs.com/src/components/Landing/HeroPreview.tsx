@@ -1,7 +1,58 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "@docusaurus/Link";
 import LiveExample from "@site/src/components/LiveExample";
 import styles from "../../pages/index.module.css";
+
+const HERO_EMBED_COMPACT_CSS = `
+.gallery-content {
+  margin-top: 0.75rem !important;
+  margin-bottom: 0.75rem !important;
+  padding-left: 0.85rem !important;
+  padding-right: 0.85rem !important;
+}
+#gallery-view-tabs {
+  margin-bottom: 0.65rem !important;
+}
+#tsx-qr-code {
+  padding: 1.05rem !important;
+}
+#tsx-qr-code h1 {
+  font-size: 1.15rem !important;
+}
+#tsx-qr-code > .grid {
+  margin-top: 0.75rem !important;
+  gap: 0.85rem !important;
+}
+#tsx-qr-code form > * + * {
+  margin-top: 0.6rem !important;
+}
+#tsx-qr-code #qr-code-svg {
+  width: 178px !important;
+  height: 178px !important;
+}
+@media (min-width: 460px) {
+  #tsx-qr-code > .grid {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr) !important;
+    align-items: center !important;
+  }
+  #tsx-qr-code > .grid > div:last-child {
+    padding: 0.9rem !important;
+  }
+}
+@media (max-width: 459px) {
+  #tsx-qr-code > .grid {
+    display: flex !important;
+    flex-direction: column-reverse !important;
+  }
+  #tsx-qr-code > .grid > div:last-child {
+    padding: 0.75rem !important;
+  }
+  #tsx-qr-code #qr-code-svg {
+    width: 156px !important;
+    height: 156px !important;
+  }
+}
+`;
 
 interface HeroDemoItem {
   id: string;
@@ -12,16 +63,16 @@ interface HeroDemoItem {
 
 const HERO_DEMOS: readonly HeroDemoItem[] = [
   {
-    id: "counter",
-    label: "Counter",
-    path: "/counter",
-    title: "LiveViewJS Counter live preview",
-  },
-  {
     id: "qr-code",
     label: "QR Code",
     path: "/qr-code",
     title: "LiveViewJS QR Code live preview",
+  },
+  {
+    id: "todos",
+    label: "Todos",
+    path: "/showcase/todos",
+    title: "LiveViewJS Todos live preview",
   },
   {
     id: "table",
@@ -34,7 +85,38 @@ const HERO_DEMOS: readonly HeroDemoItem[] = [
 export default function HeroPreview(): JSX.Element {
   const [activeIndex, setActiveIndex] = useState(0);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const viewportRef = useRef<HTMLDivElement | null>(null);
   const activeDemo = HERO_DEMOS[activeIndex];
+
+  useEffect(() => {
+    const iframe = viewportRef.current?.querySelector("iframe");
+    if (!iframe) {
+      return;
+    }
+
+    const injectCompactCss = () => {
+      try {
+        const doc = iframe.contentDocument;
+        if (!doc?.head || doc.getElementById("lv-hero-compact-css")) {
+          return;
+        }
+        const styleEl = doc.createElement("style");
+        styleEl.id = "lv-hero-compact-css";
+        styleEl.textContent = HERO_EMBED_COMPACT_CSS;
+        doc.head.appendChild(styleEl);
+      } catch {
+        // Ignore cross-origin access errors if ever hosted externally.
+      }
+    };
+
+    iframe.addEventListener("load", injectCompactCss);
+    if (iframe.contentDocument?.readyState === "complete") {
+      injectCompactCss();
+    }
+    return () => {
+      iframe.removeEventListener("load", injectCompactCss);
+    };
+  }, [activeDemo.id]);
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const count = HERO_DEMOS.length;
@@ -98,6 +180,7 @@ export default function HeroPreview(): JSX.Element {
       </div>
 
       <div
+        ref={viewportRef}
         className={styles.previewViewport}
         role="tabpanel"
         aria-labelledby={`hero-preview-tab-${activeDemo.id}`}
@@ -106,7 +189,7 @@ export default function HeroPreview(): JSX.Element {
           key={activeDemo.id}
           path={activeDemo.path}
           title={activeDemo.title}
-          height={360}
+          height={440}
           loading="eager"
           bare
         />

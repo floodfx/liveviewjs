@@ -3,6 +3,11 @@ import styles from "../../pages/index.module.css";
 
 type BenchTabId = "row-update" | "sort-filter" | "server-speed" | "client-bundle";
 
+interface PillarItem {
+  title: string;
+  body: string;
+}
+
 interface KpiTile {
   value: string;
   label: string;
@@ -49,6 +54,21 @@ interface BenchTabMeta {
 }
 
 const RACE_DURATION_MS = 1400;
+
+const ARCHITECTURE_PILLARS: readonly PillarItem[] = [
+  {
+    title: "Less complex",
+    body: "One server model. No API layer, client store, or cache sync.",
+  },
+  {
+    title: "Smaller",
+    body: "Only changed data leaves the server (130 B vs. 28 KB HTML or 20 KB JSON).",
+  },
+  {
+    title: "Faster",
+    body: "Diffs patch straight into the DOM on a fixed 46 KB client (7.3 µs server updates).",
+  },
+];
 
 const KPI_TILES: readonly KpiTile[] = [
   {
@@ -452,6 +472,15 @@ export default function BenchmarksSection(): JSX.Element {
           </h2>
         </div>
 
+        <ul className={styles.pillarsGrid} role="list">
+          {ARCHITECTURE_PILLARS.map((pillar) => (
+            <li key={pillar.title} className={styles.pillarCard}>
+              <h3 className={styles.pillarTitle}>{pillar.title}</h3>
+              <p className={styles.pillarBody}>{pillar.body}</p>
+            </li>
+          ))}
+        </ul>
+
         <div className={styles.kpiGrid}>
           {KPI_TILES.map((tile) => (
             <div key={tile.label} className={styles.kpiCard}>
@@ -538,7 +567,7 @@ export default function BenchmarksSection(): JSX.Element {
                     <span className={styles.benchHeadlineAccent}>215×</span> smaller than HTML
                   </h3>
                   <p className={styles.benchSubcaption}>
-                    Updating one row in a 200-row table over WebSockets vs full JSON or HTML payloads.
+                    Updating one row in a 200-row table vs full JSON or HTML payloads.
                   </p>
                 </div>
 
