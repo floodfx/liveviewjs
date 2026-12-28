@@ -92,8 +92,8 @@ export const SHOWCASE_APPS: readonly ShowcaseAppCard[] = [
 export const PATTERN_GROUPS: readonly PatternGroup[] = [
   {
     id: "reactivity",
-    title: "Core Reactivity & Components",
-    description: "Server-driven state, typed events, and isolated LiveComponents.",
+    title: "Core Reactivity & Interactive Widgets",
+    description: "Server-driven state, keyboard events, timers, CRUD lists, and LiveComponents.",
     cards: [
       {
         path: "/counter",
@@ -104,8 +104,23 @@ export const PATTERN_GROUPS: readonly PatternGroup[] = [
       {
         path: "/checklist",
         title: "Checklist",
-        summary: "Interactive list state, toggles, and dynamic TSX rendering.",
-        badge: "Lists",
+        summary:
+          "Full CRUD task list with add, toggle, inline edit, delete, filter tabs, and clear completed.",
+        badge: "CRUD",
+      },
+      {
+        path: "/volume",
+        title: "Volume Control",
+        summary:
+          "Segmented level meter with phx-window-keydown ArrowUp/ArrowDown/Mute shortcuts and presets.",
+        badge: "Keyboard",
+      },
+      {
+        path: "/countdown",
+        title: "Countdown Timer",
+        summary:
+          "Server-driven 1s interval ticks, start/pause/reset controls, presets, and clean unmount.",
+        badge: "Timers",
       },
       {
         path: "/components",
@@ -117,15 +132,50 @@ export const PATTERN_GROUPS: readonly PatternGroup[] = [
     ],
   },
   {
-    id: "forms-routing",
-    title: "Forms, Navigation & Layouts",
-    description: "Typed Zod validation, live patching, flash banners, and cascading layouts.",
+    id: "forms-search",
+    title: "Forms, Search & Generators",
+    description: "Typed Zod validation, repeating field arrays, debounced search, and live SVG.",
     cards: [
       {
         path: "/forms",
         title: "Form Validation",
         summary: "Typed Zod form validation, error tags, and automatic form recovery.",
         badge: "Zod",
+      },
+      {
+        path: "/dynamic-form",
+        title: "Dynamic Invoice Form",
+        summary:
+          "Add/remove repeating line items with per-row validation, live subtotal/tax calculation, and JSON preview.",
+        badge: "Nested Form",
+      },
+      {
+        path: "/autocomplete",
+        title: "Airport Autocomplete",
+        summary:
+          "Server-side debounced search across 60+ airports with ARIA combobox keyboard navigation.",
+        badge: "Debounce",
+      },
+      {
+        path: "/qr-code",
+        title: "Live QR Code",
+        summary:
+          "Pure-TypeScript SVG QR matrix encoder with real-time input, ECC levels, colors, and SVG download.",
+        badge: "Live SVG",
+      },
+    ],
+  },
+  {
+    id: "data-routing",
+    title: "Data, Navigation & Layouts",
+    description: "URL-synced sorting, keyed km diffs, live patching, flash banners, and layouts.",
+    cards: [
+      {
+        path: "/table",
+        title: "Sortable & Filterable Table",
+        summary:
+          "URL-synced pushPatch sorting, category/search filters, pagination, and keyed km row diffs.",
+        badge: "Keyed km",
       },
       {
         path: "/navigation",
@@ -139,19 +189,19 @@ export const PATTERN_GROUPS: readonly PatternGroup[] = [
         summary: "File-convention dynamic parameters inside cascading _layout.tsx shells.",
         badge: "Routing",
       },
-    ],
-  },
-  {
-    id: "realtime-interop",
-    title: "Streams, Async & Client Interop",
-    description: "O(1) DOM streams, non-blocking async assigns, JS commands, and typed hooks.",
-    cards: [
       {
         path: "/streams",
         title: "Streams",
         summary: "O(1) server-memory DOM streams with prepend, append, delete, and reset.",
         badge: "Streams",
       },
+    ],
+  },
+  {
+    id: "realtime-interop",
+    title: "Async, JS Commands & Client Hooks",
+    description: "Non-blocking async assigns, instant JS transitions, and bidirectional hooks.",
+    cards: [
       {
         path: "/async",
         title: "Async Operations",
@@ -170,6 +220,13 @@ export const PATTERN_GROUPS: readonly PatternGroup[] = [
         title: "Client Hooks",
         summary: "Strongly typed defineHooks(), server pushEvent(), and hook lifecycle interop.",
         badge: "Hooks",
+      },
+      {
+        path: "/map",
+        title: "Interactive Map Hook",
+        summary:
+          "Bidirectional SVG world map hook with server-synced pin drops, pan/zoom, and sidebar selection.",
+        badge: "Map Hook",
       },
     ],
   },
@@ -433,7 +490,7 @@ export function createGalleryIndexLiveView(basePath: string = "") {
                           </Link>
                         </h3>
                         {card.badge ? (
-                          <span class="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-600 transition group-hover:bg-teal-50 group-hover:text-brand-dark">
+                          <span class="shrink-0 whitespace-nowrap rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-600 transition group-hover:bg-teal-50 group-hover:text-brand-dark">
                             {card.badge}
                           </span>
                         ) : null}

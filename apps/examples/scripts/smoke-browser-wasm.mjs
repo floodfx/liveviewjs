@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { assertRuntimeHygiene } from "../../../compatibility/recorder/src/compare.mjs";
 import { binaryRecord, normalizeTrace } from "../../../compatibility/recorder/src/normalize.mjs";
 import { buildWasmGallery } from "../build-wasm.mjs";
+import { installPlaywrightApiMocks } from "./test-fixtures.mjs";
 
 const scriptsDir = dirname(fileURLToPath(import.meta.url));
 const appRoot = resolve(scriptsDir, "..");
@@ -135,7 +136,11 @@ function expectFrameInOrder(events, description, predicate, fromIndex = 0) {
   assert.notEqual(
     idx,
     -1,
-    `Missing expected normalized WASM frame (${description}) starting at index ${fromIndex}.\nCaptured events:\n${JSON.stringify(events, null, 2)}`
+    `Missing expected normalized WASM frame (${description}) starting at index ${fromIndex}.\nCaptured events:\n${JSON.stringify(
+      events,
+      null,
+      2
+    )}`
   );
   return { index: idx, frame: events[idx] };
 }
@@ -180,6 +185,8 @@ let currentRoutePath = `${BASE_PATH}/`;
 
 try {
   const context = await browser.newContext();
+  const mockApiState = { failShop: false, failHn: false };
+  await installPlaywrightApiMocks(context, mockApiState);
   const page = await context.newPage();
 
   const attachErrorListeners = (targetPage) => {
@@ -216,7 +223,9 @@ try {
     routePageErrors = [];
     routeFailedRequests = [];
     await page.goto(`${staticServer.url}${path}`, { waitUntil: "domcontentloaded" });
-    await page.locator("[data-phx-main].phx-connected").waitFor({ state: "attached", timeout: 10_000 });
+    await page
+      .locator("[data-phx-main].phx-connected")
+      .waitFor({ state: "attached", timeout: 10_000 });
   }
 
   async function getRecordedFrameCount() {
@@ -289,7 +298,16 @@ try {
 
   // 0. Gallery Index (/examples/)
   await gotoConnected(`${BASE_PATH}/`);
-  assert.equal(await page.locator(".gallery-card").count(), 13, "WASM gallery index should render all 13 cards");
+  assert.equal(
+    await page.locator(".gallery-showcase-card").count(),
+    7,
+    "WASM gallery index should render all 7 flagship showcase cards"
+  );
+  assert.equal(
+    await page.locator(".gallery-card").count(),
+    20,
+    "WASM gallery index should render all 20 pattern library cards"
+  );
   {
     const events = await normalizeRouteEvents("wasm.gallery.index");
     const { reply } = assertInitialJoinAndReply(events, "wasm.gallery.index");
@@ -316,7 +334,9 @@ try {
 
   await page.getByRole("button", { name: "+1" }).click();
   await page.locator("#count", { hasText: "1" }).waitFor({ timeout: 5_000 });
-  await page.locator("#tsx-counter .badge-synced", { hasText: "synced" }).waitFor({ timeout: 5_000 });
+  await page
+    .locator("#tsx-counter .badge-synced", { hasText: "synced" })
+    .waitFor({ timeout: 5_000 });
   await page.getByRole("button", { name: "+5" }).click();
   await page.locator("#count", { hasText: "6" }).waitFor({ timeout: 5_000 });
 
@@ -324,10 +344,16 @@ try {
   const framesBeforeTabToggle = await getRecordedFrameCount();
   await page.locator("#tab-tsx-source").click();
   await page.locator("#tsx-source-panel").waitFor({ state: "visible", timeout: 5_000 });
-  await page.locator("#tsx-source-panel pre.shiki .line").first().waitFor({ state: "visible", timeout: 5_000 });
+  await page
+    .locator("#tsx-source-panel pre.shiki .line")
+    .first()
+    .waitFor({ state: "visible", timeout: 5_000 });
   await page.locator("#copy-tsx-btn").waitFor({ state: "visible", timeout: 5_000 });
   const sourceText = await page.locator("#tsx-source-panel code").textContent();
-  assert.ok(sourceText && sourceText.includes("createLiveView"), "TSX Source tab must display createLiveView source");
+  assert.ok(
+    sourceText && sourceText.includes("createLiveView"),
+    "TSX Source tab must display createLiveView source"
+  );
   await page.locator("#tab-live-demo").click();
   await page.locator("#count", { hasText: "6" }).waitFor({ state: "visible", timeout: 5_000 });
   assert.equal(
@@ -341,25 +367,37 @@ try {
     const step1 = expectFrameInOrder(
       events,
       "counter +1 event",
-      (f) => isTextEvent(f, "client-to-server", "event") && f.payload[4]?.event === "step" && f.payload[4]?.value?.delta === "1",
+      (f) =>
+        isTextEvent(f, "client-to-server", "event") &&
+        f.payload[4]?.event === "step" &&
+        f.payload[4]?.value?.delta === "1",
       reply.index + 1
     );
     expectFrameInOrder(
       events,
       "counter +1 phx_reply diff",
-      (f) => isTextEvent(f, "server-to-client", "phx_reply") && f.payload[1] === step1.frame.payload[1] && f.payload[4]?.response?.diff !== undefined,
+      (f) =>
+        isTextEvent(f, "server-to-client", "phx_reply") &&
+        f.payload[1] === step1.frame.payload[1] &&
+        f.payload[4]?.response?.diff !== undefined,
       step1.index + 1
     );
     const step5 = expectFrameInOrder(
       events,
       "counter +5 event",
-      (f) => isTextEvent(f, "client-to-server", "event") && f.payload[4]?.event === "step" && f.payload[4]?.value?.delta === "5",
+      (f) =>
+        isTextEvent(f, "client-to-server", "event") &&
+        f.payload[4]?.event === "step" &&
+        f.payload[4]?.value?.delta === "5",
       step1.index + 1
     );
     expectFrameInOrder(
       events,
       "counter +5 phx_reply diff 6",
-      (f) => isTextEvent(f, "server-to-client", "phx_reply") && f.payload[1] === step5.frame.payload[1] && jsonContains(f.payload[4]?.response?.diff, '"6"'),
+      (f) =>
+        isTextEvent(f, "server-to-client", "phx_reply") &&
+        f.payload[1] === step5.frame.payload[1] &&
+        jsonContains(f.payload[4]?.response?.diff, '"6"'),
       step5.index + 1
     );
   }
@@ -367,7 +405,9 @@ try {
   // 2. /examples/checklist/
   await gotoConnected(`${BASE_PATH}/checklist/`);
   await page.locator("#item-2").click();
-  await page.locator("#tsx-checklist li.done", { hasText: "Enable jsxImportSource: liveviewjs" }).waitFor({ timeout: 5_000 });
+  await page
+    .locator("#tsx-checklist li.done", { hasText: "Enable jsxImportSource: liveviewjs" })
+    .waitFor({ timeout: 5_000 });
   await page.getByRole("button", { name: "Toggle summary" }).click();
   await page.locator("#summary", { hasText: "Completed 2 of 2" }).waitFor({ timeout: 5_000 });
   {
@@ -384,7 +424,10 @@ try {
   {
     const events = await normalizeRouteEvents("wasm.gallery.components");
     const { reply } = assertInitialJoinAndReply(events, "wasm.gallery.components");
-    assert.ok(reply.frame.payload[4].response.rendered.c, "Components rendered tree must contain c map");
+    assert.ok(
+      reply.frame.payload[4].response.rendered.c,
+      "Components rendered tree must contain c map"
+    );
   }
 
   // 4. /examples/forms/
@@ -392,12 +435,18 @@ try {
   await page.locator('input[name="contact[name]"]').fill("A");
   await page.locator('input[name="contact[email]"]').fill("invalid-email");
   await page.getByRole("button", { name: "Save Contact" }).click();
-  await page.locator("#contact-form", { hasText: "must be at least 2 characters" }).waitFor({ timeout: 5_000 });
-  await page.locator("#contact-form", { hasText: "must be a valid email" }).waitFor({ timeout: 5_000 });
+  await page
+    .locator("#contact-form", { hasText: "must be at least 2 characters" })
+    .waitFor({ timeout: 5_000 });
+  await page
+    .locator("#contact-form", { hasText: "must be a valid email" })
+    .waitFor({ timeout: 5_000 });
   await page.locator('input[name="contact[name]"]').fill("Grace Hopper");
   await page.locator('input[name="contact[email]"]').fill("grace@example.com");
   await page.getByRole("button", { name: "Save Contact" }).click();
-  await page.locator("#saved-contact", { hasText: "Saved: Grace Hopper (grace@example.com)" }).waitFor({ timeout: 5_000 });
+  await page
+    .locator("#saved-contact", { hasText: "Saved: Grace Hopper (grace@example.com)" })
+    .waitFor({ timeout: 5_000 });
   {
     const events = await normalizeRouteEvents("wasm.gallery.forms");
     const { reply } = assertInitialJoinAndReply(events, "wasm.gallery.forms");
@@ -433,15 +482,21 @@ try {
   await page.locator(".flash-banner button", { hasText: "Dismiss" }).click();
   await page.locator(".flash-banner").waitFor({ state: "detached", timeout: 5_000 });
   await page.locator("#nav-btn").click();
-  await page.locator("#workspace-summary h1", { hasText: "Workspace Summary" }).waitFor({ timeout: 5_000 });
-  await page.locator("#summary-flash", { hasText: "Navigated to summary" }).waitFor({ timeout: 5_000 });
+  await page
+    .locator("#workspace-summary h1", { hasText: "Workspace Summary" })
+    .waitFor({ timeout: 5_000 });
+  await page
+    .locator("#summary-flash", { hasText: "Navigated to summary" })
+    .waitFor({ timeout: 5_000 });
   {
     const events = await normalizeRouteEvents("wasm.gallery.navigation");
     const { reply } = assertInitialJoinAndReply(events, "wasm.gallery.navigation");
     expectFrameInOrder(
       events,
       "navigation server live_patch with basePath",
-      (f) => isTextEvent(f, "server-to-client", "live_patch") && f.payload[4]?.to === `${BASE_PATH}/workspace?tab=saved`,
+      (f) =>
+        isTextEvent(f, "server-to-client", "live_patch") &&
+        f.payload[4]?.to === `${BASE_PATH}/workspace?tab=saved`,
       reply.index + 1
     );
     expectFrameInOrder(
@@ -482,7 +537,11 @@ try {
   const framesBeforeOpen = await getRecordedFrameCount();
   await page.locator("#open-drawer").click();
   await page.locator('#drawer[aria-expanded="true"]').waitFor({ state: "visible", timeout: 5_000 });
-  assert.equal(await getRecordedFrameCount(), framesBeforeOpen, "#open-drawer must emit 0 WS frames");
+  assert.equal(
+    await getRecordedFrameCount(),
+    framesBeforeOpen,
+    "#open-drawer must emit 0 WS frames"
+  );
 
   await page.locator("#save-drawer").click();
   await page.locator("#saved-label", { hasText: "saved:instant" }).waitFor({ timeout: 5_000 });
@@ -490,7 +549,11 @@ try {
   const framesBeforeClose = await getRecordedFrameCount();
   await page.locator("#close-drawer").click();
   await page.locator('#drawer[aria-expanded="false"]').waitFor({ state: "hidden", timeout: 5_000 });
-  assert.equal(await getRecordedFrameCount(), framesBeforeClose, "#close-drawer must emit 0 WS frames");
+  assert.equal(
+    await getRecordedFrameCount(),
+    framesBeforeClose,
+    "#close-drawer must emit 0 WS frames"
+  );
   {
     const events = await normalizeRouteEvents("wasm.gallery.js-commands");
     assertInitialJoinAndReply(events, "wasm.gallery.js-commands");
@@ -502,14 +565,18 @@ try {
   await page.locator("#ping-count", { hasText: "Pings: 1" }).waitFor({ timeout: 5_000 });
   await page.locator("#hook-reply", { hasText: "Reply: pong:1" }).waitFor({ timeout: 5_000 });
   await page.getByRole("button", { name: "Push server event" }).click();
-  await page.locator("#hook-notification", { hasText: "Server event delivered" }).waitFor({ timeout: 5_000 });
+  await page
+    .locator("#hook-notification", { hasText: "Server event delivered" })
+    .waitFor({ timeout: 5_000 });
   {
     const events = await normalizeRouteEvents("wasm.gallery.hooks");
     const { reply } = assertInitialJoinAndReply(events, "wasm.gallery.hooks");
     expectFrameInOrder(
       events,
       "hooks hook-ping reply diff.r",
-      (f) => isTextEvent(f, "server-to-client", "phx_reply") && f.payload[4]?.response?.diff?.r?.ack === "pong:1",
+      (f) =>
+        isTextEvent(f, "server-to-client", "phx_reply") &&
+        f.payload[4]?.response?.diff?.r?.ack === "pong:1",
       reply.index + 1
     );
   }
@@ -520,7 +587,8 @@ try {
   const expectedPngSha256 = createHash("sha256").update(TINY_PNG_BUFFER).digest("hex");
 
   await gotoConnected(`${BASE_PATH}/uploads/`);
-  const storageBackend = (await page.locator("#uploads-storage-backend").textContent())?.trim() ?? "";
+  const storageBackend =
+    (await page.locator("#uploads-storage-backend").textContent())?.trim() ?? "";
   assert.ok(
     storageBackend.startsWith("SQLite WASM"),
     `Expected #uploads-storage-backend to start with "SQLite WASM", got "${storageBackend}"`
@@ -528,9 +596,13 @@ try {
 
   // Start clean in case OPFS persisted rows from an earlier run
   await page.locator("#reset-uploads-btn").click();
-  await page.waitForFunction(() => document.querySelectorAll("#saved-uploads li").length === 0, undefined, {
-    timeout: 5_000,
-  });
+  await page.waitForFunction(
+    () => document.querySelectorAll("#saved-uploads li").length === 0,
+    undefined,
+    {
+      timeout: 5_000,
+    }
+  );
 
   await page.locator('#tsx-upload-form input[type="file"]').setInputFiles([
     { name: "hello.txt", mimeType: "text/plain", buffer: txtPayload },
@@ -542,22 +614,40 @@ try {
     { timeout: 10_000 }
   );
   await page.getByRole("button", { name: "Save Uploads" }).click();
-  await page.locator("#saved-uploads li", { hasText: "hello.txt (12 bytes)" }).waitFor({ timeout: 5_000 });
-  await page.locator("#saved-uploads li", { hasText: `pixel.png (${TINY_PNG_BUFFER.byteLength} bytes)` }).waitFor({ timeout: 5_000 });
-  await page.locator('#saved-uploads img.saved-upload-thumb[src^="data:image/png;base64,"]').waitFor({ state: "visible", timeout: 5_000 });
-  assert.equal(await page.locator("#saved-uploads li").count(), 2, "Expected 2 rows saved in SQLite WASM");
+  await page
+    .locator("#saved-uploads li", { hasText: "hello.txt (12 bytes)" })
+    .waitFor({ timeout: 5_000 });
+  await page
+    .locator("#saved-uploads li", { hasText: `pixel.png (${TINY_PNG_BUFFER.byteLength} bytes)` })
+    .waitFor({ timeout: 5_000 });
+  await page
+    .locator('#saved-uploads img.saved-upload-thumb[src^="data:image/png;base64,"]')
+    .waitFor({ state: "visible", timeout: 5_000 });
+  assert.equal(
+    await page.locator("#saved-uploads li").count(),
+    2,
+    "Expected 2 rows saved in SQLite WASM"
+  );
 
   // Delete one row -> 1 remains
   await page.locator("#saved-uploads li").first().getByRole("button", { name: "Delete" }).click();
-  await page.waitForFunction(() => document.querySelectorAll("#saved-uploads li").length === 1, undefined, {
-    timeout: 5_000,
-  });
+  await page.waitForFunction(
+    () => document.querySelectorAll("#saved-uploads li").length === 1,
+    undefined,
+    {
+      timeout: 5_000,
+    }
+  );
 
   // Reset DB -> 0 remain
   await page.locator("#reset-uploads-btn").click();
-  await page.waitForFunction(() => document.querySelectorAll("#saved-uploads li").length === 0, undefined, {
-    timeout: 5_000,
-  });
+  await page.waitForFunction(
+    () => document.querySelectorAll("#saved-uploads li").length === 0,
+    undefined,
+    {
+      timeout: 5_000,
+    }
+  );
 
   {
     const events = await normalizeRouteEvents("wasm.gallery.uploads");
@@ -594,15 +684,23 @@ try {
   attachErrorListeners(page2);
   try {
     await page2.goto(`${staticServer.url}${BASE_PATH}/pubsub/`, { waitUntil: "domcontentloaded" });
-    await page2.locator("[data-phx-main].phx-connected").waitFor({ state: "attached", timeout: 10_000 });
+    await page2
+      .locator("[data-phx-main].phx-connected")
+      .waitFor({ state: "attached", timeout: 10_000 });
     await page2.locator("#sub-status", { hasText: "Subscribed" }).waitFor({ timeout: 5_000 });
 
     await page.locator("#ping-self").click();
-    await page.locator("#messages li", { hasText: "[self] Local self notification" }).waitFor({ timeout: 5_000 });
+    await page
+      .locator("#messages li", { hasText: "[self] Local self notification" })
+      .waitFor({ timeout: 5_000 });
 
     await page.locator("#broadcast-btn").click();
-    await page.locator("#messages li", { hasText: "[room] Hello everyone" }).waitFor({ timeout: 5_000 });
-    await page2.locator("#messages li", { hasText: "[room] Hello everyone" }).waitFor({ timeout: 5_000 });
+    await page
+      .locator("#messages li", { hasText: "[room] Hello everyone" })
+      .waitFor({ timeout: 5_000 });
+    await page2
+      .locator("#messages li", { hasText: "[room] Hello everyone" })
+      .waitFor({ timeout: 5_000 });
   } finally {
     await page2.close();
   }
@@ -613,20 +711,26 @@ try {
 
   // 12. /examples/static-tracking/
   await gotoConnected(`${BASE_PATH}/static-tracking/`);
-  await page.locator("#assets-ok", { hasText: "Assets are up to date." }).waitFor({ timeout: 5_000 });
+  await page
+    .locator("#assets-ok", { hasText: "Assets are up to date." })
+    .waitFor({ timeout: 5_000 });
   await page.locator("#stage-stale-btn").click();
   await page
     .locator(`#demo-tracked-css[href="${BASE_PATH}/assets/demo-theme-v1.css"]`)
     .waitFor({ state: "attached", timeout: 5_000 });
   await page.locator("#reconnect-btn").click();
-  await page.locator("#reload-banner", { hasText: "A new version of the app was deployed" }).waitFor({ timeout: 5_000 });
+  await page
+    .locator("#reload-banner", { hasText: "A new version of the app was deployed" })
+    .waitFor({ timeout: 5_000 });
   await page.locator("#mounts", { hasText: "Reconnect count: 1" }).waitFor({ timeout: 5_000 });
   await page.locator("#stage-latest-btn").click();
   await page
     .locator(`#demo-tracked-css[href="${BASE_PATH}/assets/demo-theme-v2.css"]`)
     .waitFor({ state: "attached", timeout: 5_000 });
   await page.locator("#reconnect-btn").click();
-  await page.locator("#assets-ok", { hasText: "Assets are up to date." }).waitFor({ timeout: 5_000 });
+  await page
+    .locator("#assets-ok", { hasText: "Assets are up to date." })
+    .waitFor({ timeout: 5_000 });
   await page.locator("#mounts", { hasText: "Reconnect count: 2" }).waitFor({ timeout: 5_000 });
   {
     const events = await normalizeRouteEvents("wasm.gallery.static-tracking");
@@ -636,12 +740,18 @@ try {
   // 13. /examples/router-layouts/guides/quickstart/?mode=compact
   await gotoConnected(`${BASE_PATH}/router-layouts/guides/quickstart/?mode=compact`);
   await page.locator("#shell-section", { hasText: "guides" }).waitFor({ timeout: 5_000 });
-  await page.locator("#route-summary", { hasText: "guides/quickstart (compact)" }).waitFor({ timeout: 5_000 });
+  await page
+    .locator("#route-summary", { hasText: "guides/quickstart (compact)" })
+    .waitFor({ timeout: 5_000 });
   await page.locator("#link-layouts").click();
   await page.locator("#shell-section", { hasText: "reference" }).waitFor({ timeout: 5_000 });
-  await page.locator("#route-summary", { hasText: "reference/layouts (expanded)" }).waitFor({ timeout: 5_000 });
+  await page
+    .locator("#route-summary", { hasText: "reference/layouts (expanded)" })
+    .waitFor({ timeout: 5_000 });
   await page.locator("#jump-router-btn").click();
-  await page.locator("#route-summary", { hasText: "reference/router (compact)" }).waitFor({ timeout: 5_000 });
+  await page
+    .locator("#route-summary", { hasText: "reference/router (compact)" })
+    .waitFor({ timeout: 5_000 });
   {
     const events = await normalizeRouteEvents("wasm.gallery.router-layouts");
     const { reply } = assertInitialJoinAndReply(events, "wasm.gallery.router-layouts");
@@ -653,6 +763,262 @@ try {
         f.payload[4]?.to === `${BASE_PATH}/router-layouts/reference/router?mode=compact`,
       reply.index + 1
     );
+  }
+
+  // 14. /examples/checklist/ CRUD upgrade
+  await gotoConnected(`${BASE_PATH}/checklist/`);
+  await page.locator("#checklist-new-input").fill("Verify WASM CRUD");
+  await page.locator("#checklist-add-btn").click();
+  await page
+    .locator("#tsx-checklist li", { hasText: "Verify WASM CRUD" })
+    .waitFor({ timeout: 5_000 });
+  {
+    const events = await normalizeRouteEvents("wasm.gallery.checklist-crud");
+    assertInitialJoinAndReply(events, "wasm.gallery.checklist-crud");
+  }
+
+  // 15. /examples/volume/
+  await gotoConnected(`${BASE_PATH}/volume/`);
+  await page.locator("#volume-readout", { hasText: "45%" }).waitFor({ timeout: 5_000 });
+  await page.locator("#vol-up-10").click();
+  await page.locator("#volume-readout", { hasText: "55%" }).waitFor({ timeout: 5_000 });
+  await page.locator("#vol-mute-btn").click();
+  await page.locator("#volume-status-badge", { hasText: "Muted" }).waitFor({ timeout: 5_000 });
+  {
+    const events = await normalizeRouteEvents("wasm.gallery.volume");
+    assertInitialJoinAndReply(events, "wasm.gallery.volume");
+  }
+
+  // 16. /examples/countdown/
+  await gotoConnected(`${BASE_PATH}/countdown/`);
+  const wasmInitTimer = (await page.locator("#countdown-display").textContent())?.trim() ?? "";
+  await page.locator("#countdown-start-btn").click();
+  await page.locator("#countdown-status", { hasText: "Running" }).waitFor({ timeout: 5_000 });
+  await page.waitForFunction(
+    (prev) => (document.querySelector("#countdown-display")?.textContent?.trim() ?? "") !== prev,
+    wasmInitTimer,
+    { timeout: 5_000 }
+  );
+  await page.locator("#countdown-pause-btn").click();
+  {
+    const events = await normalizeRouteEvents("wasm.gallery.countdown");
+    assertInitialJoinAndReply(events, "wasm.gallery.countdown");
+  }
+
+  // 17. /examples/qr-code/ + Shiki TSX source panel
+  await gotoConnected(`${BASE_PATH}/qr-code/`);
+  await page.locator("#qr-code-svg rect").first().waitFor({ state: "attached", timeout: 5_000 });
+  await page.locator("#qr-text-input").fill("https://liveviewjs.com/examples/qr-code");
+  await page.locator("#tab-tsx-source").click();
+  await page.locator("#tsx-source-panel pre.shiki").waitFor({ state: "visible", timeout: 5_000 });
+  await page.locator("#tab-live-demo").click();
+  {
+    const events = await normalizeRouteEvents("wasm.gallery.qr-code");
+    assertInitialJoinAndReply(events, "wasm.gallery.qr-code");
+  }
+
+  // 18. /examples/autocomplete/
+  await gotoConnected(`${BASE_PATH}/autocomplete/`);
+  await page.locator("#autocomplete-input").fill("San Francisco");
+  await page.locator("#autocomplete-clear-btn").waitFor({ state: "visible", timeout: 5_000 });
+  await page.locator("#autocomplete-results button", { hasText: "SFO" }).first().click();
+  await page.locator("#autocomplete-selected-card", { hasText: "SFO" }).waitFor({ timeout: 5_000 });
+  {
+    const events = await normalizeRouteEvents("wasm.gallery.autocomplete");
+    assertInitialJoinAndReply(events, "wasm.gallery.autocomplete");
+  }
+
+  // 19. /examples/table/ (basePath-aware pushPatch sorting & filtering)
+  await gotoConnected(`${BASE_PATH}/table/`);
+  await page.locator("#sortable-table-body tr").first().waitFor({ timeout: 5_000 });
+  await page.locator('button[phx-click="sort"]').first().click();
+  await page.waitForFunction(
+    (base) =>
+      window.location.pathname.startsWith(`${base}/table`) &&
+      window.location.search.includes("sort="),
+    BASE_PATH,
+    { timeout: 5_000 }
+  );
+  {
+    const events = await normalizeRouteEvents("wasm.gallery.table");
+    assertInitialJoinAndReply(events, "wasm.gallery.table");
+  }
+
+  // 20. /examples/dynamic-form/
+  await gotoConnected(`${BASE_PATH}/dynamic-form/`);
+  const wasmInitLines = await page.locator("#invoice-line-items > div").count();
+  await page.locator("#invoice-add-item-btn").click();
+  await page.waitForFunction(
+    (prev) => document.querySelectorAll("#invoice-line-items > div").length === prev + 1,
+    wasmInitLines,
+    { timeout: 5_000 }
+  );
+  await page
+    .locator('#invoice-line-items input[name$="[description]"]')
+    .last()
+    .fill("WASM Support");
+  await page.locator("#invoice-submit-btn").click();
+  await page.locator("#invoice-saved-banner").waitFor({ timeout: 5_000 });
+  {
+    const events = await normalizeRouteEvents("wasm.gallery.dynamic-form");
+    assertInitialJoinAndReply(events, "wasm.gallery.dynamic-form");
+  }
+
+  // 21. /examples/map/
+  await gotoConnected(`${BASE_PATH}/map/`);
+  await page.locator("#coordinate-map-surface").waitFor({ timeout: 5_000 });
+  await page.locator("#map-zoom-in").click();
+  await page.locator("#map-pin-list button").first().click();
+  await page.locator("#map-selected-label").waitFor({ timeout: 5_000 });
+  {
+    const events = await normalizeRouteEvents("wasm.gallery.map");
+    assertInitialJoinAndReply(events, "wasm.gallery.map");
+  }
+
+  // 22. /examples/showcase/agent-chat/ (Instant Demo + Tool Approve + Shiki TSX source panel)
+  await gotoConnected(`${BASE_PATH}/showcase/agent-chat/`);
+  await page.locator("#agent-chat-studio").waitFor({ timeout: 5_000 });
+  await page.locator("#agent-prompt-input").fill("Run a live cluster health diagnostic");
+  await page.locator("#agent-send-btn").click();
+  await page.locator("#approve-tool-btn").waitFor({ timeout: 8_000 });
+  await page.locator("#approve-tool-btn").click();
+  await page.waitForFunction(
+    () => {
+      const stopBtn = document.querySelector("#agent-stop-btn");
+      const msgCount = document.querySelectorAll("#agent-messages article").length;
+      return !stopBtn && msgCount >= 2;
+    },
+    undefined,
+    { timeout: 10_000 }
+  );
+  await page.locator("#tab-tsx-source").click();
+  await page.locator("#tsx-source-panel pre.shiki").waitFor({ state: "visible", timeout: 5_000 });
+  await page.locator("#tab-live-demo").click();
+  {
+    const events = await normalizeRouteEvents("wasm.gallery.showcase.agent-chat");
+    assertInitialJoinAndReply(events, "wasm.gallery.showcase.agent-chat");
+  }
+
+  // 23. /examples/showcase/presence-room/ (+ Add Client View iframe + cross-worker BroadcastChannelPubSub!)
+  await gotoConnected(`${BASE_PATH}/showcase/presence-room/`);
+  await page.locator("#presence-online-count").waitFor({ timeout: 5_000 });
+  await page.locator("#add-client-view-btn").click();
+  await page.locator('#presence-peer-panes iframe[src*="embed=1"][src*="peer=1"]').waitFor({
+    state: "attached",
+    timeout: 5_000,
+  });
+  await page.waitForFunction(
+    () =>
+      Number.parseInt(document.querySelector("#presence-online-count")?.textContent ?? "0", 10) >=
+      2,
+    undefined,
+    { timeout: 10_000 }
+  );
+  await page.locator("#close-all-peers-btn").click();
+  {
+    const events = await normalizeRouteEvents("wasm.gallery.showcase.presence-room");
+    assertInitialJoinAndReply(events, "wasm.gallery.showcase.presence-room");
+  }
+
+  // 24. /examples/showcase/hacker-news/ (Worker fetch/SSE via context.route + tabs + comments)
+  await gotoConnected(`${BASE_PATH}/showcase/hacker-news/`);
+  await page
+    .locator("#hn-stories-list", { hasText: "Show HN: LiveViewJS" })
+    .waitFor({ timeout: 8_000 });
+  await page.locator('#hn-feed-tabs button[phx-value-feed="best"]').click();
+  await page.waitForFunction(
+    (base) =>
+      window.location.pathname.startsWith(`${base}/showcase/hacker-news`) &&
+      window.location.search.includes("feed=best"),
+    BASE_PATH,
+    { timeout: 5_000 }
+  );
+  await page.locator('#hn-stories-list button[aria-label^="Open comments for"]').first().click();
+  await page.locator("#hn-comment-drawer").waitFor({ state: "visible", timeout: 5_000 });
+  await page.locator("#hn-comments-tree").waitFor({ state: "visible", timeout: 8_000 });
+  await page.locator("#hn-drawer-close").click();
+  {
+    const events = await normalizeRouteEvents("wasm.gallery.showcase.hacker-news");
+    assertInitialJoinAndReply(events, "wasm.gallery.showcase.hacker-news");
+  }
+
+  // 25. /examples/showcase/live-dashboard/ (Worker SSE via context.route + streams + bot filter)
+  await gotoConnected(`${BASE_PATH}/showcase/live-dashboard/`);
+  await page.locator("#wiki-edits-stream li").first().waitFor({ timeout: 8_000 });
+  await page.locator("#wiki-toggle-bots").click();
+  await page.locator("#wiki-toggle-pause").click();
+  {
+    const events = await normalizeRouteEvents("wasm.gallery.showcase.live-dashboard");
+    assertInitialJoinAndReply(events, "wasm.gallery.showcase.live-dashboard");
+  }
+
+  // 26. /examples/showcase/shop/ (Error state + Retry + quick-view + cart)
+  mockApiState.failShop = true;
+  await gotoConnected(`${BASE_PATH}/showcase/shop/`);
+  await page
+    .locator("#shop-api-error-banner", { hasText: "Live API unavailable" })
+    .waitFor({ timeout: 8_000 });
+  mockApiState.failShop = false;
+  await page.locator('#shop-api-error-banner button[phx-click="retry-catalog"]').click();
+  await page
+    .locator("#shop-product-grid", { hasText: "Teal Merino Pullover Hoodie" })
+    .waitFor({ timeout: 8_000 });
+  await page.locator('#shop-product-grid button[phx-click="open-product"]').first().click();
+  await page.locator("#shop-quickview-modal").waitFor({ state: "visible", timeout: 5_000 });
+  await page.locator("#shop-quickview-add-btn").click();
+  await page.locator("#shop-cart-drawer").waitFor({ state: "visible", timeout: 5_000 });
+  await page
+    .locator("#shop-cart-items", { hasText: "Teal Merino Pullover Hoodie" })
+    .waitFor({ timeout: 5_000 });
+  {
+    const events = await normalizeRouteEvents("wasm.gallery.showcase.shop");
+    assertInitialJoinAndReply(events, "wasm.gallery.showcase.shop");
+  }
+
+  // 27. /examples/showcase/sqlite-studio/ (Real @sqlite.org/sqlite-wasm engine in worker!)
+  await gotoConnected(`${BASE_PATH}/showcase/sqlite-studio/`);
+  const sqliteBackend = (await page.locator("#sqlite-backend-label").textContent())?.trim() ?? "";
+  assert.ok(
+    sqliteBackend.startsWith("SQLite WASM"),
+    `Expected #sqlite-backend-label to start with "SQLite WASM", got "${sqliteBackend}"`
+  );
+  await page.locator("#sql-results-table", { hasText: "edge-gateway" }).waitFor({ timeout: 5_000 });
+  await page
+    .locator("#sql-editor-textarea")
+    .fill("SELECT region, COUNT(*) AS cnt FROM services GROUP BY region ORDER BY cnt DESC");
+  await page.locator("#run-sql-btn").click();
+  await page.locator("#sql-results-table", { hasText: "us-east-1" }).waitFor({ timeout: 5_000 });
+  {
+    const events = await normalizeRouteEvents("wasm.gallery.showcase.sqlite-studio");
+    assertInitialJoinAndReply(events, "wasm.gallery.showcase.sqlite-studio");
+  }
+
+  // 28. /examples/showcase/todos/ (Real @sqlite.org/sqlite-wasm OPFS/in-memory persistence!)
+  await gotoConnected(`${BASE_PATH}/showcase/todos/`);
+  const todosBackend = (await page.locator("#todos-backend-label").textContent())?.trim() ?? "";
+  assert.ok(
+    todosBackend.startsWith("SQLite WASM"),
+    `Expected #todos-backend-label to start with "SQLite WASM", got "${todosBackend}"`
+  );
+  await page.locator("#reset-todos-btn").click();
+  await page
+    .locator("#todo-list", { hasText: "Ship Phoenix LiveView 1.2.18" })
+    .waitFor({ timeout: 5_000 });
+  await page.locator("#new-todo-input").fill("Ship WASM TodoMVC");
+  await page.locator("#add-todo-btn").click();
+  await page.locator("#todo-list", { hasText: "Ship WASM TodoMVC" }).waitFor({ timeout: 5_000 });
+  await page.locator('button[phx-click="set-filter"][phx-value-filter="active"]').click();
+  await page.waitForFunction(
+    (base) =>
+      window.location.pathname.startsWith(`${base}/showcase/todos`) &&
+      window.location.search.includes("filter=active"),
+    BASE_PATH,
+    { timeout: 5_000 }
+  );
+  await page.locator("#reset-todos-btn").click();
+  {
+    const events = await normalizeRouteEvents("wasm.gallery.showcase.todos");
+    assertInitialJoinAndReply(events, "wasm.gallery.showcase.todos");
   }
 
   // Global hygiene assertions
@@ -674,7 +1040,7 @@ try {
   );
 
   console.log(
-    `Pure static WASM Playwright smoke suite passed across /examples/ index + all 13/13 interactive TSX routes (${storageBackend}, multi-tab BroadcastChannelPubSub, ?embed=1, TSX Source toggle, ${allRawEvents.length} normalized frames verified, zero errors).`
+    `Pure static WASM Playwright smoke suite passed across /examples/ index + all 7/7 flagship showcase apps + all 20/20 interactive TSX pattern routes (${storageBackend}, ${sqliteBackend}, ${todosBackend}, multi-tab & iframe BroadcastChannelPubSub, ?embed=1, TSX Source toggle, ${allRawEvents.length} normalized frames verified, zero errors).`
   );
 } finally {
   await browser.close();

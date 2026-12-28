@@ -7,6 +7,7 @@ import { normalizeBasePath, withBasePath } from "./galleryBasePath";
 import { initGalleryTabsUi } from "./galleryClientUi";
 import { showcaseDemoHooks } from "./liveviews/showcase/agentPresenceHooks";
 import { tsxDemoHooks } from "./liveviews/tsx/demoHooks";
+import { mapDemoHooks } from "./liveviews/tsx/mapHookHooks";
 
 export type RecordedWasmFrame =
   | { type: "open" }
@@ -108,7 +109,7 @@ const csrfToken = document.querySelector("meta[name='csrf-token']")?.getAttribut
 const liveSocket = new LiveSocket(liveEndPoint, Socket, {
   transport: InstrumentedWasmTransport as unknown as typeof WebSocket,
   params: { _csrf_token: csrfToken },
-  hooks: { ...tsxDemoHooks, ...showcaseDemoHooks },
+  hooks: { ...tsxDemoHooks, ...showcaseDemoHooks, ...mapDemoHooks },
 });
 
 liveSocket.enableDebug();

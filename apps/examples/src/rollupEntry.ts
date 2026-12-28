@@ -8,6 +8,13 @@ export * from "./liveviews/jsCommands";
 // Active TSX examples
 export * from "./liveviews/tsx/counterTsx";
 export * from "./liveviews/tsx/checklistTsx";
+export * from "./liveviews/tsx/volumeTsx";
+export * from "./liveviews/tsx/countdownTsx";
+export * from "./liveviews/tsx/qrCodeTsx";
+export * from "./liveviews/tsx/autocompleteTsx";
+export * from "./liveviews/tsx/sortableTableTsx";
+export * from "./liveviews/tsx/dynamicFormTsx";
+export * from "./liveviews/tsx/mapHookTsx";
 export * from "./liveviews/tsx/componentsTsx";
 export * from "./liveviews/tsx/formValidationTsx";
 export * from "./liveviews/tsx/navigationTsx";
