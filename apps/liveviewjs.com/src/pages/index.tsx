@@ -42,12 +42,15 @@ function HeroSection(): JSX.Element {
             <Link className={styles.primaryButton} to="/docs/quick-starts/project-setup">
               Get Started →
             </Link>
+            <Link className={styles.ghostButton} to="/playground">
+              Open Playground
+            </Link>
             <Link
               className={styles.ghostButton}
               to="pathname:///examples/"
               target="_self"
             >
-              Explore 27 Live Demos →
+              27 Live Demos →
             </Link>
           </div>
 
@@ -97,6 +100,9 @@ function BottomCtaSection(): JSX.Element {
         <div className={styles.bottomCtaButtons}>
           <Link className={styles.primaryButton} to="/docs/quick-starts/project-setup">
             Get Started →
+          </Link>
+          <Link className={styles.ghostButton} to="/playground">
+            Open Playground
           </Link>
           <Link className={styles.ghostButton} to="/docs/overview/introduction">
             Read the Docs

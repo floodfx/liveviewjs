@@ -71,6 +71,11 @@ const config = {
             label: "Documentation",
           },
           {
+            to: "/playground",
+            label: "Playground",
+            position: "left",
+          },
+          {
             to: "pathname:///examples/",
             label: "Examples",
             position: "left",
@@ -97,6 +102,10 @@ const config = {
               {
                 label: "Quick Starts",
                 to: "/docs/quick-starts/project-setup",
+              },
+              {
+                label: "TSX Playground",
+                to: "/playground",
               },
               {
                 label: "llms.txt",

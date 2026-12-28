@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "docusaurus": "docusaurus",
-    "start": "node scripts/build-wasm-examples.mjs && node scripts/generate-llms-docs.mjs && docusaurus start",
-    "build": "node scripts/build-wasm-examples.mjs && node scripts/generate-llms-docs.mjs && docusaurus build && node scripts/verify-llms-build.mjs",
+    "start": "node scripts/build-wasm-examples.mjs && node scripts/build-playground-assets.mjs && node scripts/generate-llms-docs.mjs && docusaurus start",
+    "build": "node scripts/build-wasm-examples.mjs && node scripts/build-playground-assets.mjs && node scripts/generate-llms-docs.mjs && docusaurus build && node scripts/verify-llms-build.mjs",
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",
     "clear": "docusaurus clear",
@@ -32,6 +32,7 @@
     "@types/react": "^18.3.33",
     "@types/react-dom": "^18.3.7",
     "autoprefixer": "^10.4.8",
+    "esbuild-wasm": "^0.25.12",
     "postcss": "^8.4.16",
     "prettier": "^2.5.1",
     "tailwindcss": "^3.1.8",
