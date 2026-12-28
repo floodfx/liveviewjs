@@ -3,33 +3,26 @@ import styles from "../../pages/index.module.css";
 
 type BenchTabId = "row-update" | "sort-filter" | "server-speed" | "client-bundle";
 
-interface PillarItem {
-  title: string;
-  body: string;
-}
-
-interface KpiTile {
-  value: string;
-  label: string;
-  detail: string;
-}
-
 interface ByteRaceBar {
   id: string;
   label: string;
   sublabel?: string;
-  bytes: number;
+  value: number;
+  unit: "B" | "KB";
   visualPct: number;
   finishMs: number;
-  multiplier?: string;
+  multiplier: string;
   accent?: boolean;
 }
 
 interface SpeedGroupBar {
   runtime: string;
-  formatted: string;
+  numericValue: number;
+  decimals: number;
+  unitSuffix: string;
   sublabel?: string;
   pct: number;
+  finishMs: number;
   accent?: boolean;
 }
 
@@ -49,55 +42,15 @@ interface TableRow {
 interface BenchTabMeta {
   id: BenchTabId;
   label: string;
-  hasReplay?: boolean;
-  rightNote?: string;
 }
 
 const RACE_DURATION_MS = 1400;
 
-const ARCHITECTURE_PILLARS: readonly PillarItem[] = [
-  {
-    title: "Less complex",
-    body: "One server model. No API layer, client store, or cache sync.",
-  },
-  {
-    title: "Smaller",
-    body: "Only changed data leaves the server (130 B vs. 28 KB HTML or 20 KB JSON).",
-  },
-  {
-    title: "Faster",
-    body: "Diffs patch straight into the DOM on a fixed 46 KB client (7.3 µs server updates).",
-  },
-];
-
-const KPI_TILES: readonly KpiTile[] = [
-  {
-    value: "215×",
-    label: "smaller vs HTML",
-    detail: "28,048 B → 130 B",
-  },
-  {
-    value: "158×",
-    label: "smaller vs JSON",
-    detail: "20,567 B → 130 B",
-  },
-  {
-    value: "12.3×",
-    label: "smaller vs unkeyed",
-    detail: "23,668 B → 1,925 B",
-  },
-  {
-    value: "7.3 µs",
-    label: "server update",
-    detail: "~137k/s Node · 6.1 µs Bun",
-  },
-];
-
 const BENCH_TABS: readonly BenchTabMeta[] = [
-  { id: "row-update", label: "Row update", hasReplay: true },
-  { id: "sort-filter", label: "Sort + filter", hasReplay: true },
-  { id: "server-speed", label: "Server speed", rightNote: "p50 · lower is faster" },
-  { id: "client-bundle", label: "Client bundle", rightNote: "gzip · fixed runtime" },
+  { id: "row-update", label: "ROW UPDATE" },
+  { id: "sort-filter", label: "SORT + FILTER" },
+  { id: "server-speed", label: "SERVER SPEED" },
+  { id: "client-bundle", label: "CLIENT BUNDLE" },
 ];
 
 const ROW_UPDATE_BARS: readonly ByteRaceBar[] = [
@@ -105,16 +58,18 @@ const ROW_UPDATE_BARS: readonly ByteRaceBar[] = [
     id: "lv-km",
     label: "LiveViewJS",
     sublabel: "km diff",
-    bytes: 130,
-    visualPct: 1.4,
+    value: 130,
+    unit: "B",
+    visualPct: 1.8,
     finishMs: 85,
-    multiplier: "baseline",
+    multiplier: "215× smaller",
     accent: true,
   },
   {
     id: "json-api",
     label: "JSON API",
-    bytes: 20567,
+    value: 20567,
+    unit: "B",
     visualPct: 73.3,
     finishMs: 1030,
     multiplier: "158× larger",
@@ -122,7 +77,8 @@ const ROW_UPDATE_BARS: readonly ByteRaceBar[] = [
   {
     id: "full-html",
     label: "Full HTML",
-    bytes: 28048,
+    value: 28048,
+    unit: "B",
     visualPct: 100,
     finishMs: 1400,
     multiplier: "215× larger",
@@ -130,8 +86,8 @@ const ROW_UPDATE_BARS: readonly ByteRaceBar[] = [
 ];
 
 const ROW_UPDATE_TABLE: readonly TableRow[] = [
-  { label: "LiveViewJS (km diff)", cells: ["130 B", "1.0×", "−99.5% vs HTML"], accent: true },
-  { label: "JSON API", cells: ["20,567 B", "158×", "−26.7% vs HTML"] },
+  { label: "LiveViewJS (km diff)", cells: ["130 B", "1.0×", "-99.5% vs HTML"], accent: true },
+  { label: "JSON API", cells: ["20,567 B", "158×", "-26.7% vs HTML"] },
   { label: "Full HTML", cells: ["28,048 B", "215×", "baseline"] },
 ];
 
@@ -140,16 +96,18 @@ const SORT_FILTER_BARS: readonly ByteRaceBar[] = [
     id: "keyed-km",
     label: "Keyed km diff",
     sublabel: "LiveViewJS",
-    bytes: 1925,
+    value: 1925,
+    unit: "B",
     visualPct: 6.9,
     finishMs: 145,
-    multiplier: "baseline",
+    multiplier: "12.3× smaller",
     accent: true,
   },
   {
     id: "sort-json",
     label: "JSON API",
-    bytes: 20567,
+    value: 20567,
+    unit: "B",
     visualPct: 73.3,
     finishMs: 1030,
     multiplier: "10.7× larger",
@@ -157,7 +115,8 @@ const SORT_FILTER_BARS: readonly ByteRaceBar[] = [
   {
     id: "sort-unkeyed",
     label: "Unkeyed diff",
-    bytes: 23668,
+    value: 23668,
+    unit: "B",
     visualPct: 84.4,
     finishMs: 1185,
     multiplier: "12.3× larger",
@@ -165,7 +124,8 @@ const SORT_FILTER_BARS: readonly ByteRaceBar[] = [
   {
     id: "sort-html",
     label: "Full HTML",
-    bytes: 28048,
+    value: 28048,
+    unit: "B",
     visualPct: 100,
     finishMs: 1400,
     multiplier: "14.6× larger",
@@ -173,8 +133,8 @@ const SORT_FILTER_BARS: readonly ByteRaceBar[] = [
 ];
 
 const SORT_FILTER_TABLE: readonly TableRow[] = [
-  { label: "Keyed km diff", cells: ["1,925 B", "1.0×", "−91.9% vs unkeyed"], accent: true },
-  { label: "JSON API", cells: ["20,567 B", "10.7×", "−13.1% vs unkeyed"] },
+  { label: "Keyed km diff", cells: ["1,925 B", "1.0×", "-91.9% vs unkeyed"], accent: true },
+  { label: "JSON API", cells: ["20,567 B", "10.7×", "-13.1% vs unkeyed"] },
   { label: "Unkeyed diff", cells: ["23,668 B", "12.3×", "baseline"] },
   { label: "Full HTML", cells: ["28,048 B", "14.6×", "+18.5% vs unkeyed"] },
 ];
@@ -185,8 +145,25 @@ const SERVER_SPEED_GROUPS: readonly SpeedGroup[] = [
     title: "Counter step",
     unitNote: "p50 event → diff",
     bars: [
-      { runtime: "Bun 1.3.11", formatted: "6.1 µs", sublabel: "~164k/s", pct: 83.6, accent: true },
-      { runtime: "Node v24.12.0", formatted: "7.3 µs", sublabel: "~137k/s", pct: 100 },
+      {
+        runtime: "Bun 1.3.11",
+        numericValue: 6.1,
+        decimals: 1,
+        unitSuffix: " µs",
+        sublabel: "~164k/s",
+        pct: 83.6,
+        finishMs: 780,
+        accent: true,
+      },
+      {
+        runtime: "Node v24.12.0",
+        numericValue: 7.3,
+        decimals: 1,
+        unitSuffix: " µs",
+        sublabel: "~137k/s",
+        pct: 100,
+        finishMs: 960,
+      },
     ],
   },
   {
@@ -194,8 +171,23 @@ const SERVER_SPEED_GROUPS: readonly SpeedGroup[] = [
     title: "200-row single update",
     unitNote: "p50 event → diff",
     bars: [
-      { runtime: "Node v24.12.0", formatted: "1.47 ms", pct: 78.2, accent: true },
-      { runtime: "Bun 1.3.11", formatted: "1.88 ms", pct: 100 },
+      {
+        runtime: "Node v24.12.0",
+        numericValue: 1.47,
+        decimals: 2,
+        unitSuffix: " ms",
+        pct: 78.2,
+        finishMs: 820,
+        accent: true,
+      },
+      {
+        runtime: "Bun 1.3.11",
+        numericValue: 1.88,
+        decimals: 2,
+        unitSuffix: " ms",
+        pct: 100,
+        finishMs: 1080,
+      },
     ],
   },
   {
@@ -203,8 +195,23 @@ const SERVER_SPEED_GROUPS: readonly SpeedGroup[] = [
     title: "200-row sort + filter",
     unitNote: "p50 event → diff",
     bars: [
-      { runtime: "Node v24.12.0", formatted: "1.48 ms", pct: 76.3, accent: true },
-      { runtime: "Bun 1.3.11", formatted: "1.94 ms", pct: 100 },
+      {
+        runtime: "Node v24.12.0",
+        numericValue: 1.48,
+        decimals: 2,
+        unitSuffix: " ms",
+        pct: 76.3,
+        finishMs: 840,
+        accent: true,
+      },
+      {
+        runtime: "Bun 1.3.11",
+        numericValue: 1.94,
+        decimals: 2,
+        unitSuffix: " ms",
+        pct: 100,
+        finishMs: 1120,
+      },
     ],
   },
   {
@@ -212,8 +219,25 @@ const SERVER_SPEED_GROUPS: readonly SpeedGroup[] = [
     title: "Idle heap / 1,000 sockets",
     unitNote: "connected memory",
     bars: [
-      { runtime: "Bun 1.3.11", formatted: "4.78 MB", sublabel: "4.90 KB/sock", pct: 86.6, accent: true },
-      { runtime: "Node v24.12.0", formatted: "5.52 MB", sublabel: "5.65 KB/sock", pct: 100 },
+      {
+        runtime: "Bun 1.3.11",
+        numericValue: 4.78,
+        decimals: 2,
+        unitSuffix: " MB",
+        sublabel: "4.90 KB/sock",
+        pct: 86.6,
+        finishMs: 960,
+        accent: true,
+      },
+      {
+        runtime: "Node v24.12.0",
+        numericValue: 5.52,
+        decimals: 2,
+        unitSuffix: " MB",
+        sublabel: "5.65 KB/sock",
+        pct: 100,
+        finishMs: 1200,
+      },
     ],
   },
 ];
@@ -225,87 +249,120 @@ const SERVER_SPEED_TABLE: readonly TableRow[] = [
   { label: "Idle heap / 1,000 sockets", cells: ["5.52 MB", "4.78 MB", "5.65 / 4.90 KB/sock"] },
 ];
 
-const CLIENT_BUNDLE_TABLE: readonly TableRow[] = [
-  { label: "phoenix.min.js", cells: ["25.0 KB", "7.7 KB", "measured"] },
-  { label: "phoenix_live_view.min.js", cells: ["123.3 KB", "38.3 KB", "measured"] },
-  { label: "LiveViewJS total (fixed)", cells: ["148.2 KB", "46.0 KB", "measured"], accent: true },
-  { label: "React + Next.js baseline", cells: ["—", "85–130 KB", "reference · before app code"] },
+const CLIENT_BUNDLE_BARS: readonly ByteRaceBar[] = [
+  {
+    id: "bundle-lv",
+    label: "LiveViewJS",
+    sublabel: "1 or 300 routes · fixed",
+    value: 46,
+    unit: "KB",
+    visualPct: 10.2,
+    finishMs: 145,
+    multiplier: "up to 9.8× smaller",
+    accent: true,
+  },
+  {
+    id: "bundle-shell",
+    label: "Next.js / React shell",
+    sublabel: "empty baseline · 0 features",
+    value: 115,
+    unit: "KB",
+    visualPct: 25.6,
+    finishMs: 365,
+    multiplier: "2.5× larger",
+  },
+  {
+    id: "bundle-saas",
+    label: "Typical React SaaS",
+    sublabel: "+ router, query cache, forms, Zod",
+    value: 285,
+    unit: "KB",
+    visualPct: 63.3,
+    finishMs: 890,
+    multiplier: "6.2× larger",
+  },
+  {
+    id: "bundle-enterprise",
+    label: "Large Next.js / SPA",
+    sublabel: "grows with every client route",
+    value: 450,
+    unit: "KB",
+    visualPct: 100,
+    finishMs: 1400,
+    multiplier: "9.8× larger",
+  },
 ];
 
-function formatBytes(bytes: number): string {
-  return `${bytes.toLocaleString("en-US")} B`;
+const CLIENT_BUNDLE_TABLE: readonly TableRow[] = [
+  { label: "LiveViewJS (phoenix + live_view)", cells: ["46.0 KB", "1.0×", "Fixed O(1) forever"], accent: true },
+  { label: "Next.js / React empty shell", cells: ["~115 KB", "2.5× larger", "Before any app code"] },
+  { label: "Typical React SaaS (20+ routes)", cells: ["~285 KB", "6.2× larger", "Grows with UI + libs"] },
+  { label: "Large SPA / enterprise dashboard", cells: ["~450+ KB", "9.8×+ larger", "1.2+ MB raw JS parse"] },
+];
+
+function formatBarValue(value: number, unit: "B" | "KB"): string {
+  return `${value.toLocaleString("en-US")} ${unit}`;
 }
 
-function ByteRaceBars({
+function HatchedRaceRows({
   bars,
   raceElapsedMs,
+  hasEnteredView,
 }: {
   bars: readonly ByteRaceBar[];
   raceElapsedMs: number | null;
+  hasEnteredView: boolean;
 }): JSX.Element {
   return (
-    <div className={styles.raceBarList}>
+    <div className={styles.hatchList}>
       {bars.map((bar) => {
         const isReplaying = raceElapsedMs !== null;
-        const progress = isReplaying ? Math.min(1, raceElapsedMs / bar.finishMs) : 1;
-        const isDownloading = isReplaying && raceElapsedMs < bar.finishMs;
-        const displayedBytes = isDownloading
-          ? Math.max(1, Math.round(bar.bytes * progress))
-          : bar.bytes;
+        const progress = !hasEnteredView
+          ? 0
+          : isReplaying
+          ? Math.min(1, raceElapsedMs / bar.finishMs)
+          : 1;
+        const isDownloading = hasEnteredView && isReplaying && raceElapsedMs < bar.finishMs;
+        const displayedValue = !hasEnteredView
+          ? 0
+          : isDownloading
+          ? Math.max(1, Math.round(bar.value * progress))
+          : bar.value;
 
         return (
-          <div key={bar.id} className={styles.raceBarRow}>
-            <div className={styles.raceBarMeta}>
-              <span className={styles.raceBarLabelGroup}>
-                <span className={bar.accent ? styles.barLabelAccent : styles.barLabel}>
-                  {bar.label}
-                </span>
-                {bar.sublabel ? (
-                  <span className={styles.barSublabel}>{bar.sublabel}</span>
-                ) : null}
-                <span
-                  className={styles.stillDownloading}
-                  data-active={isDownloading ? "true" : undefined}
-                  aria-hidden={!isDownloading}
-                >
-                  still downloading…
-                </span>
+          <div key={bar.id} className={styles.hatchRow}>
+            <div className={styles.hatchLabel}>
+              <span className={bar.accent ? styles.hatchNameAccent : styles.hatchName}>
+                {bar.label}
               </span>
-
-              <span className={styles.raceBarValueGroup}>
-                <strong
-                  className={bar.accent ? styles.barValueAccent : styles.barValue}
-                  data-race-value={bar.id}
-                >
-                  {formatBytes(displayedBytes)}
-                </strong>
-                {bar.multiplier ? (
-                  <span
-                    className={
-                      bar.accent ? styles.barPill : styles.barPillMuted
-                    }
-                  >
-                    {bar.multiplier}
-                  </span>
-                ) : null}
+              <span
+                className={styles.downloadingTag}
+                data-active={isDownloading ? "true" : undefined}
+                aria-hidden={!isDownloading}
+              >
+                {isDownloading ? "still downloading..." : bar.sublabel ?? "\u00A0"}
               </span>
             </div>
 
-            <div className={styles.raceBarTrack} aria-hidden="true">
-              <div
-                className={styles.raceBarExtent}
-                style={{ width: `${bar.visualPct}%` }}
-              >
+            <div className={styles.hatchTrack} aria-hidden="true">
+              <div className={styles.hatchExtent} style={{ width: `${bar.visualPct}%` }}>
                 <div
-                  className={
-                    bar.accent ? styles.raceBarFillAccent : styles.raceBarFillMuted
-                  }
-                  style={{
-                    transform: `scaleX(${progress})`,
-                  }}
+                  className={bar.accent ? styles.hatchFillAccent : styles.hatchFillMuted}
+                  style={{ transform: `scaleX(${progress})` }}
                 />
               </div>
             </div>
+
+            <span className={bar.accent ? styles.hatchMultiplierAccent : styles.hatchMultiplier}>
+              {bar.multiplier}
+            </span>
+
+            <span
+              className={bar.accent ? styles.hatchValueAccent : styles.hatchValue}
+              data-race-value={bar.id}
+            >
+              {formatBarValue(displayedValue, bar.unit)}
+            </span>
           </div>
         );
       })}
@@ -323,21 +380,12 @@ function BenchDataTable({
   rows: readonly TableRow[];
 }): JSX.Element {
   return (
-    <div
-      className={styles.benchTableWrap}
-      role="region"
-      aria-label={caption}
-      tabIndex={0}
-    >
+    <div className={styles.benchTableWrap} role="region" aria-label={caption} tabIndex={0}>
       <table className={styles.benchTable}>
         <thead>
           <tr>
-            {headers.map((header, idx) => (
-              <th
-                key={header}
-                scope="col"
-                className={idx === 0 ? styles.benchThLeft : styles.benchThRight}
-              >
+            {headers.map((header) => (
+              <th key={header} scope="col">
                 {header}
               </th>
             ))}
@@ -345,17 +393,10 @@ function BenchDataTable({
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr
-              key={row.label}
-              className={row.accent ? styles.benchTrAccent : undefined}
-            >
-              <th scope="row" className={styles.benchTdLeft}>
-                {row.label}
-              </th>
+            <tr key={row.label} className={row.accent ? styles.benchRowAccent : undefined}>
+              <th scope="row">{row.label}</th>
               {row.cells.map((cell, idx) => (
-                <td key={`${row.label}-${idx}`} className={styles.benchTdRight}>
-                  {cell}
-                </td>
+                <td key={`${row.label}-${idx}`}>{cell}</td>
               ))}
             </tr>
           ))}
@@ -368,15 +409,17 @@ function BenchDataTable({
 export default function BenchmarksSection(): JSX.Element {
   const baseId = useId();
   const [activeIndex, setActiveIndex] = useState(0);
+  const [hasEnteredView, setHasEnteredView] = useState(true);
   const [raceElapsedMs, setRaceElapsedMs] = useState<number | null>(null);
   const [replayAnnouncement, setReplayAnnouncement] = useState("");
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const hasTriggeredRef = useRef(false);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const rafRef = useRef<number | null>(null);
 
   const activeTab = BENCH_TABS[activeIndex];
-  const isReplaying = raceElapsedMs !== null;
 
-  const stopReplay = useCallback(() => {
+  const stopRace = useCallback(() => {
     if (rafRef.current !== null) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
@@ -384,197 +427,178 @@ export default function BenchmarksSection(): JSX.Element {
     setRaceElapsedMs(null);
   }, []);
 
-  useEffect(() => {
-    return () => {
+  const startRace = useCallback(
+    (announcement: string) => {
+      if (typeof window === "undefined") return;
+      if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) {
+        stopRace();
+        setHasEnteredView(true);
+        setReplayAnnouncement("Showing final benchmark values (reduced motion enabled).");
+        return;
+      }
       if (rafRef.current !== null) {
         cancelAnimationFrame(rafRef.current);
       }
+      setHasEnteredView(true);
+      setReplayAnnouncement(announcement);
+      const startedAt = performance.now();
+      setRaceElapsedMs(0);
+      const step = (now: number) => {
+        const elapsed = now - startedAt;
+        if (elapsed >= RACE_DURATION_MS) {
+          rafRef.current = null;
+          setRaceElapsedMs(null);
+          setReplayAnnouncement("Benchmark animation complete.");
+          return;
+        }
+        setRaceElapsedMs(elapsed);
+        rafRef.current = requestAnimationFrame(step);
+      };
+      rafRef.current = requestAnimationFrame(step);
+    },
+    [stopRace]
+  );
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (typeof window === "undefined" || !el) return;
+    if (
+      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ||
+      typeof IntersectionObserver === "undefined"
+    ) {
+      hasTriggeredRef.current = true;
+      setHasEnteredView(true);
+      return;
+    }
+
+    // Hold bars at 0 until the section scrolls into view.
+    setHasEnteredView(false);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting) && !hasTriggeredRef.current) {
+          hasTriggeredRef.current = true;
+          observer.disconnect();
+          startRace("Running benchmark animation.");
+        }
+      },
+      { threshold: 0.22 }
+    );
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
     };
-  }, []);
+  }, [startRace]);
 
   const selectTab = useCallback(
     (nextIndex: number) => {
-      stopReplay();
+      hasTriggeredRef.current = true;
       setActiveIndex(nextIndex);
-      tabRefs.current[nextIndex]?.scrollIntoView({
-        block: "nearest",
-        inline: "nearest",
-      });
+      startRace(`Animating ${BENCH_TABS[nextIndex].label} comparison.`);
     },
-    [stopReplay]
+    [startRace]
   );
 
   const handleTabKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const count = BENCH_TABS.length;
     let nextIndex = activeIndex;
-
-    if (event.key === "ArrowRight") {
-      nextIndex = (activeIndex + 1) % count;
-    } else if (event.key === "ArrowLeft") {
-      nextIndex = (activeIndex - 1 + count) % count;
-    } else if (event.key === "Home") {
-      nextIndex = 0;
-    } else if (event.key === "End") {
-      nextIndex = count - 1;
-    } else {
-      return;
-    }
-
+    if (event.key === "ArrowRight") nextIndex = (activeIndex + 1) % count;
+    else if (event.key === "ArrowLeft") nextIndex = (activeIndex - 1 + count) % count;
+    else if (event.key === "Home") nextIndex = 0;
+    else if (event.key === "End") nextIndex = count - 1;
+    else return;
     event.preventDefault();
     selectTab(nextIndex);
     tabRefs.current[nextIndex]?.focus();
   };
 
   const handleReplay = useCallback(() => {
-    if (typeof window === "undefined") {
-      return;
-    }
-    const reducedMotion = window.matchMedia?.(
-      "(prefers-reduced-motion: reduce)"
-    )?.matches;
-
-    if (reducedMotion) {
-      stopReplay();
-      setReplayAnnouncement("Showing final benchmark values (reduced motion enabled).");
-      return;
-    }
-
-    if (rafRef.current !== null) {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
-    }
-
-    setReplayAnnouncement("Replaying payload transfer comparison.");
-    const startedAt = performance.now();
-    setRaceElapsedMs(0);
-
-    const step = (now: number) => {
-      const elapsed = now - startedAt;
-      if (elapsed >= RACE_DURATION_MS) {
-        rafRef.current = null;
-        setRaceElapsedMs(null);
-        setReplayAnnouncement("Payload transfer comparison complete.");
-        return;
-      }
-      setRaceElapsedMs(elapsed);
-      rafRef.current = requestAnimationFrame(step);
-    };
-
-    rafRef.current = requestAnimationFrame(step);
-  }, [stopReplay]);
+    hasTriggeredRef.current = true;
+    startRace("Replaying benchmark comparison.");
+  }, [startRace]);
 
   return (
-    <section className={styles.section}>
-      <div className={styles.container}>
-        <div className={styles.sectionHeader}>
-          <h2 id="verified-benchmarks" className={styles.sectionTitle}>
-            Verified benchmarks.
-          </h2>
+    <section
+      id="super-fast"
+      ref={sectionRef}
+      className={styles.editorialSection}
+      data-entered-view={hasEnteredView ? "true" : "false"}
+    >
+      <div className={`${styles.container} ${styles.editorialGrid}`}>
+        <div className={styles.rail}>
+          <h2 className={styles.railTitle}>SUPER FAST</h2>
+          <p className={styles.railCopy}>
+            <span className={styles.stampSmall}>215×</span> smaller updates than HTML and{" "}
+            <span className={styles.stampSmall}>7.3 µs</span> server diffs. Only changed values
+            cross the wire.
+          </p>
+          <a
+            className={styles.railLink}
+            href="https://github.com/floodfx/liveviewjs/blob/main/benchmarks/results.json"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            full results ↗
+          </a>
         </div>
 
-        <ul className={styles.pillarsGrid} role="list">
-          {ARCHITECTURE_PILLARS.map((pillar) => (
-            <li key={pillar.title} className={styles.pillarCard}>
-              <h3 className={styles.pillarTitle}>{pillar.title}</h3>
-              <p className={styles.pillarBody}>{pillar.body}</p>
-            </li>
-          ))}
-        </ul>
-
-        <div className={styles.kpiGrid}>
-          {KPI_TILES.map((tile) => (
-            <div key={tile.label} className={styles.kpiCard}>
-              <div className={styles.kpiValue}>{tile.value}</div>
-              <div className={styles.kpiLabel}>{tile.label}</div>
-              <div className={styles.kpiDetail}>{tile.detail}</div>
-            </div>
-          ))}
-        </div>
-
-        <div className={styles.benchCard}>
-          <div className={styles.benchCardHeader}>
+        <div className={styles.stage}>
+          <div className={styles.stageBar}>
             <div
-              className={styles.benchTabList}
+              className={styles.underlineTabs}
               role="tablist"
               aria-label="Benchmark suites"
               onKeyDown={handleTabKeyDown}
             >
-              {BENCH_TABS.map((tab, index) => {
-                const selected = index === activeIndex;
-                return (
-                  <button
-                    key={tab.id}
-                    ref={(el) => {
-                      tabRefs.current[index] = el;
-                    }}
-                    id={`${baseId}-tab-${tab.id}`}
-                    type="button"
-                    role="tab"
-                    aria-selected={selected}
-                    tabIndex={selected ? 0 : -1}
-                    className={styles.benchTab}
-                    onClick={() => selectTab(index)}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
+              {BENCH_TABS.map((tab, index) => (
+                <button
+                  key={tab.id}
+                  ref={(el) => {
+                    tabRefs.current[index] = el;
+                  }}
+                  id={`${baseId}-tab-${tab.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={index === activeIndex}
+                  tabIndex={index === activeIndex ? 0 : -1}
+                  className={styles.underlineTab}
+                  onClick={() => selectTab(index)}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </div>
 
-            <div className={styles.benchHeaderAction}>
-              {activeTab.hasReplay ? (
-                <button
-                  type="button"
-                  className={styles.replayButton}
-                  onClick={handleReplay}
-                  data-replaying={isReplaying ? "true" : undefined}
-                >
-                  <svg
-                    className={styles.replayIcon}
-                    viewBox="0 0 16 16"
-                    width="14"
-                    height="14"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M2.5 8a5.5 5.5 0 1 0 1.4-3.67L2.5 5.75" />
-                    <polyline points="2.5 2.5 2.5 5.75 5.75 5.75" />
-                  </svg>
-                  <span>Replay</span>
-                </button>
-              ) : (
-                <span className={styles.benchHeaderNote}>{activeTab.rightNote}</span>
-              )}
-              <span className={styles.srOnlyStatus} role="status" aria-live="polite">
-                {replayAnnouncement}
-              </span>
-            </div>
+            <button type="button" className={styles.stageActionBtn} onClick={handleReplay}>
+              ↻ replay
+            </button>
+            <span className={styles.srOnlyStatus} role="status" aria-live="polite">
+              {replayAnnouncement}
+            </span>
           </div>
 
-          <div
-            className={styles.benchPanel}
-            role="tabpanel"
-            aria-labelledby={`${baseId}-tab-${activeTab.id}`}
-          >
+          <div role="tabpanel" aria-labelledby={`${baseId}-tab-${activeTab.id}`}>
             {activeTab.id === "row-update" ? (
               <>
-                <div className={styles.benchHeadlineRow}>
-                  <h3 className={styles.benchHeadline}>
-                    <span className={styles.benchHeadlineAccent}>215×</span> smaller than HTML
-                  </h3>
-                  <p className={styles.benchSubcaption}>
-                    Updating one row in a 200-row table vs full JSON or HTML payloads.
-                  </p>
-                </div>
-
-                <ByteRaceBars bars={ROW_UPDATE_BARS} raceElapsedMs={raceElapsedMs} />
-
+                <h3 className={styles.benchHeadline}>
+                  <span className={styles.stampSmall}>215×</span> smaller than HTML on a 200-row
+                  update.
+                </h3>
+                <p className={styles.benchSubcaption}>
+                  130 B diff vs 20,567 B JSON (158× smaller) vs 28,048 B full HTML.
+                </p>
+                <HatchedRaceRows
+                  bars={ROW_UPDATE_BARS}
+                  raceElapsedMs={raceElapsedMs}
+                  hasEnteredView={hasEnteredView}
+                />
                 <BenchDataTable
-                  caption="200-row single cell update payload comparison"
+                  caption="200-row single cell update comparison"
                   headers={["Transport", "Bytes", "Multiplier", "Savings"]}
                   rows={ROW_UPDATE_TABLE}
                 />
@@ -583,19 +607,19 @@ export default function BenchmarksSection(): JSX.Element {
 
             {activeTab.id === "sort-filter" ? (
               <>
-                <div className={styles.benchHeadlineRow}>
-                  <h3 className={styles.benchHeadline}>
-                    <span className={styles.benchHeadlineAccent}>12.3×</span> smaller than unkeyed
-                  </h3>
-                  <p className={styles.benchSubcaption}>
-                    Re-sorting and filtering 200 rows with LiveView 1.2.18 keyed-map (km) diffs.
-                  </p>
-                </div>
-
-                <ByteRaceBars bars={SORT_FILTER_BARS} raceElapsedMs={raceElapsedMs} />
-
+                <h3 className={styles.benchHeadline}>
+                  <span className={styles.stampSmall}>12.3×</span> smaller than unkeyed diffing.
+                </h3>
+                <p className={styles.benchSubcaption}>
+                  Re-sorting and filtering 200 rows with keyed-map (km) move instructions.
+                </p>
+                <HatchedRaceRows
+                  bars={SORT_FILTER_BARS}
+                  raceElapsedMs={raceElapsedMs}
+                  hasEnteredView={hasEnteredView}
+                />
                 <BenchDataTable
-                  caption="200-row sort and filter payload comparison"
+                  caption="200-row sort and filter comparison"
                   headers={["Transport", "Bytes", "Multiplier", "Delta vs unkeyed"]}
                   rows={SORT_FILTER_TABLE}
                 />
@@ -604,55 +628,58 @@ export default function BenchmarksSection(): JSX.Element {
 
             {activeTab.id === "server-speed" ? (
               <>
-                <div className={styles.benchHeadlineRow}>
-                  <h3 className={styles.benchHeadline}>
-                    <span className={styles.benchHeadlineAccent}>7.3 µs</span> event → diff
-                  </h3>
-                  <p className={styles.benchSubcaption}>
-                    p50 server event-to-diff latency and idle socket heap across Node v24.12.0 and Bun 1.3.11.
-                  </p>
-                </div>
-
-                <div className={styles.speedGroupsGrid}>
+                <h3 className={styles.benchHeadline}>
+                  <span className={styles.stampSmall}>7.3 µs</span> server event to diff.
+                </h3>
+                <p className={styles.benchSubcaption}>
+                  p50 latency and connected heap across Node v24.12.0 and Bun 1.3.11. Lower is faster.
+                </p>
+                <div className={styles.speedGrid}>
                   {SERVER_SPEED_GROUPS.map((group) => (
-                    <div key={group.id} className={styles.speedGroupCard}>
-                      <div className={styles.speedGroupHeader}>
+                    <div key={group.id} className={styles.speedGroup}>
+                      <div className={styles.speedGroupHead}>
                         <span className={styles.speedGroupTitle}>{group.title}</span>
                         <span className={styles.speedGroupUnit}>{group.unitNote}</span>
                       </div>
-                      <div className={styles.speedBarList}>
-                        {group.bars.map((bar) => (
+                      {group.bars.map((bar) => {
+                        const isReplaying = raceElapsedMs !== null;
+                        const progress = !hasEnteredView
+                          ? 0
+                          : isReplaying
+                          ? Math.min(1, raceElapsedMs / bar.finishMs)
+                          : 1;
+                        const displayNum = (bar.numericValue * progress).toFixed(bar.decimals);
+                        return (
                           <div key={`${group.id}-${bar.runtime}`} className={styles.speedBarRow}>
                             <div className={styles.speedBarMeta}>
-                              <span className={bar.accent ? styles.barLabelAccent : styles.barLabel}>
+                              <span className={bar.accent ? styles.hatchNameAccent : styles.hatchName}>
                                 {bar.runtime}
                               </span>
-                              <span className={styles.raceBarValueGroup}>
-                                {bar.sublabel ? (
-                                  <span className={styles.speedSubValue}>{bar.sublabel}</span>
-                                ) : null}
-                                <strong className={bar.accent ? styles.barValueAccent : styles.barValue}>
-                                  {bar.formatted}
-                                </strong>
+                              <span
+                                className={bar.accent ? styles.hatchValueAccent : styles.hatchValue}
+                                data-speed-value={`${group.id}-${bar.runtime}`}
+                              >
+                                {bar.sublabel ? `${bar.sublabel} · ` : ""}
+                                {displayNum}
+                                {bar.unitSuffix}
                               </span>
                             </div>
-                            <div className={styles.speedBarTrack} aria-hidden="true">
-                              <div
-                                className={
-                                  bar.accent ? styles.raceBarFillAccent : styles.raceBarFillMuted
-                                }
-                                style={{ width: `${bar.pct}%` }}
-                              />
+                            <div className={styles.speedTrack} aria-hidden="true">
+                              <div className={styles.hatchExtent} style={{ width: `${bar.pct}%` }}>
+                                <div
+                                  className={bar.accent ? styles.hatchFillAccent : styles.hatchFillMuted}
+                                  style={{ transform: `scaleX(${progress})` }}
+                                />
+                              </div>
                             </div>
                           </div>
-                        ))}
-                      </div>
+                        );
+                      })}
                     </div>
                   ))}
                 </div>
-
                 <BenchDataTable
-                  caption="Node v24.12.0 vs Bun 1.3.11 server latency and heap"
+                  caption="Node v24.12.0 vs Bun 1.3.11 server speed"
                   headers={["Benchmark", "Node v24.12.0", "Bun 1.3.11", "Notes"]}
                   rows={SERVER_SPEED_TABLE}
                 />
@@ -661,85 +688,32 @@ export default function BenchmarksSection(): JSX.Element {
 
             {activeTab.id === "client-bundle" ? (
               <>
-                <div className={styles.benchHeadlineRow}>
-                  <h3 className={styles.benchHeadline}>
-                    <span className={styles.benchHeadlineAccent}>46 KB</span> gzip, fixed
-                  </h3>
-                  <p className={styles.benchSubcaption}>
-                    Fixed Phoenix LiveView client runtime regardless of how many views your app ships.
-                  </p>
-                </div>
-
-                <div className={styles.raceBarList}>
-                  <div className={styles.raceBarRow}>
-                    <div className={styles.raceBarMeta}>
-                      <span className={styles.raceBarLabelGroup}>
-                        <span className={styles.barLabelAccent}>
-                          LiveViewJS (phoenix + live_view)
-                        </span>
-                        <span className={styles.barSublabel}>
-                          7.7 KB + 38.3 KB
-                        </span>
-                      </span>
-                      <span className={styles.raceBarValueGroup}>
-                        <strong className={styles.barValueAccent}>46 KB</strong>
-                        <span className={styles.barPill}>gzip · fixed</span>
-                      </span>
-                    </div>
-                    <div className={styles.raceBarTrack} aria-hidden="true">
-                      <div
-                        className={styles.raceBarFillAccent}
-                        style={{ width: "35.4%" }}
-                      />
-                    </div>
-                  </div>
-
-                  <div className={styles.raceBarRow}>
-                    <div className={styles.raceBarMeta}>
-                      <span className={styles.raceBarLabelGroup}>
-                        <span className={styles.barLabel}>
-                          React + Next.js baseline
-                        </span>
-                        <span className={styles.barSublabel}>before app code</span>
-                      </span>
-                      <span className={styles.raceBarValueGroup}>
-                        <strong className={styles.barValue}>85–130 KB</strong>
-                        <span className={styles.barPillMuted}>reference</span>
-                      </span>
-                    </div>
-                    <div className={styles.raceBarTrack} aria-hidden="true">
-                      <div className={styles.rangeBarBase} style={{ width: "65.4%" }} />
-                      <div
-                        className={styles.rangeBarSpan}
-                        style={{ insetInlineStart: "65.4%", width: "34.6%" }}
-                      />
-                    </div>
-                  </div>
-                </div>
-
+                <h3 className={styles.benchHeadline}>
+                  <span className={styles.stampSmall}>6× to 10×</span> smaller JS than a real React
+                  or Next.js app.
+                </h3>
+                <p className={styles.benchSubcaption}>
+                  46 KB gzip fixed forever. Templates, validation schemas, and app logic stay on the
+                  server instead of growing with every route.
+                </p>
+                <HatchedRaceRows
+                  bars={CLIENT_BUNDLE_BARS}
+                  raceElapsedMs={raceElapsedMs}
+                  hasEnteredView={hasEnteredView}
+                />
                 <BenchDataTable
                   caption="Client JavaScript transfer size comparison"
-                  headers={["Bundle", "Raw", "Gzip", "Source"]}
+                  headers={["Bundle / App", "Gzip JS", "Multiplier", "Scaling"]}
                   rows={CLIENT_BUNDLE_TABLE}
                 />
               </>
             ) : null}
           </div>
 
-          <div className={styles.benchCardFooter}>
-            <span className={styles.benchFooterMeta}>
-              Apple M1 Pro · Node v24.12.0 · Bun 1.3.11 ·{" "}
-              <code className={styles.benchFooterCode}>npm run bench</code> ·{" "}
-              <a
-                className={styles.footnoteLink}
-                href="https://github.com/floodfx/liveviewjs/blob/main/benchmarks/results.json"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                reproduce ↗
-              </a>
-            </span>
-          </div>
+          <p className={styles.benchFooter}>
+            Apple M1 Pro · Node v24.12.0 · Bun 1.3.11 ·{" "}
+            <code className={styles.inlineCode}>npm run bench</code>
+          </p>
         </div>
       </div>
     </section>
