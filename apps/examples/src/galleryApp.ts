@@ -456,6 +456,20 @@ export function createGalleryHtmlPageTemplate(
             user-select: none;
             -webkit-user-select: none;
           }
+          .ui-snippet-code pre.shiki {
+            margin: 0;
+            overflow-x: auto;
+            padding: 0.75rem 1rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+              "Courier New", monospace;
+            font-size: 12px;
+            line-height: 1.6;
+            background-color: #0d1117 !important;
+          }
+          .ui-snippet-code pre.shiki code {
+            display: block;
+            min-width: max-content;
+          }
         </style>
         <script defer phx-track-static type="module" src="${clientSrc}"></script>
       </head>

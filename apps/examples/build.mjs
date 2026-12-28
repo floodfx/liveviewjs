@@ -78,7 +78,20 @@ export async function loadTsxSourcesMap(rootDir = pkgRoot) {
         return [route, { filename, source, highlightedHtml }];
       })
     );
-    return Object.fromEntries(entries);
+    const uiSnippetsRaw = await readFile(
+      resolve(rootDir, "src/liveviews/tsx/uiComponentSnippets.json"),
+      "utf8"
+    );
+    const uiSnippets = JSON.parse(uiSnippetsRaw);
+    const uiSnippetEntries = Object.entries(uiSnippets).map(([key, snippet]) => {
+      const source = String(snippet);
+      const highlightedHtml = highlighter.codeToHtml(source.trimEnd(), {
+        lang: "tsx",
+        theme: SHIKI_THEME,
+      });
+      return [`__ui_snippet__:${key}`, { filename: `${key}.tsx`, source, highlightedHtml }];
+    });
+    return Object.fromEntries([...entries, ...uiSnippetEntries]);
   } finally {
     highlighter.dispose();
   }

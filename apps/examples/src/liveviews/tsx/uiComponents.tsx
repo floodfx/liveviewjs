@@ -1,5 +1,7 @@
-import { createLiveView, JS } from "liveviewjs";
+import { createLiveView, JS, safe } from "liveviewjs";
 import type { JSXChild } from "liveviewjs";
+import { getBundledTsxSources } from "../../galleryBasePath";
+import UI_COMPONENT_SNIPPETS from "./uiComponentSnippets.json";
 import {
   Accordion,
   AccordionItem,
@@ -125,283 +127,14 @@ const RELEASE_OPTIONS = [
   { value: "nightly", label: "Nightly" },
 ] as const;
 
-const SNIPPETS = {
-  button: `import { Button } from "../components/ui";
-
-<Button phx-click="save">Default</Button>
-<Button variant="secondary">Secondary</Button>
-<Button variant="outline">Outline</Button>
-<Button variant="ghost">Ghost</Button>
-<Button variant="destructive">Destructive</Button>
-<Button variant="link">Link</Button>
-<Button loading size="sm">Saving</Button>`,
-  switch: `import { Switch } from "../components/ui";
-
-<Switch
-  id="notifications"
-  checked={ctx.notifications}
-  label="Deploy notifications"
-  description="Broadcast release alerts to connected tabs"
-  phx-click="toggle-notifications"
-/>
-<Switch id="compact" size="sm" checked={ctx.compact} label="Compact density" />`,
-  input: `import { Button, TextField } from "../components/ui";
-
-<form novalidate phx-change="invite-validate" phx-submit="invite-submit" class="grid gap-3">
-  <TextField
-    id="invite-email"
-    name="email"
-    type="email"
-    label="Invite teammate"
-    placeholder="ada@liveviewjs.com"
-    value={ctx.inviteEmail}
-    error={ctx.inviteError}
-  />
-  <Button type="submit" size="sm">Send Invite</Button>
-</form>`,
-  checkbox: `import { Checkbox } from "../components/ui";
-
-<Checkbox
-  id="terms"
-  name="terms"
-  checked={ctx.acceptedTerms}
-  label="Accept terms of service"
-  description="You agree to our privacy policy."
-  phx-click="toggle-terms"
-/>
-<Checkbox
-  id="changelog"
-  checked={ctx.weeklyChangelog}
-  label="Weekly changelog"
-  phx-click="toggle-changelog"
-/>
-<Checkbox id="locked" disabled label="Audit logs (enterprise)" />`,
-  radioGroup: `import { RadioGroup, RadioGroupItem } from "../components/ui";
-
-<form phx-change="select-runtime">
-  <RadioGroup aria-label="Deployment runtime">
-    <RadioGroupItem id="rt-node" name="runtime" value="node" checked={ctx.runtime === "node"} label="Node.js" />
-    <RadioGroupItem id="rt-bun" name="runtime" value="bun" checked={ctx.runtime === "bun"} label="Bun" />
-    <RadioGroupItem id="rt-wasm" name="runtime" value="wasm" checked={ctx.runtime === "wasm"} label="Browser WASM" />
-  </RadioGroup>
-</form>`,
-  textarea: `import { TextareaField } from "../components/ui";
-
-<form phx-change="update-notes">
-  <TextareaField
-    id="release-notes"
-    name="notes"
-    label="Release notes"
-    placeholder="Summarize what shipped in this deploy..."
-    value={ctx.notes}
-    maxLength={140}
-    showCount
-    error={ctx.notesError}
-  />
-</form>`,
-  select: `import { Select, SelectField } from "../components/ui";
-
-<form phx-change="select-region" class="grid gap-3">
-  <SelectField
-    id="deploy-region"
-    name="region"
-    label="Primary region"
-    value={ctx.region}
-    groups={REGION_GROUPS}
-  />
-  <Select
-    id="release-channel"
-    name="channel"
-    size="sm"
-    value={ctx.channel}
-    options={RELEASE_OPTIONS}
-  />
-</form>`,
-  badge: `import { Badge } from "../components/ui";
-
-<Badge>Default</Badge>
-<Badge variant="secondary">Secondary</Badge>
-<Badge variant="outline">Outline</Badge>
-<Badge variant="destructive">Destructive</Badge>
-<Badge variant="ghost">Ghost</Badge>`,
-  dialog: `import { JS } from "liveviewjs";
-import { Button, Dialog, hideDialog, showDialog } from "../components/ui";
-
-<Button phx-click={showDialog("confirm-dialog")}>Open Dialog</Button>
-
-<Dialog
-  id="confirm-dialog"
-  title="Delete deployment snapshot?"
-  description="Opened immediately with showDialog()."
-  footer={
-    <>
-      <Button variant="outline" phx-click={hideDialog("confirm-dialog")}>
-        Cancel
-      </Button>
-      <Button
-        variant="destructive"
-        phx-click={hideDialog("confirm-dialog", new JS().push("confirm-delete"))}
-      >
-        Confirm Delete
-      </Button>
-    </>
-  }
->
-  <p>Confirm hides the dialog and pushes confirm-delete in one JS command.</p>
-</Dialog>`,
-  sheet: `import { Button, Sheet, hideSheet, showSheet } from "../components/ui";
-
-<Button phx-click={showSheet("nav-sheet", "left")}>Left</Button>
-<Button phx-click={showSheet("inspector-sheet", "right")}>Right</Button>
-<Button phx-click={showSheet("banner-sheet", "top")}>Top</Button>
-<Button phx-click={showSheet("drawer-sheet", "bottom")}>Bottom</Button>
-
-<Sheet
-  id="drawer-sheet"
-  side="bottom"
-  title="Bottom Sheet"
-  description="Supports top, right, bottom, and left sides."
-  footer={<Button variant="outline" phx-click={hideSheet("drawer-sheet", "bottom")}>Close</Button>}
->
-  <p>Slide-over content goes here.</p>
-</Sheet>`,
-  dropdown: `import {
-  DropdownMenu,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-} from "../components/ui";
-
-<DropdownMenu id="actions-menu" label="Actions">
-  <DropdownMenuLabel>Workspace</DropdownMenuLabel>
-  <DropdownMenuSeparator />
-  <DropdownMenuItem dropdownId="actions-menu" phx-click="duplicate">
-    Duplicate workspace
-  </DropdownMenuItem>
-  <DropdownMenuItem dropdownId="actions-menu" variant="destructive" phx-click="archive">
-    Archive project
-  </DropdownMenuItem>
-</DropdownMenu>`,
-  tabs: `import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui";
-
-<Tabs id="settings-tabs">
-  <TabsList>
-    <TabsTrigger active={ctx.tab === "account"} phx-click="set-tab" phx-value-tab="account">
-      Account
-    </TabsTrigger>
-    <TabsTrigger active={ctx.tab === "security"} phx-click="set-tab" phx-value-tab="security">
-      Security
-    </TabsTrigger>
-  </TabsList>
-  <TabsContent active={ctx.tab === "account"}>Account settings</TabsContent>
-  <TabsContent active={ctx.tab === "security"}>Security settings</TabsContent>
-</Tabs>`,
-  accordion: `import { Accordion, AccordionItem } from "../components/ui";
-
-<Accordion id="faq">
-  <AccordionItem id="faq-1" title="Why copy components?" defaultOpen>
-    You own the TSX and Tailwind classes directly in app/components/ui/.
-  </AccordionItem>
-  <AccordionItem id="faq-2" title="Does it require React?">
-    No — powered by LiveViewJS JS commands over the standard client runtime.
-  </AccordionItem>
-</Accordion>`,
-  card: `import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "../components/ui";
-
-<Card>
-  <CardHeader>
-    <CardTitle>Deployments</CardTitle>
-    <CardDescription>Production edge status for your active app.</CardDescription>
-  </CardHeader>
-  <CardContent>All 4 regions healthy.</CardContent>
-  <CardFooter class="justify-end gap-2 border-t">
-    <Button size="sm" variant="outline">Logs</Button>
-    <Button size="sm">Deploy</Button>
-  </CardFooter>
-</Card>`,
-  alert: `import { Alert, AlertDescription, AlertTitle } from "../components/ui";
-
-<Alert>
-  <AlertTitle>Heads up</AlertTitle>
-  <AlertDescription>
-    <p>Components use CSS variables from theme.css.</p>
-  </AlertDescription>
-</Alert>
-<Alert variant="destructive">
-  <AlertTitle>Connection interrupted</AlertTitle>
-  <AlertDescription>
-    <p>Reconnecting automatically.</p>
-  </AlertDescription>
-</Alert>`,
-  flash: `import { FlashGroup } from "../components/ui";
-
-<FlashGroup flash={ctx.flash} clearEvent="clear-flash" />`,
-  avatar: `import { Avatar } from "../components/ui";
-
-{/* Image src avatars */}
-<Avatar src="/avatars/ada.jpg" alt="Ada Lovelace" size="sm" />
-<Avatar src="/avatars/grace.jpg" alt="Grace Hopper" size="default" />
-<Avatar src="/avatars/alan.jpg" alt="Alan Turing" size="lg" />
-
-{/* Initials fallback (auto-derived or explicit) */}
-<Avatar alt="Barbara Liskov" size="default" />
-<Avatar alt="Donnie Flood" fallback="DF" size="lg" />`,
-  skeleton: `import { Skeleton } from "../components/ui";
-
-<div class="flex items-center gap-3">
-  <Skeleton class="size-10 rounded-full" />
-  <div class="flex flex-1 flex-col gap-2">
-    <Skeleton class="h-3.5 w-36" />
-    <Skeleton class="h-3 w-52" />
-  </div>
-</div>`,
-  table: `import {
-  Avatar,
-  Badge,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "../components/ui";
-
-<Table>
-  <TableHeader>
-    <TableRow>
-      <TableHead>Member</TableHead>
-      <TableHead>Role</TableHead>
-      <TableHead>Status</TableHead>
-      <TableHead class="text-right">Commits</TableHead>
-    </TableRow>
-  </TableHeader>
-  <TableBody>
-    {ctx.members.map((member) => (
-      <TableRow key={member.id}>
-        <TableCell>{member.name}</TableCell>
-        <TableCell>{member.role}</TableCell>
-        <TableCell><Badge>{member.status}</Badge></TableCell>
-        <TableCell class="text-right">{member.commits}</TableCell>
-      </TableRow>
-    ))}
-  </TableBody>
-</Table>`,
-} as const;
+type UiSnippetKey = keyof typeof UI_COMPONENT_SNIPPETS;
 
 interface ComponentSpecimenProps {
   id: string;
   name: string;
   command: string;
   description: string;
-  code: string;
+  snippetKey: UiSnippetKey;
   class?: string;
   children?: JSXChild;
 }
@@ -412,6 +145,9 @@ interface ComponentSpecimenProps {
  */
 function ComponentSpecimen(props: ComponentSpecimenProps) {
   const codePanelId = `${props.id}-code`;
+  const rawCode = UI_COMPONENT_SNIPPETS[props.snippetKey];
+  const highlightedHtml =
+    getBundledTsxSources()[`__ui_snippet__:${props.snippetKey}`]?.highlightedHtml;
   return (
     <article
       id={props.id}
@@ -446,9 +182,19 @@ function ComponentSpecimen(props: ComponentSpecimenProps) {
         style="display: none"
         class="min-w-0 rounded-b-xl border-t border-border bg-muted/30 p-3 sm:p-4"
       >
-        <pre class="m-0 overflow-x-auto rounded-lg border border-border bg-slate-950 p-3 font-mono text-xs leading-relaxed text-slate-100">
-          <code>{props.code}</code>
-        </pre>
+        {highlightedHtml ? (
+          <div
+            id={`${codePanelId}-shiki`}
+            phx-update="ignore"
+            class="ui-snippet-code min-w-0 overflow-hidden rounded-lg border border-border bg-[#0d1117]"
+          >
+            {safe(highlightedHtml)}
+          </div>
+        ) : (
+          <pre class="m-0 overflow-x-auto rounded-lg border border-border bg-[#0d1117] p-3 font-mono text-xs leading-relaxed text-slate-100">
+            <code>{rawCode}</code>
+          </pre>
+        )}
       </div>
     </article>
   );
@@ -694,7 +440,7 @@ export const tsxUiComponentsLiveView = createLiveView<UiComponentsContext, UiCom
               name="Button"
               command="npx liveviewjs add button"
               description="Variants, sizes, and loading spinner"
-              code={SNIPPETS.button}
+              snippetKey="button"
             >
               <div class="flex flex-col gap-3">
                 <div class="flex flex-wrap items-center gap-2">
@@ -734,7 +480,7 @@ export const tsxUiComponentsLiveView = createLiveView<UiComponentsContext, UiCom
               name="Switch"
               command="npx liveviewjs add switch"
               description="Accessible role='switch' toggle"
-              code={SNIPPETS.switch}
+              snippetKey="switch"
             >
               <div class="flex flex-col gap-4">
                 <Switch
@@ -762,7 +508,7 @@ export const tsxUiComponentsLiveView = createLiveView<UiComponentsContext, UiCom
               name="Input & Label"
               command="npx liveviewjs add input"
               description="Server-validated via novalidate + phx-change / phx-submit"
-              code={SNIPPETS.input}
+              snippetKey="input"
             >
               <form
                 novalidate
@@ -798,7 +544,7 @@ export const tsxUiComponentsLiveView = createLiveView<UiComponentsContext, UiCom
               name="Checkbox"
               command="npx liveviewjs add checkbox"
               description="Native checkbox input with accessible labels"
-              code={SNIPPETS.checkbox}
+              snippetKey="checkbox"
             >
               <div class="flex flex-col gap-3.5">
                 <Checkbox
@@ -839,7 +585,7 @@ export const tsxUiComponentsLiveView = createLiveView<UiComponentsContext, UiCom
               name="Radio Group"
               command="npx liveviewjs add radio-group"
               description="Single-choice options backed by native radio inputs"
-              code={SNIPPETS.radioGroup}
+              snippetKey="radioGroup"
             >
               <form phx-change="select-runtime" class="flex flex-col gap-3.5">
                 <RadioGroup aria-label="Deployment runtime">
@@ -871,7 +617,7 @@ export const tsxUiComponentsLiveView = createLiveView<UiComponentsContext, UiCom
               name="Textarea"
               command="npx liveviewjs add textarea"
               description="Multi-line text input with live character counter"
-              code={SNIPPETS.textarea}
+              snippetKey="textarea"
             >
               <form phx-change="update-notes" class="grid gap-2">
                 <TextareaField
@@ -895,7 +641,7 @@ export const tsxUiComponentsLiveView = createLiveView<UiComponentsContext, UiCom
               name="Select"
               command="npx liveviewjs add select"
               description="Styled native select with grouped options and sizes"
-              code={SNIPPETS.select}
+              snippetKey="select"
             >
               <form phx-change="select-region" class="grid gap-3.5">
                 <SelectField
@@ -931,7 +677,7 @@ export const tsxUiComponentsLiveView = createLiveView<UiComponentsContext, UiCom
               name="Badge"
               command="npx liveviewjs add badge"
               description="Compact status and category pills"
-              code={SNIPPETS.badge}
+              snippetKey="badge"
             >
               <div class="flex flex-wrap items-center gap-2">
                 <Badge>Default</Badge>
@@ -949,7 +695,7 @@ export const tsxUiComponentsLiveView = createLiveView<UiComponentsContext, UiCom
               name="Dialog"
               command="npx liveviewjs add dialog"
               description="Modal dialog with focus restore and Escape"
-              code={SNIPPETS.dialog}
+              snippetKey="dialog"
             >
               <div class="flex flex-wrap items-center justify-between gap-3">
                 <Button id="open-modal-btn" phx-click={showDialog("demo-dialog")}>
@@ -968,7 +714,7 @@ export const tsxUiComponentsLiveView = createLiveView<UiComponentsContext, UiCom
               name="Sheet"
               command="npx liveviewjs add sheet"
               description="Supports right, left, top, and bottom sides"
-              code={SNIPPETS.sheet}
+              snippetKey="sheet"
             >
               <div class="flex flex-wrap items-center gap-2">
                 <Button
@@ -1009,7 +755,7 @@ export const tsxUiComponentsLiveView = createLiveView<UiComponentsContext, UiCom
               name="Dropdown Menu"
               command="npx liveviewjs add dropdown-menu"
               description="Popover menu with click-away and Escape"
-              code={SNIPPETS.dropdown}
+              snippetKey="dropdown"
             >
               <div class="flex flex-wrap items-center justify-between gap-3">
                 <DropdownMenu id="demo-dropdown" label="Actions">
@@ -1052,7 +798,7 @@ export const tsxUiComponentsLiveView = createLiveView<UiComponentsContext, UiCom
               name="Tabs"
               command="npx liveviewjs add tabs"
               description="Segmented Tabs, TabsList, TabsTrigger, TabsContent"
-              code={SNIPPETS.tabs}
+              snippetKey="tabs"
             >
               <Tabs id="demo-tabs">
                 <TabsList>
@@ -1106,7 +852,7 @@ export const tsxUiComponentsLiveView = createLiveView<UiComponentsContext, UiCom
               name="Accordion"
               command="npx liveviewjs add accordion"
               description="Zero-roundtrip collapsible sections via JS.toggle"
-              code={SNIPPETS.accordion}
+              snippetKey="accordion"
             >
               <Accordion id="demo-accordion">
                 <AccordionItem
@@ -1137,7 +883,7 @@ export const tsxUiComponentsLiveView = createLiveView<UiComponentsContext, UiCom
               name="Card"
               command="npx liveviewjs add card"
               description="Composable Header, Content, and Footer container"
-              code={SNIPPETS.card}
+              snippetKey="card"
             >
               <Card>
                 <CardHeader>
@@ -1163,7 +909,7 @@ export const tsxUiComponentsLiveView = createLiveView<UiComponentsContext, UiCom
               name="Alert"
               command="npx liveviewjs add alert"
               description="Inline default and destructive callout banners"
-              code={SNIPPETS.alert}
+              snippetKey="alert"
             >
               <div class="flex flex-col gap-3">
                 <Alert>
@@ -1188,7 +934,7 @@ export const tsxUiComponentsLiveView = createLiveView<UiComponentsContext, UiCom
               name="FlashGroup"
               command="npx liveviewjs add alert"
               description="Dismissible LiveView flash banner group"
-              code={SNIPPETS.flash}
+              snippetKey="flash"
             >
               <div class="flex flex-col gap-3">
                 <div class="flex flex-wrap gap-2">
@@ -1220,7 +966,7 @@ export const tsxUiComponentsLiveView = createLiveView<UiComponentsContext, UiCom
               name="Avatar"
               command="npx liveviewjs add avatar"
               description="Supports image src and initials fallback in sm, default, and lg"
-              code={SNIPPETS.avatar}
+              snippetKey="avatar"
             >
               <div class="flex flex-col gap-4">
                 <div class="flex flex-wrap items-center gap-3">
@@ -1245,7 +991,7 @@ export const tsxUiComponentsLiveView = createLiveView<UiComponentsContext, UiCom
               name="Skeleton"
               command="npx liveviewjs add skeleton"
               description="Animated loading placeholders"
-              code={SNIPPETS.skeleton}
+              snippetKey="skeleton"
             >
               <div class="flex items-center gap-3">
                 <Skeleton class="size-10 rounded-full" />
@@ -1263,7 +1009,7 @@ export const tsxUiComponentsLiveView = createLiveView<UiComponentsContext, UiCom
               name="Table"
               command="npx liveviewjs add table"
               description="Responsive table with keyed row reordering"
-              code={SNIPPETS.table}
+              snippetKey="table"
               class="md:col-span-2"
             >
               <div class="flex flex-col gap-3">
