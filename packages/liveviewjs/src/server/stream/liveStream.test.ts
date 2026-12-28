@@ -2,7 +2,7 @@ import { createLiveView, createLiveComponent, html, LiveStreamRegistry, WsHandle
 import { handleHttpLiveView } from "../adaptor/http";
 import { SessionFlashAdaptor } from "../adaptor/sessionFlashAdaptor";
 import { JsonSerDe } from "../adaptor/jsonSerDe";
-import { TestNodeFileSystemAdatptor } from "../adaptor/testFilesAdatptor";
+import { MemoryFileSystemAdaptor } from "../adaptor/files";
 import { SingleProcessPubSub } from "../pubsub";
 import { LiveViewRouter } from "../live";
 import { WsAdaptor } from "../adaptor/websocket";
@@ -232,7 +232,7 @@ describe("LiveView streams SSR and WebSocket wire protocol", () => {
     const config: WsHandlerConfig = {
       serDe,
       router,
-      fileSysAdaptor: new TestNodeFileSystemAdatptor(),
+      fileSysAdaptor: new MemoryFileSystemAdaptor(),
       flashAdaptor: new SessionFlashAdaptor(),
       pubSub: new SingleProcessPubSub(),
     };
@@ -380,7 +380,7 @@ describe("LiveView streams SSR and WebSocket wire protocol", () => {
     const handler = new WsHandler(ws, {
       serDe,
       router: { "/comp-streams": parentView },
-      fileSysAdaptor: new TestNodeFileSystemAdatptor(),
+      fileSysAdaptor: new MemoryFileSystemAdaptor(),
       flashAdaptor: new SessionFlashAdaptor(),
       pubSub: new SingleProcessPubSub(),
     });

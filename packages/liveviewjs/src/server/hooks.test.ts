@@ -1,7 +1,7 @@
 import { createLiveComponent, createLiveView, defineHooks, html, WsHandler } from "..";
 import { JsonSerDe } from "./adaptor/jsonSerDe";
 import { SessionFlashAdaptor } from "./adaptor/sessionFlashAdaptor";
-import { TestNodeFileSystemAdatptor } from "./adaptor/testFilesAdatptor";
+import { MemoryFileSystemAdaptor } from "./adaptor/files";
 import { WsAdaptor } from "./adaptor/websocket";
 import { SingleProcessPubSub } from "./pubsub";
 
@@ -66,7 +66,7 @@ describe("Client hooks interop: socket.reply, socket.pushEvent, and defineHooks"
     const handler = new WsHandler(ws, {
       serDe,
       router: { "/hooks": lv },
-      fileSysAdaptor: new TestNodeFileSystemAdatptor(),
+      fileSysAdaptor: new MemoryFileSystemAdaptor(),
       flashAdaptor: new SessionFlashAdaptor(),
       pubSub: new SingleProcessPubSub(),
     });
@@ -167,7 +167,7 @@ describe("Client hooks interop: socket.reply, socket.pushEvent, and defineHooks"
     const handler = new WsHandler(ws, {
       serDe,
       router: { "/comp-hooks": parent },
-      fileSysAdaptor: new TestNodeFileSystemAdatptor(),
+      fileSysAdaptor: new MemoryFileSystemAdaptor(),
       flashAdaptor: new SessionFlashAdaptor(),
       pubSub: new SingleProcessPubSub(),
     });

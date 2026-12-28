@@ -656,9 +656,42 @@ export class HttpLiveViewSocket<
 }
 
 /**
- * Full inmplementation used once a `LiveView` is mounted to a websocket.
- * In practice, this uses callbacks defined in the LiveViewManager that
- * capture state and manipulate it in the context of that LiveViewManager instance.
+ * Delegate interface implemented by `WsHandler` (or test harnesses) to handle
+ * side-effecting operations invoked on a connected `WsLiveViewSocket`.
+ */
+export interface WsSocketHost<TInfo extends LiveInfo = AnyLiveInfo> {
+  pageTitle(newPageTitle: string): void;
+  pushEvent(pushEvent: AnyLivePushEvent): void;
+  pushPatch(path: string, params?: URLSearchParams, replaceHistory?: boolean): void | Promise<void>;
+  pushRedirect(path: string, params?: URLSearchParams, replaceHistory?: boolean): void | Promise<void>;
+  putFlash(key: string, value: string): void | Promise<void>;
+  sendInfo(info: Info<TInfo>): void;
+  subscribe(topic: string): void | Promise<void>;
+  unsubscribe?(topic: string): void | Promise<void>;
+  allowUpload(name: string, options?: UploadConfigOptions): void | Promise<void>;
+  cancelUpload(configName: string, ref: string): void | Promise<void>;
+  consumeUploadedEntries<T>(
+    configName: string,
+    fn: (meta: ConsumeUploadedEntriesMeta, entry: UploadEntry) => Promise<T>
+  ): Promise<T[]>;
+  uploadedEntries(configName: string): Promise<{ completed: UploadEntry[]; inProgress: UploadEntry[] }>;
+  sendUpdate?<
+    TChildContext extends LiveContext = AnyLiveContext,
+    TChildEvent extends LiveEvent = AnyLiveEvent,
+    TChildInfo extends LiveInfo = AnyLiveInfo
+  >(
+    component: LiveComponent<TChildContext, TChildEvent, TChildInfo>,
+    assigns: Partial<TChildContext> & { id: string | number }
+  ): Promise<void>;
+  clearFlash?(key?: string): void | Promise<void>;
+  getFlash?(): Record<string, string>;
+  redirect?(to: string): void | Promise<void>;
+  reply?(payload: Record<string, unknown>): void;
+}
+
+/**
+ * Full implementation used once a `LiveView` is mounted to a WebSocket.
+ * Delegates connection-scoped side effects to its `WsSocketHost` (provided by `WsHandler`).
  */
 export class WsLiveViewSocket<
   TContext extends LiveContext = AnyLiveContext,
@@ -667,79 +700,17 @@ export class WsLiveViewSocket<
   readonly id: string;
   readonly connected: boolean = true;
   private _url: URL;
-
-  // callbacks to the ComponentManager / WsHandler
-  private pageTitleCallback: (newPageTitle: string) => void;
-  private pushEventCallback: (pushEvent: AnyLivePushEvent) => void;
-  private pushPatchCallback: (path: string, params?: URLSearchParams, replaceHistory?: boolean) => void;
-  private pushRedirectCallback: (path: string, params?: URLSearchParams, replaceHistory?: boolean) => void;
-  private putFlashCallback: (key: string, value: string) => void;
-  private sendInfoCallback: (info: Info<TInfo>) => void;
-  private subscribeCallback: (topic: string) => void;
-  private allowUploadCallback: (name: string, options?: UploadConfigOptions) => void;
-  private cancelUploadCallback: (configName: string, ref: string) => void;
-  private consumeUploadedEntriesCallback: <T>(
-    configName: string,
-    fn: (meta: ConsumeUploadedEntriesMeta, entry: UploadEntry) => Promise<T>
-  ) => Promise<T[]>;
-  private uploadedEntriesCallback: (
-    configName: string
-  ) => Promise<{ completed: UploadEntry[]; inProgress: UploadEntry[] }>;
-  private sendUpdateCallback?: (
-    component: LiveComponent<any, any, any>,
-    assigns: Partial<any> & { id: string | number }
-  ) => Promise<void>;
-  private clearFlashCallback?: (key?: string) => Promise<void> | void;
-  private getFlashCallback?: () => Record<string, string>;
-  private redirectCallback?: (to: string) => Promise<void> | void;
-  private replyCallback?: (payload: Record<string, unknown>) => void;
-  private unsubscribeCallback?: (topic: string) => Promise<void> | void;
+  private readonly host: WsSocketHost<TInfo>;
+  private replyOverride?: (payload: Record<string, unknown>) => void;
+  private unsubscribeOverride?: (topic: string) => Promise<void> | void;
   private _staticChanged: boolean = false;
   private _connectParams: Record<string, unknown> | null = null;
 
-  constructor(
-    id: string,
-    url: URL,
-    pageTitleCallback: (newPageTitle: string) => void,
-    pushEventCallback: (pushEvent: AnyLivePushEvent) => void,
-    pushPatchCallback: (path: string, params?: URLSearchParams, replaceHistory?: boolean) => void,
-    pushRedirectCallback: (path: string, params?: URLSearchParams, replaceHistory?: boolean) => void,
-    putFlashCallback: (key: string, value: string) => void,
-    sendInfoCallback: (info: Info<TInfo>) => void,
-    subscribeCallback: (topic: string) => void,
-    allowUploadCallback: (name: string, options?: UploadConfigOptions) => void,
-    cancelUploadCallback: (configName: string, ref: string) => void,
-    consumeUploadedEntriesCallback: <T>(
-      configName: string,
-      fn: (meta: ConsumeUploadedEntriesMeta, entry: UploadEntry) => Promise<T>
-    ) => Promise<T[]>,
-    uploadedEntriesCallback: (configName: string) => Promise<{ completed: UploadEntry[]; inProgress: UploadEntry[] }>,
-    sendUpdateCallback?: (
-      component: LiveComponent<any, any, any>,
-      assigns: Partial<any> & { id: string | number }
-    ) => Promise<void>,
-    clearFlashCallback?: (key?: string) => Promise<void> | void,
-    getFlashCallback?: () => Record<string, string>,
-    redirectCallback?: (to: string) => Promise<void> | void
-  ) {
+  constructor(id: string, url: URL, host: WsSocketHost<TInfo>) {
     super();
     this.id = id;
     this._url = url;
-    this.pageTitleCallback = pageTitleCallback;
-    this.pushEventCallback = pushEventCallback;
-    this.pushPatchCallback = pushPatchCallback;
-    this.pushRedirectCallback = pushRedirectCallback;
-    this.putFlashCallback = putFlashCallback;
-    this.sendInfoCallback = sendInfoCallback;
-    this.subscribeCallback = subscribeCallback;
-    this.allowUploadCallback = allowUploadCallback;
-    this.cancelUploadCallback = cancelUploadCallback;
-    this.consumeUploadedEntriesCallback = consumeUploadedEntriesCallback;
-    this.uploadedEntriesCallback = uploadedEntriesCallback;
-    this.sendUpdateCallback = sendUpdateCallback;
-    this.clearFlashCallback = clearFlashCallback;
-    this.getFlashCallback = getFlashCallback;
-    this.redirectCallback = redirectCallback;
+    this.host = host;
   }
 
   get url(): URL {
@@ -764,14 +735,14 @@ export class WsLiveViewSocket<
    * Internal helper used by `WsHandler` to bind the event reply callback (`r`).
    */
   setReplyCallback(callback: (payload: Record<string, unknown>) => void): void {
-    this.replyCallback = callback;
+    this.replyOverride = callback;
   }
 
   /**
    * Internal helper used by `WsHandler` to bind the PubSub `unsubscribe` callback.
    */
   setUnsubscribeCallback(callback: (topic: string) => Promise<void> | void): void {
-    this.unsubscribeCallback = callback;
+    this.unsubscribeOverride = callback;
   }
 
   /**
@@ -791,50 +762,59 @@ export class WsLiveViewSocket<
   }
 
   override get flash(): Record<string, string> {
-    return this.getFlashCallback ? { ...this.getFlashCallback() } : {};
+    return this.host.getFlash ? { ...this.host.getFlash() } : {};
   }
 
   override async putFlash(key: string, value: string) {
-    await this.putFlashCallback(key, value);
+    await this.host.putFlash(key, value);
   }
 
   override async clearFlash(key?: string) {
-    if (this.clearFlashCallback) {
-      await this.clearFlashCallback(key);
+    if (this.host.clearFlash) {
+      await this.host.clearFlash(key);
     }
   }
 
   override pageTitle(newPageTitle: string) {
-    this.pageTitleCallback(newPageTitle);
+    this.host.pageTitle(newPageTitle);
   }
+
   override pushEvent(pushEvent: AnyLivePushEvent) {
-    this.pushEventCallback(pushEvent);
+    this.host.pushEvent(pushEvent);
   }
+
   override reply(payload: Record<string, unknown>) {
-    if (this.replyCallback) {
-      this.replyCallback(payload);
+    const fn = this.replyOverride ?? this.host.reply;
+    if (fn) {
+      fn(payload);
     }
   }
+
   override async pushPatch(path: string, params?: URLSearchParams, replaceHistory: boolean = false) {
-    await this.pushPatchCallback(path, params, replaceHistory);
+    await this.host.pushPatch(path, params, replaceHistory);
   }
+
   override async pushNavigate(path: string, params?: URLSearchParams, replaceHistory: boolean = false) {
-    await this.pushRedirectCallback(path, params, replaceHistory);
+    await this.host.pushRedirect(path, params, replaceHistory);
   }
+
   override async pushRedirect(path: string, params?: URLSearchParams, replaceHistory: boolean = false) {
-    await this.pushRedirectCallback(path, params, replaceHistory);
+    await this.host.pushRedirect(path, params, replaceHistory);
   }
+
   /**
    * Triggers a full HTTP redirect on the connected client (`{ redirect: { to } }`).
    */
   async redirect(to: string): Promise<void> {
-    if (this.redirectCallback) {
-      await this.redirectCallback(to);
+    if (this.host.redirect) {
+      await this.host.redirect(to);
     }
   }
+
   override sendInfo(info: Info<TInfo>): void {
-    this.sendInfoCallback(info);
+    this.host.sendInfo(info);
   }
+
   override async sendUpdate<
     TChildContext extends LiveContext = AnyLiveContext,
     TChildEvent extends LiveEvent = AnyLiveEvent,
@@ -843,31 +823,38 @@ export class WsLiveViewSocket<
     component: LiveComponent<TChildContext, TChildEvent, TChildInfo>,
     assigns: Partial<TChildContext> & { id: string | number }
   ): Promise<void> {
-    if (this.sendUpdateCallback) {
-      await this.sendUpdateCallback(component, assigns);
+    if (this.host.sendUpdate) {
+      await this.host.sendUpdate(component, assigns);
     }
   }
+
   override async subscribe(topic: string) {
-    await this.subscribeCallback(topic);
+    await this.host.subscribe(topic);
   }
+
   override async unsubscribe(topic: string) {
-    if (this.unsubscribeCallback) {
-      await this.unsubscribeCallback(topic);
+    const fn = this.unsubscribeOverride ?? this.host.unsubscribe;
+    if (fn) {
+      await fn(topic);
     }
   }
+
   override async allowUpload(name: string, options?: UploadConfigOptions | undefined): Promise<void> {
-    await this.allowUploadCallback(name, options);
+    await this.host.allowUpload(name, options);
   }
+
   override async cancelUpload(configName: string, ref: string): Promise<void> {
-    await this.cancelUploadCallback(configName, ref);
+    await this.host.cancelUpload(configName, ref);
   }
+
   override async consumeUploadedEntries<T>(
     configName: string,
     fn: (meta: ConsumeUploadedEntriesMeta, entry: UploadEntry) => Promise<T>
   ): Promise<T[]> {
-    return await this.consumeUploadedEntriesCallback<T>(configName, fn);
+    return await this.host.consumeUploadedEntries<T>(configName, fn);
   }
+
   override async uploadedEntries(configName: string): Promise<{ completed: UploadEntry[]; inProgress: UploadEntry[] }> {
-    return await this.uploadedEntriesCallback(configName);
+    return await this.host.uploadedEntries(configName);
   }
 }

@@ -2,7 +2,7 @@ import qs from "qs";
 import { LiveViewTemplate } from "../../../server/live";
 import { Phx } from "../../../server/protocol/phx";
 import { UploadEntry } from "../../../server/upload";
-import { WsHandlerContext } from "./wsHandler";
+import { WsHandlerContext } from "./wsContext";
 import { ComponentDiffFlush } from "./wsLiveComponents";
 
 type EventUpload = {

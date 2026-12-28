@@ -22,6 +22,6 @@ export class TestWsAdaptor implements WsAdaptor {
   }
 
   async sendIncomingMsg(msg: string) {
-    await this.#msgListener(Buffer.from(msg), false);
+    await this.#msgListener(new TextEncoder().encode(msg), false);
   }
 }
