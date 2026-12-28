@@ -1,6 +1,6 @@
 import { createFormFactory, createLiveView } from "liveviewjs";
 import { z } from "zod";
-import { TodoList, TodosFooter, TodosHeader, TodosSortToolbar } from "./components";
+import { TodoList, TodosFooter, TodosHeader, TodosMetaFooter } from "./components";
 import {
   buildPatchParams,
   createMemoryTodosStore,
@@ -54,7 +54,7 @@ const editTodoForm = createFormFactory(
 export function createTodosLiveView(store: TodosStore = createMemoryTodosStore()) {
   return createLiveView<TodosContext, TodosEvents>({
     async mount(socket) {
-      socket.pageTitle("Classic TodoMVC");
+      socket.pageTitle("todos");
       const [backendLabel, todos] = await Promise.all([store.getBackendLabel(), store.list()]);
       socket.assign({
         backendLabel,
@@ -79,9 +79,7 @@ export function createTodosLiveView(store: TodosStore = createMemoryTodosStore()
         currentPath: url.pathname || socket.context.currentPath,
         embed,
       });
-      socket.pageTitle(
-        filter === "all" ? "TodoMVC" : `TodoMVC (${filter[0].toUpperCase()}${filter.slice(1)})`
-      );
+      socket.pageTitle(filter === "all" ? "todos" : `todos — ${filter}`);
     },
 
     async handleEvent(event, socket) {
@@ -223,19 +221,22 @@ export function createTodosLiveView(store: TodosStore = createMemoryTodosStore()
       );
 
       return (
-        <main id="showcase-todos" class="mx-auto max-w-3xl space-y-5">
-          <TodosHeader ctx={ctx} allCompleted={allCompleted} csrfToken={meta.csrfToken} />
+        <main id="showcase-todos" class="mx-auto max-w-2xl py-2">
+          <h1 class="mb-5 text-center font-display text-5xl font-extralight tracking-tight text-brand/85">
+            todos
+          </h1>
 
-          <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-            <TodosSortToolbar sort={ctx.sort} />
+          <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <TodosHeader ctx={ctx} allCompleted={allCompleted} csrfToken={meta.csrfToken} />
             <TodoList ctx={ctx} visibleTodos={visibleTodos} csrfToken={meta.csrfToken} />
             <TodosFooter
-              totalCount={ctx.todos.length}
               remainingCount={remainingCount}
               completedCount={completedCount}
               filter={ctx.filter}
             />
           </section>
+
+          <TodosMetaFooter sort={ctx.sort} backendLabel={ctx.backendLabel} />
         </main>
       );
     },
