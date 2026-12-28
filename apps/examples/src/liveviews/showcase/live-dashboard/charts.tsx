@@ -226,18 +226,11 @@ export const DashboardChartsSection: LiveViewFC<{
   topWikis: WikiCountEntry[];
   totalEvents: number;
 }> = ({ sparklineBuckets, topWikis, totalEvents }) => (
-  <section class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+  <section class="grid grid-cols-1 gap-4 lg:grid-cols-12">
     <article class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs lg:col-span-7">
       <div class="mb-3 flex items-center justify-between gap-2">
-        <div>
-          <h2 class="m-0 font-display text-base font-semibold text-slate-900">
-            Throughput Sparkline (Last 30s)
-          </h2>
-          <p class="m-0 text-xs text-slate-500">
-            Pure server-rendered SVG updated via LiveView diffs — zero client charting JS.
-          </p>
-        </div>
-        <span class="rounded-full bg-teal-50 px-2.5 py-0.5 font-mono text-xs font-semibold text-brand-dark">
+        <h2 class="m-0 font-display text-sm font-semibold text-slate-900">Throughput (30s)</h2>
+        <span class="shrink-0 whitespace-nowrap rounded-full bg-teal-50 px-2.5 py-0.5 font-mono text-xs font-semibold text-brand-dark">
           {sparklineBuckets[sparklineBuckets.length - 1] ?? 0} /s
         </span>
       </div>
@@ -246,19 +239,14 @@ export const DashboardChartsSection: LiveViewFC<{
 
     <article class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs lg:col-span-5">
       <div class="mb-3 flex items-center justify-between gap-2">
-        <div>
-          <h2 class="m-0 font-display text-base font-semibold text-slate-900">Top Active Wikis</h2>
-          <p class="m-0 text-xs text-slate-500">
-            Server-rendered SVG distribution across Wikimedia projects.
-          </p>
-        </div>
+        <h2 class="m-0 font-display text-sm font-semibold text-slate-900">Top Wikis</h2>
         <span class="shrink-0 whitespace-nowrap rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-medium text-slate-600">
           Top {TOP_WIKIS_LIMIT}
         </span>
       </div>
       {topWikis.length === 0 ? (
         <div class="flex h-44 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/70 text-xs text-slate-500">
-          Waiting for live Wikimedia events...
+          Waiting for events...
         </div>
       ) : (
         renderTopWikisChartSvg(topWikis, totalEvents)
