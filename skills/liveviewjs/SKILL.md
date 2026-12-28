@@ -117,7 +117,7 @@ await socket.allowUpload("docs", { accept: [".pdf", "image/*"], max_entries: 3, 
 
 ## Core UI Components (`npx liveviewjs add`)
 
-LiveViewJS ships 19 copy-into-project TSX UI components styled with Tailwind v4 CSS tokens (`theme.css`):
+LiveViewJS ships 24 copy-into-project TSX UI components (including 5 AI / Agent elements: `trace`, `code-block`, `reasoning`, `tool`, `confirmation`) styled with Tailwind v4 CSS tokens (`theme.css`):
 
 ```bash
 npx liveviewjs list --json                        # Discover all components, exports, aliases, usage

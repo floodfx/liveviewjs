@@ -131,7 +131,7 @@ Serve `handler` with `serveNode(handler)` (`liveviewjs/node`), `serveBun(handler
 
 ## UI Components (`npx liveviewjs add`)
 
-LiveViewJS ships 19 copy-into-project TSX UI components styled with Tailwind v4 semantic CSS tokens (`theme.css`) and zero client-side React dependencies.
+LiveViewJS ships 24 copy-into-project TSX UI components (including 5 AI / Agent elements: `trace`, `code-block`, `reasoning`, `tool`, `confirmation`) styled with Tailwind v4 semantic CSS tokens (`theme.css`) and zero client-side React dependencies.
 
 ```bash
 npx liveviewjs list --json                        # Discover all components, exports, aliases, usage

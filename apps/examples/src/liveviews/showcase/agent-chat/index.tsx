@@ -343,14 +343,14 @@ export function createAgentChatLiveView(pubSub: PubSub = defaultAgentPubSub) {
         <section
           id="agent-chat-studio"
           phx-hook="AgentByokHook"
-          class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm">
+          class="min-w-0 overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm">
           <AgentHeader mode={ctx.mode} />
           <AgentModeStrips ctx={ctx} />
           <div
             id="agent-messages-scroll"
             phx-hook="AgentAutoScrollHook"
-            class="max-h-[520px] min-h-[320px] overflow-y-auto bg-slate-50/40 px-5 py-5">
-            <div id="agent-messages" phx-update="stream" class="flex flex-col gap-3.5">
+            class="max-h-[540px] min-h-[320px] min-w-0 overflow-y-auto overflow-x-hidden bg-slate-50/40 px-3.5 py-4 sm:px-5 sm:py-5">
+            <div id="agent-messages" phx-update="stream" class="flex min-w-0 flex-col gap-4">
               {meta.streams.messages.map(([domId, msg]: [string, AgentMessage]) => (
                 <AgentMessageBubble domId={domId} msg={msg} />
               ))}

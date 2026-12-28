@@ -1,10 +1,24 @@
 import {
-  JS,
   LiveFileInput,
   uploadErrors,
   uploadErrorToString,
   type UploadConfig,
 } from "liveviewjs";
+import {
+  CodeBlock,
+  Confirmation,
+  Reasoning,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Tool,
+  ToolInput,
+  ToolOutput,
+  Trace,
+} from "../../../components/ui";
 import { QUICK_PROMPTS } from "./demoAgent";
 import type {
   AgentChatContext,
@@ -17,7 +31,7 @@ import type {
 
 export function AgentHeader({ mode }: { mode: AgentMode }) {
   return (
-    <header class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-white px-5 py-3">
+    <header class="flex min-w-0 flex-wrap items-center justify-between gap-2.5 border-b border-slate-200/80 bg-white px-3.5 py-3 sm:px-5">
       <div class="flex items-center gap-2">
         <span class="inline-block h-2 w-2 rounded-full bg-brand"></span>
         <h1 class="mb-0 font-display text-sm font-semibold tracking-tight text-slate-900">
@@ -213,104 +227,28 @@ export function AgentModeStrips({ ctx }: { ctx: AgentChatContext }) {
   );
 }
 
-export function ThinkingTrace({ messageId, steps }: { messageId: string; steps: string[] }) {
+export function AgentToolResultTable({ toolCall }: { toolCall: AgentToolCall }) {
+  if (!toolCall.result) return null;
   return (
-    <div class="mb-2">
-      <button
-        type="button"
-        phx-click={JS.toggle({ to: `#thinking-${messageId}` })}
-        class="inline-flex items-center gap-1.5 rounded-md border border-slate-200/80 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-500 shadow-none hover:border-slate-300 hover:text-slate-800">
-        <span>Thinking</span>
-        <span class="font-mono text-[10px] text-slate-400">{steps.length}</span>
-      </button>
-      <div
-        id={`thinking-${messageId}`}
-        style="display: none;"
-        class="mt-2 rounded-xl border border-slate-200/80 bg-slate-50 px-3 py-2 text-xs text-slate-600">
-        <ol class="m-0 list-decimal space-y-1 pl-4">
-          {steps.map((step) => (
-            <li class="leading-relaxed">{step}</li>
+    <div class="min-w-0 rounded-lg border border-border bg-card">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            {toolCall.result.columns.map((col) => (
+              <TableHead class="text-xs font-mono">{col}</TableHead>
+            ))}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {toolCall.result.rows.map((row) => (
+            <TableRow>
+              {row.map((cell) => (
+                <TableCell class="font-mono text-xs">{cell}</TableCell>
+              ))}
+            </TableRow>
           ))}
-        </ol>
-      </div>
-    </div>
-  );
-}
-
-export function ToolCallCard({ toolCall }: { toolCall: AgentToolCall }) {
-  return (
-    <div
-      id={`tool-card-${toolCall.id}`}
-      class="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-white">
-      <div class="flex items-center justify-between gap-2 border-b border-slate-200/80 bg-slate-50 px-3 py-1.5">
-        <span class="font-mono text-xs font-medium text-slate-800">{toolCall.name}</span>
-        <span
-          class={
-            toolCall.status === "completed"
-              ? "rounded-full bg-teal-50 px-2 py-0.5 font-mono text-[10px] font-medium text-brand-dark ring-1 ring-brand/25"
-              : toolCall.status === "denied"
-              ? "rounded-full bg-rose-50 px-2 py-0.5 font-mono text-[10px] font-medium text-rose-700 ring-1 ring-rose-200"
-              : toolCall.status === "running"
-              ? "rounded-full bg-sky-50 px-2 py-0.5 font-mono text-[10px] font-medium text-sky-700 ring-1 ring-sky-200"
-              : "rounded-full bg-amber-50 px-2 py-0.5 font-mono text-[10px] font-medium text-amber-800 ring-1 ring-amber-200"
-          }>
-          {toolCall.status === "awaiting_approval" ? "awaiting approval" : toolCall.status}
-        </span>
-      </div>
-
-      <pre class="m-0 overflow-x-auto bg-slate-950 px-3.5 py-2.5 font-mono text-xs leading-relaxed text-teal-200">
-        <code>{toolCall.sql}</code>
-      </pre>
-
-      {toolCall.status === "awaiting_approval" ? (
-        <div class="flex items-center justify-end gap-2 border-t border-slate-200/80 bg-slate-50/80 px-3 py-2">
-          <button
-            id="deny-tool-btn"
-            type="button"
-            phx-click="deny-tool"
-            class="rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 shadow-none hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700">
-            Deny
-          </button>
-          <button
-            id="approve-tool-btn"
-            type="button"
-            phx-click="approve-tool"
-            class="rounded-lg border border-brand bg-brand px-3 py-1 text-xs font-semibold text-white hover:border-brand-dark hover:bg-brand-dark">
-            Approve
-          </button>
-        </div>
-      ) : null}
-
-      {toolCall.result ? (
-        <div class="border-t border-slate-200/80 bg-white px-3 py-2">
-          <div class="mb-1.5 flex items-center justify-between text-[11px] text-slate-400">
-            <span class="font-medium text-slate-600">Result</span>
-            <span class="font-mono">
-              {toolCall.result.rowCount} rows · {toolCall.result.durationMs}
-            </span>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full border-collapse text-left font-mono text-xs">
-              <thead>
-                <tr class="border-b border-slate-200 text-[11px] text-slate-500">
-                  {toolCall.result.columns.map((col) => (
-                    <th class="px-2 py-1 font-semibold">{col}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {toolCall.result.rows.map((row) => (
-                  <tr class="border-b border-slate-100 last:border-b-0">
-                    {row.map((cell) => (
-                      <td class="px-2 py-1 text-slate-800">{cell}</td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      ) : null}
+        </TableBody>
+      </Table>
     </div>
   );
 }
@@ -320,24 +258,70 @@ export function AgentMessageBubble({ domId, msg }: { domId: string; msg: AgentMe
     return (
       <article
         id={domId}
-        class="ml-auto max-w-[80%] rounded-2xl rounded-br-sm bg-slate-900 px-4 py-2.5 text-sm leading-relaxed text-white">
-        <div class="whitespace-pre-wrap">{msg.content}</div>
+        class="ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-slate-900 px-3.5 py-2 text-sm leading-relaxed text-white sm:px-4 sm:py-2.5">
+        <div class="whitespace-pre-wrap break-words">{msg.content}</div>
       </article>
     );
   }
 
+  const hasTrace = msg.thinkingSteps.length > 0 || Boolean(msg.toolCall);
+  const toolSummary = msg.toolCall?.result
+    ? `${msg.toolCall.result.rowCount} rows · ${msg.toolCall.result.durationMs}`
+    : undefined;
+
   return (
     <article
       id={domId}
-      class="mr-auto w-full max-w-[92%] rounded-2xl rounded-bl-sm border border-slate-200/80 bg-white px-4 py-3 text-sm text-slate-800 shadow-2xs">
-      {msg.status === "streaming" || msg.status === "stopped" || msg.status === "error" ? (
-        <div class="mb-1.5 flex items-center gap-1.5">
-          {msg.status === "streaming" ? (
-            <span class="inline-flex items-center gap-1.5 font-mono text-[10px] font-medium text-brand-dark">
-              <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-brand"></span>
-              streaming
-            </span>
+      class="mr-auto flex w-full min-w-0 flex-col gap-2.5 px-0.5 py-1 text-sm text-foreground">
+      {hasTrace ? (
+        <Trace>
+          {msg.thinkingSteps.length > 0 ? (
+            <Reasoning
+              id={`thinking-${msg.id}`}
+              steps={msg.thinkingSteps}
+              streaming={msg.status === "streaming" && !msg.content && !msg.toolCall}
+            />
           ) : null}
+
+          {msg.toolCall?.status === "awaiting_approval" ? (
+            <Confirmation
+              id={`tool-card-${msg.toolCall.id}`}
+              title={`Run ${msg.toolCall.name}?`}
+              description="Read-only SQLite query awaiting your approval before execution."
+              state="approval-requested"
+              approveId="approve-tool-btn"
+              denyId="deny-tool-btn"
+              approveEvent="approve-tool"
+              denyEvent="deny-tool"
+            >
+              <CodeBlock language="sql" size="sm" variant="dark" wrap>
+                {msg.toolCall.sql}
+              </CodeBlock>
+            </Confirmation>
+          ) : msg.toolCall ? (
+            <Tool
+              id={`tool-card-${msg.toolCall.id}`}
+              name={msg.toolCall.name}
+              status={msg.toolCall.status}
+              summary={toolSummary}
+            >
+              <ToolInput>
+                <CodeBlock language="sql" size="sm" variant="dark" wrap>
+                  {msg.toolCall.sql}
+                </CodeBlock>
+              </ToolInput>
+              {msg.toolCall.result ? (
+                <ToolOutput label={`Output (${msg.toolCall.result.rowCount} rows · ${msg.toolCall.result.durationMs})`}>
+                  <AgentToolResultTable toolCall={msg.toolCall} />
+                </ToolOutput>
+              ) : null}
+            </Tool>
+          ) : null}
+        </Trace>
+      ) : null}
+
+      {msg.status === "stopped" || msg.status === "error" ? (
+        <div class="flex items-center gap-1.5">
           {msg.status === "stopped" ? (
             <span class="rounded-full bg-amber-50 px-2 py-0.5 font-mono text-[10px] font-medium text-amber-800 ring-1 ring-amber-200">
               stopped
@@ -351,15 +335,16 @@ export function AgentMessageBubble({ domId, msg }: { domId: string; msg: AgentMe
         </div>
       ) : null}
 
-      {msg.thinkingSteps.length > 0 ? (
-        <ThinkingTrace messageId={msg.id} steps={msg.thinkingSteps} />
+      {msg.content ? (
+        <div class="min-w-0 whitespace-pre-wrap break-words leading-relaxed text-foreground">
+          {msg.content}
+        </div>
+      ) : msg.status === "streaming" ? (
+        <div class="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
+          <span class="size-1.5 animate-pulse rounded-full bg-primary" aria-hidden="true" />
+          <span>{msg.toolCall?.status === "running" ? "Running tool..." : "Generating..."}</span>
+        </div>
       ) : null}
-
-      <div class="whitespace-pre-wrap leading-relaxed">
-        {msg.content || (msg.status === "streaming" ? "Thinking..." : "")}
-      </div>
-
-      {msg.toolCall ? <ToolCallCard toolCall={msg.toolCall} /> : null}
     </article>
   );
 }
@@ -434,7 +419,7 @@ export function PromptComposer({
   upload: UploadConfig | undefined;
 }) {
   return (
-    <footer class="border-t border-slate-200/80 bg-white px-4 py-3">
+    <footer class="min-w-0 border-t border-slate-200/80 bg-white px-3.5 py-3 sm:px-4">
       <div class="mb-2.5 flex flex-wrap items-center gap-1.5">
         {QUICK_PROMPTS.map((q) => (
           <button

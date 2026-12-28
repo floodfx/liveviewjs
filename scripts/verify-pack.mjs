@@ -447,8 +447,8 @@ try {
 
   const listJson = JSON.parse(execFileSync(lvCliBin, ["list", "--json"], { cwd: consumerDir, encoding: "utf8" }));
   assert.ok(
-    Array.isArray(listJson.components) && listJson.components.length >= 21,
-    `[liveviewjs list --json] expected >= 21 components`,
+    Array.isArray(listJson.components) && listJson.components.length >= 26,
+    `[liveviewjs list --json] expected >= 26 components`,
   );
 
   const infoJson = JSON.parse(
@@ -456,6 +456,12 @@ try {
   );
   assert.equal(infoJson.name, "dialog");
   assert.ok(infoJson.exports.includes("showDialog"));
+
+  const confirmInfoJson = JSON.parse(
+    execFileSync(lvCliBin, ["info", "confirmation", "--json"], { cwd: consumerDir, encoding: "utf8" }),
+  );
+  assert.equal(confirmInfoJson.name, "confirmation");
+  assert.ok(confirmInfoJson.exports.includes("Confirmation"));
 
   const dryRunDir = join(consumerDir, "ui-dry-run");
   const dryRunJson = JSON.parse(
@@ -477,6 +483,11 @@ try {
     "dialog.tsx",
     "checkbox.tsx",
     "select.tsx",
+    "trace.tsx",
+    "code-block.tsx",
+    "reasoning.tsx",
+    "tool.tsx",
+    "confirmation.tsx",
     "theme.css",
     "index.ts",
   ]) {

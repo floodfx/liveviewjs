@@ -17,6 +17,9 @@ export const UI_REGISTRY_ALIASES: Record<string, string> = {
   drawer: "sheet",
   dropdown: "dropdown-menu",
   radio: "radio-group",
+  code: "code-block",
+  thinking: "reasoning",
+  approval: "confirmation",
 };
 
 export const UI_REGISTRY: readonly UiRegistryItem[] = [
@@ -457,6 +460,101 @@ import { Button, Dialog, hideDialog, showDialog } from "../components/ui";
   <Skeleton class="size-10 rounded-full" />
   <Skeleton class="h-4 w-40" />
 </div>`,
+    exportBarrel: true,
+  },
+  {
+    name: "trace",
+    file: "trace.tsx",
+    description: "Quiet collapsible timeline rows for agent steps and tool activity",
+    dependencies: ["cn"],
+    exports: [
+      "Trace",
+      "TraceLine",
+      "TraceIcon",
+      "TraceTitle",
+      "TraceDescription",
+      "TraceStatus",
+      "TraceCollapsibleTrigger",
+      "TraceCollapsibleContent",
+      "TraceCollapsible",
+    ],
+    usage: `import { Trace, TraceDescription, TraceIcon, TraceLine, TraceStatus, TraceTitle } from "../components/ui";
+
+<Trace>
+  <TraceLine>
+    <TraceStatus status="completed" />
+    <TraceTitle>Loaded context</TraceTitle>
+    <TraceDescription>3 files</TraceDescription>
+  </TraceLine>
+</Trace>`,
+    exportBarrel: true,
+  },
+  {
+    name: "code-block",
+    file: "code-block.tsx",
+    description: "Mobile-safe scrollable code and tool output container (alias: code)",
+    aliases: ["code"],
+    dependencies: ["cn"],
+    exports: ["CodeBlockHeader", "CodeBlockContent", "CodeBlock"],
+    usage: `import { CodeBlock } from "../components/ui";
+
+<CodeBlock language="sql" size="sm" variant="dark" wrap>
+  {"SELECT region, COUNT(*) FROM orders GROUP BY region;"}
+</CodeBlock>`,
+    exportBarrel: true,
+  },
+  {
+    name: "reasoning",
+    file: "reasoning.tsx",
+    description: "Collapsible chain-of-thought trace row (alias: thinking)",
+    aliases: ["thinking"],
+    dependencies: ["cn", "trace"],
+    exports: ["Reasoning"],
+    usage: `import { Reasoning } from "../components/ui";
+
+<Reasoning id="think-1" steps={msg.thinkingSteps} streaming={msg.status === "streaming"} />`,
+    exportBarrel: true,
+  },
+  {
+    name: "tool",
+    file: "tool.tsx",
+    description: "Collapsible tool-call trace row with status icon, input, and output",
+    dependencies: ["cn", "trace", "code-block"],
+    exports: ["Tool", "ToolInput", "ToolOutput"],
+    usage: `import { CodeBlock, Tool, ToolInput, ToolOutput } from "../components/ui";
+
+<Tool id="tool-1" name="sqlite_query" status="completed" summary="4 rows · 1.8 ms">
+  <ToolInput>
+    <CodeBlock language="sql" size="sm" variant="dark" wrap>{"SELECT * FROM orders LIMIT 4;"}</CodeBlock>
+  </ToolInput>
+  <ToolOutput><p class="text-xs text-muted-foreground">4 rows returned.</p></ToolOutput>
+</Tool>`,
+    exportBarrel: true,
+  },
+  {
+    name: "confirmation",
+    file: "confirmation.tsx",
+    description: "Inline human-in-the-loop approval prompt (alias: approval)",
+    aliases: ["approval"],
+    dependencies: ["cn", "button", "trace"],
+    exports: [
+      "ConfirmationTitle",
+      "ConfirmationDescription",
+      "ConfirmationActions",
+      "Confirmation",
+    ],
+    usage: `import { CodeBlock, Confirmation } from "../components/ui";
+
+<Confirmation
+  id="confirm-sql"
+  title="Run sqlite_query?"
+  description="Read-only query awaiting approval."
+  state="approval-requested"
+  approveEvent="approve-tool"
+  denyEvent="deny-tool"
+>
+  <CodeBlock language="sql" size="sm" variant="dark" wrap>{"SELECT * FROM orders LIMIT 5;"}</CodeBlock>
+</Confirmation>`,
     exportBarrel: true,
   },
 ] as const;

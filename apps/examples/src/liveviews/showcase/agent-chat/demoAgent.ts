@@ -211,7 +211,7 @@ export function buildDeterministicPlan(
           "Formulating prioritized composite index recommendations with expected latency impact.",
         ],
         approvedTokens: splitIntoStreamChunks(
-          `\n\nAudit complete — 2 queries are performing full table scans:\n` +
+          `Audit complete — 2 queries are performing full table scans:\n` +
             `1. orders_by_region_scan (48.6 ms avg, 1,420 calls): add CREATE INDEX idx_orders_region_quarter ON orders(region, quarter) to cut p95 latency below 3 ms.\n` +
             `2. invoice_line_rollup (19.1 ms avg, 642 calls): add a covering index on invoice_lines(invoice_id, amount_cents) to avoid heap lookups.\n` +
             (hasFiles
@@ -219,7 +219,7 @@ export function buildDeterministicPlan(
               : `3. Both indexes are safe to roll out online with zero downtime on SQLite WAL mode.`)
         ),
         deniedTokens: splitIntoStreamChunks(
-          `\n\nTool execution denied — no SQL query was run. Without live telemetry, start by running EXPLAIN QUERY PLAN on your highest-frequency endpoints and check for SCAN TABLE lines on columns used in WHERE or ORDER BY clauses.`
+          `Tool execution denied — no SQL query was run. Without live telemetry, start by running EXPLAIN QUERY PLAN on your highest-frequency endpoints and check for SCAN TABLE lines on columns used in WHERE or ORDER BY clauses.`
         ),
       },
     };
@@ -284,14 +284,14 @@ export function buildDeterministicPlan(
         "Synthesizing concise executive summary and recommended follow-up actions.",
       ],
       approvedTokens: splitIntoStreamChunks(
-        `\n\nFindings from the Q4 SQLite snapshot ($840,520.75 total across 11,192 orders):\n` +
+        `Findings from the Q4 SQLite snapshot ($840,520.75 total across 11,192 orders):\n` +
           `• Anomaly detected in APAC (-6.8% QoQ, $141.88k) — checkout retries spiked after regional gateway timeout changes.\n` +
           `• Standout growth in LATAM (+24.1% QoQ) and North America (+18.4% QoQ), driven by enterprise annual renewals.\n` +
           `• Recommended next step: enable regional retry backoff for APAC webhooks and promote the annual plan experiment globally.` +
           contextNote
       ),
       deniedTokens: splitIntoStreamChunks(
-        `\n\nUnderstood — I skipped the SQLite query. To investigate anomalies manually, compare conversion funnel drop-off by region, segment renewal vs. net-new revenue, and inspect payment gateway error spikes.` +
+        `Understood — I skipped the SQLite query. To investigate anomalies manually, compare conversion funnel drop-off by region, segment renewal vs. net-new revenue, and inspect payment gateway error spikes.` +
           contextNote
       ),
     },
@@ -494,6 +494,7 @@ export function prepareToolResolutionTurn(
 ): { streamingMessage: AgentMessage; run: (signal: AbortSignal) => Promise<void> } {
   const streamingMessage: AgentMessage = {
     ...activeMsg,
+    content: "",
     toolCall: { ...plan.toolCall, status: approved ? "running" : "denied" },
     status: "streaming",
   };

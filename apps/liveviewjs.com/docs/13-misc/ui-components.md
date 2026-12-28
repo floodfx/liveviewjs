@@ -4,7 +4,7 @@ sidebar_position: 10
 
 # UI Components
 
-LiveViewJS includes a copy-into-project kit of **19 accessible TSX UI components** built on native HTML elements, `JS` commands, and Tailwind v4 semantic CSS tokens (`theme.css`). You own the copied source files inside your project—there is no runtime UI library dependency or client-side React layer.
+LiveViewJS includes a copy-into-project kit of **24 accessible TSX UI components** built on native HTML elements, `JS` commands, and Tailwind v4 semantic CSS tokens (`theme.css`). You own the copied source files inside your project—there is no runtime UI library dependency or client-side React layer.
 
 Browse the interactive catalog at [Open /examples/ui-components/](pathname:///examples/ui-components/).
 
@@ -27,7 +27,7 @@ npx liveviewjs add tabs sheet --dry-run --json
 npx liveviewjs add --all --dir src/components/ui
 ```
 
-Common aliases are supported in both `info` and `add`: `modal` → `dialog`, `drawer` → `sheet`, `dropdown` → `dropdown-menu`, and `radio` → `radio-group`.
+Common aliases are supported in both `info` and `add`: `modal` → `dialog`, `drawer` → `sheet`, `dropdown` → `dropdown-menu`, `radio` → `radio-group`, `code` → `code-block`, `thinking` → `reasoning`, and `approval` → `confirmation`.
 
 ### Theme Setup
 
@@ -67,6 +67,14 @@ Every `add` command for a TSX component automatically includes `theme.css` (ligh
 - **`avatar`** (`Avatar`, `AvatarImage`, `AvatarFallback`) — circular image avatar with automatic or explicit initials fallback.
 - **`skeleton`** (`Skeleton`) — pulse loading placeholder.
 - **`table`** (`Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`) — horizontally scrollable table primitives compatible with keyed diffs.
+
+### AI & Agent Elements
+
+- **`trace`** (`Trace`, `TraceLine`, `TraceIcon`, `TraceTitle`, `TraceDescription`, `TraceStatus`, `TraceCollapsible`, `TraceCollapsibleTrigger`, `TraceCollapsibleContent`) — quiet vertical timeline rows for agent execution steps.
+- **`code-block`** (`CodeBlock`, `CodeBlockHeader`, `CodeBlockContent`, alias: `code`) — mobile-safe scrollable or wrapped code/output container.
+- **`reasoning`** (`Reasoning`, alias: `thinking`) — collapsible chain-of-thought row (`"Thinking..."` while streaming, `"Thought (N steps)"` when done).
+- **`tool`** (`Tool`, `ToolInput`, `ToolOutput`) — collapsible tool-call trace row collapsed by default once finished.
+- **`confirmation`** (`Confirmation`, `ConfirmationTitle`, `ConfirmationDescription`, `ConfirmationActions`, alias: `approval`) — inline human-in-the-loop approval prompt that collapses into a quiet `TraceLine` once approved or denied.
 
 ### Utilities
 

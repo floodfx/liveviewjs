@@ -18,3 +18,8 @@ export * from "./switch";
 export * from "./table";
 export * from "./avatar";
 export * from "./skeleton";
+export * from "./trace";
+export * from "./code-block";
+export * from "./reasoning";
+export * from "./tool";
+export * from "./confirmation";

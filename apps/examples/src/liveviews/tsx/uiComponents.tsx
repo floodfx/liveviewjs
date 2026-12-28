@@ -18,6 +18,8 @@ import {
   CardHeader,
   CardTitle,
   Checkbox,
+  CodeBlock,
+  Confirmation,
   Dialog,
   DropdownMenu,
   DropdownMenuItem,
@@ -28,6 +30,7 @@ import {
   hideSheet,
   RadioGroup,
   RadioGroupItem,
+  Reasoning,
   Select,
   SelectField,
   Sheet,
@@ -47,9 +50,18 @@ import {
   TabsTrigger,
   TextareaField,
   TextField,
+  Tool,
+  ToolInput,
+  ToolOutput,
+  Trace,
+  TraceDescription,
+  TraceLine,
+  TraceStatus,
+  TraceTitle,
 } from "../../components/ui";
+import type { ConfirmationState, ToolStatus } from "../../components/ui";
 
-type CategoryKey = "all" | "inputs" | "overlays" | "layout" | "feedback" | "data";
+type CategoryKey = "all" | "inputs" | "overlays" | "layout" | "feedback" | "data" | "ai";
 type DemoTabKey = "account" | "security" | "billing";
 
 interface MemberRow {
@@ -89,12 +101,13 @@ const AVATAR_IMAGES = {
 };
 
 const CATEGORIES: readonly { key: CategoryKey; label: string }[] = [
-  { key: "all", label: "All (19)" },
+  { key: "all", label: "All (24)" },
   { key: "inputs", label: "Inputs" },
   { key: "overlays", label: "Overlays" },
   { key: "layout", label: "Layout" },
   { key: "feedback", label: "Feedback" },
   { key: "data", label: "Data" },
+  { key: "ai", label: "AI / Agent" },
 ];
 
 const RUNTIME_OPTIONS = [
@@ -222,6 +235,9 @@ interface UiComponentsContext {
   notesError: string | null;
   region: string;
   channel: string;
+  reasoningStreaming: boolean;
+  toolDemoStatus: Extract<ToolStatus, "running" | "completed" | "error">;
+  confirmationDemoState: ConfirmationState;
 }
 
 type UiComponentsEvents =
@@ -242,7 +258,10 @@ type UiComponentsEvents =
   | { type: "toggle-changelog" }
   | { type: "select-runtime"; runtime?: string }
   | { type: "update-notes"; notes?: string }
-  | { type: "select-region"; region?: string; channel?: string };
+  | { type: "select-region"; region?: string; channel?: string }
+  | { type: "toggle-reasoning-streaming" }
+  | { type: "set-tool-status"; status: "running" | "completed" | "error" }
+  | { type: "set-confirmation-state"; state: ConfirmationState };
 
 function validateEmail(raw: string): string | null {
   const email = raw.trim();
@@ -277,6 +296,9 @@ export const tsxUiComponentsLiveView = createLiveView<UiComponentsContext, UiCom
       notesError: null,
       region: "us-west-2",
       channel: "stable",
+      reasoningStreaming: false,
+      toolDemoStatus: "completed",
+      confirmationDemoState: "approval-requested",
     });
   },
 
@@ -384,6 +406,15 @@ export const tsxUiComponentsLiveView = createLiveView<UiComponentsContext, UiCom
           ...(event.region ? { region: event.region } : {}),
           ...(event.channel ? { channel: event.channel } : {}),
         });
+        break;
+      case "toggle-reasoning-streaming":
+        socket.assign({ reasoningStreaming: !socket.context.reasoningStreaming });
+        break;
+      case "set-tool-status":
+        socket.assign({ toolDemoStatus: event.status });
+        break;
+      case "set-confirmation-state":
+        socket.assign({ confirmationDemoState: event.state });
         break;
     }
   },
@@ -1080,6 +1111,177 @@ export const tsxUiComponentsLiveView = createLiveView<UiComponentsContext, UiCom
                     </TableBody>
                   </Table>
                 </div>
+              </div>
+            </ComponentSpecimen>
+          ) : null}
+
+          {show("ai") ? (
+            <ComponentSpecimen
+              id="specimen-trace"
+              name="Trace"
+              command="npx liveviewjs add trace"
+              description="Quiet timeline rows for agent execution steps"
+              snippetKey="trace"
+            >
+              <Trace>
+                <TraceLine>
+                  <TraceStatus status="completed" />
+                  <TraceTitle>Loaded workspace context</TraceTitle>
+                  <TraceDescription>3 files</TraceDescription>
+                </TraceLine>
+                <TraceLine>
+                  <TraceStatus status="running" />
+                  <TraceTitle>Inspecting telemetry_queries</TraceTitle>
+                </TraceLine>
+                <TraceLine>
+                  <TraceStatus status="error" />
+                  <TraceTitle>Webhook check timed out</TraceTitle>
+                </TraceLine>
+              </Trace>
+            </ComponentSpecimen>
+          ) : null}
+
+          {show("ai") ? (
+            <ComponentSpecimen
+              id="specimen-code-block"
+              name="CodeBlock"
+              command="npx liveviewjs add code-block"
+              description="Mobile-safe wrapped code and tool output container"
+              snippetKey="codeBlock"
+            >
+              <CodeBlock language="sql" size="sm" variant="dark" wrap>
+                {"SELECT region, COUNT(*) AS orders,\n       ROUND(SUM(revenue_cents) / 100.0, 2) AS revenue_usd\nFROM quarterly_metrics\nGROUP BY region;"}
+              </CodeBlock>
+            </ComponentSpecimen>
+          ) : null}
+
+          {show("ai") ? (
+            <ComponentSpecimen
+              id="specimen-reasoning"
+              name="Reasoning"
+              command="npx liveviewjs add reasoning"
+              description="Collapsible chain-of-thought trace row"
+              snippetKey="reasoning"
+            >
+              <div class="flex flex-col gap-3">
+                <Reasoning
+                  id="demo-reasoning"
+                  steps={[
+                    "Parsed user request for Q4 regional anomalies.",
+                    "Identified read-only quarterly_metrics table.",
+                    "Prepared SQL query for approval gate.",
+                  ]}
+                  streaming={ctx.reasoningStreaming}
+                />
+                <div class="flex items-center gap-2">
+                  <Button size="xs" variant="outline" phx-click="toggle-reasoning-streaming">
+                    {ctx.reasoningStreaming ? "Finish Thinking" : "Simulate Streaming"}
+                  </Button>
+                </div>
+              </div>
+            </ComponentSpecimen>
+          ) : null}
+
+          {show("ai") ? (
+            <ComponentSpecimen
+              id="specimen-tool"
+              name="Tool"
+              command="npx liveviewjs add tool"
+              description="Collapsible tool-call row with status, input, and output"
+              snippetKey="tool"
+            >
+              <div class="flex flex-col gap-3">
+                <Tool
+                  id="demo-tool"
+                  name="sqlite_query"
+                  status={ctx.toolDemoStatus}
+                  summary={
+                    ctx.toolDemoStatus === "completed"
+                      ? "4 rows · 1.8 ms"
+                      : ctx.toolDemoStatus === "error"
+                        ? "timeout"
+                        : undefined
+                  }
+                >
+                  <ToolInput>
+                    <CodeBlock language="sql" size="sm" variant="dark" wrap>
+                      {"SELECT region, revenue_usd FROM quarterly_metrics;"}
+                    </CodeBlock>
+                  </ToolInput>
+                  <ToolOutput>
+                    <p class="m-0 text-xs text-muted-foreground">
+                      {ctx.toolDemoStatus === "error"
+                        ? "Query exceeded 5,000 ms timeout."
+                        : "Returned 4 regional rows."}
+                    </p>
+                  </ToolOutput>
+                </Tool>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <Button
+                    size="xs"
+                    variant={ctx.toolDemoStatus === "running" ? "default" : "outline"}
+                    phx-click="set-tool-status"
+                    phx-value-status="running"
+                  >
+                    Running
+                  </Button>
+                  <Button
+                    size="xs"
+                    variant={ctx.toolDemoStatus === "completed" ? "default" : "outline"}
+                    phx-click="set-tool-status"
+                    phx-value-status="completed"
+                  >
+                    Completed
+                  </Button>
+                  <Button
+                    size="xs"
+                    variant={ctx.toolDemoStatus === "error" ? "destructive" : "outline"}
+                    phx-click="set-tool-status"
+                    phx-value-status="error"
+                  >
+                    Error
+                  </Button>
+                </div>
+              </div>
+            </ComponentSpecimen>
+          ) : null}
+
+          {show("ai") ? (
+            <ComponentSpecimen
+              id="specimen-confirmation"
+              name="Confirmation"
+              command="npx liveviewjs add confirmation"
+              description="Inline approval gate collapsing into a quiet trace line"
+              snippetKey="confirmation"
+              class="md:col-span-2"
+            >
+              <div class="flex flex-col gap-3">
+                <Confirmation
+                  id="demo-confirmation"
+                  title="Run sqlite_query?"
+                  description="Read-only query awaiting approval before execution."
+                  state={ctx.confirmationDemoState}
+                  approveEvent={new JS().push("set-confirmation-state", { value: { state: "approved" } })}
+                  denyEvent={new JS().push("set-confirmation-state", { value: { state: "denied" } })}
+                  approveId="demo-confirm-approve"
+                  denyId="demo-confirm-deny"
+                >
+                  <CodeBlock language="sql" size="sm" variant="dark" wrap>
+                    {"SELECT region, SUM(revenue_cents) / 100.0 AS revenue_usd FROM quarterly_metrics GROUP BY region;"}
+                  </CodeBlock>
+                </Confirmation>
+                {ctx.confirmationDemoState !== "approval-requested" ? (
+                  <div>
+                    <Button
+                      size="xs"
+                      variant="outline"
+                      phx-click="set-confirmation-state"
+                      phx-value-state="approval-requested"
+                    >
+                      Reset Approval
+                    </Button>
+                  </div>
+                ) : null}
               </div>
             </ComponentSpecimen>
           ) : null}

@@ -270,14 +270,14 @@ export function createGalleryIndexLiveView(basePath: string = "") {
                     UI Components
                   </div>
                   <p class="m-0 text-sm text-slate-500">
-                    19 copy-in TSX components ·{" "}
+                    24 copy-in TSX components ·{" "}
                     <code class="whitespace-nowrap rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-700">
                       npx liveviewjs add
                     </code>
                   </p>
                 </div>
                 <span class="inline-flex w-fit shrink-0 whitespace-nowrap rounded-full bg-teal-50 px-3 py-1 text-xs font-medium text-brand-dark transition group-hover:bg-teal-100">
-                  19 components →
+                  24 components →
                 </span>
               </Link>
             </article>
