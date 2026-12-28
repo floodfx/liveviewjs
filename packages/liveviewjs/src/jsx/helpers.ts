@@ -144,18 +144,27 @@ function isSingleRootElement(tpl: HtmlSafeString): boolean {
  * matching Phoenix LiveView 1.2.x root change-tracking semantics.
  */
 export function __jsxComponent<P>(Component: FunctionComponent<P>, props: P): HtmlSafeString {
+  const key =
+    props && typeof props === "object" && "key" in props
+      ? ((props as Record<string, unknown>).key as string | number | null | undefined)
+      : undefined;
   const result = Component(props);
+  let safeResult: HtmlSafeString;
   if (result instanceof HtmlSafeString) {
     if (!result.isRoot && result.dynamics.length > 0 && isSingleRootElement(result)) {
-      return new HtmlSafeString(result.statics, result.dynamics, result.isLiveComponent, true);
+      safeResult = new HtmlSafeString(result.statics, result.dynamics, result.isLiveComponent, true, result.key);
+    } else {
+      safeResult = result;
     }
-    return result;
+  } else {
+    const normalized = __jsxChild(result);
+    if (normalized instanceof HtmlSafeString) {
+      safeResult = normalized;
+    } else {
+      safeResult = new HtmlSafeString(["", ""], [normalized]);
+    }
   }
-  const normalized = __jsxChild(result);
-  if (normalized instanceof HtmlSafeString) {
-    return normalized;
-  }
-  return new HtmlSafeString(["", ""], [normalized]);
+  return key !== undefined && key !== null ? safeResult.withKey(key) : safeResult;
 }
 
 export interface CsrfInputProps {

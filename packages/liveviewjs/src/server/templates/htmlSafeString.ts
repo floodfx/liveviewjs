@@ -3,7 +3,7 @@
 // of statics and dynamics that can be used to render the template.
 //
 
-import { deepDiff } from "./diff";
+import { deepDiff, partsEqual } from "./diff";
 
 const ENTITIES: {
   [key: string]: string;
@@ -59,6 +59,47 @@ export function escapehtml(unsafe: unknown): string {
 // type Parts = IndexPart | StaticsPart | DynamicsPart
 export type Parts = { [key: string]: unknown };
 
+/**
+ * Internal non-enumerable symbol storing comprehension item keys on `Parts`
+ * objects so keyed comprehensions (`key={...}` / `.withKey(...)`) emit Phoenix
+ * LiveView 1.2.x `km: true` move diffs without leaking metadata onto wire JSON
+ * or breaking `Object.keys` / snapshot checks.
+ */
+export const COMPREHENSION_KEYS = Symbol.for("liveviewjs.comprehensionKeys");
+
+export function getComprehensionKeys(node: Parts | undefined): readonly (string | number)[] | undefined {
+  if (!node || typeof node !== "object") return undefined;
+  return (node as Record<symbol, unknown>)[COMPREHENSION_KEYS] as readonly (string | number)[] | undefined;
+}
+
+export function setComprehensionKeys(node: Parts, keys: readonly (string | number)[]): void {
+  Object.defineProperty(node, COMPREHENSION_KEYS, {
+    value: keys,
+    enumerable: false,
+    configurable: true,
+    writable: true,
+  });
+}
+
+function cloneParts<T>(value: T): T {
+  if (Array.isArray(value)) {
+    return value.map((entry) => cloneParts(entry)) as unknown as T;
+  }
+  if (value && typeof value === "object") {
+    const src = value as Parts;
+    const out: Parts = {};
+    for (const [k, v] of Object.entries(src)) {
+      out[k] = cloneParts(v);
+    }
+    const keys = getComprehensionKeys(src);
+    if (keys !== undefined) {
+      setComprehensionKeys(out, [...keys]);
+    }
+    return out as T;
+  }
+  return value;
+}
+
 function rowArrayToKeyedObject(row: unknown[]): Parts {
   const obj: Parts = {};
   for (let i = 0; i < row.length; i++) {
@@ -93,20 +134,51 @@ function convertComprehensions(value: unknown, previous?: unknown, insideSibling
       !isStream && !isNewFingerprint && prevNode && Array.isArray(prevNode.d)
         ? (prevNode.d as unknown[][])
         : undefined;
+    const newKeys = !isStream && !isNewFingerprint ? getComprehensionKeys(node) : undefined;
+    const oldKeys = oldD !== undefined ? getComprehensionKeys(prevNode) : undefined;
+    const useKeyedMoves =
+      oldD !== undefined &&
+      oldKeys !== undefined &&
+      newKeys !== undefined &&
+      oldKeys.length === oldD.length &&
+      newKeys.length === newD.length;
+
+    let oldKeyToIndex: Map<string | number, number> | undefined;
+    if (useKeyedMoves) {
+      oldKeyToIndex = new Map<string | number, number>();
+      for (let j = 0; j < oldKeys.length; j++) {
+        oldKeyToIndex.set(oldKeys[j], j);
+      }
+    }
+
     const keyed: Parts = {};
+    let anyMoved = false;
 
     for (let i = 0; i < newD.length; i++) {
       const newRow = rowArrayToKeyedObject(newD[i]);
-      const oldRow = oldD && i < oldD.length ? rowArrayToKeyedObject(oldD[i]) : undefined;
+      const oldIdx =
+        oldKeyToIndex !== undefined
+          ? oldKeyToIndex.get(newKeys![i])
+          : oldD !== undefined && i < oldD.length
+            ? i
+            : undefined;
 
-      if (oldRow !== undefined) {
-        if (JSON.stringify(oldRow) === JSON.stringify(newRow)) {
+      if (oldIdx !== undefined) {
+        const moved = oldIdx !== i;
+        if (moved) {
+          anyMoved = true;
+        }
+        const oldRow = rowArrayToKeyedObject(oldD![oldIdx]);
+        if (partsEqual(oldRow, newRow)) {
+          if (moved) {
+            keyed[String(i)] = oldIdx;
+          }
           continue;
         }
         const entryDiff: Parts = {};
         for (const [slotKey, slotVal] of Object.entries(newRow)) {
           const oldSlot = oldRow[slotKey];
-          if (JSON.stringify(oldSlot) === JSON.stringify(slotVal)) {
+          if (partsEqual(oldSlot, slotVal)) {
             continue;
           }
           if (isPlainPartsObject(oldSlot) && isPlainPartsObject(slotVal)) {
@@ -120,7 +192,13 @@ function convertComprehensions(value: unknown, previous?: unknown, insideSibling
             entryDiff[slotKey] = slotVal;
           }
         }
-        if (Object.keys(entryDiff).length > 0) {
+        if (Object.keys(entryDiff).length === 0) {
+          if (moved) {
+            keyed[String(i)] = oldIdx;
+          }
+        } else if (moved) {
+          keyed[String(i)] = [oldIdx, entryDiff];
+        } else {
           keyed[String(i)] = entryDiff;
         }
       } else {
@@ -129,8 +207,12 @@ function convertComprehensions(value: unknown, previous?: unknown, insideSibling
       }
     }
 
+    if (anyMoved) {
+      keyed.km = true;
+    }
     keyed.kc = newD.length;
     delete node.d;
+    delete (node as Record<symbol, unknown>)[COMPREHENSION_KEYS];
     node.k = keyed;
     if (
       node.s === undefined &&
@@ -172,6 +254,10 @@ function convertComprehensions(value: unknown, previous?: unknown, insideSibling
  */
 export function preserveEmptyComprehensions(prevParts: Parts, newParts: Parts): Parts {
   const result: Parts = { ...newParts };
+  const newCompKeys = getComprehensionKeys(newParts);
+  if (newCompKeys !== undefined) {
+    setComprehensionKeys(result, newCompKeys);
+  }
   for (const [key, nextVal] of Object.entries(result)) {
     if (key === "s" || key === "p" || key === "e" || key === "t" || key === "c" || key === "r" || key === "stream") {
       continue;
@@ -187,7 +273,11 @@ export function preserveEmptyComprehensions(prevParts: Parts, newParts: Parts): 
     if (prevVal && typeof prevVal === "object" && !Array.isArray(prevVal)) {
       const prevObj = prevVal as Parts;
       if (Array.isArray(prevObj.d) && nextVal === "") {
-        result[key] = prevObj.s !== undefined ? { d: [], s: prevObj.s } : { d: [] };
+        const emptyComp: Parts = prevObj.s !== undefined ? { d: [], s: prevObj.s } : { d: [] };
+        if (getComprehensionKeys(prevObj) !== undefined) {
+          setComprehensionKeys(emptyComp, []);
+        }
+        result[key] = emptyComp;
       } else if (nextVal && typeof nextVal === "object" && !Array.isArray(nextVal) && !Array.isArray((nextVal as Parts).stream)) {
         result[key] = preserveEmptyComprehensions(prevObj, nextVal as Parts);
       }
@@ -203,6 +293,10 @@ export function preserveEmptyComprehensions(prevParts: Parts, newParts: Parts): 
  */
 export function stripStreamPayloadsForStorage(parts: Parts, prevParts?: Parts): Parts {
   const out: Parts = {};
+  const compKeys = getComprehensionKeys(parts);
+  if (compKeys !== undefined) {
+    setComprehensionKeys(out, compKeys);
+  }
   for (const [key, val] of Object.entries(parts)) {
     if (key === "s" || key === "p" || key === "e" || key === "t" || key === "c" || key === "r") {
       out[key] = val;
@@ -235,7 +329,7 @@ export function stripStreamPayloadsForStorage(parts: Parts, prevParts?: Parts): 
  * wire representation (`p` shared template pool and `k`/`kc` keyed comprehensions).
  */
 export function encodeTemplateStatics(parts: Parts, root: boolean, previousParts?: Parts): Parts {
-  const encoded = structuredClone(parts);
+  const encoded = cloneParts(parts);
   convertComprehensions(encoded, previousParts);
   const templates: Record<string, readonly string[]> = {};
   const positions = new Map<string, number>();
@@ -284,18 +378,32 @@ export class HtmlSafeString {
   readonly dynamics: readonly unknown[];
   readonly isLiveComponent: boolean = false;
   readonly isRoot: boolean = false;
+  readonly key?: string | number;
   // readonly children: readonly HtmlSafeString[]
 
   constructor(
     statics: readonly string[],
     dynamics: readonly unknown[],
     isLiveComponent: boolean = false,
-    isRoot: boolean = false
+    isRoot: boolean = false,
+    key?: string | number
   ) {
     this.statics = statics;
     this.dynamics = dynamics;
     this.isLiveComponent = isLiveComponent;
     this.isRoot = isRoot;
+    this.key = key;
+  }
+
+  /**
+   * Attaches a stable Phoenix LiveView 1.2.x comprehension key to this template
+   * entry without emitting a `key="..."` HTML attribute.
+   */
+  withKey(key: string | number | null | undefined): HtmlSafeString {
+    if (key === undefined || key === null) {
+      return this;
+    }
+    return new HtmlSafeString(this.statics, this.dynamics, this.isLiveComponent, this.isRoot, key);
   }
 
   partsTree(includeStatics: boolean = true): Parts {
@@ -371,7 +479,23 @@ export class HtmlSafeString {
             // if any of the children are live components, then we assume they all are
             // and do not return the statics for this array
             let isLiveComponentArray = false;
+            let allKeyed = true;
+            const rawKeys: (string | number)[] = [];
+            const seenKeys = new Set<string | number>();
+            let uniqueKeys = true;
             d = cur.map((c: HtmlSafeString) => {
+              if (allKeyed) {
+                if (c.key !== undefined) {
+                  if (seenKeys.has(c.key)) {
+                    uniqueKeys = false;
+                  } else {
+                    seenKeys.add(c.key);
+                    rawKeys.push(c.key);
+                  }
+                } else {
+                  allKeyed = false;
+                }
+              }
               if (c.isLiveComponent) {
                 isLiveComponentArray = true;
                 return [Number(c.statics[0])];
@@ -379,17 +503,15 @@ export class HtmlSafeString {
                 return Object.values(c.partsTree(false));
               }
             });
-            if (isLiveComponentArray) {
-              return {
-                ...acc,
-                [`${index}`]: { d },
-              };
+            const compPart: Parts = isLiveComponentArray
+              ? { d }
+              : { d, s: (cur[0] as HtmlSafeString).statics };
+            if (allKeyed && uniqueKeys) {
+              setComprehensionKeys(compPart, rawKeys);
             }
-            // not an array of LiveComponents so return the statics too
-            s = cur.map((c: HtmlSafeString) => c.statics)[0];
             return {
               ...acc,
-              [`${index}`]: { d, s },
+              [`${index}`]: compPart,
             };
           } else {
             // probably added an array of objects directly

@@ -5,6 +5,7 @@ import type { JSX, JSXChild } from "./types";
 export type { HTMLAttributes, IntrinsicElementsMap, JSX, JSXChild, PhxAttributes, PhxEventAttr } from "./types";
 
 export interface FragmentProps {
+  key?: string | number;
   children?: JSXChild;
 }
 
@@ -94,38 +95,47 @@ function renderIntrinsic(
   return new HtmlSafeString(statics, dynamics);
 }
 
+function attachKey(
+  result: HtmlSafeString,
+  props: Record<string, unknown> | null | undefined,
+  key?: string | number
+): HtmlSafeString {
+  const resolvedKey =
+    key !== undefined
+      ? key
+      : props && typeof props === "object" && "key" in props
+        ? (props.key as string | number | null | undefined)
+        : undefined;
+  return resolvedKey !== undefined && resolvedKey !== null ? result.withKey(resolvedKey) : result;
+}
+
 export function jsx<P extends Record<string, unknown> = Record<string, unknown>>(
   type: string | FunctionComponent<P>,
   props: P,
-  _key?: string | number
+  key?: string | number
 ): HtmlSafeString {
-  if (typeof type === "function") {
-    return __jsxComponent(type, props);
-  }
-  return renderIntrinsic(type, props, false);
+  const result = typeof type === "function" ? __jsxComponent(type, props) : renderIntrinsic(type, props, false);
+  return attachKey(result, props, key);
 }
 
 export function jsxs<P extends Record<string, unknown> = Record<string, unknown>>(
   type: string | FunctionComponent<P>,
   props: P,
-  _key?: string | number
+  key?: string | number
 ): HtmlSafeString {
-  if (typeof type === "function") {
-    return __jsxComponent(type, props);
-  }
-  return renderIntrinsic(type, props, true);
+  const result = typeof type === "function" ? __jsxComponent(type, props) : renderIntrinsic(type, props, true);
+  return attachKey(result, props, key);
 }
 
 export function jsxDEV<P extends Record<string, unknown> = Record<string, unknown>>(
   type: string | FunctionComponent<P>,
   props: P,
-  _key?: string | number,
+  key?: string | number,
   isStaticChildren: boolean = false
 ): HtmlSafeString {
-  if (typeof type === "function") {
-    return __jsxComponent(type, props);
-  }
-  return renderIntrinsic(type, props, isStaticChildren);
+  const result =
+    typeof type === "function" ? __jsxComponent(type, props) : renderIntrinsic(type, props, isStaticChildren);
+  return attachKey(result, props, key);
 }
 
 export type { JSX as LiveViewJSX };

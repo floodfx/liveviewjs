@@ -1,5 +1,6 @@
 /** @jsxImportSource liveviewjs */
 import * as fc from "fast-check";
+import { Fragment, jsx, jsxDEV, jsxs } from "../../jsx/jsx-runtime";
 import { createLiveComponent, LiveComponent } from "../live";
 import { LiveComponentsContext } from "../socket/ws/wsLiveComponents";
 import { LiveStreamRegistry } from "../stream";
@@ -305,42 +306,51 @@ class PhoenixClientSimulator {
     }
     const out: Parts = { ...target };
 
-    // Keyed comprehension diff (`k` / `kc`)
+    // Keyed comprehension diff (`k` / `kc` / `km`)
     if (isPlainObject(source.k)) {
       const oldK = isPlainObject(out.k) ? (out.k as Parts) : { kc: 0 };
       const newK = source.k as Parts;
       if (typeof newK.kc !== "number") {
         throw new Error(`Keyed comprehension diff missing numeric kc: ${JSON.stringify(newK)}`);
       }
-      const mergedK: Parts = { kc: newK.kc };
-      for (let i = 0; i < newK.kc; i++) {
-        const idx = String(i);
-        if (idx in newK) {
-          const entry = newK[idx];
-          if (typeof entry === "number") {
-            const moved = oldK[String(entry)];
-            if (moved === undefined) {
-              throw new Error(`Keyed move referenced missing old index ${entry}`);
-            }
-            mergedK[idx] = moved;
-          } else if (Array.isArray(entry) && typeof entry[0] === "number") {
-            const moved = oldK[String(entry[0])];
-            if (moved === undefined) {
-              throw new Error(`Keyed move+diff referenced missing old index ${entry[0]}`);
-            }
-            mergedK[idx] = this.mutableMerge(moved, entry[1], templates);
-          } else if (idx in oldK) {
-            mergedK[idx] = this.mutableMerge(oldK[idx], entry, templates);
-          } else {
-            mergedK[idx] = this.expandTemplateNode(entry, templates);
+      // Mirror Phoenix 1.2.18 `mergeKeyed`: `clonedTarget = source.k.km && this.clone(target)`
+      const clonedOldK = newK.km === true ? structuredClone(oldK) : undefined;
+      const mergedK: Parts = { ...oldK };
+      for (const [idx, entry] of Object.entries(newK)) {
+        if (idx === "kc" || idx === "km") {
+          continue;
+        }
+        if (typeof entry === "number") {
+          if (!clonedOldK) {
+            throw new Error(`Keyed move integer ${entry} emitted at index ${idx} without km: true`);
           }
+          const moved = clonedOldK[String(entry)];
+          if (moved === undefined) {
+            throw new Error(`Keyed move referenced missing old index ${entry}`);
+          }
+          mergedK[idx] = moved;
+        } else if (Array.isArray(entry) && typeof entry[0] === "number") {
+          if (!clonedOldK) {
+            throw new Error(`Keyed move+diff tuple emitted at index ${idx} without km: true`);
+          }
+          const moved = clonedOldK[String(entry[0])];
+          if (moved === undefined) {
+            throw new Error(`Keyed move+diff referenced missing old index ${entry[0]}`);
+          }
+          mergedK[idx] = this.mutableMerge(moved, entry[1], templates);
+        } else if (idx in oldK) {
+          mergedK[idx] = this.mutableMerge(oldK[idx], entry, templates);
         } else {
-          if (!(idx in oldK)) {
-            throw new Error(`Keyed comprehension omitted index ${idx} which does not exist in client cache`);
-          }
-          mergedK[idx] = oldK[idx];
+          mergedK[idx] = this.expandTemplateNode(entry, templates);
         }
       }
+      const prevCount = typeof oldK.kc === "number" ? oldK.kc : 0;
+      if (newK.kc < prevCount) {
+        for (let i = newK.kc; i < prevCount; i++) {
+          delete mergedK[String(i)];
+        }
+      }
+      mergedK.kc = newK.kc;
       out.k = mergedK;
     }
 
@@ -1043,6 +1053,419 @@ describe("Property-based diff & static-pool reconstruction (Phoenix 1.2.18 parit
           for (const step of steps) {
             const res = session.renderStep(renderStepView(step));
             expect(res.html).toBe(res.expectedHtml);
+          }
+        }),
+        FC_OPTS
+      );
+    });
+  });
+
+  describe("2b. Keyed comprehension moves (k / kc / km) Phoenix 1.2.18 wire parity", () => {
+    interface KeyedItem {
+      id: string;
+      label: string;
+      badge: string;
+      active: boolean;
+    }
+
+    type KeyedOp =
+      | { kind: "reverse" }
+      | { kind: "swap"; i: number; j: number }
+      | { kind: "moveToTop"; index: number }
+      | { kind: "moveAndUpdate"; from: number; to: number; label: string; active: boolean }
+      | { kind: "prepend"; label: string; badge: string; active: boolean }
+      | { kind: "append"; label: string; badge: string; active: boolean }
+      | { kind: "insertAt"; index: number; label: string; badge: string; active: boolean }
+      | { kind: "deleteAt"; index: number }
+      | { kind: "updateInPlace"; index: number; label: string; badge: string; active: boolean }
+      | { kind: "clear" }
+      | { kind: "refill"; count: number; labelPrefix: string }
+      | { kind: "noop" };
+
+    const keyedOpArb: fc.Arbitrary<KeyedOp> = fc.oneof(
+      fc.constant({ kind: "reverse" as const }),
+      fc.record({
+        kind: fc.constant("swap" as const),
+        i: fc.integer({ min: 0, max: 6 }),
+        j: fc.integer({ min: 0, max: 6 }),
+      }),
+      fc.record({
+        kind: fc.constant("moveToTop" as const),
+        index: fc.integer({ min: 0, max: 6 }),
+      }),
+      fc.record({
+        kind: fc.constant("moveAndUpdate" as const),
+        from: fc.integer({ min: 0, max: 6 }),
+        to: fc.integer({ min: 0, max: 6 }),
+        label: textArb,
+        active: fc.boolean(),
+      }),
+      fc.record({
+        kind: fc.constant("prepend" as const),
+        label: textArb,
+        badge: textArb,
+        active: fc.boolean(),
+      }),
+      fc.record({
+        kind: fc.constant("append" as const),
+        label: textArb,
+        badge: textArb,
+        active: fc.boolean(),
+      }),
+      fc.record({
+        kind: fc.constant("insertAt" as const),
+        index: fc.integer({ min: 0, max: 6 }),
+        label: textArb,
+        badge: textArb,
+        active: fc.boolean(),
+      }),
+      fc.record({
+        kind: fc.constant("deleteAt" as const),
+        index: fc.integer({ min: 0, max: 6 }),
+      }),
+      fc.record({
+        kind: fc.constant("updateInPlace" as const),
+        index: fc.integer({ min: 0, max: 6 }),
+        label: textArb,
+        badge: textArb,
+        active: fc.boolean(),
+      }),
+      fc.constant({ kind: "clear" as const }),
+      fc.record({
+        kind: fc.constant("refill" as const),
+        count: fc.integer({ min: 1, max: 4 }),
+        labelPrefix: textArb,
+      }),
+      fc.constant({ kind: "noop" as const })
+    );
+
+    it("emits exact Phoenix 1.2.18 km/old_idx/[old_idx, diff] wire payloads and compact integer moves", () => {
+      fc.assert(
+        fc.property(
+          fc.array(
+            fc.record({ label: textArb, badge: textArb, active: fc.boolean() }),
+            { minLength: 1, maxLength: 5 }
+          ),
+          fc.array(keyedOpArb, { minLength: 3, maxLength: 16 }),
+          (seedDefs, ops) => {
+            let nextSeq = 1;
+            const makeItem = (label: string, badge: string, active: boolean): KeyedItem => ({
+              id: `k-${nextSeq++}`,
+              label,
+              badge,
+              active,
+            });
+
+            let items: KeyedItem[] = seedDefs.map((d) => makeItem(d.label, d.badge, d.active));
+            const session = new ServerDiffSession();
+
+            const renderView = (list: KeyedItem[]) => (
+              <ul id="keyed-list">
+                {list.map((item) => (
+                  <li key={item.id} data-id={item.id} className={item.active ? "on" : "off"}>
+                    <span>{item.label}</span>
+                    <em>{item.badge}</em>
+                  </li>
+                ))}
+              </ul>
+            );
+
+            const init = session.renderStep(renderView(items));
+            expect(init.html).toBe(init.expectedHtml);
+            expect(init.html).not.toContain('key="');
+
+            for (const op of ops) {
+              const prev = items.map((x) => ({ ...x }));
+              switch (op.kind) {
+                case "reverse":
+                  items = [...items].reverse();
+                  break;
+                case "swap":
+                  if (items.length > 1) {
+                    const a = op.i % items.length;
+                    const b = op.j % items.length;
+                    const copy = [...items];
+                    [copy[a], copy[b]] = [copy[b], copy[a]];
+                    items = copy;
+                  }
+                  break;
+                case "moveToTop":
+                  if (items.length > 1) {
+                    const idx = op.index % items.length;
+                    const copy = [...items];
+                    const [picked] = copy.splice(idx, 1);
+                    copy.unshift(picked);
+                    items = copy;
+                  }
+                  break;
+                case "moveAndUpdate":
+                  if (items.length > 1) {
+                    const from = op.from % items.length;
+                    const to = op.to % items.length;
+                    const copy = [...items];
+                    const [picked] = copy.splice(from, 1);
+                    copy.splice(to, 0, { ...picked, label: op.label, active: op.active });
+                    items = copy;
+                  }
+                  break;
+                case "prepend":
+                  items = [makeItem(op.label, op.badge, op.active), ...items];
+                  break;
+                case "append":
+                  items = [...items, makeItem(op.label, op.badge, op.active)];
+                  break;
+                case "insertAt": {
+                  const pos = items.length === 0 ? 0 : op.index % (items.length + 1);
+                  const copy = [...items];
+                  copy.splice(pos, 0, makeItem(op.label, op.badge, op.active));
+                  items = copy;
+                  break;
+                }
+                case "deleteAt":
+                  if (items.length > 0) {
+                    const idx = op.index % items.length;
+                    items = items.filter((_, i) => i !== idx);
+                  }
+                  break;
+                case "updateInPlace":
+                  if (items.length > 0) {
+                    const idx = op.index % items.length;
+                    items = items.map((it, i) =>
+                      i === idx ? { ...it, label: op.label, badge: op.badge, active: op.active } : it
+                    );
+                  }
+                  break;
+                case "clear":
+                  items = [];
+                  break;
+                case "refill":
+                  items = Array.from({ length: op.count }, (_, n) =>
+                    makeItem(`${op.labelPrefix}-${n}`, `b-${n}`, n % 2 === 0)
+                  );
+                  break;
+                case "noop":
+                  break;
+              }
+
+              const res = session.renderStep(renderView(items));
+              expect(res.html).toBe(res.expectedHtml);
+              expect(res.html).not.toContain('key="');
+
+              // Cached static template must never be resent after initial non-empty render
+              expect(res.wire.p).toBeUndefined();
+
+              const prevById = new Map(prev.map((it, idx) => [it.id, { item: it, idx }]));
+              const identicalList =
+                prev.length === items.length &&
+                items.every(
+                  (it, i) =>
+                    prev[i].id === it.id &&
+                    prev[i].label === it.label &&
+                    prev[i].badge === it.badge &&
+                    prev[i].active === it.active
+                );
+
+              if (identicalList) {
+                expect(res.wire).toEqual({});
+                continue;
+              }
+
+              const listSlot = res.wire["0"] as Parts;
+              expect(listSlot).toBeDefined();
+              expect(listSlot.s).toBeUndefined();
+              const k = listSlot.k as Parts;
+              expect(k).toBeDefined();
+              expect(k.kc).toBe(items.length);
+
+              let expectedAnyMoved = false;
+              for (let i = 0; i < items.length; i++) {
+                const cur = items[i];
+                const match = prevById.get(cur.id);
+                const slotKey = String(i);
+                if (!match) {
+                  // Brand new key -> full row object
+                  expect(isPlainObject(k[slotKey])).toBe(true);
+                  continue;
+                }
+                const moved = match.idx !== i;
+                if (moved) expectedAnyMoved = true;
+                const changed =
+                  match.item.label !== cur.label ||
+                  match.item.badge !== cur.badge ||
+                  match.item.active !== cur.active;
+
+                if (moved && !changed) {
+                  // Moved unchanged entry MUST emit compact integer oldIndex (never full row payload!)
+                  expect(k[slotKey]).toBe(match.idx);
+                } else if (moved && changed) {
+                  // Moved + changed entry MUST emit [oldIndex, entryDiff] tuple
+                  expect(Array.isArray(k[slotKey])).toBe(true);
+                  const [oldIdx, entryDiff] = k[slotKey] as [number, Parts];
+                  expect(oldIdx).toBe(match.idx);
+                  expect(isPlainObject(entryDiff)).toBe(true);
+                  expect(Object.keys(entryDiff).length).toBeGreaterThan(0);
+                } else if (!moved && !changed) {
+                  // Unchanged entry at same index MUST be omitted
+                  expect(slotKey in k).toBe(false);
+                } else {
+                  // Changed in-place at same index -> plain diff object
+                  expect(isPlainObject(k[slotKey])).toBe(true);
+                }
+              }
+
+              if (expectedAnyMoved) {
+                expect(k.km).toBe(true);
+              } else {
+                expect(k.km).toBeUndefined();
+              }
+            }
+          }
+        ),
+        FC_OPTS
+      );
+    });
+
+    it("preserves key metadata across runtime jsx/jsxs/jsxDEV, Fragment, and function components without emitting key attrs", () => {
+      function RowFC({ id, text }: { id: string; text: string }): HtmlSafeString {
+        return <li data-id={id}>{text}</li>;
+      }
+
+      const initial = [
+        { id: "a", text: "Alpha" },
+        { id: "b", text: "Beta" },
+        { id: "c", text: "Gamma" },
+      ];
+      const reordered = [
+        { id: "c", text: "Gamma!" },
+        { id: "a", text: "Alpha" },
+        { id: "b", text: "Beta" },
+      ];
+
+      // 1. Runtime jsx / jsxs / jsxDEV
+      const runtimeSession = new ServerDiffSession();
+      const renderRuntime = (rows: typeof initial) =>
+        jsx("ul", {
+          id: "rt",
+          children: rows.map((row, idx) =>
+            idx % 3 === 0
+              ? jsx("li", { "data-id": row.id, children: row.text }, row.id)
+              : idx % 3 === 1
+                ? jsxs("li", { "data-id": row.id, children: [row.text] }, row.id)
+                : jsxDEV("li", { "data-id": row.id, children: row.text }, row.id, false)
+          ),
+        });
+
+      const rt1 = runtimeSession.renderStep(renderRuntime(initial));
+      expect(rt1.html).toBe(rt1.expectedHtml);
+      expect(rt1.html).not.toContain('key="');
+
+      const rt2 = runtimeSession.renderStep(renderRuntime(reordered));
+      expect(rt2.html).toBe(rt2.expectedHtml);
+      expect(rt2.html).not.toContain('key="');
+      const rtK = (rt2.wire["1"] as Parts).k as Parts;
+      expect(rtK).toEqual({
+        "0": [2, { "1": "Gamma!" }],
+        "1": 0,
+        "2": 1,
+        kc: 3,
+        km: true,
+      });
+
+      // 2. Function component with key={row.id}
+      const fcSession = new ServerDiffSession();
+      const renderFC = (rows: typeof initial) => (
+        <ul id="fc">
+          {rows.map((row) => (
+            <RowFC key={row.id} id={row.id} text={row.text} />
+          ))}
+        </ul>
+      );
+      const fc1 = fcSession.renderStep(renderFC(initial));
+      expect(fc1.html).toBe(fc1.expectedHtml);
+      expect(fc1.html).not.toContain('key="');
+
+      const fc2 = fcSession.renderStep(renderFC(reordered));
+      expect(fc2.html).toBe(fc2.expectedHtml);
+      expect(fc2.html).not.toContain('key="');
+      expect((fc2.wire["0"] as Parts).k).toEqual({
+        "0": [2, { "1": "Gamma!" }],
+        "1": 0,
+        "2": 1,
+        kc: 3,
+        km: true,
+      });
+
+      // 3. Fragment with key={row.id}
+      const fragSession = new ServerDiffSession();
+      const renderFrag = (rows: typeof initial) =>
+        jsx("dl", {
+          children: rows.map((row) =>
+            jsx(Fragment, { children: jsx("dd", { children: row.text }) }, row.id)
+          ),
+        });
+      const fr1 = fragSession.renderStep(renderFrag(initial));
+      expect(fr1.html).toBe(fr1.expectedHtml);
+      const fr2 = fragSession.renderStep(renderFrag(reordered));
+      expect(fr2.html).toBe(fr2.expectedHtml);
+      expect((fr2.wire["0"] as Parts).k).toEqual({
+        "0": [2, { "0": "Gamma!" }],
+        "1": 0,
+        "2": 1,
+        kc: 3,
+        km: true,
+      });
+    });
+
+    it("reconstructs exact HTML and km moves for nested 2D keyed comprehensions", () => {
+      interface KeyedGroup {
+        id: string;
+        title: string;
+        tags: Array<{ id: string; text: string }>;
+      }
+
+      const tagArb = fc.record({
+        id: fc.constantFrom("t1", "t2", "t3", "t4"),
+        text: textArb,
+      });
+      const uniqueGroupsArb = fc
+        .array(
+          fc.record({
+            id: fc.constantFrom("g1", "g2", "g3", "g4"),
+            title: textArb,
+            tags: fc.array(tagArb, { minLength: 0, maxLength: 4 }).map((arr) => {
+              const seen = new Set<string>();
+              return arr.filter((t) => (seen.has(t.id) ? false : (seen.add(t.id), true)));
+            }),
+          }),
+          { minLength: 0, maxLength: 4 }
+        )
+        .map((arr) => {
+          const seen = new Set<string>();
+          return arr.filter((g) => (seen.has(g.id) ? false : (seen.add(g.id), true)));
+        });
+
+      fc.assert(
+        fc.property(fc.array(uniqueGroupsArb, { minLength: 2, maxLength: 10 }), (steps) => {
+          const session = new ServerDiffSession();
+          const renderGroups = (groups: KeyedGroup[]) => (
+            <div className="board">
+              {groups.map((g) => (
+                <section key={g.id} data-group={g.id}>
+                  <h4>{g.title}</h4>
+                  <ul>
+                    {g.tags.map((tag) => (
+                      <li key={tag.id}>{tag.text}</li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          );
+
+          for (const groups of steps) {
+            const res = session.renderStep(renderGroups(groups));
+            expect(res.html).toBe(res.expectedHtml);
+            expect(res.html).not.toContain('key="');
           }
         }),
         FC_OPTS
