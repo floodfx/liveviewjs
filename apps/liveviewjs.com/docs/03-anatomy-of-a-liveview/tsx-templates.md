@@ -32,9 +32,7 @@ type CounterContext = {
   items: string[];
 };
 
-type CounterEvents =
-  | { type: "step"; delta?: string }
-  | { type: "add-item" };
+type CounterEvents = { type: "step"; delta?: string } | { type: "add-item" };
 
 function StatusBadge({ label }: { label: string }) {
   return <span className="badge">{label}</span>;

@@ -76,11 +76,7 @@ Files matching `*.test.*`, `*.spec.*`, `*.d.ts`, or starting with `_` (except `_
 `createModuleMapRouter` has zero filesystem dependencies, so the exact same router works in Node.js, Bun, and Cloudflare Workers:
 
 ```tsx
-import {
-  createModuleMapRouter,
-  Link,
-  type LayoutComponent,
-} from "liveviewjs";
+import { createModuleMapRouter, Link, type LayoutComponent } from "liveviewjs";
 import * as rootLayout from "./routes/_layout";
 import * as homePage from "./routes/index";
 import * as docsLayout from "./routes/docs/_layout";

@@ -13,12 +13,11 @@ Use plain TypeScript function components (`LiveViewFC<Props>`) for reusable mark
 ```tsx
 import { JSXChild, LiveViewFC } from "liveviewjs";
 
-const Panel: LiveViewFC<{ title: string; header?: JSXChild; footer?: JSXChild }> = ({
-  title,
-  header,
-  footer,
-  children,
-}) => (
+const Panel: LiveViewFC<{
+  title: string;
+  header?: JSXChild;
+  footer?: JSXChild;
+}> = ({ title, header, footer, children }) => (
   <section class="panel">
     <header class="panel-header">
       <h2>{title}</h2>
@@ -51,7 +50,12 @@ Create a stateful component with `createLiveComponent<TContext, TEvents, TInfos>
 ```tsx
 import { createLiveComponent, createLiveView } from "liveviewjs";
 
-type CardContext = { cardId: string; title: string; clicks: number; note: string };
+type CardContext = {
+  cardId: string;
+  title: string;
+  clicks: number;
+  note: string;
+};
 type CardEvents = { type: "bump" } | { type: "notify" };
 type ParentInfo = { type: "card_notified"; cardId: string; clicks: number };
 
@@ -93,7 +97,11 @@ const CounterCard = createLiveComponent<CardContext, CardEvents, ParentInfo>({
   },
 });
 
-export const CardsLiveView = createLiveView<{ lastEvent: string }, never, ParentInfo>({
+export const CardsLiveView = createLiveView<
+  { lastEvent: string },
+  never,
+  ParentInfo
+>({
   mount(socket) {
     socket.assign({ lastEvent: "none" });
   },
@@ -102,7 +110,10 @@ export const CardsLiveView = createLiveView<{ lastEvent: string }, never, Parent
       const summary = `${info.cardId}:${info.clicks}`;
       socket.assign({ lastEvent: summary });
       // Push updated assigns directly to another mounted stateful component
-      await socket.sendUpdate(CounterCard, { id: "beta", note: `synced:${summary}` });
+      await socket.sendUpdate(CounterCard, {
+        id: "beta",
+        note: `synced:${summary}`,
+      });
     }
   },
   async render(ctx, meta) {

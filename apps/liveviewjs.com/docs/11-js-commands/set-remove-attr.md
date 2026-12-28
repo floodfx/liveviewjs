@@ -21,15 +21,23 @@ new JS().set_attribute(attr: [string, string], options?: AttributeOptions)
 
 Examples
 
-```html
-//... in your render function of a LiveView
+```tsx
+// In your LiveView render() function:
 
-// set the "disabled" attribute to on the target button element on click
-<button phx-click="${new JS().set_attribute(["disabled", ""], { to: "#target" })}">Set Disabled</button>
+// Set the "disabled" attribute on #target on click
+<button
+  phx-click={new JS().set_attribute(["disabled", ""], { to: "#target" })}
+>
+  Set Disabled
+</button>
 <button id="target">Target</button>
 
-// set the "aria-expanded" attribute to "true" on the target element on click
-<button phx-click={new JS().set_attribute(["aria-expanded", "true"], to: "#dropdown")}>
+// Set "aria-expanded" to "true" on #dropdown on click
+<button
+  phx-click={new JS().set_attribute(["aria-expanded", "true"], {
+    to: "#dropdown",
+  })}
+>
   Expand Dropdown
 </button>
 <div id="dropdown" aria-expanded="false">Dropdown</div>
@@ -50,15 +58,21 @@ new JS().remove_attribute(attr: string, options?: AttributeOptions)
 
 Examples
 
-```html
-//... in your render function of a LiveView
+```tsx
+// In your LiveView render() function:
 
-// remove the "disabled" attribute from the target button element on click
-<button phx-click="${new JS().remove_attribute("disabled", { to: "#target" })}">Remove Disabled</button>
+// Remove the "disabled" attribute from #target on click
+<button
+  phx-click={new JS().remove_attribute("disabled", { to: "#target" })}
+>
+  Remove Disabled
+</button>
 <button id="target" disabled>Target</button>
 
-// remove the "aria-expanded" attribute from the target element on click
-<button phx-click={new JS().remove_attribute("aria-expanded", to: "#dropdown")}>
+// Remove "aria-expanded" from #dropdown on click
+<button
+  phx-click={new JS().remove_attribute("aria-expanded", { to: "#dropdown" })}
+>
   Close Dropdown
 </button>
 <div id="dropdown" aria-expanded="true">Dropdown</div>

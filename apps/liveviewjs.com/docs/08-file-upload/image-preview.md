@@ -14,17 +14,16 @@ you provided when configuring it using the `allowUpload` method. For example, if
 the list of `UploadEntry` objects for a given upload config:
 
 ```ts
-...
 render: (context, meta) => {
-  ...
-  <div>
-    ${meta.uploads.photos.map((entry) => {
-      return html`
-        <!-- render the entry -->
-      `;
-    })}
-  </div>
-  ...
+  return html`
+    <div>
+      ${meta.uploads.photos.map((entry) => {
+        return html`
+          <!-- render the entry -->
+        `;
+      })}
+    </div>
+  `;
 }
 ```
 
@@ -34,28 +33,22 @@ In order to use the built-in image preview, you must use the `live_img_preview` 
 renders an image preview of it.
 
 ```ts
-...
 render: (context, meta) => {
-  ...
-  <div>${live_img_preview(entry)}</div>
-  ...
+  return html`<div>${live_img_preview(entry)}</div>`;
 }
 ```
 
 ## All Together now
 
 ```ts
-...
 render: (context, meta) => {
-  ...
-  <div>
-    ${meta.uploads.photos.map((entry) => {
-      return html`
-        <div>${live_img_preview(entry)}</div>
-      `;
-    })}
-  </div>
-  ...
+  return html`
+    <div>
+      ${meta.uploads.photos.map((entry) => {
+        return html`<div>${live_img_preview(entry)}</div>`;
+      })}
+    </div>
+  `;
 }
 ```
 

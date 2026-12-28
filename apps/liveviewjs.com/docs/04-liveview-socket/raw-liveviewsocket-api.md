@@ -17,7 +17,10 @@ For your reference, below is the raw Typescript for the `LiveViewSocket` interfa
  * context (via `context`) as well as various methods update the `LiveView` including
  * `assign` which updates the `LiveView`'s context (i.e.,  state).
  */
-export interface LiveViewSocket<TContext extends LiveContext = AnyLiveContext, TInfos extends LiveInfo = AnyLiveInfo> {
+export interface LiveViewSocket<
+  TContext extends LiveContext = AnyLiveContext,
+  TInfos extends LiveInfo = AnyLiveInfo
+> {
   /**
    * The id of the `LiveView`
    */
@@ -66,7 +69,11 @@ export interface LiveViewSocket<TContext extends LiveContext = AnyLiveContext, T
    * @param params the query params to update the path with
    * @param replaceHistory whether to replace the current history entry or push a new one (defaults to false)
    */
-  pushPatch(path: string, params?: URLSearchParams, replaceHistory?: boolean): Promise<void>;
+  pushPatch(
+    path: string,
+    params?: URLSearchParams,
+    replaceHistory?: boolean
+  ): Promise<void>;
   /**
    * Shutdowns the current `LiveView`and loads another `LiveView`in its place
    * without reloading the whole page (i.e.,  making a full HTTP request).  Can be
@@ -77,7 +84,11 @@ export interface LiveViewSocket<TContext extends LiveContext = AnyLiveContext, T
    * @param params the query params to update the path with
    * @param replaceHistory whether to replace the current history entry or push a new one (defaults to false)
    */
-  pushRedirect(path: string, params?: URLSearchParams, replaceHistory?: boolean): Promise<void>;
+  pushRedirect(
+    path: string,
+    params?: URLSearchParams,
+    replaceHistory?: boolean
+  ): Promise<void>;
   /**
    * Add flash to the socket for a given key and value.
    * @param key the key to add the flash to
