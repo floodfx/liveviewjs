@@ -490,7 +490,7 @@ export function createGalleryIndexLiveView(basePath: string = "") {
                           </Link>
                         </h3>
                         {card.badge ? (
-                          <span class="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-600 transition group-hover:bg-teal-50 group-hover:text-brand-dark">
+                          <span class="shrink-0 whitespace-nowrap rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-600 transition group-hover:bg-teal-50 group-hover:text-brand-dark">
                             {card.badge}
                           </span>
                         ) : null}

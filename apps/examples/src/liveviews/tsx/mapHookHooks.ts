@@ -274,11 +274,33 @@ export const mapDemoHooks = defineHooks({
           ctx.setLineDash([]);
         }
 
-        // Render pins
-        for (const pin of pins) {
-          const { x, y } = project(pin.lat, pin.lng, width, height);
+        // Render label pills first (selected above dot, unselected below dot) so pin dots stay unobstructed
+        const projectedPins = pins.map((pin) => ({
+          pin,
+          pt: project(pin.lat, pin.lng, width, height),
+          isSelected: pin.id === selectedId,
+        }));
+
+        ctx.font = "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+        for (const { pin, pt, isSelected } of projectedPins) {
+          const textWidth = ctx.measureText(pin.label).width;
+          const pillW = textWidth + 12;
+          const pillH = 20;
+          const pillX = clamp(pt.x - pillW / 2, 8, Math.max(8, width - pillW - 8));
+          const preferAbove = isSelected && pt.y > 42;
+          const pillY = preferAbove ? pt.y - pillH - 12 : Math.min(height - 38 - pillH, pt.y + 11);
+          ctx.fillStyle = isSelected ? "rgba(12, 175, 186, 0.94)" : "rgba(15, 23, 42, 0.86)";
+          ctx.beginPath();
+          ctx.roundRect(pillX, pillY, pillW, pillH, 5);
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(pin.label, pillX + 6, pillY + 13.5);
+        }
+
+        // Render pin dots above labels so markers are never hidden by neighboring pills
+        for (const { pin, pt, isSelected } of projectedPins) {
+          const { x, y } = pt;
           const color = CATEGORY_COLORS[pin.category] ?? "#0cafba";
-          const isSelected = pin.id === selectedId;
 
           if (isSelected) {
             const pulseRadius = 11 + Math.sin(pulsePhase) * 4;
@@ -298,20 +320,6 @@ export const mapDemoHooks = defineHooks({
           ctx.strokeStyle = "#ffffff";
           ctx.lineWidth = 1.75;
           ctx.stroke();
-
-          // Label pill
-          ctx.font = "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
-          const textWidth = ctx.measureText(pin.label).width;
-          const pillW = textWidth + 12;
-          const pillH = 20;
-          const pillX = x + 10;
-          const pillY = y - 10;
-          ctx.fillStyle = isSelected ? "rgba(12, 175, 186, 0.92)" : "rgba(15, 23, 42, 0.86)";
-          ctx.beginPath();
-          ctx.roundRect(pillX, pillY, pillW, pillH, 5);
-          ctx.fill();
-          ctx.fillStyle = "#ffffff";
-          ctx.fillText(pin.label, pillX + 6, pillY + 13.5);
         }
 
         // Live hover coordinate HUD in bottom-left

@@ -338,13 +338,13 @@ export const tsxMapHookLiveView = createLiveView<MapHookContext, MapHookEvents>(
                         type="button"
                         phx-click="focus-pin"
                         phx-value-id={pin.id}
-                        className="min-w-0 flex-1 border-0 bg-transparent p-0 text-left shadow-none hover:bg-transparent">
-                        <div className="flex items-center gap-1.5">
+                        className="flex min-w-0 flex-1 flex-col items-start border-0 bg-transparent p-0 text-left shadow-none hover:bg-transparent">
+                        <div className="flex w-full min-w-0 items-center gap-1.5">
                           <span className="truncate text-sm font-semibold text-slate-900">
                             {pin.label}
                           </span>
                           <span
-                            className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                            className={`shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
                               CATEGORY_BADGE_CLASSES[pin.category]
                             }`}>
                             {pin.category}

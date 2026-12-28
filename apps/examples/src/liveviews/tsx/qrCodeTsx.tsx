@@ -621,16 +621,16 @@ export const tsxQrCodeLiveView = createLiveView<QrCodeContext, QrCodeEvents>({
                   name="ecc"
                   className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25">
                   <option value="L" selected={ctx.ecc === "L"}>
-                    L — Low (7% recovery)
+                    L — Low (7%)
                   </option>
                   <option value="M" selected={ctx.ecc === "M"}>
-                    M — Medium (15% recovery)
+                    M — Medium (15%)
                   </option>
                   <option value="Q" selected={ctx.ecc === "Q"}>
-                    Q — Quartile (25% recovery)
+                    Q — Quartile (25%)
                   </option>
                   <option value="H" selected={ctx.ecc === "H"}>
-                    H — High (30% recovery)
+                    H — High (30%)
                   </option>
                 </select>
               </div>
