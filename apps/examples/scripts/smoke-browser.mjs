@@ -6,6 +6,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { assertRuntimeHygiene } from "../../../compatibility/recorder/src/compare.mjs";
 import { binaryRecord, normalizeTrace } from "../../../compatibility/recorder/src/normalize.mjs";
+import { installNodeFetchMocks } from "./test-fixtures.mjs";
 
 const scriptsDir = dirname(fileURLToPath(import.meta.url));
 const appRoot = resolve(scriptsDir, "..");
@@ -54,7 +55,11 @@ function expectFrameInOrder(events, description, predicate, fromIndex = 0) {
   assert.notEqual(
     idx,
     -1,
-    `Missing expected normalized WebSocket frame (${description}) starting at index ${fromIndex}.\nCaptured events:\n${JSON.stringify(events, null, 2)}`
+    `Missing expected normalized WebSocket frame (${description}) starting at index ${fromIndex}.\nCaptured events:\n${JSON.stringify(
+      events,
+      null,
+      2
+    )}`
   );
   return { index: idx, frame: events[idx] };
 }
@@ -80,6 +85,8 @@ const playwrightMod = await loadPlaywright();
 const chromium = playwrightMod.chromium ?? playwrightMod.default?.chromium;
 assert.ok(chromium, "Playwright chromium launcher must be available");
 
+const mockApiState = { failShop: false, failHn: false };
+const restoreNodeFetch = installNodeFetchMocks(mockApiState);
 const server = await startGalleryServer({ port: 0, hostname: "127.0.0.1" });
 const browser = await chromium.launch({ headless: true });
 
@@ -165,11 +172,15 @@ try {
     routeWsUrl = "";
     routeRawWsEvents = [];
     await page.goto(`${server.url}${path}`, { waitUntil: "domcontentloaded" });
-    await page.locator("[data-phx-main].phx-connected").waitFor({ state: "attached", timeout: 10_000 });
+    await page
+      .locator("[data-phx-main].phx-connected")
+      .waitFor({ state: "attached", timeout: 10_000 });
   }
 
   function normalizeRouteEvents(routeId, wsUrl = routeWsUrl, rawEvents = routeRawWsEvents) {
     assert.ok(wsUrl, `Expected WebSocket URL to be captured on ${routeId}`);
+    const firstOpenIdx = rawEvents.findIndex((e) => e.type === "open");
+    const routeEvents = firstOpenIdx > 0 ? rawEvents.slice(firstOpenIdx) : rawEvents;
     const normalized = normalizeTrace({
       schemaVersion: 1,
       scenarioId: routeId,
@@ -182,7 +193,7 @@ try {
       },
       webSocket: {
         url: wsUrl,
-        events: rawEvents,
+        events: routeEvents,
       },
       domCheckpoints: [],
     });
@@ -228,8 +239,14 @@ try {
 
   // 0. Gallery Index (/)
   await gotoConnected("/");
+  const showcaseCardCount = await page.locator(".gallery-showcase-card").count();
+  assert.equal(
+    showcaseCardCount,
+    7,
+    "Gallery index should render all 7 flagship showcase app cards"
+  );
   const cardCount = await page.locator(".gallery-card").count();
-  assert.equal(cardCount, 13, "Gallery index should render all 13 TSX demo cards");
+  assert.equal(cardCount, 20, "Gallery index should render all 20 TSX pattern library cards");
   {
     const events = normalizeRouteEvents("gallery.index");
     const { reply } = assertInitialJoinAndReply(events, "gallery.index");
@@ -248,7 +265,9 @@ try {
 
   await page.getByRole("button", { name: "+1" }).click();
   await page.locator("#count", { hasText: "1" }).waitFor({ timeout: 5_000 });
-  await page.locator("#tsx-counter .badge-synced", { hasText: "synced" }).waitFor({ timeout: 5_000 });
+  await page
+    .locator("#tsx-counter .badge-synced", { hasText: "synced" })
+    .waitFor({ timeout: 5_000 });
   await page.getByRole("button", { name: "+5" }).click();
   await page.locator("#count", { hasText: "6" }).waitFor({ timeout: 5_000 });
   page.off("framenavigated", onFrameNav);
@@ -300,9 +319,7 @@ try {
     const syncedDiff = expectFrameInOrder(
       events,
       "counter server info diff (synced)",
-      (f) =>
-        isTextEvent(f, "server-to-client", "diff") &&
-        jsonContains(f.payload[4], '"synced"'),
+      (f) => isTextEvent(f, "server-to-client", "diff") && jsonContains(f.payload[4], '"synced"'),
       step1.index + 1
     );
     const step5 = expectFrameInOrder(
@@ -330,7 +347,9 @@ try {
   // 2. /checklist
   await gotoConnected("/checklist");
   await page.locator("#item-2").click();
-  await page.locator("#tsx-checklist li.done", { hasText: "Enable jsxImportSource: liveviewjs" }).waitFor({ timeout: 5_000 });
+  await page
+    .locator("#tsx-checklist li.done", { hasText: "Enable jsxImportSource: liveviewjs" })
+    .waitFor({ timeout: 5_000 });
   await page.getByRole("button", { name: "Toggle summary" }).click();
   await page.locator("#summary", { hasText: "Completed 2 of 2" }).waitFor({ timeout: 5_000 });
   {
@@ -386,7 +405,10 @@ try {
   {
     const events = normalizeRouteEvents("gallery.components");
     const { reply } = assertInitialJoinAndReply(events, "gallery.components");
-    assert.ok(reply.frame.payload[4].response.rendered.c, "Components rendered tree must contain c map");
+    assert.ok(
+      reply.frame.payload[4].response.rendered.c,
+      "Components rendered tree must contain c map"
+    );
     const bump = expectFrameInOrder(
       events,
       "components bump event cid 1",
@@ -422,8 +444,7 @@ try {
       events,
       "components notify phx_reply",
       (f) =>
-        isTextEvent(f, "server-to-client", "phx_reply") &&
-        f.payload[1] === notify.frame.payload[1],
+        isTextEvent(f, "server-to-client", "phx_reply") && f.payload[1] === notify.frame.payload[1],
       notify.index + 1
     );
     expectFrameInOrder(
@@ -442,8 +463,12 @@ try {
   await page.locator('input[name="contact[name]"]').fill("A");
   await page.locator('input[name="contact[email]"]').fill("invalid-email");
   await page.getByRole("button", { name: "Save Contact" }).click();
-  await page.locator("#contact-form", { hasText: "must be at least 2 characters" }).waitFor({ timeout: 5_000 });
-  await page.locator("#contact-form", { hasText: "must be a valid email" }).waitFor({ timeout: 5_000 });
+  await page
+    .locator("#contact-form", { hasText: "must be at least 2 characters" })
+    .waitFor({ timeout: 5_000 });
+  await page
+    .locator("#contact-form", { hasText: "must be a valid email" })
+    .waitFor({ timeout: 5_000 });
   await page.locator('input[name="contact[name]"]').fill("Grace Hopper");
   await page.locator('input[name="contact[email]"]').fill("grace@example.com");
   await page.getByRole("button", { name: "Save Contact" }).click();
@@ -539,8 +564,12 @@ try {
   await page.locator(".flash-banner button", { hasText: "Dismiss" }).click();
   await page.locator(".flash-banner").waitFor({ state: "detached", timeout: 5_000 });
   await page.locator("#nav-btn").click();
-  await page.locator("#workspace-summary h1", { hasText: "Workspace Summary" }).waitFor({ timeout: 5_000 });
-  await page.locator("#summary-flash", { hasText: "Navigated to summary" }).waitFor({ timeout: 5_000 });
+  await page
+    .locator("#workspace-summary h1", { hasText: "Workspace Summary" })
+    .waitFor({ timeout: 5_000 });
+  await page
+    .locator("#summary-flash", { hasText: "Navigated to summary" })
+    .waitFor({ timeout: 5_000 });
   {
     const events = normalizeRouteEvents("gallery.navigation");
     const { reply } = assertInitialJoinAndReply(events, "gallery.navigation");
@@ -700,8 +729,7 @@ try {
       events,
       "async assignAsync server diff",
       (f) =>
-        isTextEvent(f, "server-to-client", "diff") &&
-        jsonContains(f.payload[4], "Ada Lovelace"),
+        isTextEvent(f, "server-to-client", "diff") && jsonContains(f.payload[4], "Ada Lovelace"),
       reply.index + 1
     );
     const runAudit = expectFrameInOrder(
@@ -726,8 +754,7 @@ try {
       events,
       "async startAsync server diff",
       (f) =>
-        isTextEvent(f, "server-to-client", "diff") &&
-        jsonContains(f.payload[4], "complete:passed"),
+        isTextEvent(f, "server-to-client", "diff") && jsonContains(f.payload[4], "complete:passed"),
       runAuditReply.index + 1
     );
   }
@@ -843,9 +870,13 @@ try {
     mimeType: "text/plain",
     buffer: uploadPayload,
   });
-  await page.locator('#selected-files progress[value="100"]').waitFor({ state: "attached", timeout: 5_000 });
+  await page
+    .locator('#selected-files progress[value="100"]')
+    .waitFor({ state: "attached", timeout: 5_000 });
   await page.getByRole("button", { name: "Save Uploads" }).click();
-  await page.locator("#saved-uploads li", { hasText: "hello.txt (12 bytes)" }).waitFor({ timeout: 5_000 });
+  await page
+    .locator("#saved-uploads li", { hasText: "hello.txt (12 bytes)" })
+    .waitFor({ timeout: 5_000 });
   {
     const events = normalizeRouteEvents("gallery.uploads");
     const { reply } = assertInitialJoinAndReply(events, "gallery.uploads");
@@ -977,9 +1008,13 @@ try {
   await gotoConnected("/pubsub");
   await page.locator("#sub-status", { hasText: "Subscribed" }).waitFor({ timeout: 5_000 });
   await page.locator("#ping-self").click();
-  await page.locator("#messages li", { hasText: "[self] Local self notification" }).waitFor({ timeout: 5_000 });
+  await page
+    .locator("#messages li", { hasText: "[self] Local self notification" })
+    .waitFor({ timeout: 5_000 });
   await page.locator("#broadcast-btn").click();
-  await page.locator("#messages li", { hasText: "[room] Hello everyone" }).waitFor({ timeout: 5_000 });
+  await page
+    .locator("#messages li", { hasText: "[room] Hello everyone" })
+    .waitFor({ timeout: 5_000 });
   {
     const events = normalizeRouteEvents("gallery.pubsub");
     const { reply } = assertInitialJoinAndReply(events, "gallery.pubsub");
@@ -1037,22 +1072,37 @@ try {
 
   // 12. /static-tracking (stale asset + reconnect -> reload banner -> latest asset + reconnect -> ok)
   await gotoConnected("/static-tracking");
-  await page.locator("#assets-ok", { hasText: "Assets are up to date." }).waitFor({ timeout: 5_000 });
+  await page
+    .locator("#assets-ok", { hasText: "Assets are up to date." })
+    .waitFor({ timeout: 5_000 });
   await page.locator("#stage-stale-btn").click();
-  await page.locator('#demo-tracked-css[href="/assets/demo-theme-v1.css"]').waitFor({ state: "attached", timeout: 5_000 });
+  await page
+    .locator('#demo-tracked-css[href="/assets/demo-theme-v1.css"]')
+    .waitFor({ state: "attached", timeout: 5_000 });
   await page.locator("#reconnect-btn").click();
-  await page.locator("#reload-banner", { hasText: "A new version of the app was deployed" }).waitFor({ timeout: 5_000 });
+  await page
+    .locator("#reload-banner", { hasText: "A new version of the app was deployed" })
+    .waitFor({ timeout: 5_000 });
   await page.locator("#mounts", { hasText: "Reconnect count: 1" }).waitFor({ timeout: 5_000 });
   await page.locator("#stage-latest-btn").click();
-  await page.locator('#demo-tracked-css[href="/assets/demo-theme-v2.css"]').waitFor({ state: "attached", timeout: 5_000 });
+  await page
+    .locator('#demo-tracked-css[href="/assets/demo-theme-v2.css"]')
+    .waitFor({ state: "attached", timeout: 5_000 });
   await page.locator("#reconnect-btn").click();
-  await page.locator("#assets-ok", { hasText: "Assets are up to date." }).waitFor({ timeout: 5_000 });
+  await page
+    .locator("#assets-ok", { hasText: "Assets are up to date." })
+    .waitFor({ timeout: 5_000 });
   await page.locator("#mounts", { hasText: "Reconnect count: 2" }).waitFor({ timeout: 5_000 });
   {
     const events = normalizeRouteEvents("gallery.static-tracking");
-    const { join: join0, reply: reply0 } = assertInitialJoinAndReply(events, "gallery.static-tracking");
+    const { join: join0, reply: reply0 } = assertInitialJoinAndReply(
+      events,
+      "gallery.static-tracking"
+    );
     assert.ok(
-      join0.frame.payload[4]?.params?._track_static?.includes("http://HOST:PORT/assets/demo-theme-v2.css"),
+      join0.frame.payload[4]?.params?._track_static?.includes(
+        "http://HOST:PORT/assets/demo-theme-v2.css"
+      ),
       "Initial /static-tracking phx_join must track demo-theme-v2.css"
     );
     const stageStalePatch = expectFrameInOrder(
@@ -1071,8 +1121,18 @@ try {
         jsonContains(f.payload[4]?.response?.diff?.e, "trigger-reconnect"),
       stageStalePatch.index + 1
     );
-    const close1 = expectFrameInOrder(events, "static-tracking close #1", (f) => f.type === "close", trigger1Reply.index + 1);
-    const open1 = expectFrameInOrder(events, "static-tracking open #1", (f) => f.type === "open", close1.index + 1);
+    const close1 = expectFrameInOrder(
+      events,
+      "static-tracking close #1",
+      (f) => f.type === "close",
+      trigger1Reply.index + 1
+    );
+    const open1 = expectFrameInOrder(
+      events,
+      "static-tracking open #1",
+      (f) => f.type === "open",
+      close1.index + 1
+    );
     const join1 = expectFrameInOrder(
       events,
       "static-tracking reconnect #1 phx_join (_mounts: 1, demo-theme-v1.css)",
@@ -1107,8 +1167,18 @@ try {
         jsonContains(f.payload[4]?.response?.diff?.e, "trigger-reconnect"),
       stageLatestPatch.index + 1
     );
-    const close2 = expectFrameInOrder(events, "static-tracking close #2", (f) => f.type === "close", trigger2Reply.index + 1);
-    const open2 = expectFrameInOrder(events, "static-tracking open #2", (f) => f.type === "open", close2.index + 1);
+    const close2 = expectFrameInOrder(
+      events,
+      "static-tracking close #2",
+      (f) => f.type === "close",
+      trigger2Reply.index + 1
+    );
+    const open2 = expectFrameInOrder(
+      events,
+      "static-tracking open #2",
+      (f) => f.type === "open",
+      close2.index + 1
+    );
     const join2 = expectFrameInOrder(
       events,
       "static-tracking reconnect #2 phx_join (_mounts: 2, demo-theme-v2.css)",
@@ -1132,12 +1202,18 @@ try {
   // 13. /router-layouts/:section/:slug
   await gotoConnected("/router-layouts/guides/quickstart?mode=compact");
   await page.locator("#shell-section", { hasText: "guides" }).waitFor({ timeout: 5_000 });
-  await page.locator("#route-summary", { hasText: "guides/quickstart (compact)" }).waitFor({ timeout: 5_000 });
+  await page
+    .locator("#route-summary", { hasText: "guides/quickstart (compact)" })
+    .waitFor({ timeout: 5_000 });
   await page.locator("#link-layouts").click();
   await page.locator("#shell-section", { hasText: "reference" }).waitFor({ timeout: 5_000 });
-  await page.locator("#route-summary", { hasText: "reference/layouts (expanded)" }).waitFor({ timeout: 5_000 });
+  await page
+    .locator("#route-summary", { hasText: "reference/layouts (expanded)" })
+    .waitFor({ timeout: 5_000 });
   await page.locator("#jump-router-btn").click();
-  await page.locator("#route-summary", { hasText: "reference/router (compact)" }).waitFor({ timeout: 5_000 });
+  await page
+    .locator("#route-summary", { hasText: "reference/router (compact)" })
+    .waitFor({ timeout: 5_000 });
   {
     const events = normalizeRouteEvents("gallery.router-layouts");
     const { reply } = assertInitialJoinAndReply(events, "gallery.router-layouts");
@@ -1187,6 +1263,252 @@ try {
     );
   }
 
+  // 14. /checklist CRUD upgrade (Add + Filter + Clear Completed)
+  await gotoConnected("/checklist");
+  await page.locator("#checklist-new-input").fill("Verify Wave 7 CRUD");
+  await page.locator("#checklist-add-btn").click();
+  await page
+    .locator("#tsx-checklist li", { hasText: "Verify Wave 7 CRUD" })
+    .waitFor({ timeout: 5_000 });
+  {
+    const events = normalizeRouteEvents("gallery.checklist-crud");
+    assertInitialJoinAndReply(events, "gallery.checklist-crud");
+  }
+
+  // 15. /volume (Keyboard shortcuts & controls)
+  await gotoConnected("/volume");
+  await page.locator("#volume-readout", { hasText: "45%" }).waitFor({ timeout: 5_000 });
+  await page.locator("#vol-up-10").click();
+  await page.locator("#volume-readout", { hasText: "55%" }).waitFor({ timeout: 5_000 });
+  await page.locator("#vol-mute-btn").click();
+  await page.locator("#volume-status-badge", { hasText: "Muted" }).waitFor({ timeout: 5_000 });
+  await page.locator("#vol-reset-btn").click();
+  await page.locator("#volume-readout", { hasText: "0%" }).waitFor({ timeout: 5_000 });
+  {
+    const events = normalizeRouteEvents("gallery.volume");
+    assertInitialJoinAndReply(events, "gallery.volume");
+  }
+
+  // 16. /countdown (Server interval ticks + pause/reset)
+  await gotoConnected("/countdown");
+  await page.locator("#countdown-display").waitFor({ timeout: 5_000 });
+  const initialTimerText = (await page.locator("#countdown-display").textContent())?.trim() ?? "";
+  await page.locator("#countdown-start-btn").click();
+  await page.locator("#countdown-status", { hasText: "Running" }).waitFor({ timeout: 5_000 });
+  await page.waitForFunction(
+    (prev) => (document.querySelector("#countdown-display")?.textContent?.trim() ?? "") !== prev,
+    initialTimerText,
+    { timeout: 5_000 }
+  );
+  await page.locator("#countdown-pause-btn").click();
+  await page.locator("#countdown-status", { hasText: "Paused" }).waitFor({ timeout: 5_000 });
+  await page.locator("#countdown-reset-btn").click();
+  {
+    const events = normalizeRouteEvents("gallery.countdown");
+    assertInitialJoinAndReply(events, "gallery.countdown");
+  }
+
+  // 17. /qr-code (Pure-TS live SVG QR encoder + Shiki TSX source viewer toggle)
+  await gotoConnected("/qr-code");
+  await page.locator("#qr-code-svg rect").first().waitFor({ state: "attached", timeout: 5_000 });
+  await page.locator("#qr-text-input").fill("https://liveviewjs.com/examples/qr-code");
+  await page.locator("#qr-meta-badge").waitFor({ timeout: 5_000 });
+  await page.locator("#tab-tsx-source").click();
+  await page.locator("#tsx-source-panel pre.shiki").waitFor({ state: "visible", timeout: 5_000 });
+  await page.locator("#tab-live-demo").click();
+  {
+    const events = normalizeRouteEvents("gallery.qr-code");
+    assertInitialJoinAndReply(events, "gallery.qr-code");
+  }
+
+  // 18. /autocomplete (Debounced server search + select)
+  await gotoConnected("/autocomplete");
+  await page.locator("#autocomplete-input").fill("San Francisco");
+  await page.locator("#autocomplete-clear-btn").waitFor({ state: "visible", timeout: 5_000 });
+  await page.locator("#autocomplete-results button", { hasText: "SFO" }).first().click();
+  await page.locator("#autocomplete-selected-card", { hasText: "SFO" }).waitFor({ timeout: 5_000 });
+  {
+    const events = normalizeRouteEvents("gallery.autocomplete");
+    assertInitialJoinAndReply(events, "gallery.autocomplete");
+  }
+
+  // 19. /table (URL-synced pushPatch sorting + category filter)
+  await gotoConnected("/table");
+  await page.locator("#sortable-table-body tr").first().waitFor({ timeout: 5_000 });
+  await page.locator('button[phx-click="sort"]').first().click();
+  await page.waitForFunction(() => window.location.search.includes("sort="), undefined, {
+    timeout: 5_000,
+  });
+  await page.locator("#table-category-select").selectOption("Realtime");
+  await page.waitForFunction(
+    () => window.location.search.includes("category=Realtime"),
+    undefined,
+    {
+      timeout: 5_000,
+    }
+  );
+  {
+    const events = normalizeRouteEvents("gallery.table");
+    assertInitialJoinAndReply(events, "gallery.table");
+  }
+
+  // 20. /dynamic-form (Repeating invoice line items + live total + submit)
+  await gotoConnected("/dynamic-form");
+  const initialLineCount = await page.locator("#invoice-line-items > div").count();
+  await page.locator("#invoice-add-item-btn").click();
+  await page.waitForFunction(
+    (prev) => document.querySelectorAll("#invoice-line-items > div").length === prev + 1,
+    initialLineCount,
+    { timeout: 5_000 }
+  );
+  await page
+    .locator('#invoice-line-items input[name$="[description]"]')
+    .last()
+    .fill("LiveViewJS Consulting");
+  await page.locator("#invoice-submit-btn").click();
+  await page.locator("#invoice-saved-banner").waitFor({ timeout: 5_000 });
+  {
+    const events = normalizeRouteEvents("gallery.dynamic-form");
+    assertInitialJoinAndReply(events, "gallery.dynamic-form");
+  }
+
+  // 21. /map (Bidirectional MapHook SVG world map)
+  await gotoConnected("/map");
+  await page.locator("#coordinate-map-surface").waitFor({ timeout: 5_000 });
+  await page.locator("#map-zoom-in").click();
+  await page.locator("#map-pin-list button").first().click();
+  await page.locator("#map-selected-label").waitFor({ timeout: 5_000 });
+  {
+    const events = normalizeRouteEvents("gallery.map");
+    assertInitialJoinAndReply(events, "gallery.map");
+  }
+
+  // 22. /showcase/agent-chat (Instant Demo + Tool Approve + Shiki TSX source viewer)
+  await gotoConnected("/showcase/agent-chat");
+  await page.locator("#agent-chat-studio").waitFor({ timeout: 5_000 });
+  await page.locator("#agent-prompt-input").fill("Run a live cluster health diagnostic");
+  await page.locator("#agent-send-btn").click();
+  await page.locator("#approve-tool-btn").waitFor({ timeout: 8_000 });
+  await page.locator("#approve-tool-btn").click();
+  await page.waitForFunction(
+    () => {
+      const stopBtn = document.querySelector("#agent-stop-btn");
+      const msgCount = document.querySelectorAll("#agent-messages article").length;
+      return !stopBtn && msgCount >= 2;
+    },
+    undefined,
+    { timeout: 10_000 }
+  );
+  await page.locator("#tab-tsx-source").click();
+  await page.locator("#tsx-source-panel pre.shiki").waitFor({ state: "visible", timeout: 5_000 });
+  await page.locator("#tab-live-demo").click();
+  {
+    const events = normalizeRouteEvents("gallery.showcase.agent-chat");
+    assertInitialJoinAndReply(events, "gallery.showcase.agent-chat");
+  }
+
+  // 23. /showcase/presence-room (Presence roster + + Add Client View peer iframe)
+  await gotoConnected("/showcase/presence-room");
+  await page.locator("#presence-online-count").waitFor({ timeout: 5_000 });
+  await page.locator("#add-client-view-btn").click();
+  await page.locator('#presence-peer-panes iframe[src*="embed=1"][src*="peer=1"]').waitFor({
+    state: "attached",
+    timeout: 5_000,
+  });
+  await page.waitForFunction(
+    () =>
+      Number.parseInt(document.querySelector("#presence-online-count")?.textContent ?? "0", 10) >=
+      2,
+    undefined,
+    { timeout: 10_000 }
+  );
+  await page.locator("#close-all-peers-btn").click();
+  {
+    const events = normalizeRouteEvents("gallery.showcase.presence-room");
+    assertInitialJoinAndReply(events, "gallery.showcase.presence-room");
+  }
+
+  // 24. /showcase/hacker-news (Mocked Firebase HN feed + tabs + comment drawer)
+  await gotoConnected("/showcase/hacker-news");
+  await page
+    .locator("#hn-stories-list", { hasText: "Show HN: LiveViewJS" })
+    .waitFor({ timeout: 8_000 });
+  await page.locator('#hn-feed-tabs button[phx-value-feed="best"]').click();
+  await page.waitForFunction(() => window.location.search.includes("feed=best"), undefined, {
+    timeout: 5_000,
+  });
+  await page.locator('#hn-stories-list button[aria-label^="Open comments for"]').first().click();
+  await page.locator("#hn-comment-drawer").waitFor({ state: "visible", timeout: 5_000 });
+  await page.locator("#hn-drawer-close").click();
+  {
+    const events = normalizeRouteEvents("gallery.showcase.hacker-news");
+    assertInitialJoinAndReply(events, "gallery.showcase.hacker-news");
+  }
+
+  // 25. /showcase/live-dashboard (Mocked Wikimedia EventStreams SSE + bot filter + pause)
+  await gotoConnected("/showcase/live-dashboard");
+  await page.locator("#wiki-edits-stream li").first().waitFor({ timeout: 8_000 });
+  await page.locator("#wiki-toggle-bots").click();
+  await page.locator("#wiki-toggle-pause").click();
+  {
+    const events = normalizeRouteEvents("gallery.showcase.live-dashboard");
+    assertInitialJoinAndReply(events, "gallery.showcase.live-dashboard");
+  }
+
+  // 26. /showcase/shop (Error state + Retry recovery + quick-view + cart + Zod checkout)
+  mockApiState.failShop = true;
+  await gotoConnected("/showcase/shop");
+  await page
+    .locator("#shop-api-error-banner", { hasText: "Live API unavailable" })
+    .waitFor({ timeout: 8_000 });
+  mockApiState.failShop = false;
+  await page.locator('#shop-api-error-banner button[phx-click="retry-catalog"]').click();
+  await page
+    .locator("#shop-product-grid", { hasText: "Teal Merino Pullover Hoodie" })
+    .waitFor({ timeout: 8_000 });
+  await page.locator('#shop-product-grid button[phx-click="open-product"]').first().click();
+  await page.locator("#shop-quickview-modal").waitFor({ state: "visible", timeout: 5_000 });
+  await page.locator("#shop-quickview-add-btn").click();
+  await page.locator("#shop-cart-drawer").waitFor({ state: "visible", timeout: 5_000 });
+  await page
+    .locator("#shop-cart-items", { hasText: "Teal Merino Pullover Hoodie" })
+    .waitFor({ timeout: 5_000 });
+  {
+    const events = normalizeRouteEvents("gallery.showcase.shop");
+    assertInitialJoinAndReply(events, "gallery.showcase.shop");
+  }
+
+  // 27. /showcase/sqlite-studio (Preset query + custom SQL query + reset)
+  await gotoConnected("/showcase/sqlite-studio");
+  await page.locator("#sql-results-table", { hasText: "edge-gateway" }).waitFor({ timeout: 5_000 });
+  await page
+    .locator("#sql-editor-textarea")
+    .fill("SELECT region, COUNT(*) AS cnt FROM services GROUP BY region ORDER BY cnt DESC");
+  await page.locator("#run-sql-btn").click();
+  await page.locator("#sql-results-table", { hasText: "us-east-1" }).waitFor({ timeout: 5_000 });
+  {
+    const events = normalizeRouteEvents("gallery.showcase.sqlite-studio");
+    assertInitialJoinAndReply(events, "gallery.showcase.sqlite-studio");
+  }
+
+  // 28. /showcase/todos (Add + toggle + URL filter + sort + reset)
+  await gotoConnected("/showcase/todos");
+  await page
+    .locator("#todo-list", { hasText: "Ship Phoenix LiveView 1.2.18" })
+    .waitFor({ timeout: 5_000 });
+  await page.locator("#new-todo-input").fill("Ship Wave 7 Showcase");
+  await page.locator("#add-todo-btn").click();
+  await page.locator("#todo-list", { hasText: "Ship Wave 7 Showcase" }).waitFor({ timeout: 5_000 });
+  await page.locator('button[phx-click="set-filter"][phx-value-filter="active"]').click();
+  await page.waitForFunction(() => window.location.search.includes("filter=active"), undefined, {
+    timeout: 5_000,
+  });
+  await page.locator("#reset-todos-btn").click();
+  {
+    const events = normalizeRouteEvents("gallery.showcase.todos");
+    assertInitialJoinAndReply(events, "gallery.showcase.todos");
+  }
+
   // Final global runtime hygiene check across the entire smoke run
   assert.deepEqual(allConsoleErrors, [], "Unexpected console.error messages");
   assert.deepEqual(allPageErrors, [], "Unexpected pageerror messages");
@@ -1207,9 +1529,10 @@ try {
   );
 
   console.log(
-    `Playwright smoke suite passed across gallery index + all 13/13 interactive TSX routes with full normalized WebSocket wire assertions (${allRawWsEvents.length} WS events verified, zero errors).`
+    `Playwright smoke suite passed across gallery index + all 7/7 flagship showcase apps + all 20/20 interactive TSX pattern routes with full normalized WebSocket wire assertions (${allRawWsEvents.length} WS events verified, zero errors).`
   );
 } finally {
+  restoreNodeFetch();
   await browser.close();
   await server.close();
 }

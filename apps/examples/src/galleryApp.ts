@@ -33,18 +33,24 @@ import {
   type TodosStore,
 } from "./liveviews/showcase/todosTsx";
 import { tsxAsyncLiveView } from "./liveviews/tsx/asyncTsx";
+import { tsxAutocompleteLiveView } from "./liveviews/tsx/autocompleteTsx";
 import { tsxChecklistLiveView } from "./liveviews/tsx/checklistTsx";
 import { tsxComponentsLiveView } from "./liveviews/tsx/componentsTsx";
+import { tsxCountdownLiveView } from "./liveviews/tsx/countdownTsx";
 import { tsxCounterLiveView } from "./liveviews/tsx/counterTsx";
+import { tsxDynamicFormLiveView } from "./liveviews/tsx/dynamicFormTsx";
 import { tsxFormValidationLiveView } from "./liveviews/tsx/formValidationTsx";
 import { tsxHooksLiveView } from "./liveviews/tsx/hooksTsx";
 import { tsxJsDrawerLiveView } from "./liveviews/tsx/jsCommandsTsx";
+import { tsxMapHookLiveView } from "./liveviews/tsx/mapHookTsx";
 import { createTsxNavigationLiveView } from "./liveviews/tsx/navigationTsx";
 import { createTsxPubSubLiveView, tsxDemoPubSub } from "./liveviews/tsx/pubSubTsx";
+import { tsxQrCodeLiveView } from "./liveviews/tsx/qrCodeTsx";
 import {
   createTsxRouterLayoutsLiveView,
   TsxDocsShellLayout,
 } from "./liveviews/tsx/routerLayoutsTsx";
+import { createTsxSortableTableLiveView } from "./liveviews/tsx/sortableTableTsx";
 import { createTsxStaticTrackingLiveView } from "./liveviews/tsx/staticTrackingTsx";
 import { tsxStreamsLiveView } from "./liveviews/tsx/streamsTsx";
 import {
@@ -52,6 +58,7 @@ import {
   createTsxUploadsLiveView,
   type UploadsStore,
 } from "./liveviews/tsx/uploadsTsx";
+import { tsxVolumeLiveView } from "./liveviews/tsx/volumeTsx";
 
 export const WASM_GALLERY_SIGNING_SECRET = "liveviewjs-examples-wasm-gallery-secret";
 
@@ -66,6 +73,13 @@ export const STATIC_PRE_RENDER_ROUTES: readonly string[] = [
   "/showcase/todos",
   "/counter",
   "/checklist",
+  "/volume",
+  "/countdown",
+  "/qr-code",
+  "/autocomplete",
+  "/table",
+  "/dynamic-form",
+  "/map",
   "/components",
   "/forms",
   "/navigation",
@@ -111,6 +125,7 @@ export function createGalleryRouter(options: CreateGalleryRouterOptions = {}) {
   const sqliteStudioView = createSqliteStudioLiveView(sqliteNotebookBackend);
   const todosView = createTodosLiveView(todosStore);
   const navigationView = createTsxNavigationLiveView(basePath);
+  const sortableTableView = createTsxSortableTableLiveView(basePath);
   const summaryView = createWorkspaceSummaryLiveView(basePath);
   const uploadsView = createTsxUploadsLiveView(uploadsStore);
   const pubSubView = createTsxPubSubLiveView(pubSub);
@@ -130,6 +145,13 @@ export function createGalleryRouter(options: CreateGalleryRouterOptions = {}) {
       "showcase/todos.tsx": { default: todosView },
       "counter.tsx": { default: tsxCounterLiveView },
       "checklist.tsx": { default: tsxChecklistLiveView },
+      "volume.tsx": { default: tsxVolumeLiveView },
+      "countdown.tsx": { default: tsxCountdownLiveView },
+      "qr-code.tsx": { default: tsxQrCodeLiveView },
+      "autocomplete.tsx": { default: tsxAutocompleteLiveView },
+      "table.tsx": { default: sortableTableView },
+      "dynamic-form.tsx": { default: tsxDynamicFormLiveView },
+      "map.tsx": { default: tsxMapHookLiveView },
       "components.tsx": { default: tsxComponentsLiveView },
       "forms.tsx": { default: tsxFormValidationLiveView },
       "navigation.tsx": { default: navigationView },
