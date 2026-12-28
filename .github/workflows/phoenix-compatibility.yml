@@ -14,16 +14,44 @@ on:
     branches:
       - main
   merge_group:
+  schedule:
+    # Every two weeks on Friday at 2:00 AM MST (09:00 UTC); parity check skips alternating weeks.
+    - cron: "0 9 * * 5"
   workflow_dispatch:
+    inputs:
+      browsers:
+        description: "Comma-separated Playwright browsers to verify (chromium,firefox,webkit)"
+        required: false
+        default: "chromium,firefox,webkit"
 
 permissions:
   contents: read
 
 jobs:
+  schedule-gate:
+    name: ci / compatibility-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      should_run: ${{ steps.gate.outputs.should_run }}
+    steps:
+      - id: gate
+        name: Check biweekly schedule parity
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          elif (( $(date +%s) / 604800 % 2 == 0 )); then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+          fi
+
   liveview-differential:
     name: ci / compatibility
+    needs: schedule-gate
+    if: needs.schedule-gate.outputs.should_run == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -48,11 +76,26 @@ jobs:
           bun-version: "1.3.11"
       - name: Install oracle and recorder
         run: npm run compatibility:setup
-      - name: Install Chromium
-        run: npm --prefix compatibility/recorder exec playwright install --with-deps chromium
+      - name: Install Playwright browsers
+        env:
+          COMPATIBILITY_BROWSERS: ${{ github.event_name == 'schedule' && 'chromium,firefox,webkit' || inputs.browsers || 'chromium' }}
+        run: |
+          set -euo pipefail
+          IFS=',' read -r -a browsers <<< "$COMPATIBILITY_BROWSERS"
+          args=()
+          for b in "${browsers[@]}"; do
+            b="${b//[[:space:]]/}"
+            case "$b" in
+              chromium|firefox|webkit) args+=("$b") ;;
+              *) echo "Unsupported browser: $b" >&2; exit 1 ;;
+            esac
+          done
+          npm --prefix compatibility/recorder exec -- playwright install --with-deps "${args[@]}"
       - name: Verify roadmap pins
         run: npm run verify:roadmap
       - name: Verify oracle, LiveViewJS, and differential fixtures
+        env:
+          COMPATIBILITY_BROWSERS: ${{ github.event_name == 'schedule' && 'chromium,firefox,webkit' || inputs.browsers || 'chromium' }}
         run: npm run compatibility:check:runtimes
       - name: Verify TSX examples gallery browser and WASM smoke suites
         run: npm ci && npm --prefix packages/liveviewjs run dist && npm --prefix apps/examples run test:browser && npm --prefix apps/examples run test:wasm

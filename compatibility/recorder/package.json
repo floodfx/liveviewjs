@@ -10,6 +10,7 @@
     "record": "node src/record.mjs --write",
     "check": "node src/record.mjs --check",
     "check:runtimes": "node src/record.mjs --check --runtimes=node,bun,workerd",
+    "check:browsers": "node src/record.mjs --check --browsers=chromium,firefox,webkit",
     "test": "node --test"
   },
   "dependencies": {

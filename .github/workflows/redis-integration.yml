@@ -1,0 +1,182 @@
+name: Redis Integration
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/redis-integration.yml"
+      - "packages/liveviewjs/src/node/redisPubSub*.ts"
+      - "packages/liveviewjs/src/server/pubsub/**"
+      - "package.json"
+      - "packages/liveviewjs/package.json"
+      - "package-lock.json"
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/redis-integration.yml"
+      - "packages/liveviewjs/src/node/redisPubSub*.ts"
+      - "packages/liveviewjs/src/server/pubsub/**"
+      - "package.json"
+      - "packages/liveviewjs/package.json"
+      - "package-lock.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: ci / redis-changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run_redis: ${{ steps.detect.outputs.run_redis }}
+    steps:
+      - name: Checkout
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: detect
+        name: Detect Redis integration triggers
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "Non-PR event ($EVENT_NAME): running Redis integration tests."
+            echo "run_redis=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ -z "$BASE_SHA" ]; then
+            echo "Missing BASE_SHA: failing open to run Redis integration tests."
+            echo "run_redis=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "$BASE_SHA" || {
+              echo "Unable to fetch BASE_SHA ($BASE_SHA): failing open to run Redis integration tests."
+              echo "run_redis=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            }
+          fi
+
+          changed_files="$(git diff --name-only "$BASE_SHA" HEAD)"
+          echo "Changed files:"
+          echo "$changed_files"
+
+          if echo "$changed_files" | grep -Eq '^(\.github/workflows/redis-integration\.yml|packages/liveviewjs/src/node/redisPubSub.*\.ts|packages/liveviewjs/src/server/pubsub/)'; then
+            echo "Redis/PubSub source or workflow changed: running Redis integration tests."
+            echo "run_redis=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if echo "$changed_files" | grep -Eq '^(package-lock\.json|package\.json|packages/liveviewjs/package\.json)$'; then
+            node - "$BASE_SHA" <<'EOF' >> "$GITHUB_OUTPUT"
+          const { execFileSync } = require("node:child_process");
+          const fs = require("node:fs");
+
+          const baseSha = process.argv[2];
+
+          function readJsonAtRef(ref, filePath) {
+            try {
+              const raw =
+                ref === "HEAD"
+                  ? fs.readFileSync(filePath, "utf8")
+                  : execFileSync("git", ["show", `${ref}:${filePath}`], {
+                      encoding: "utf8",
+                      stdio: ["ignore", "pipe", "ignore"],
+                    });
+              return JSON.parse(raw);
+            } catch {
+              return null;
+            }
+          }
+
+          function extractMajorMinor(versionSpec) {
+            if (typeof versionSpec !== "string") return null;
+            const match = versionSpec.match(/(\d+)\.(\d+)/);
+            return match ? `${match[1]}.${match[2]}` : versionSpec.trim();
+          }
+
+          function getRedisMajorMinor(ref) {
+            const lock = readJsonAtRef(ref, "package-lock.json");
+            if (lock) {
+              const lockVersion =
+                lock.packages?.["node_modules/redis"]?.version ??
+                lock.packages?.["packages/liveviewjs/node_modules/redis"]?.version ??
+                lock.dependencies?.redis?.version ??
+                null;
+              if (lockVersion) {
+                return extractMajorMinor(lockVersion);
+              }
+            }
+            for (const pkgPath of ["packages/liveviewjs/package.json", "package.json"]) {
+              const pkg = readJsonAtRef(ref, pkgPath);
+              const spec =
+                pkg?.dependencies?.redis ??
+                pkg?.devDependencies?.redis ??
+                pkg?.peerDependencies?.redis ??
+                null;
+              if (spec) {
+                return extractMajorMinor(spec);
+              }
+            }
+            return null;
+          }
+
+          try {
+            const baseMM = getRedisMajorMinor(baseSha);
+            const headMM = getRedisMajorMinor("HEAD");
+            console.error(`Resolved redis major.minor: base=${baseMM ?? "<none>"} head=${headMM ?? "<none>"}`);
+            const changed = baseMM !== headMM;
+            console.log(`run_redis=${changed ? "true" : "false"}`);
+          } catch (error) {
+            console.error("Failed to compare redis versions; failing open:", error);
+            console.log("run_redis=true");
+          }
+          EOF
+            exit 0
+          fi
+
+          echo "No Redis/PubSub or dependency major.minor changes detected: skipping Redis integration tests."
+          echo "run_redis=false" >> "$GITHUB_OUTPUT"
+
+  redis-integration:
+    name: ci / redis
+    needs: changes
+    if: needs.changes.outputs.run_redis == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install workspace dependencies
+        run: npm ci
+      - name: Build liveviewjs package
+        run: npm --prefix packages/liveviewjs run dist
+      - name: Run RedisPubSub integration tests
+        env:
+          NODE_OPTIONS: --experimental-vm-modules
+          REDIS_URL: redis://127.0.0.1:6379
+        run: npm -w liveviewjs exec -- jest --coverage=false src/node/redisPubSub.integration.test.ts

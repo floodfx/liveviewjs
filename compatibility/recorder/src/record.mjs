@@ -3,7 +3,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { chromium } from "playwright";
+import { chromium, firefox, webkit } from "playwright";
 import {
   assertBrowserOutcomesMatch,
   assertFixtureMatches,
@@ -24,19 +24,26 @@ const recorderPackage = readJson(resolve(recorderRoot, "package.json"));
 const port = Number.parseInt(process.env.COMPATIBILITY_PORT ?? "4102", 10);
 
 const VALID_RUNTIMES = new Set(["node", "bun", "workerd"]);
+const BROWSER_ENGINES = { chromium, firefox, webkit };
+const VALID_BROWSERS = new Set(Object.keys(BROWSER_ENGINES));
 const PROTOCOL_WARNING_PATTERN = /LiveView asset version mismatch|unable to join|unmatched topic|phx_error/i;
 
 function parseCliArgs(argv) {
   let mode = "--check";
   let runtimesRaw = process.env.COMPATIBILITY_RUNTIMES ?? "node";
+  let browsersRaw = process.env.COMPATIBILITY_BROWSERS ?? "chromium";
 
   for (const arg of argv) {
     if (arg === "--check" || arg === "--write") {
       mode = arg;
     } else if (arg.startsWith("--runtimes=")) {
       runtimesRaw = arg.slice("--runtimes=".length);
+    } else if (arg.startsWith("--browsers=")) {
+      browsersRaw = arg.slice("--browsers=".length);
     } else {
-      throw new Error(`unknown argument: ${arg} (usage: node src/record.mjs [--check|--write] [--runtimes=node,bun,workerd])`);
+      throw new Error(
+        `unknown argument: ${arg} (usage: node src/record.mjs [--check|--write] [--runtimes=node,bun,workerd] [--browsers=chromium,firefox,webkit])`,
+      );
     }
   }
 
@@ -48,17 +55,31 @@ function parseCliArgs(argv) {
       `unsupported runtime "${runtime}" (expected one of: ${[...VALID_RUNTIMES].join(", ")})`,
     );
   }
+
+  const browsers = [...new Set(browsersRaw.split(",").map((entry) => entry.trim()).filter(Boolean))];
+  assert.ok(browsers.length > 0, "at least one browser must be specified via --browsers or COMPATIBILITY_BROWSERS");
+  for (const browserName of browsers) {
+    assert.ok(
+      VALID_BROWSERS.has(browserName),
+      `unsupported browser "${browserName}" (expected one of: ${[...VALID_BROWSERS].join(", ")})`,
+    );
+  }
+
   if (mode === "--write") {
     assert.ok(
       runtimes.every((runtime) => runtime === "node"),
       "--write only supports the reference node runtime for canonical committed fixtures",
     );
+    assert.ok(
+      browsers.every((browserName) => browserName === "chromium"),
+      "--write only supports the reference chromium browser for canonical committed fixtures",
+    );
   }
 
-  return { mode, runtimes };
+  return { mode, runtimes, browsers };
 }
 
-const { mode, runtimes } = parseCliArgs(process.argv.slice(2));
+const { mode, runtimes, browsers } = parseCliArgs(process.argv.slice(2));
 assert.match(String(port), /^\d+$/, "COMPATIBILITY_PORT must be numeric");
 
 function readJson(path) {
@@ -807,57 +828,79 @@ const targets = targetSpecs.map((target) => {
   return { ...target, output, process, baseUrl: `http://localhost:${target.port}` };
 });
 
-let browser;
+let activeBrowser;
 try {
   await Promise.all(targets.map((target) => waitForServer(target.baseUrl, target.process, target.label)));
-  browser = await chromium.launch();
-  const traces = new Map();
-  for (const scenario of scenarioManifest.scenarios) {
-    for (const target of targets) {
-      const metadata = { ...target.metadata, browserVersion: browser.version() };
-      const raw = await recordScenario(
-        browser,
-        target.baseUrl,
-        scenario,
-        metadata,
-        target.expectedLiveViewVersion,
-        target.id,
-      );
-      const normalized = normalizeTrace(raw);
-      traces.set(`${target.id}:${scenario.id}`, normalized);
-      const rawPath = resolve(rawRoot, target.id, `${scenario.id}.json`);
-      mkdirSync(dirname(rawPath), { recursive: true });
-      writeFileSync(rawPath, prettyJson({ ...raw, serverOutput: target.output }), "utf8");
+  for (const browserName of browsers) {
+    const engine = BROWSER_ENGINES[browserName];
+    const isDefaultChromium = browserName === "chromium" && browsers.length === 1;
+    const browserTag = isDefaultChromium ? "" : ` [${browserName}]`;
+    activeBrowser = await engine.launch();
+    try {
+      const traces = new Map();
+      for (const scenario of scenarioManifest.scenarios) {
+        for (const target of targets) {
+          const metadata = {
+            ...target.metadata,
+            browser: browserName,
+            browserVersion: activeBrowser.version(),
+          };
+          const targetScope = isDefaultChromium ? target.id : `${browserName}:${target.id}`;
+          const raw = await recordScenario(
+            activeBrowser,
+            target.baseUrl,
+            scenario,
+            metadata,
+            target.expectedLiveViewVersion,
+            targetScope,
+          );
+          const normalized = normalizeTrace(raw);
+          traces.set(`${target.id}:${scenario.id}`, normalized);
+          const rawPath = isDefaultChromium
+            ? resolve(rawRoot, target.id, `${scenario.id}.json`)
+            : resolve(rawRoot, browserName, target.id, `${scenario.id}.json`);
+          mkdirSync(dirname(rawPath), { recursive: true });
+          writeFileSync(rawPath, prettyJson({ ...raw, serverOutput: target.output }), "utf8");
 
-      if (target.hasFixture) {
-        const fixturePath = resolve(fixtureRoot, target.id, target.fixtureVersion, `${scenario.id}.json`);
-        if (mode === "--write") {
-          mkdirSync(dirname(fixturePath), { recursive: true });
-          writeFileSync(fixturePath, prettyJson(normalized), "utf8");
-          console.log(`wrote ${fixturePath.slice(repositoryRoot.length + 1)}`);
-        } else {
-          assertFixtureMatches(normalized, readJson(fixturePath), scenario.id);
-          console.log(`verified ${fixturePath.slice(repositoryRoot.length + 1)}`);
+          if (target.hasFixture && browserName === "chromium") {
+            const fixturePath = resolve(fixtureRoot, target.id, target.fixtureVersion, `${scenario.id}.json`);
+            if (mode === "--write") {
+              mkdirSync(dirname(fixturePath), { recursive: true });
+              writeFileSync(fixturePath, prettyJson(normalized), "utf8");
+              console.log(`wrote ${fixturePath.slice(repositoryRoot.length + 1)}`);
+            } else {
+              assertFixtureMatches(normalized, readJson(fixturePath), scenario.id);
+              console.log(`verified ${fixturePath.slice(repositoryRoot.length + 1)}${browserTag}`);
+            }
+          }
+        }
+
+        const oracleTrace = traces.get(`phoenix-live-view:${scenario.id}`);
+        for (const target of targets.filter((entry) => entry.isLiveViewJs)) {
+          const actualTrace = traces.get(`${target.id}:${scenario.id}`);
+          const differentialScope = isDefaultChromium
+            ? `${target.id}:${scenario.id}`
+            : `${browserName}:${target.id}:${scenario.id}`;
+          assertBrowserOutcomesMatch(actualTrace.domCheckpoints, oracleTrace.domCheckpoints, differentialScope);
+          assertProtocolLifecycleMatches(
+            actualTrace.webSocket.events,
+            oracleTrace.webSocket.events,
+            differentialScope,
+          );
+          console.log(
+            `verified differential protocol lifecycle and browser outcomes for ${target.label}${browserTag} (${scenario.id})`,
+          );
         }
       }
-    }
-
-    const oracleTrace = traces.get(`phoenix-live-view:${scenario.id}`);
-    for (const target of targets.filter((entry) => entry.isLiveViewJs)) {
-      const actualTrace = traces.get(`${target.id}:${scenario.id}`);
-      assertBrowserOutcomesMatch(actualTrace.domCheckpoints, oracleTrace.domCheckpoints, `${target.id}:${scenario.id}`);
-      assertProtocolLifecycleMatches(
-        actualTrace.webSocket.events,
-        oracleTrace.webSocket.events,
-        `${target.id}:${scenario.id}`,
-      );
-      console.log(`verified differential protocol lifecycle and browser outcomes for ${target.label} (${scenario.id})`);
+    } finally {
+      await activeBrowser.close();
+      activeBrowser = undefined;
     }
   }
 } catch (error) {
   for (const target of targets) console.error(target.output.join(""));
   throw error;
 } finally {
-  await browser?.close();
+  await activeBrowser?.close();
   for (const target of targets) target.process.kill("SIGTERM");
 }
