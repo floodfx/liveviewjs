@@ -5,6 +5,7 @@ import { Phx } from "../../../server/protocol/phx";
 import { PhxReply } from "../../../server/protocol/reply";
 import { UploadEntry, UploadErrorPair } from "../../../server/upload";
 import { WsHandlerContext } from "./wsContext";
+import { ComponentDiffFlush } from "./wsLiveComponents";
 
 export interface UploadChannelState {
   uploadRef: string;
@@ -51,7 +52,7 @@ export async function onJoinUpload(
     return PhxReply.errorReply(msg, { reason: "invalid_token" });
   }
 
-  const config = Object.values(ctx.uploadConfigs).find((c) => c.ref === decoded.uploadRef);
+  const config = ctx.findUploadConfig(decoded.uploadRef, decoded.cid)?.config;
   if (!config) {
     return PhxReply.errorReply(msg, { reason: "disallowed" });
   }
@@ -94,7 +95,7 @@ export async function onUploadBinary(
     return [PhxReply.errorReply(replyMsg, { reason: "disallowed" })];
   }
 
-  const config = Object.values(ctx.uploadConfigs).find((c) => c.ref === channel.uploadRef);
+  const config = ctx.findUploadConfig(channel.uploadRef)?.config;
   const entry = config?.entries.find((e) => e.ref === channel.entryRef);
   if (!config || !entry || entry.cancelled) {
     ctx.uploadChannels.delete(topic);
@@ -136,10 +137,11 @@ export async function onUploadBinary(
 export async function onProgressUpload(
   ctx: WsHandlerContext,
   payload: Phx.ProgressUploadPayload
-): Promise<LiveViewTemplate> {
-  const { ref, entry_ref, progress } = payload;
+): Promise<LiveViewTemplate | ComponentDiffFlush> {
+  const { ref, entry_ref, progress, cid } = payload;
 
-  const uploadConfig = Object.values(ctx.uploadConfigs).find((config) => config.ref === ref);
+  const found = ctx.findUploadConfig(ref, cid);
+  const uploadConfig = found?.config;
   if (uploadConfig) {
     const entry = uploadConfig.entries.find((e) => e.ref === entry_ref);
     if (entry) {
@@ -151,6 +153,9 @@ export async function onProgressUpload(
       if (uploadConfig.progress) {
         await uploadConfig.progress(uploadConfig.name, entry, ctx.socket);
       }
+    }
+    if (found?.cid !== undefined) {
+      return await ctx.components.renderComponentDiff(found.cid);
     }
     ctx.uploadConfigs[uploadConfig.name] = uploadConfig;
   } else {
@@ -174,13 +179,13 @@ export type AllowUploadResult =
       };
       entries: AllowUploadEntries;
       errors: Record<string, string[]>;
-      view: LiveViewTemplate;
+      view: LiveViewTemplate | ComponentDiffFlush;
     }
   | {
       kind: "error";
       ref: string;
       error: UploadErrorPair[];
-      view: LiveViewTemplate;
+      view: LiveViewTemplate | ComponentDiffFlush;
     };
 
 export async function onAllowUpload(
@@ -192,11 +197,19 @@ export async function onAllowUpload(
   const { ref, entries: incomingEntries, cid } = payload;
 
   ctx.activeUploadRef = ref;
-  const uc = Object.values(ctx.uploadConfigs).find((c) => c.ref === ref);
+  const found = ctx.findUploadConfig(ref, cid);
+  const uc = found?.config;
   if (!uc) {
     // istanbul ignore next
     throw Error(`Could not find upload config for ref ${ref}`);
   }
+
+  const renderTarget = async (): Promise<LiveViewTemplate | ComponentDiffFlush> => {
+    if (found?.cid !== undefined) {
+      return await ctx.components.renderComponentDiff(found.cid);
+    }
+    return await ctx.liveView.render(ctx.socket.context, ctx.newMeta());
+  };
 
   const { replaced } = uc.putEntries(incomingEntries);
   if (replaced.length > 0 && onReplacedEntries) {
@@ -204,7 +217,7 @@ export async function onAllowUpload(
   }
 
   if (!uc.auto_upload && uc.errorPairs.length > 0) {
-    const view = await ctx.liveView.render(ctx.socket.context, ctx.newMeta());
+    const view = await renderTarget();
     return {
       kind: "error",
       ref: uc.ref,
@@ -243,13 +256,13 @@ export async function onAllowUpload(
         joinId: ctx.joinId,
         uploadRef: uc.ref,
         entryRef: entry.ref,
-        cid: cid ?? null,
+        cid: found.cid ?? cid ?? null,
       };
       replyEntries[entry.ref] = await serDe.serialize(tokenPayload);
     }
   }
 
-  const view = await ctx.liveView.render(ctx.socket.context, ctx.newMeta());
+  const view = await renderTarget();
   return {
     kind: "ok",
     ref: uc.ref,

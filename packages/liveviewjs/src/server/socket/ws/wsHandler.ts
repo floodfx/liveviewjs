@@ -110,6 +110,10 @@ export class WsHandler {
               const joined = await handleLiveViewJoin(msg, this.#config, {
                 createSocket: (joinId, url) => this.newSocket(joinId, url),
                 onContextCreated: (ctx) => {
+                  ctx.components.setUploadSupport(
+                    this.#config.fileSysAdaptor,
+                    this.closeUploadChannel.bind(this)
+                  );
                   this.#ctx = ctx;
                 },
                 onSendInfo: this.handleSendInfo.bind(this),
@@ -334,7 +338,10 @@ export class WsHandler {
             if (!this.#ctx || this.#ctx !== ctx || this.#ws.isClosed()) {
               break;
             }
-            const diff = await viewToDiff(ctx, this.#config, result.view);
+            const diff =
+              result.view instanceof HtmlSafeString
+                ? await viewToDiff(ctx, this.#config, result.view)
+                : componentDiffToWire(ctx, result.view);
             if (result.kind === "error") {
               this.send(PhxReply.allowUploadErrorReply(msg, diff, result.ref, result.error));
             } else {
@@ -366,7 +373,10 @@ export class WsHandler {
             if (!this.#ctx || this.#ctx !== ctx || this.#ws.isClosed()) {
               break;
             }
-            const diff = await viewToDiff(ctx, this.#config, view);
+            const diff =
+              view instanceof HtmlSafeString
+                ? await viewToDiff(ctx, this.#config, view)
+                : componentDiffToWire(ctx, view);
             this.send(Object.keys(diff).length > 0 ? PhxReply.diffReply(msg, diff) : PhxReply.okReply(msg, {}));
             cleanupPostReply(ctx);
           } catch (e) {
@@ -595,7 +605,7 @@ export class WsHandler {
           const channel = this.#ctx.uploadChannels.get(topic);
           this.#ctx.uploadChannels.delete(topic);
           if (channel) {
-            const config = Object.values(this.#ctx.uploadConfigs).find((c) => c.ref === channel.uploadRef);
+            const config = this.#ctx.findUploadConfig(channel.uploadRef)?.config;
             const entry = config?.entries.find((e) => e.ref === channel.entryRef);
             if (entry && (entry.cancelled || !entry.done)) {
               const tempPath = entry.getTempFile();
@@ -691,7 +701,8 @@ export class WsHandler {
   }
 
   private async cleanupAllUploadTempFiles(ctx: WsHandlerContext): Promise<void> {
-    for (const config of Object.values(ctx.uploadConfigs)) {
+    const configs = [...Object.values(ctx.uploadConfigs), ...ctx.components.allUploadConfigs()];
+    for (const config of configs) {
       for (const entry of config.entries) {
         const tempPath = entry.getTempFile();
         if (tempPath) {

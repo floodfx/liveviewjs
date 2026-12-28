@@ -10,8 +10,11 @@ import {
 import { assetsStaticTrackingLiveView } from "./assetsStaticTrackingLive";
 import { asyncOperationsLiveView } from "./asyncOperationsLive";
 import { clientHooksLiveView } from "./clientHooksLive";
+import { clientHooksPushEventToLiveView } from "./clientHooksPushEventToLive";
 import { clientJsNavigationDestLiveView, clientJsNavigationLiveView } from "./clientJsNavigationLive";
+import { componentsNestedTeardownLiveView } from "./componentsNestedTeardownLive";
 import { componentsStatefulLiveView } from "./componentsStatefulLive";
+import { formsDebounceThrottleLiveView } from "./formsDebounceThrottleLive";
 import { formsValidationLiveView } from "./formsValidationLive";
 import { jsCommandsLiveView } from "./jsCommandsLive";
 import { lifecycleCallbacksLiveView } from "./lifecycleCallbacksLive";
@@ -24,6 +27,7 @@ import { navigationDestinationLiveView, navigationPatchRedirectLiveView } from "
 import { renderingStaticsLiveView } from "./renderingStaticsLive";
 import { routingParamsLayoutsRouter } from "./routingParamsLayoutsLive";
 import { streamsLifecycleLiveView } from "./streamsLifecycleLive";
+import { uploadsComponentScopedLiveView } from "./uploadsComponentScopedLive";
 import { uploadsLifecycleLiveView } from "./uploadsLifecycleLive";
 
 export const LIVEVIEW_VERSION = "1.2.18";
@@ -80,6 +84,10 @@ export const routes: LiveViewRouterInput = mergeRouters(
     "/scenarios/uploads.lifecycle": uploadsLifecycleLiveView,
     "/scenarios/messaging.pubsub.broadcast": messagingPubSubLiveView,
     "/scenarios/assets.static.tracking": assetsStaticTrackingLiveView,
+    "/scenarios/uploads.component.scoped": uploadsComponentScopedLiveView,
+    "/scenarios/client.hooks.push_event_to": clientHooksPushEventToLiveView,
+    "/scenarios/components.nested.teardown": componentsNestedTeardownLiveView,
+    "/scenarios/forms.debounce.throttle": formsDebounceThrottleLiveView,
   },
   routingParamsLayoutsRouter
 );

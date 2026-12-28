@@ -12,7 +12,8 @@ import {
   buildAssignAsyncLoadingPatch,
   UnwrapAsyncResult,
 } from "../async";
-import { Info } from "../socket";
+import type { ConsumeUploadedEntriesMeta, Info } from "../socket";
+import { UploadConfig, UploadConfigOptions, UploadEntry } from "../upload";
 import {
   LiveStream,
   LiveStreamRegistry,
@@ -45,6 +46,42 @@ export interface LiveComponentMeta<TStreams extends Record<string, any> = Record
    * Active streams registered on this `LiveComponent` via `socket.stream(...)`.
    */
   streams?: LiveViewStreams<TStreams>;
+  /**
+   * Active upload configurations registered on this `LiveComponent` via `socket.allowUpload(...)`.
+   */
+  readonly uploads: { [key: string]: UploadConfig };
+  /**
+   * Renders a nested `LiveComponent` inside this `LiveComponent`.
+   */
+  live_component<
+    TContext extends LiveContext = AnyLiveContext,
+    TEvent extends LiveEvent = AnyLiveEvent,
+    TInfo extends LiveInfo = AnyLiveInfo
+  >(
+    liveComponent: LiveComponent<TContext, TEvent, TInfo>,
+    params?: Partial<TContext & { id: string | number }>
+  ): Promise<LiveViewTemplate>;
+  /**
+   * Batch-loads multiple nested instances of the same `LiveComponent`.
+   */
+  live_components?<
+    TContext extends LiveContext = AnyLiveContext,
+    TEvent extends LiveEvent = AnyLiveEvent,
+    TInfo extends LiveInfo = AnyLiveInfo
+  >(
+    liveComponent: LiveComponent<TContext, TEvent, TInfo>,
+    items: Array<Partial<TContext & { id: string | number }>>
+  ): Promise<LiveViewTemplate[]>;
+}
+
+export interface LiveComponentUploadHost {
+  allowUpload(name: string, options?: UploadConfigOptions): void | Promise<void>;
+  cancelUpload(configName: string, ref: string): Promise<void>;
+  consumeUploadedEntries<T>(
+    configName: string,
+    fn: (meta: ConsumeUploadedEntriesMeta, entry: UploadEntry) => Promise<T>
+  ): Promise<T[]>;
+  uploadedEntries(configName: string): Promise<{ completed: UploadEntry[]; inProgress: UploadEntry[] }>;
 }
 
 /**
@@ -148,6 +185,25 @@ export interface LiveComponentSocket<
    * Cancels an in-flight component async task and clears loading state on matching `AsyncResult` assigns.
    */
   cancelAsync(nameOrKey: string): void;
+  /**
+   * Allows a component-scoped file upload configuration.
+   */
+  allowUpload(name: string, options?: UploadConfigOptions): Promise<void>;
+  /**
+   * Cancels a component-scoped upload entry by ref.
+   */
+  cancelUpload(configName: string, ref: string): Promise<void>;
+  /**
+   * Consumes completed entries from a component-scoped upload.
+   */
+  consumeUploadedEntries<T>(
+    configName: string,
+    fn: (meta: ConsumeUploadedEntriesMeta, entry: UploadEntry) => Promise<T>
+  ): Promise<T[]>;
+  /**
+   * Returns completed and in-progress upload entries for a component-scoped upload.
+   */
+  uploadedEntries(configName: string): Promise<{ completed: UploadEntry[]; inProgress: UploadEntry[] }>;
 }
 
 abstract class BaseLiveComponentSocket<
@@ -159,17 +215,20 @@ abstract class BaseLiveComponentSocket<
   private _context: TContext;
   private _streams: LiveStreamRegistry;
   protected _asyncManager?: AsyncTaskManager;
+  protected _uploadConfigs: Record<string, UploadConfig>;
 
   constructor(
     id: string,
     context: TContext,
     streamRegistry?: LiveStreamRegistry,
-    asyncManager?: AsyncTaskManager
+    asyncManager?: AsyncTaskManager,
+    uploadConfigs?: Record<string, UploadConfig>
   ) {
     this.id = id;
     this._context = context ?? ({} as TContext);
     this._streams = streamRegistry ?? new LiveStreamRegistry();
     this._asyncManager = asyncManager;
+    this._uploadConfigs = uploadConfigs ?? {};
   }
 
   get context(): TContext {
@@ -288,6 +347,30 @@ abstract class BaseLiveComponentSocket<
     }
   }
 
+  get uploadConfigs(): Record<string, UploadConfig> {
+    return this._uploadConfigs;
+  }
+
+  allowUpload(name: string, options?: UploadConfigOptions): Promise<void> {
+    this._uploadConfigs[name] = new UploadConfig(name, options);
+    return Promise.resolve();
+  }
+
+  cancelUpload(_configName: string, _ref: string): Promise<void> {
+    return Promise.resolve();
+  }
+
+  consumeUploadedEntries<T>(
+    _configName: string,
+    _fn: (meta: ConsumeUploadedEntriesMeta, entry: UploadEntry) => Promise<T>
+  ): Promise<T[]> {
+    return Promise.resolve([]);
+  }
+
+  uploadedEntries(_configName: string): Promise<{ completed: UploadEntry[]; inProgress: UploadEntry[] }> {
+    return Promise.resolve({ completed: [], inProgress: [] });
+  }
+
   abstract connected: boolean;
 }
 
@@ -315,6 +398,7 @@ export class WsLiveComponentSocket<
     assigns: Partial<any> & { id: string | number }
   ) => Promise<void>;
   private replyCallback?: (payload: Record<string, unknown>) => void;
+  private uploadHost?: LiveComponentUploadHost;
 
   constructor(
     id: string,
@@ -327,13 +411,16 @@ export class WsLiveComponentSocket<
     ) => Promise<void>,
     streamRegistry?: LiveStreamRegistry,
     asyncManager?: AsyncTaskManager,
-    replyCallback?: (payload: Record<string, unknown>) => void
+    replyCallback?: (payload: Record<string, unknown>) => void,
+    uploadConfigs?: Record<string, UploadConfig>,
+    uploadHost?: LiveComponentUploadHost
   ) {
-    super(id, context, streamRegistry, asyncManager);
+    super(id, context, streamRegistry, asyncManager, uploadConfigs);
     this.sendParentCallback = sendParentCallback;
     this.pushEventCallback = pushEventCallback;
     this.sendUpdateCallback = sendUpdateCallback;
     this.replyCallback = replyCallback;
+    this.uploadHost = uploadHost;
   }
 
   override sendParentInfo(info: Info<TInfo>) {
@@ -361,6 +448,39 @@ export class WsLiveComponentSocket<
     if (this.sendUpdateCallback) {
       await this.sendUpdateCallback(component, assigns);
     }
+  }
+
+  override async allowUpload(name: string, options?: UploadConfigOptions): Promise<void> {
+    if (this.uploadHost) {
+      await this.uploadHost.allowUpload(name, options);
+    } else {
+      await super.allowUpload(name, options);
+    }
+  }
+
+  override async cancelUpload(configName: string, ref: string): Promise<void> {
+    if (this.uploadHost) {
+      await this.uploadHost.cancelUpload(configName, ref);
+    }
+  }
+
+  override async consumeUploadedEntries<T>(
+    configName: string,
+    fn: (meta: ConsumeUploadedEntriesMeta, entry: UploadEntry) => Promise<T>
+  ): Promise<T[]> {
+    if (this.uploadHost) {
+      return await this.uploadHost.consumeUploadedEntries(configName, fn);
+    }
+    return [];
+  }
+
+  override async uploadedEntries(
+    configName: string
+  ): Promise<{ completed: UploadEntry[]; inProgress: UploadEntry[] }> {
+    if (this.uploadHost) {
+      return await this.uploadHost.uploadedEntries(configName);
+    }
+    return { completed: [], inProgress: [] };
   }
 }
 
@@ -437,7 +557,7 @@ export interface LiveComponent<
    * @param context the current state for this `LiveComponent`
    * @param meta a `LiveComponentMeta` with additional meta data for this `LiveComponent`
    */
-  render(context: TContext, meta: LiveComponentMeta): LiveViewTemplate;
+  render(context: TContext, meta: LiveComponentMeta): LiveViewTemplate | Promise<LiveViewTemplate>;
 }
 
 /**
@@ -473,7 +593,7 @@ export abstract class BaseLiveComponent<
 
   // leave handleEvent unimplemented by default
 
-  abstract render(context: TContext, meta: LiveComponentMeta): LiveViewTemplate;
+  abstract render(context: TContext, meta: LiveComponentMeta): LiveViewTemplate | Promise<LiveViewTemplate>;
 }
 
 /**
@@ -495,7 +615,7 @@ interface CreateLiveComponentParams<
     outcome: AsyncOutcome<any>,
     socket: LiveComponentSocket<TContext, TInfos>
   ) => void | Promise<void>;
-  render(context: TContext, meta: LiveComponentMeta): LiveViewTemplate;
+  render(context: TContext, meta: LiveComponentMeta): LiveViewTemplate | Promise<LiveViewTemplate>;
 }
 
 /**
