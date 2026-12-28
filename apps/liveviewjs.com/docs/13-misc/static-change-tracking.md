@@ -13,7 +13,12 @@ Add the `phx-track-static` attribute to your `<link>` and `<script>` tags:
 ```html
 <head>
   <link rel="stylesheet" phx-track-static href="/assets/app-9f8e7d.css" />
-  <script defer phx-track-static type="text/javascript" src="/assets/app-1a2b3c.js"></script>
+  <script
+    defer
+    phx-track-static
+    type="text/javascript"
+    src="/assets/app-1a2b3c.js"
+  ></script>
 </head>
 ```
 
@@ -25,12 +30,18 @@ Pass a static manifest object (or a dynamic function returning the latest manife
 
 ```ts
 // Node (Express)
-const liveServer = new NodeExpressLiveViewServer(routes, pageTemplate, signingSecret, titleOptions, {
-  staticManifest: {
-    "assets/app.js": "assets/app-1a2b3c.js",
-    "assets/app.css": "assets/app-9f8e7d.css",
-  },
-});
+const liveServer = new NodeExpressLiveViewServer(
+  routes,
+  pageTemplate,
+  signingSecret,
+  titleOptions,
+  {
+    staticManifest: {
+      "assets/app.js": "assets/app-1a2b3c.js",
+      "assets/app.css": "assets/app-9f8e7d.css",
+    },
+  }
+);
 
 // Web / Bun / Cloudflare workerd
 const handler = createLiveViewHandler({

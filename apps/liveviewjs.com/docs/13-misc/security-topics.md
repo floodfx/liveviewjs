@@ -2,47 +2,43 @@
 sidebar_position: 1
 ---
 
+import { SecurityFlowDiagram } from "@site/src/components/DocsVisuals";
+
 # Security Topics
 
-Here are some security topics to consider when using LiveViewJS.
+LiveViewJS protects WebSocket joins, forms, and session payloads out of the box.
 
-## Authenticity Tokens / CSRF Protection
+<SecurityFlowDiagram />
 
-We use CSRF tokens (a.k.a. Authenticity Tokens) to protect against Cross-Site Request Forgery (CSRF) attacks. CSRF
-attacks are a type of malicious exploit where unauthorized commands are performed on behalf of an authenticated user.
+## CSRF Protection
 
-### Websocket Join Authenticity
+Cross-Site Request Forgery (CSRF) tokens verify that socket joins and form submissions come from your rendered page.
 
-Every LiveView page load embeds a CSRF token in the page header in a `meta` tag named `csrf-token`. This token is
-created by **LiveViewJS** when the HTML page is initially rendered. The **LiveViewJS** client-side code automatically
-pulls in that token and sends it to the server as part of the websocket join phase where it is used to verify that the
-request is legitimate.
+### WebSocket Join Token
+- Every initial HTML response embeds a CSRF token in `<meta name="csrf-token">`.
+- The LiveView client reads that token automatically and sends it during `phx_join`.
+- The server verifies the token before mounting the stateful socket.
 
-### LiveViewJS Forms Authenticity
+### Form Submissions
+- `<Form csrfToken={meta.csrfToken}>` and `form_for` automatically add a hidden `_csrf_token` field.
+- On submit, the server compares `_csrf_token` against the page token and **rejects mismatches**.
 
-LiveViewJS expects forms to have an input named `_csrf_token`. This input field is automatically added to forms by the
-`form_for` helper and populated by the csrf token passed in during join. If you don't use `form_for` you can add a
-hidden input with the name `_csrf_token` and populate it yourself. When the form is submitted, the `_csrf_token` input
-field is sent to the server along with the form data. The **LiveViewJS** server verifies that the submitted CSRF token
-matches the CSRF token from the page header. If they do not match, the request is rejected. **If the CSRF token is
-missing, the server prints out a warning but allows the form submission to continue.**
+:::warning Missing Form Tokens
+If `_csrf_token` is omitted completely from a custom `<form>`, the server logs a warning and still allows the submission. Always pass `csrfToken={meta.csrfToken}` to `<Form>` (or render `<CsrfInput token={meta.csrfToken} />`).
+:::
 
 ## Session Data
 
-Part of the webserver integration is being able to pass any session data from the HTTP session to the LiveView websocket
-session. **LiveViewJS** allows each webserver integration to implement a `getSessionData` method that returns a JSON
-object containing the session data. **LiveViewJS** then uses the webserver integration's serializer/deserializer (a.k.a.
-`SerDe`) to serialize this data to be passed to the server as part of the websocket join. The **LiveViewJS** server then
-deserializes the session data and makes it available to the LiveView via the `session` property in `mount`.
+To pass HTTP session data into a LiveView's `mount()` callback:
 
-### Default SerDe uses JWT
+1. Implement `getSessionData` on your server adaptor returning a JSON-serializable object.
+2. LiveViewJS encodes it using the configured `SerDe` and sends it on WebSocket join.
+3. The server decodes it and exposes it as `session` inside `mount`.
 
-The default SerDe implementation uses JWT to serialize and deserialize the session data. This means that the session
-data is signed (which prevents tampering) but not encrypted. If you want to encrypt the session data, you will have to
-implement your own SerDe.
+### Signing vs. Encryption
+- The default `SerDe` uses **signed JWTs** to prevent tampering.
+- Signed JWTs are **not encrypted**. Never store secrets or sensitive PII inside them without providing a custom encrypted `SerDe`.
 
-## Please Ask Questions 🎁
+## Questions or Reports
 
-If there is something you are concerned about regarding security and LiveViewJS, please add an issue to the
-[LiveViewJS GitHub repo](https://github.com/floodfx/liveviewjs/issues). We will do our best to answer your questions and
-address any concerns you may have.
+If you spot a security concern or have hardening questions, please open an issue on the [LiveViewJS GitHub repository](https://github.com/floodfx/liveviewjs/issues).

@@ -70,7 +70,10 @@ Try subscribing, sending self messages, and broadcasting below (use **Open stand
 Broadcast from any LiveView or backend service using `pubSub.broadcast(topic, data)`:
 
 ```ts
-await pubSub.broadcast("room:lobby", { type: "room_msg", text: "Hello everyone" });
+await pubSub.broadcast("room:lobby", {
+  type: "room_msg",
+  text: "Hello everyone",
+});
 ```
 
 To plug in any distributed broker, implement `PubSubAdapter` and wrap it with `createDistributedPubSub`:

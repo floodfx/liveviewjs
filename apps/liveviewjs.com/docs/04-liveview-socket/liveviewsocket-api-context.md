@@ -44,16 +44,14 @@ When creating a `LiveView`, developers can provide a type annotation for `TConte
 context for that LiveView. This is useful for providing type safety and autocomplete for the context (in Typescript).
 
 ```ts
-
-// You can define the "shape" of the TContext by annotating the createLiveView function
-const myLiveView = createLiveView<{foo: string}>(
-  mount: (socket) => {
+// Define the "shape" of TContext by annotating createLiveView
+const myLiveView = createLiveView<{ foo: string }>({
+  mount(socket) {
     socket.assign({ foo: "bar" });
-    ...
-    socket.assign({ baz: "qux" }); // type error no "baz" property in context
-  }
-  ...
-)
+    socket.assign({ baz: "qux" }); // Type error: "baz" is not in TContext
+  },
+  // render(...) { ... }
+});
 ```
 
 You can type the Context inline as above or you can define the context type first and then use it as a type
@@ -61,9 +59,14 @@ annotation:
 
 ```ts
 // Define the MyContext interface
-interface MyContext { foo: string };
-// Annotate the createLiveView function with the MyContext interface
-const myLiveView = createLiveView<MyContext>(...)
+interface MyContext {
+  foo: string;
+}
+
+// Annotate createLiveView with the MyContext interface
+const myLiveView = createLiveView<MyContext>({
+  // ...
+});
 ```
 
 ## Context Persisted for the Life of the LiveView
@@ -80,10 +83,13 @@ don't change often and therefore probably don't need to be stored in memory (e.g
 etc).
 
 ```ts
-// first assign a large object to the context
-socket.assign({ photos: [
-  ...// 10s, 100s, 1000s, of photos
-]});
-// use tempAssign to tell LiveViewJS to clear the photos array after this render cycle
+// First assign a large object to the context
+socket.assign({
+  photos: [
+    // 10s, 100s, or 1000s of photos
+  ],
+});
+
+// Tell LiveViewJS to clear photos after this render cycle
 socket.tempAssign({ photos: [] });
 ```

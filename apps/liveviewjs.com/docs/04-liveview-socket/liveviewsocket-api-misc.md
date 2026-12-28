@@ -29,12 +29,10 @@ LiveView is connected to a websocket, then the value will be `true`. If the Live
 the LiveView has completed the initial websocket connection or not. For example:
 
 ```ts
-...
 if (socket.connected) {
-  // only subscribe to the topic if the LiveView is connected to a websocket
+  // Only subscribe to the topic once connected to a WebSocket
   await socket.subscribe("my_topic");
 }
-...
 ```
 
 ## `pageTitle` Method
@@ -74,9 +72,7 @@ export const htmlPageTemplate: LiveViewHtmlPageTemplate = (
 Now you can update the page title from within the LiveView using the `pageTitle` method. For example:
 
 ```ts
-...
 socket.pageTitle("My New Page Title");
-...
 ```
 
 :::note
@@ -93,7 +89,7 @@ the next render. The `putFlash` method takes two arguments: the key and the valu
 message and the value is the message to display. `putFlash` usually works with a `LiveViewWrapperTemplate` to be used as
 the root template for the LiveView. The `LiveViewWrapperTemplate` is used to display the flash messages. For example:
 
-```ts {5-7}
+```ts {8-15}
 export const wrapperTemplate: LiveViewWrapperTemplate = async (
   session: SessionData,
   liveViewContent: LiveViewTemplate
@@ -103,9 +99,13 @@ export const wrapperTemplate: LiveViewWrapperTemplate = async (
   const errorFlash = (await flashAdaptor.popFlash(session, "error")) || "";
   return html`
     <main role="main" class="container">
-      ${infoFlash !== "" ? html`<blockquote><strong>ℹ Info</strong> ${infoFlash}</blockquote>` : ""} ${errorFlash !== ""
-        ? html`<blockquote><strong>⚠️ Error</strong> ${errorFlash}</blockquote>`
-        : ""} ${safe(liveViewContent)}
+      ${infoFlash !== ""
+        ? html`<blockquote><strong>Info:</strong> ${infoFlash}</blockquote>`
+        : ""}
+      ${errorFlash !== ""
+        ? html`<blockquote><strong>Error:</strong> ${errorFlash}</blockquote>`
+        : ""}
+      ${safe(liveViewContent)}
     </main>
   `;
 };
@@ -118,13 +118,11 @@ function to execute and the interval in milliseconds. The function will be execu
 LiveView is unloaded. For example:
 
 ```ts
-...
 if (socket.connected) {
-  // only start repeating if the socket is connected
+  // Only start repeating once the socket is connected
   socket.repeat(() => {
-    // send the tick event to `handleInfo` every second
+    // Send the tick event to `handleInfo` every second
     socket.sendInfo({ type: "tick" });
   }, 1000);
 }
-...
 ```

@@ -26,18 +26,28 @@ new JS().add_class(names: string, options?: ClassOptions)
 
 Examples
 
-```html
-//... in your render function of a LiveView
+```tsx
+// In your LiveView render() function:
 
-// add the "bg-blue-500" class to this button element on click
-<button phx-click="${new JS().add_class("bg-blue-500")}">Add Class</button>
+// Add the "bg-blue-500" class to this button on click
+<button phx-click={new JS().add_class("bg-blue-500")}>Add Class</button>
 
-// add the "bg-blue-500" class to the element with id="target" on click
-<button phx-click="${new JS().add_class("bg-blue-500", {to: "#target"})}">Add Class</button>
+// Add the "bg-blue-500" class to #target on click
+<button phx-click={new JS().add_class("bg-blue-500", { to: "#target" })}>
+  Add Class
+</button>
 <div id="target">My Target</div>
 
-// add the "bg-blue-500" class to the element with id="target2" on click with a transition over 400ms
-<button phx-click="${new JS().add_class("bg-blue-500", {to: "#target2", transition: ["ease-out duration-300", "opacity-0", "opacity-100"], time: 400})}">Add Class</button>
+// Add the "bg-blue-500" class to #target2 with a 400ms transition
+<button
+  phx-click={new JS().add_class("bg-blue-500", {
+    to: "#target2",
+    transition: ["ease-out duration-300", "opacity-0", "opacity-100"],
+    time: 400,
+  })}
+>
+  Add Class
+</button>
 <div id="target2">My Target2</div>
 ```
 
@@ -60,17 +70,32 @@ new JS().remove_class(names: string, options?: ClassOptions)
 
 Examples
 
-```html
-//... in your render function of a LiveView
+```tsx
+// In your LiveView render() function:
 
-// remove the "bg-blue-500" class from this button element on click
-<button class="bg-blue-500" phx-click="${new JS().remove_class("bg-blue-500")}">Remove Class</button>
+// Remove the "bg-blue-500" class from this button on click
+<button
+  class="bg-blue-500"
+  phx-click={new JS().remove_class("bg-blue-500")}
+>
+  Remove Class
+</button>
 
-// remove the "bg-blue-500" class from the element with id="target" on click
-<button phx-click="${new JS().remove_class("bg-blue-500", {to: "#target"})}">Remove Class</button>
+// Remove the "bg-blue-500" class from #target on click
+<button phx-click={new JS().remove_class("bg-blue-500", { to: "#target" })}>
+  Remove Class
+</button>
 <div id="target" class="bg-blue-500">My Target</div>
 
-// remove the "bg-blue-500" class from the element with id="target2" on click with a transition over 400ms
-<button phx-click="${new JS().remove_class("bg-blue-500", {to: "#target2", transition: ["ease-out duration-300", "opacity-0", "opacity-100"], time: 400})}">Remove Class</button>
+// Remove the "bg-blue-500" class from #target2 with a 400ms transition
+<button
+  phx-click={new JS().remove_class("bg-blue-500", {
+    to: "#target2",
+    transition: ["ease-out duration-300", "opacity-0", "opacity-100"],
+    time: 400,
+  })}
+>
+  Remove Class
+</button>
 <div id="target2" class="bg-blue-500">My Target2</div>
 ```

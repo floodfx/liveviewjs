@@ -24,10 +24,14 @@ import { LiveSocket } from "phoenix_live_view";
 const url = "/live";
 
 // Pull out the csrf token from the meta tag
-let csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content");
+let csrfToken = document
+  .querySelector("meta[name='csrf-token']")
+  .getAttribute("content");
 
 // Create the LiveSocket
-let liveSocket = new LiveSocket(url, Socket, { params: { _csrf_token: csrfToken } });
+let liveSocket = new LiveSocket(url, Socket, {
+  params: { _csrf_token: csrfToken },
+});
 
 // Show progress bar on live navigation and form submits (requires NProgress css)
 window.addEventListener("phx:page-loading-start", (info) => NProgress.start());
@@ -69,7 +73,6 @@ import NProgress from "nprogress";
 import { Socket } from "phoenix";
 import "phoenix_html";
 import { LiveSocket } from "phoenix_live_view";
-...
 ```
 
 ### LiveView Websocket Route
@@ -79,10 +82,8 @@ URL. From there, **LiveViewJS** uses the page URL to determine which LiveView to
 this URL, you will need to change the server-side code that handles the websocket connection.
 
 ```ts
-...
 // Define the route that websockets will use to connect to your server
 const url = "/live";
-...
 ```
 
 ### CSRF Token
@@ -90,10 +91,10 @@ const url = "/live";
 Next, we pull out the CSRF token from the meta tag. This is used to authenticate the websocket connection.
 
 ```ts
-...
 // Pull out the csrf token from the meta tag
-let csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content");
-...
+const csrfToken = document
+  .querySelector("meta[name='csrf-token']")
+  .getAttribute("content");
 ```
 
 ### Create the LiveSocket
@@ -102,10 +103,10 @@ Then, we create the LiveSocket. This is the object that handles the websocket co
 pass in the `url`, `Socket`, and any other options we want to configure the LiveSocket with.
 
 ```ts
-...
 // Create the LiveSocket
-let liveSocket = new LiveSocket(url, Socket, { params: { _csrf_token: csrfToken } });
-...
+const liveSocket = new LiveSocket(url, Socket, {
+  params: { _csrf_token: csrfToken },
+});
 ```
 
 :::tip
@@ -129,11 +130,9 @@ Next, we add event listeners to show a progress bar when the page is loading. Th
 the `NProgress` css.
 
 ```ts
-...
 // Show progress bar on live navigation and form submits (requires NProgress css)
 window.addEventListener("phx:page-loading-start", (info) => NProgress.start());
 window.addEventListener("phx:page-loading-stop", (info) => NProgress.done());
-...
 ```
 
 You could swap NPorgress out for any other progress bar library you want like
@@ -145,11 +144,10 @@ events that your progress bar library uses.
 Lastly, we connect to the LiveSocket. This will connect to the websocket and start the LiveView process.
 
 ```ts
-...
-// connect if there are any LiveViews on the page
+// Connect if there are any LiveViews on the page
 liveSocket.connect();
-...
-// add the liveSocket to the window
+
+// Expose the liveSocket on window for debugging
 (window as any).liveSocket = liveSocket;
 ```
 
@@ -159,10 +157,8 @@ There are a couple of lines that are commented out by default. If you want to ex
 for debugging or turn on latency simulation, you can uncomment the following lines:
 
 ```ts
-...
 // liveSocket.enableDebug();
-// liveSocket.enableLatencySim(1000)
-...
+// liveSocket.enableLatencySim(1000);
 ```
 
 ### Default client-side JS is good start

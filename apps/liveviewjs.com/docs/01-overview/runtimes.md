@@ -116,7 +116,9 @@ import { createWasmSocketTransport } from "liveviewjs/wasm";
 
 const worker = new Worker("/assets/worker.js", { type: "module" });
 const transport = createWasmSocketTransport({ worker });
-const csrfToken = document.querySelector("meta[name='csrf-token']")?.getAttribute("content");
+const csrfToken = document
+  .querySelector("meta[name='csrf-token']")
+  ?.getAttribute("content");
 
 const liveSocket = new LiveSocket("/live", Socket, {
   transport,
