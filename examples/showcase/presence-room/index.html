@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="csrf-token" content="C4ANqqDOWDbZMeUGRYiVN" />
+        <meta name="liveviewjs-base-path" content="&#x2F;examples" />
+        <title data-default="Multiplayer Presence Arena" data-suffix=" · LiveViewJS">
+          Multiplayer Presence Arena · LiveViewJS
+        </title>
+        <style>
+          @font-face {
+            font-family: "LibreFranklin";
+            src: url("/examples/assets/fonts/LibreFranklin-VariableFont_wght.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: normal;
+            font-display: swap;
+          }
+          @font-face {
+            font-family: "LibreFranklin";
+            src: url("/examples/assets/fonts/LibreFranklin-Italic-VariableFont_wght.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: italic;
+            font-display: swap;
+          }
+        </style>
+        <script>
+          if (new URLSearchParams(window.location.search).get("embed") === "1")
+            document.documentElement.classList.add("is-embed");
+        </script>
+        <script src="&#x2F;examples&#x2F;assets&#x2F;tailwind.js"></script>
+        <style type="text/tailwindcss">
+          @theme {
+            --color-brand: #0cafba;
+            --color-brand-dark: #09909a;
+            --color-brand-light: rgba(12, 175, 186, 0.12);
+            --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+          }
+          @layer base {
+            :root {
+              --color-brand: #0cafba;
+              --color-brand-dark: #09909a;
+              --color-brand-light: rgba(12, 175, 186, 0.12);
+              --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+            }
+            body {
+              @apply bg-slate-50 text-slate-900 antialiased;
+            }
+            h1 {
+              @apply font-display text-2xl font-bold tracking-tight text-slate-900 mb-3;
+            }
+            h2 {
+              @apply font-display text-lg font-semibold tracking-tight text-slate-900 mb-1.5;
+            }
+            h3 {
+              @apply font-display text-base font-semibold text-slate-900 mb-1;
+            }
+            button {
+              @apply inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-800 shadow-xs transition hover:border-slate-400 hover:bg-slate-50 active:bg-slate-100 cursor-pointer;
+            }
+            button[type="submit"] {
+              @apply border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark;
+            }
+            input[type="text"],
+            input[type="email"] {
+              @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25;
+            }
+            label {
+              @apply block text-sm font-medium text-slate-700 mb-1;
+            }
+          }
+          .badge {
+            @apply inline-flex items-center rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-700;
+          }
+          .badge-idle {
+            @apply bg-slate-200 text-slate-700;
+          }
+          .badge-synced {
+            @apply bg-teal-50 text-brand-dark ring-1 ring-inset ring-brand/25;
+          }
+          .history-entry {
+            @apply inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs text-slate-700;
+          }
+          #tsx-counter output#count {
+            @apply my-3 block font-mono text-5xl font-extrabold tracking-tight text-slate-900;
+          }
+          #tsx-checklist li label {
+            @apply mb-0 flex cursor-pointer items-center gap-2.5;
+          }
+          #events > li {
+            @apply flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm;
+          }
+          .invalid-feedback,
+          .entry-error,
+          [data-phx-error-for] {
+            @apply mt-1 block text-xs font-medium text-rose-600;
+          }
+          .drawer.is-saved {
+            @apply border-brand bg-teal-50/70;
+          }
+          [phx-drop-target].phx-drop-target-active {
+            @apply border-brand bg-teal-50/70;
+          }
+          #nprogress {
+            pointer-events: none;
+          }
+          #nprogress .bar {
+            @apply fixed top-0 left-0 z-50 h-0.5 w-full bg-brand;
+          }
+          html.is-embed .gallery-header {
+            display: none !important;
+          }
+          html.is-embed .gallery-content {
+            margin: 12px auto !important;
+            padding: 0 12px !important;
+          }
+          .embed-only-link {
+            display: none;
+          }
+          html.is-embed .embed-only-link {
+            display: inline-flex;
+          }
+          .gallery-source-panel {
+            display: none;
+          }
+          html.gallery-mode-source .gallery-live-panel {
+            display: none !important;
+          }
+          html.gallery-mode-source .gallery-source-panel {
+            display: block !important;
+          }
+          .gallery-tab {
+            transition: none;
+          }
+          .gallery-tab:hover {
+            @apply bg-transparent text-slate-900;
+          }
+          .gallery-tab.is-active,
+          .gallery-tab.is-active:hover {
+            @apply bg-white text-slate-900 shadow-xs ring-1 ring-slate-200/80;
+          }
+          #copy-tsx-btn {
+            @apply inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800/90 px-2.5 py-1 text-xs font-medium text-slate-200 shadow-none transition hover:border-brand hover:bg-slate-800 hover:text-white;
+          }
+          #copy-tsx-btn.is-copied {
+            @apply border-brand bg-brand/20 text-brand;
+          }
+          #tsx-source-panel pre.shiki {
+            margin: 0;
+            max-height: 68vh;
+            overflow: auto;
+            padding: 0.875rem 0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+              "Courier New", monospace;
+            font-size: 13px;
+            line-height: 1.65;
+            background-color: #0d1117 !important;
+          }
+          #tsx-source-panel pre.shiki code {
+            display: block;
+            min-width: max-content;
+            counter-reset: shiki-line;
+          }
+          #tsx-source-panel pre.shiki .line {
+            display: inline-block;
+            width: 100%;
+            padding-right: 1.25rem;
+            min-height: 1.65em;
+          }
+          #tsx-source-panel pre.shiki .line:hover {
+            background-color: rgba(12, 175, 186, 0.08);
+          }
+          #tsx-source-panel pre.shiki .line::before {
+            counter-increment: shiki-line;
+            content: counter(shiki-line);
+            display: inline-block;
+            width: 3rem;
+            margin-right: 1rem;
+            padding-right: 0.75rem;
+            text-align: right;
+            color: #6e7681;
+            border-right: 1px solid rgba(148, 163, 184, 0.16);
+            user-select: none;
+            -webkit-user-select: none;
+          }
+        </style>
+        <script defer phx-track-static type="module" src="&#x2F;examples&#x2F;assets&#x2F;client-wasm.js"></script>
+      </head>
+      <body>
+        
+    <div
+      data-phx-main="true"
+      data-phx-session="eyJhbGciOiJIUzI1NiJ9.eyJfY3NyZl90b2tlbiI6IkM0QU5xcURPV0RiWk1lVUdSWWlWTiJ9.j2vafCON0KJ_UUC1rzcOUbCFJY85bULPzKh3LvFz7Mw"
+      data-phx-static="eyJhbGciOiJIUzI1NiJ9.eyJ2IjoiMS4yLjE4IiwiaWQiOiJwaHgtX3Q4VWh4akRZRTVjQkhZaTNYQ1N2In0.OQtd9s4OFqI2Q6e4hxOvcm0YcvsPoQL8Lf3W3-_2WX8"
+      id="phx-_t8UhxjDYE5cBHYi3XCSv">
+      <div id="examples-gallery-shell" class="min-h-screen"><header class="gallery-header sticky top-0 z-20 border-b border-slate-800/90 bg-slate-950/95 px-6 py-3 text-white backdrop-blur"><div class="mx-auto flex max-w-5xl items-center justify-between gap-4"><a href="/examples/" data-phx-link="redirect" data-phx-link-state="push" id="gallery-home-link" class="flex items-center gap-3 text-white no-underline transition hover:opacity-90"><span class="font-display text-xl tracking-wide text-brand"><span class="font-semibold">LiveView</span><span class="font-thin">JS</span></span><span class="hidden border-l border-slate-700 pl-3 text-xs font-medium tracking-wide text-slate-300 sm:inline">TSX Examples Gallery</span></a><span class="rounded-full border border-slate-800 bg-slate-900 px-3 py-0.5 font-mono text-xs text-slate-300">&#x2F;examples&#x2F;showcase&#x2F;presence-room</span></div></header><div class="gallery-content mx-auto my-7 max-w-5xl px-6"><div id="gallery-view-tabs" phx-update="ignore" class="mb-4 flex flex-wrap items-center justify-between gap-3"><div role="tablist" aria-label="Demo view mode" class="inline-flex rounded-lg border border-slate-200 bg-slate-200/70 p-1"><button id="tab-live-demo" type="button" role="tab" aria-selected="true" data-gallery-tab="live" class="gallery-tab is-active rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">Live Demo</button><button id="tab-tsx-source" type="button" role="tab" aria-selected="false" data-gallery-tab="source" class="gallery-tab rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">TSX Source (presence-room&#x2F;index.tsx)</button></div><a id="gallery-standalone-link" href="/examples/showcase/presence-room" target="_blank" rel="noopener noreferrer" class="embed-only-link items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-brand-dark no-underline transition hover:border-brand hover:bg-teal-50/50">Open standalone ↗</a></div><div class="gallery-live-panel"><div id="presence-arena-root" class="space-y-4"><section class="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm"><div id="presence-reaction-stage" phx-hook="PresenceReactionHook" phx-update="ignore" aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-44 overflow-hidden"></div><header class="border-b border-slate-200 bg-slate-950 px-5 py-3.5 text-white"><div class="flex flex-wrap items-center justify-between gap-3"><div><div class="flex items-center gap-2"><span class="inline-flex h-2.5 w-2.5 rounded-full bg-brand"></span><h1 class="mb-0 font-display text-lg font-bold tracking-tight text-white">Multiplayer Presence Arena</h1><span class="rounded-full border border-slate-700 bg-slate-900 px-2 py-0.5 font-mono text-[11px] text-brand">Host</span></div><p class="mt-0.5 mb-0 text-xs text-slate-300">Copyable app-local <code class="text-brand">presenceHelper.ts</code> over <code class="text-brand">BroadcastChannelPubSub</code> / <code class="text-brand">SingleProcessPubSub</code></p></div><div class="flex flex-wrap items-center gap-2"><span id="presence-online-count" class="inline-flex items-center gap-1.5 rounded-full border border-brand/40 bg-brand/15 px-2.5 py-1 font-mono text-xs font-semibold text-teal-200"><span class="h-1.5 w-1.5 animate-pulse rounded-full bg-brand"></span>0 online</span><div class="flex items-center gap-1.5"><button id="add-client-view-btn" type="button" phx-click="add-peer" class="rounded-lg border border-brand bg-brand px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:border-brand-dark hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50">+ Add Client View (1&#x2F;4)</button></div></div></div></header><div class="space-y-5 p-5"><div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/90 bg-slate-50/80 px-3.5 py-2.5"><div class="flex flex-wrap items-center gap-2"><span class="text-xs font-semibold text-slate-600">Online:</span><div id="presence-avatar-list" class="flex flex-wrap items-center gap-1.5"></div></div><form phx-change="name-change" phx-submit="rename" class="flex items-center gap-1.5"><input type="text" name="name" value="Ada (Host)" aria-label="Your display name" placeholder="Display name" class="w-36 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-800 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25"><button type="submit" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-none hover:border-brand hover:text-brand-dark">Rename</button></form></div><div><div class="mb-2 flex items-center justify-between"><h2 class="mb-0 font-display text-sm font-semibold text-slate-900">Active Workspace Focus</h2><span class="text-[11px] text-slate-500">Click a card to broadcast your live focus ring</span></div><div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"><button id="focus-card-spec" type="button" phx-click="focus-card" phx-value-card="spec" class="flex flex-col items-start justify-between rounded-xl border p-3 text-left shadow-xs transition border-slate-200 bg-white hover:border-slate-300"><div class="w-full"><div class="flex items-center justify-between gap-1"><span class="font-display text-xs font-bold text-slate-900">Architecture Spec</span></div><p class="mt-0.5 mb-2 text-[11px] font-normal text-slate-500">BroadcastChannel + Presence sync</p></div><div class="flex min-h-[22px] flex-wrap items-center gap-1"><span class="text-[10px] text-slate-400">No viewers</span></div></button><button id="focus-card-checklist" type="button" phx-click="focus-card" phx-value-card="checklist" class="flex flex-col items-start justify-between rounded-xl border p-3 text-left shadow-xs transition border-slate-200 bg-white hover:border-slate-300"><div class="w-full"><div class="flex items-center justify-between gap-1"><span class="font-display text-xs font-bold text-slate-900">Release Checklist</span></div><p class="mt-0.5 mb-2 text-[11px] font-normal text-slate-500">Zero-Host WASM verification</p></div><div class="flex min-h-[22px] flex-wrap items-center gap-1"><span class="text-[10px] text-slate-400">No viewers</span></div></button><button id="focus-card-perf" type="button" phx-click="focus-card" phx-value-card="perf" class="flex flex-col items-start justify-between rounded-xl border p-3 text-left shadow-xs transition border-slate-200 bg-white hover:border-slate-300"><div class="w-full"><div class="flex items-center justify-between gap-1"><span class="font-display text-xs font-bold text-slate-900">Performance Budget</span></div><p class="mt-0.5 mb-2 text-[11px] font-normal text-slate-500">Sub-5ms DOM diff targets</p></div><div class="flex min-h-[22px] flex-wrap items-center gap-1"><span class="text-[10px] text-slate-400">No viewers</span></div></button><button id="focus-card-runbook" type="button" phx-click="focus-card" phx-value-card="runbook" class="flex flex-col items-start justify-between rounded-xl border p-3 text-left shadow-xs transition border-slate-200 bg-white hover:border-slate-300"><div class="w-full"><div class="flex items-center justify-between gap-1"><span class="font-display text-xs font-bold text-slate-900">Incident Runbook</span></div><p class="mt-0.5 mb-2 text-[11px] font-normal text-slate-500">Heartbeat TTL &amp; reconnects</p></div><div class="flex min-h-[22px] flex-wrap items-center gap-1"><span class="text-[10px] text-slate-400">No viewers</span></div></button></div></div><div class="grid grid-cols-1 gap-5 lg:grid-cols-2"><div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4"><div class="mb-3 flex items-center justify-between gap-2"><div><h2 class="mb-0 font-display text-sm font-semibold text-slate-900">Live Collaborative Poll</h2><p class="m-0 text-[11px] text-slate-500">Favorite LiveViewJS superpower · 0 active votes</p></div></div><div id="presence-poll-options" class="space-y-2"><button id="poll-opt-streams" type="button" phx-click="vote" phx-value-option="streams" class="flex w-full flex-col gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left shadow-none hover:border-brand/50"><div class="flex w-full items-center justify-between gap-2 text-xs"><span class="font-medium text-slate-900">O(1) LiveView Streams</span><span class="font-mono text-[11px] font-semibold text-brand-dark">0 (0%)</span></div><svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-label="O(1) LiveView Streams: 0%" class="h-2 w-full overflow-hidden rounded-full"><rect x="0" y="0" width="100" height="6" rx="3" fill="#e2e8f0"></rect><rect x="0" y="0" width="0" height="6" rx="3" fill="#0cafba"></rect></svg></button><button id="poll-opt-presence" type="button" phx-click="vote" phx-value-option="presence" class="flex w-full flex-col gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left shadow-none hover:border-brand/50"><div class="flex w-full items-center justify-between gap-2 text-xs"><span class="font-medium text-slate-900">Copyable PubSub Presence</span><span class="font-mono text-[11px] font-semibold text-brand-dark">0 (0%)</span></div><svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-label="Copyable PubSub Presence: 0%" class="h-2 w-full overflow-hidden rounded-full"><rect x="0" y="0" width="100" height="6" rx="3" fill="#e2e8f0"></rect><rect x="0" y="0" width="0" height="6" rx="3" fill="#0cafba"></rect></svg></button><button id="poll-opt-wasm" type="button" phx-click="vote" phx-value-option="wasm" class="flex w-full flex-col gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left shadow-none hover:border-brand/50"><div class="flex w-full items-center justify-between gap-2 text-xs"><span class="font-medium text-slate-900">Zero-Host WASM Runtime</span><span class="font-mono text-[11px] font-semibold text-brand-dark">0 (0%)</span></div><svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-label="Zero-Host WASM Runtime: 0%" class="h-2 w-full overflow-hidden rounded-full"><rect x="0" y="0" width="100" height="6" rx="3" fill="#e2e8f0"></rect><rect x="0" y="0" width="0" height="6" rx="3" fill="#0cafba"></rect></svg></button><button id="poll-opt-js_cmds" type="button" phx-click="vote" phx-value-option="js_cmds" class="flex w-full flex-col gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left shadow-none hover:border-brand/50"><div class="flex w-full items-center justify-between gap-2 text-xs"><span class="font-medium text-slate-900">Zero-Roundtrip JS Commands</span><span class="font-mono text-[11px] font-semibold text-brand-dark">0 (0%)</span></div><svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-label="Zero-Roundtrip JS Commands: 0%" class="h-2 w-full overflow-hidden rounded-full"><rect x="0" y="0" width="100" height="6" rx="3" fill="#e2e8f0"></rect><rect x="0" y="0" width="0" height="6" rx="3" fill="#0cafba"></rect></svg></button></div></div><div class="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4"><div class="space-y-2.5"><div class="flex items-center justify-between gap-2"><h2 class="mb-0 font-display text-sm font-semibold text-slate-900">Live Typing &amp; Reactions</h2><span class="font-mono text-[11px] text-slate-500">diffs: 0 · ttl: 35s</span></div><div class="flex flex-wrap items-center gap-1.5"><span class="text-[11px] font-medium text-slate-500">Burst:</span><button type="button" phx-click="react" phx-value-emoji="🚀" aria-label="Send 🚀 reaction" class="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-sm shadow-xs transition hover:-translate-y-0.5 hover:border-brand hover:bg-teal-50/60">🚀</button><button type="button" phx-click="react" phx-value-emoji="🔥" aria-label="Send 🔥 reaction" class="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-sm shadow-xs transition hover:-translate-y-0.5 hover:border-brand hover:bg-teal-50/60">🔥</button><button type="button" phx-click="react" phx-value-emoji="👏" aria-label="Send 👏 reaction" class="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-sm shadow-xs transition hover:-translate-y-0.5 hover:border-brand hover:bg-teal-50/60">👏</button><button type="button" phx-click="react" phx-value-emoji="⚡" aria-label="Send ⚡ reaction" class="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-sm shadow-xs transition hover:-translate-y-0.5 hover:border-brand hover:bg-teal-50/60">⚡</button><button type="button" phx-click="react" phx-value-emoji="🎉" aria-label="Send 🎉 reaction" class="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-sm shadow-xs transition hover:-translate-y-0.5 hover:border-brand hover:bg-teal-50/60">🎉</button><button type="button" phx-click="react" phx-value-emoji="💚" aria-label="Send 💚 reaction" class="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-sm shadow-xs transition hover:-translate-y-0.5 hover:border-brand hover:bg-teal-50/60">💚</button></div><div id="presence-typing-indicator" class="min-h-[24px] rounded-lg border border-slate-200/80 bg-white px-3 py-1.5 text-xs"><span class="text-slate-400">Start typing below to broadcast a debounced typing indicator...</span></div><form phx-change="typing" phx-submit="send-note" class="flex items-center gap-2"><input id="presence-note-input-user-i3XCSv" type="text" name="note" value="" phx-debounce="250" phx-blur="stop-typing" placeholder="Type to trigger live indicator or press Enter to post..." class="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25"><button type="submit" class="rounded-lg border border-brand bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:border-brand-dark hover:bg-brand-dark">Post</button></form></div></div></div></div></section></div></div><div id="tsx-source-panel" phx-update="ignore" class="gallery-source-panel overflow-hidden rounded-2xl border border-slate-800 bg-[#0d1117] text-slate-100 shadow-sm"><div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-[#161b22] px-4 py-2.5"><div class="flex items-center gap-2.5"><span class="font-mono text-xs font-semibold text-brand">presence-room&#x2F;index.tsx</span><span class="rounded-full border border-slate-700/80 bg-slate-800/80 px-2 py-0.5 font-mono text-[11px] text-slate-400">TSX LiveView</span></div><button id="copy-tsx-btn" type="button" data-raw-source="import { createLiveView, SingleProcessPubSub, type PubSub } from &quot;liveviewjs&quot;;
+import { createPresenceHelper } from &quot;../presenceHelper&quot;;
+import { EmbeddedPeerPanes, PresenceArenaCard } from &quot;./components&quot;;
+import {
+  abortableDelay,
+  buildInitialPeerIdentity,
+  computePollTallies,
+  flattenPresences,
+  makeInitials,
+  MAX_EMBEDDED_PEERS,
+  nowTimeLabel,
+  PRESENCE_TOPIC,
+  ROOM_EVENTS_TOPIC,
+} from &quot;./constants&quot;;
+import type {
+  PresenceRoomContext,
+  PresenceRoomEvents,
+  PresenceRoomInfos,
+  RoomUserMeta,
+} from &quot;./types&quot;;
+
+export type {
+  PresenceRoomContext,
+  PresenceRoomEvents,
+  PresenceRoomInfos,
+  RoomNote,
+  RoomUserMeta,
+} from &quot;./types&quot;;
+
+const defaultPresencePubSub = new SingleProcessPubSub({ isolated: true });
+
+export function createPresenceRoomLiveView(pubSub: PubSub = defaultPresencePubSub) {
+  const presence = createPresenceHelper&lt;RoomUserMeta&gt;(pubSub, { ttlMs: 35_000 });
+
+  return createLiveView&lt;PresenceRoomContext, PresenceRoomEvents, PresenceRoomInfos&gt;({
+    async mount(socket) {
+      socket.pageTitle(&quot;Multiplayer Presence Arena&quot;);
+
+      const isEmbed = socket.url.searchParams.get(&quot;embed&quot;) === &quot;1&quot;;
+      const rawPeer = socket.url.searchParams.get(&quot;peer&quot;);
+      const { userId, peerLabel, displayName, initialMeta } = buildInitialPeerIdentity(
+        rawPeer,
+        socket.id,
+        socket.connected
+      );
+
+      socket.assign({
+        userId,
+        displayName,
+        nameDraft: displayName,
+        noteDraft: &quot;&quot;,
+        isEmbed,
+        peerLabel,
+        currentPath: socket.url.pathname || &quot;/showcase/presence-room&quot;,
+        embeddedPeers: [],
+        presences: presence.list(PRESENCE_TOPIC),
+        notes: [],
+        diffCount: 0,
+        reactionCount: 0,
+        ttlSeconds: Math.round(presence.ttlMs / 1000),
+      });
+
+      if (socket.connected) {
+        await socket.subscribe(ROOM_EVENTS_TOPIC);
+        await presence.subscribe(socket, PRESENCE_TOPIC);
+        await presence.track(socket, PRESENCE_TOPIC, userId, initialMeta);
+        presence.startHeartbeat(socket, PRESENCE_TOPIC, 10_000);
+        socket.assign({ presences: presence.list(PRESENCE_TOPIC) });
+      }
+    },
+
+    handleParams(url, socket) {
+      socket.assign({
+        currentPath: url.pathname || socket.context.currentPath,
+        isEmbed: url.searchParams.get(&quot;embed&quot;) === &quot;1&quot;,
+      });
+    },
+
+    async handleEvent(event, socket) {
+      const userId = socket.context.userId;
+
+      switch (event.type) {
+        case &quot;add-peer&quot;: {
+          const current = socket.context.embeddedPeers;
+          if (current.length &gt;= MAX_EMBEDDED_PEERS) return;
+          let nextPeer = 1;
+          while (current.includes(nextPeer)) nextPeer += 1;
+          socket.assign({ embeddedPeers: [...current, nextPeer] });
+          return;
+        }
+
+        case &quot;remove-peer&quot;: {
+          const peerNum = Number.parseInt(event.peer, 10);
+          if (Number.isFinite(peerNum)) {
+            socket.assign({
+              embeddedPeers: socket.context.embeddedPeers.filter((p) =&gt; p !== peerNum),
+            });
+          }
+          return;
+        }
+
+        case &quot;clear-peers&quot;:
+          socket.assign({ embeddedPeers: [] });
+          return;
+
+        case &quot;name-change&quot;:
+          socket.assign({ nameDraft: event.name ?? &quot;&quot; });
+          return;
+
+        case &quot;rename&quot;: {
+          const nextName = (event.name ?? socket.context.nameDraft).trim().slice(0, 28);
+          if (!nextName) return;
+          socket.assign({ displayName: nextName, nameDraft: nextName });
+          await presence.update(socket, PRESENCE_TOPIC, userId, (prev) =&gt; ({
+            ...prev,
+            name: nextName,
+            initials: makeInitials(nextName),
+          }));
+          return;
+        }
+
+        case &quot;focus-card&quot;:
+          await presence.update(socket, PRESENCE_TOPIC, userId, (prev) =&gt; ({
+            ...prev,
+            activeCard: event.card,
+          }));
+          return;
+
+        case &quot;vote&quot;:
+          await presence.update(socket, PRESENCE_TOPIC, userId, (prev) =&gt; ({
+            ...prev,
+            vote: prev.vote === event.option ? null : event.option,
+          }));
+          return;
+
+        case &quot;clear-vote&quot;:
+          await presence.update(socket, PRESENCE_TOPIC, userId, (prev) =&gt; ({
+            ...prev,
+            vote: null,
+          }));
+          return;
+
+        case &quot;typing&quot;: {
+          const draft = event.note ?? &quot;&quot;;
+          const isTypingNow = draft.trim().length &gt; 0;
+          socket.assign({ noteDraft: draft });
+          await presence.update(socket, PRESENCE_TOPIC, userId, (prev) =&gt; ({
+            ...prev,
+            typing: isTypingNow,
+          }));
+          if (isTypingNow) {
+            socket.startAsync(
+              &quot;typing_idle&quot;,
+              async (signal) =&gt; {
+                await abortableDelay(2400, signal);
+                return true;
+              },
+              async (outcome, s) =&gt; {
+                if (outcome.ok) {
+                  await presence.update(s, PRESENCE_TOPIC, s.context.userId, (prev) =&gt; ({
+                    ...prev,
+                    typing: false,
+                  }));
+                }
+              }
+            );
+          } else {
+            socket.cancelAsync(&quot;typing_idle&quot;);
+          }
+          return;
+        }
+
+        case &quot;stop-typing&quot;:
+          socket.cancelAsync(&quot;typing_idle&quot;);
+          await presence.update(socket, PRESENCE_TOPIC, userId, (prev) =&gt; ({
+            ...prev,
+            typing: false,
+          }));
+          return;
+
+        case &quot;send-note&quot;: {
+          const text = (event.note ?? socket.context.noteDraft).trim().slice(0, 160);
+          if (!text) return;
+          socket.cancelAsync(&quot;typing_idle&quot;);
+          socket.assign({ noteDraft: &quot;&quot; });
+          const selfMeta = presence.list(PRESENCE_TOPIC)[userId]?.metas[0];
+          await presence.update(socket, PRESENCE_TOPIC, userId, (prev) =&gt; ({
+            ...prev,
+            typing: false,
+          }));
+          await pubSub.broadcast&lt;PresenceRoomInfos&gt;(ROOM_EVENTS_TOPIC, {
+            type: &quot;room_note&quot;,
+            id: `note-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
+            actor: socket.context.displayName,
+            color: selfMeta?.color ?? &quot;#0cafba&quot;,
+            text,
+            at: nowTimeLabel(),
+          });
+          return;
+        }
+
+        case &quot;react&quot;: {
+          const selfMeta = presence.list(PRESENCE_TOPIC)[userId]?.metas[0];
+          await pubSub.broadcast&lt;PresenceRoomInfos&gt;(ROOM_EVENTS_TOPIC, {
+            type: &quot;room_reaction&quot;,
+            id: `rx-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
+            emoji: event.emoji,
+            actor: socket.context.displayName,
+            color: selfMeta?.color ?? &quot;#0cafba&quot;,
+          });
+          return;
+        }
+      }
+    },
+
+    handleInfo(info, socket) {
+      if (info.type === &quot;presence_state&quot;) {
+        socket.assign({ presences: presence.list(PRESENCE_TOPIC) });
+      } else if (info.type === &quot;presence_diff&quot;) {
+        socket.assign({
+          presences: presence.list(PRESENCE_TOPIC),
+          diffCount: socket.context.diffCount + 1,
+        });
+      } else if (info.type === &quot;room_reaction&quot;) {
+        socket.assign({ reactionCount: socket.context.reactionCount + 1 });
+        socket.pushEvent({
+          type: &quot;presence-reaction&quot;,
+          emoji: info.emoji,
+          actor: info.actor,
+          color: info.color,
+        });
+      } else if (info.type === &quot;room_note&quot;) {
+        socket.assign({
+          notes: [
+            {
+              id: info.id,
+              actor: info.actor,
+              color: info.color,
+              text: info.text,
+              at: info.at,
+            },
+            ...socket.context.notes,
+          ].slice(0, 6),
+        });
+      }
+    },
+
+    async terminate(id) {
+      await presence.terminate(id);
+    },
+
+    render(ctx) {
+      const onlineUsers = flattenPresences(ctx.presences);
+      const selfMeta = onlineUsers.find((u) =&gt; u.userId === ctx.userId);
+      const typingUsers = onlineUsers.filter((u) =&gt; u.typing);
+      const { voteCounts, totalVotes } = computePollTallies(onlineUsers);
+
+      return (
+        &lt;div id=&quot;presence-arena-root&quot; class=&quot;space-y-4&quot;&gt;
+          &lt;PresenceArenaCard
+            ctx={ctx}
+            onlineUsers={onlineUsers}
+            selfMeta={selfMeta}
+            typingUsers={typingUsers}
+            voteCounts={voteCounts}
+            totalVotes={totalVotes}
+            maxEmbeddedPeers={MAX_EMBEDDED_PEERS}
+          /&gt;
+          {!ctx.isEmbed &amp;&amp; ctx.embeddedPeers.length &gt; 0 ? (
+            &lt;EmbeddedPeerPanes embeddedPeers={ctx.embeddedPeers} currentPath={ctx.currentPath} /&gt;
+          ) : null}
+        &lt;/div&gt;
+      );
+    },
+  });
+}
+
+export const presenceRoomLiveView = createPresenceRoomLiveView();
+" aria-label="Copy presence-room/index.tsx source"><span data-copy-label="true">Copy TSX</span></button></div><pre class="shiki github-dark-default" style="background-color:#0d1117;color:#f0f6fc" tabindex="0"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> { createLiveView, SingleProcessPubSub, </span><span style="color:#FF7B72">type</span><span style="color:#F0F6FC"> PubSub } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "liveviewjs"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> { createPresenceHelper } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "../presenceHelper"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> { EmbeddedPeerPanes, PresenceArenaCard } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./components"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">  abortableDelay,</span></span>
+<span class="line"><span style="color:#F0F6FC">  buildInitialPeerIdentity,</span></span>
+<span class="line"><span style="color:#F0F6FC">  computePollTallies,</span></span>
+<span class="line"><span style="color:#F0F6FC">  flattenPresences,</span></span>
+<span class="line"><span style="color:#F0F6FC">  makeInitials,</span></span>
+<span class="line"><span style="color:#F0F6FC">  MAX_EMBEDDED_PEERS,</span></span>
+<span class="line"><span style="color:#F0F6FC">  nowTimeLabel,</span></span>
+<span class="line"><span style="color:#F0F6FC">  PRESENCE_TOPIC,</span></span>
+<span class="line"><span style="color:#F0F6FC">  ROOM_EVENTS_TOPIC,</span></span>
+<span class="line"><span style="color:#F0F6FC">} </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./constants"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#FF7B72"> type</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">  PresenceRoomContext,</span></span>
+<span class="line"><span style="color:#F0F6FC">  PresenceRoomEvents,</span></span>
+<span class="line"><span style="color:#F0F6FC">  PresenceRoomInfos,</span></span>
+<span class="line"><span style="color:#F0F6FC">  RoomUserMeta,</span></span>
+<span class="line"><span style="color:#F0F6FC">} </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./types"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> type</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">  PresenceRoomContext,</span></span>
+<span class="line"><span style="color:#F0F6FC">  PresenceRoomEvents,</span></span>
+<span class="line"><span style="color:#F0F6FC">  PresenceRoomInfos,</span></span>
+<span class="line"><span style="color:#F0F6FC">  RoomNote,</span></span>
+<span class="line"><span style="color:#F0F6FC">  RoomUserMeta,</span></span>
+<span class="line"><span style="color:#F0F6FC">} </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./types"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> defaultPresencePubSub</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> new</span><span style="color:#D2A8FF"> SingleProcessPubSub</span><span style="color:#F0F6FC">({ isolated: </span><span style="color:#79C0FF">true</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> createPresenceRoomLiveView</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">pubSub</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> PubSub</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> defaultPresencePubSub) {</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> presence</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> createPresenceHelper</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">RoomUserMeta</span><span style="color:#F0F6FC">>(pubSub, { ttlMs: </span><span style="color:#79C0FF">35_000</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#D2A8FF"> createLiveView</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">PresenceRoomContext</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">PresenceRoomEvents</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">PresenceRoomInfos</span><span style="color:#F0F6FC">>({</span></span>
+<span class="line"><span style="color:#FF7B72">    async</span><span style="color:#D2A8FF"> mount</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">pageTitle</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"Multiplayer Presence Arena"</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> isEmbed</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> socket.url.searchParams.</span><span style="color:#D2A8FF">get</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"embed"</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "1"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> rawPeer</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> socket.url.searchParams.</span><span style="color:#D2A8FF">get</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"peer"</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#F0F6FC"> { </span><span style="color:#79C0FF">userId</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">peerLabel</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">displayName</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">initialMeta</span><span style="color:#F0F6FC"> } </span><span style="color:#FF7B72">=</span><span style="color:#D2A8FF"> buildInitialPeerIdentity</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#F0F6FC">        rawPeer,</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.id,</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.connected</span></span>
+<span class="line"><span style="color:#F0F6FC">      );</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">        userId,</span></span>
+<span class="line"><span style="color:#F0F6FC">        displayName,</span></span>
+<span class="line"><span style="color:#F0F6FC">        nameDraft: displayName,</span></span>
+<span class="line"><span style="color:#F0F6FC">        noteDraft: </span><span style="color:#A5D6FF">""</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        isEmbed,</span></span>
+<span class="line"><span style="color:#F0F6FC">        peerLabel,</span></span>
+<span class="line"><span style="color:#F0F6FC">        currentPath: socket.url.pathname </span><span style="color:#FF7B72">||</span><span style="color:#A5D6FF"> "/showcase/presence-room"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        embeddedPeers: [],</span></span>
+<span class="line"><span style="color:#F0F6FC">        presences: presence.</span><span style="color:#D2A8FF">list</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">PRESENCE_TOPIC</span><span style="color:#F0F6FC">),</span></span>
+<span class="line"><span style="color:#F0F6FC">        notes: [],</span></span>
+<span class="line"><span style="color:#F0F6FC">        diffCount: </span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        reactionCount: </span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        ttlSeconds: Math.</span><span style="color:#D2A8FF">round</span><span style="color:#F0F6FC">(presence.ttlMs </span><span style="color:#FF7B72">/</span><span style="color:#79C0FF"> 1000</span><span style="color:#F0F6FC">),</span></span>
+<span class="line"><span style="color:#F0F6FC">      });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      if</span><span style="color:#F0F6FC"> (socket.connected) {</span></span>
+<span class="line"><span style="color:#FF7B72">        await</span><span style="color:#F0F6FC"> socket.</span><span style="color:#D2A8FF">subscribe</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">ROOM_EVENTS_TOPIC</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">        await</span><span style="color:#F0F6FC"> presence.</span><span style="color:#D2A8FF">subscribe</span><span style="color:#F0F6FC">(socket, </span><span style="color:#79C0FF">PRESENCE_TOPIC</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">        await</span><span style="color:#F0F6FC"> presence.</span><span style="color:#D2A8FF">track</span><span style="color:#F0F6FC">(socket, </span><span style="color:#79C0FF">PRESENCE_TOPIC</span><span style="color:#F0F6FC">, userId, initialMeta);</span></span>
+<span class="line"><span style="color:#F0F6FC">        presence.</span><span style="color:#D2A8FF">startHeartbeat</span><span style="color:#F0F6FC">(socket, </span><span style="color:#79C0FF">PRESENCE_TOPIC</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">10_000</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ presences: presence.</span><span style="color:#D2A8FF">list</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">PRESENCE_TOPIC</span><span style="color:#F0F6FC">) });</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D2A8FF">    handleParams</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">url</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">        currentPath: url.pathname </span><span style="color:#FF7B72">||</span><span style="color:#F0F6FC"> socket.context.currentPath,</span></span>
+<span class="line"><span style="color:#F0F6FC">        isEmbed: url.searchParams.</span><span style="color:#D2A8FF">get</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"embed"</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "1"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      });</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">    async</span><span style="color:#D2A8FF"> handleEvent</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">event</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> userId</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> socket.context.userId;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      switch</span><span style="color:#F0F6FC"> (event.type) {</span></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "add-peer"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> current</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> socket.context.embeddedPeers;</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (current.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> >=</span><span style="color:#79C0FF"> MAX_EMBEDDED_PEERS</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">          let</span><span style="color:#F0F6FC"> nextPeer </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">          while</span><span style="color:#F0F6FC"> (current.</span><span style="color:#D2A8FF">includes</span><span style="color:#F0F6FC">(nextPeer)) nextPeer </span><span style="color:#FF7B72">+=</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ embeddedPeers: [</span><span style="color:#FF7B72">...</span><span style="color:#F0F6FC">current, nextPeer] });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "remove-peer"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> peerNum</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Number.</span><span style="color:#D2A8FF">parseInt</span><span style="color:#F0F6FC">(event.peer, </span><span style="color:#79C0FF">10</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (Number.</span><span style="color:#D2A8FF">isFinite</span><span style="color:#F0F6FC">(peerNum)) {</span></span>
+<span class="line"><span style="color:#F0F6FC">            socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">              embeddedPeers: socket.context.embeddedPeers.</span><span style="color:#D2A8FF">filter</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">p</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> p </span><span style="color:#FF7B72">!==</span><span style="color:#F0F6FC"> peerNum),</span></span>
+<span class="line"><span style="color:#F0F6FC">            });</span></span>
+<span class="line"><span style="color:#F0F6FC">          }</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "clear-peers"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ embeddedPeers: [] });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "name-change"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ nameDraft: event.name </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> ""</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "rename"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> nextName</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> (event.name </span><span style="color:#FF7B72">??</span><span style="color:#F0F6FC"> socket.context.nameDraft).</span><span style="color:#D2A8FF">trim</span><span style="color:#F0F6FC">().</span><span style="color:#D2A8FF">slice</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">28</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">nextName) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ displayName: nextName, nameDraft: nextName });</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#F0F6FC"> presence.</span><span style="color:#D2A8FF">update</span><span style="color:#F0F6FC">(socket, </span><span style="color:#79C0FF">PRESENCE_TOPIC</span><span style="color:#F0F6FC">, userId, (</span><span style="color:#FFA657">prev</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> ({</span></span>
+<span class="line"><span style="color:#FF7B72">            ...</span><span style="color:#F0F6FC">prev,</span></span>
+<span class="line"><span style="color:#F0F6FC">            name: nextName,</span></span>
+<span class="line"><span style="color:#F0F6FC">            initials: </span><span style="color:#D2A8FF">makeInitials</span><span style="color:#F0F6FC">(nextName),</span></span>
+<span class="line"><span style="color:#F0F6FC">          }));</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "focus-card"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#F0F6FC"> presence.</span><span style="color:#D2A8FF">update</span><span style="color:#F0F6FC">(socket, </span><span style="color:#79C0FF">PRESENCE_TOPIC</span><span style="color:#F0F6FC">, userId, (</span><span style="color:#FFA657">prev</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> ({</span></span>
+<span class="line"><span style="color:#FF7B72">            ...</span><span style="color:#F0F6FC">prev,</span></span>
+<span class="line"><span style="color:#F0F6FC">            activeCard: event.card,</span></span>
+<span class="line"><span style="color:#F0F6FC">          }));</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "vote"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#F0F6FC"> presence.</span><span style="color:#D2A8FF">update</span><span style="color:#F0F6FC">(socket, </span><span style="color:#79C0FF">PRESENCE_TOPIC</span><span style="color:#F0F6FC">, userId, (</span><span style="color:#FFA657">prev</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> ({</span></span>
+<span class="line"><span style="color:#FF7B72">            ...</span><span style="color:#F0F6FC">prev,</span></span>
+<span class="line"><span style="color:#F0F6FC">            vote: prev.vote </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> event.option </span><span style="color:#FF7B72">?</span><span style="color:#79C0FF"> null</span><span style="color:#FF7B72"> :</span><span style="color:#F0F6FC"> event.option,</span></span>
+<span class="line"><span style="color:#F0F6FC">          }));</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "clear-vote"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#F0F6FC"> presence.</span><span style="color:#D2A8FF">update</span><span style="color:#F0F6FC">(socket, </span><span style="color:#79C0FF">PRESENCE_TOPIC</span><span style="color:#F0F6FC">, userId, (</span><span style="color:#FFA657">prev</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> ({</span></span>
+<span class="line"><span style="color:#FF7B72">            ...</span><span style="color:#F0F6FC">prev,</span></span>
+<span class="line"><span style="color:#F0F6FC">            vote: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          }));</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "typing"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> draft</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> event.note </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> ""</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> isTypingNow</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> draft.</span><span style="color:#D2A8FF">trim</span><span style="color:#F0F6FC">().</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> ></span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ noteDraft: draft });</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#F0F6FC"> presence.</span><span style="color:#D2A8FF">update</span><span style="color:#F0F6FC">(socket, </span><span style="color:#79C0FF">PRESENCE_TOPIC</span><span style="color:#F0F6FC">, userId, (</span><span style="color:#FFA657">prev</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> ({</span></span>
+<span class="line"><span style="color:#FF7B72">            ...</span><span style="color:#F0F6FC">prev,</span></span>
+<span class="line"><span style="color:#F0F6FC">            typing: isTypingNow,</span></span>
+<span class="line"><span style="color:#F0F6FC">          }));</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (isTypingNow) {</span></span>
+<span class="line"><span style="color:#F0F6FC">            socket.</span><span style="color:#D2A8FF">startAsync</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#A5D6FF">              "typing_idle"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#FF7B72">              async</span><span style="color:#F0F6FC"> (</span><span style="color:#FFA657">signal</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">                await</span><span style="color:#D2A8FF"> abortableDelay</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">2400</span><span style="color:#F0F6FC">, signal);</span></span>
+<span class="line"><span style="color:#FF7B72">                return</span><span style="color:#79C0FF"> true</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">              },</span></span>
+<span class="line"><span style="color:#FF7B72">              async</span><span style="color:#F0F6FC"> (</span><span style="color:#FFA657">outcome</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">s</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">                if</span><span style="color:#F0F6FC"> (outcome.ok) {</span></span>
+<span class="line"><span style="color:#FF7B72">                  await</span><span style="color:#F0F6FC"> presence.</span><span style="color:#D2A8FF">update</span><span style="color:#F0F6FC">(s, </span><span style="color:#79C0FF">PRESENCE_TOPIC</span><span style="color:#F0F6FC">, s.context.userId, (</span><span style="color:#FFA657">prev</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> ({</span></span>
+<span class="line"><span style="color:#FF7B72">                    ...</span><span style="color:#F0F6FC">prev,</span></span>
+<span class="line"><span style="color:#F0F6FC">                    typing: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">                  }));</span></span>
+<span class="line"><span style="color:#F0F6FC">                }</span></span>
+<span class="line"><span style="color:#F0F6FC">              }</span></span>
+<span class="line"><span style="color:#F0F6FC">            );</span></span>
+<span class="line"><span style="color:#F0F6FC">          } </span><span style="color:#FF7B72">else</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">            socket.</span><span style="color:#D2A8FF">cancelAsync</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"typing_idle"</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#F0F6FC">          }</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "stop-typing"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">cancelAsync</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"typing_idle"</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#F0F6FC"> presence.</span><span style="color:#D2A8FF">update</span><span style="color:#F0F6FC">(socket, </span><span style="color:#79C0FF">PRESENCE_TOPIC</span><span style="color:#F0F6FC">, userId, (</span><span style="color:#FFA657">prev</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> ({</span></span>
+<span class="line"><span style="color:#FF7B72">            ...</span><span style="color:#F0F6FC">prev,</span></span>
+<span class="line"><span style="color:#F0F6FC">            typing: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          }));</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "send-note"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> text</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> (event.note </span><span style="color:#FF7B72">??</span><span style="color:#F0F6FC"> socket.context.noteDraft).</span><span style="color:#D2A8FF">trim</span><span style="color:#F0F6FC">().</span><span style="color:#D2A8FF">slice</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">160</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">text) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">cancelAsync</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"typing_idle"</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ noteDraft: </span><span style="color:#A5D6FF">""</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> selfMeta</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> presence.</span><span style="color:#D2A8FF">list</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">PRESENCE_TOPIC</span><span style="color:#F0F6FC">)[userId]?.metas[</span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">];</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#F0F6FC"> presence.</span><span style="color:#D2A8FF">update</span><span style="color:#F0F6FC">(socket, </span><span style="color:#79C0FF">PRESENCE_TOPIC</span><span style="color:#F0F6FC">, userId, (</span><span style="color:#FFA657">prev</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> ({</span></span>
+<span class="line"><span style="color:#FF7B72">            ...</span><span style="color:#F0F6FC">prev,</span></span>
+<span class="line"><span style="color:#F0F6FC">            typing: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          }));</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#F0F6FC"> pubSub.</span><span style="color:#D2A8FF">broadcast</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">PresenceRoomInfos</span><span style="color:#F0F6FC">>(</span><span style="color:#79C0FF">ROOM_EVENTS_TOPIC</span><span style="color:#F0F6FC">, {</span></span>
+<span class="line"><span style="color:#F0F6FC">            type: </span><span style="color:#A5D6FF">"room_note"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            id: </span><span style="color:#A5D6FF">`note-${</span><span style="color:#F0F6FC">Date</span><span style="color:#A5D6FF">.</span><span style="color:#D2A8FF">now</span><span style="color:#A5D6FF">().</span><span style="color:#D2A8FF">toString</span><span style="color:#A5D6FF">(</span><span style="color:#79C0FF">36</span><span style="color:#A5D6FF">)</span><span style="color:#A5D6FF">}-${</span><span style="color:#F0F6FC">Math</span><span style="color:#A5D6FF">.</span><span style="color:#D2A8FF">random</span><span style="color:#A5D6FF">().</span><span style="color:#D2A8FF">toString</span><span style="color:#A5D6FF">(</span><span style="color:#79C0FF">36</span><span style="color:#A5D6FF">).</span><span style="color:#D2A8FF">slice</span><span style="color:#A5D6FF">(</span><span style="color:#79C0FF">2</span><span style="color:#A5D6FF">, </span><span style="color:#79C0FF">5</span><span style="color:#A5D6FF">)</span><span style="color:#A5D6FF">}`</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            actor: socket.context.displayName,</span></span>
+<span class="line"><span style="color:#F0F6FC">            color: selfMeta?.color </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> "#0cafba"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            text,</span></span>
+<span class="line"><span style="color:#F0F6FC">            at: </span><span style="color:#D2A8FF">nowTimeLabel</span><span style="color:#F0F6FC">(),</span></span>
+<span class="line"><span style="color:#F0F6FC">          });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "react"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> selfMeta</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> presence.</span><span style="color:#D2A8FF">list</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">PRESENCE_TOPIC</span><span style="color:#F0F6FC">)[userId]?.metas[</span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">];</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#F0F6FC"> pubSub.</span><span style="color:#D2A8FF">broadcast</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">PresenceRoomInfos</span><span style="color:#F0F6FC">>(</span><span style="color:#79C0FF">ROOM_EVENTS_TOPIC</span><span style="color:#F0F6FC">, {</span></span>
+<span class="line"><span style="color:#F0F6FC">            type: </span><span style="color:#A5D6FF">"room_reaction"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            id: </span><span style="color:#A5D6FF">`rx-${</span><span style="color:#F0F6FC">Date</span><span style="color:#A5D6FF">.</span><span style="color:#D2A8FF">now</span><span style="color:#A5D6FF">().</span><span style="color:#D2A8FF">toString</span><span style="color:#A5D6FF">(</span><span style="color:#79C0FF">36</span><span style="color:#A5D6FF">)</span><span style="color:#A5D6FF">}-${</span><span style="color:#F0F6FC">Math</span><span style="color:#A5D6FF">.</span><span style="color:#D2A8FF">random</span><span style="color:#A5D6FF">().</span><span style="color:#D2A8FF">toString</span><span style="color:#A5D6FF">(</span><span style="color:#79C0FF">36</span><span style="color:#A5D6FF">).</span><span style="color:#D2A8FF">slice</span><span style="color:#A5D6FF">(</span><span style="color:#79C0FF">2</span><span style="color:#A5D6FF">, </span><span style="color:#79C0FF">5</span><span style="color:#A5D6FF">)</span><span style="color:#A5D6FF">}`</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            emoji: event.emoji,</span></span>
+<span class="line"><span style="color:#F0F6FC">            actor: socket.context.displayName,</span></span>
+<span class="line"><span style="color:#F0F6FC">            color: selfMeta?.color </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> "#0cafba"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D2A8FF">    handleInfo</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">info</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">      if</span><span style="color:#F0F6FC"> (info.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "presence_state"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ presences: presence.</span><span style="color:#D2A8FF">list</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">PRESENCE_TOPIC</span><span style="color:#F0F6FC">) });</span></span>
+<span class="line"><span style="color:#F0F6FC">      } </span><span style="color:#FF7B72">else</span><span style="color:#FF7B72"> if</span><span style="color:#F0F6FC"> (info.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "presence_diff"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          presences: presence.</span><span style="color:#D2A8FF">list</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">PRESENCE_TOPIC</span><span style="color:#F0F6FC">),</span></span>
+<span class="line"><span style="color:#F0F6FC">          diffCount: socket.context.diffCount </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#F0F6FC">      } </span><span style="color:#FF7B72">else</span><span style="color:#FF7B72"> if</span><span style="color:#F0F6FC"> (info.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "room_reaction"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ reactionCount: socket.context.reactionCount </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">pushEvent</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          type: </span><span style="color:#A5D6FF">"presence-reaction"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          emoji: info.emoji,</span></span>
+<span class="line"><span style="color:#F0F6FC">          actor: info.actor,</span></span>
+<span class="line"><span style="color:#F0F6FC">          color: info.color,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#F0F6FC">      } </span><span style="color:#FF7B72">else</span><span style="color:#FF7B72"> if</span><span style="color:#F0F6FC"> (info.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "room_note"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          notes: [</span></span>
+<span class="line"><span style="color:#F0F6FC">            {</span></span>
+<span class="line"><span style="color:#F0F6FC">              id: info.id,</span></span>
+<span class="line"><span style="color:#F0F6FC">              actor: info.actor,</span></span>
+<span class="line"><span style="color:#F0F6FC">              color: info.color,</span></span>
+<span class="line"><span style="color:#F0F6FC">              text: info.text,</span></span>
+<span class="line"><span style="color:#F0F6FC">              at: info.at,</span></span>
+<span class="line"><span style="color:#F0F6FC">            },</span></span>
+<span class="line"><span style="color:#FF7B72">            ...</span><span style="color:#F0F6FC">socket.context.notes,</span></span>
+<span class="line"><span style="color:#F0F6FC">          ].</span><span style="color:#D2A8FF">slice</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">6</span><span style="color:#F0F6FC">),</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">    async</span><span style="color:#D2A8FF"> terminate</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">id</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">      await</span><span style="color:#F0F6FC"> presence.</span><span style="color:#D2A8FF">terminate</span><span style="color:#F0F6FC">(id);</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D2A8FF">    render</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">ctx</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> onlineUsers</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> flattenPresences</span><span style="color:#F0F6FC">(ctx.presences);</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> selfMeta</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> onlineUsers.</span><span style="color:#D2A8FF">find</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">u</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> u.userId </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> ctx.userId);</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> typingUsers</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> onlineUsers.</span><span style="color:#D2A8FF">filter</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">u</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> u.typing);</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#F0F6FC"> { </span><span style="color:#79C0FF">voteCounts</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">totalVotes</span><span style="color:#F0F6FC"> } </span><span style="color:#FF7B72">=</span><span style="color:#D2A8FF"> computePollTallies</span><span style="color:#F0F6FC">(onlineUsers);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      return</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"presence-arena-root"</span><span style="color:#79C0FF"> class</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"space-y-4"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">PresenceArenaCard</span></span>
+<span class="line"><span style="color:#79C0FF">            ctx</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">            onlineUsers</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">onlineUsers</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">            selfMeta</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">selfMeta</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">            typingUsers</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">typingUsers</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">            voteCounts</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">voteCounts</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">            totalVotes</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">totalVotes</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">            maxEmbeddedPeers</span><span style="color:#FF7B72">={</span><span style="color:#79C0FF">MAX_EMBEDDED_PEERS</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">          /></span></span>
+<span class="line"><span style="color:#FF7B72">          {!</span><span style="color:#F0F6FC">ctx.isEmbed </span><span style="color:#FF7B72">&#x26;&#x26;</span><span style="color:#F0F6FC"> ctx.embeddedPeers.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> ></span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">EmbeddedPeerPanes</span><span style="color:#79C0FF"> embeddedPeers</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.embeddedPeers</span><span style="color:#FF7B72">}</span><span style="color:#79C0FF"> currentPath</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.currentPath</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> /></span></span>
+<span class="line"><span style="color:#F0F6FC">          ) </span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> null</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">      );</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"><span style="color:#F0F6FC">  });</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> const</span><span style="color:#79C0FF"> presenceRoomLiveView</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> createPresenceRoomLiveView</span><span style="color:#F0F6FC">();</span></span></code></pre></div></div></div>
+    </div>
+  
+      </body>
+    </html>

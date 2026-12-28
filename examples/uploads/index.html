@@ -1,54 +1,199 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="csrf-token" content="ZRNcqBbV6wRH8Bezweppg" />
-    <meta name="liveviewjs-base-path" content="&#x2F;examples" />
-    <title data-default="LiveViewJS Examples" data-suffix=" · LiveViewJS">LiveViewJS Examples · LiveViewJS</title>
-    <script>if (new URLSearchParams(window.location.search).get("embed") === "1") document.documentElement.classList.add("is-embed");</script>
-    <script src="&#x2F;examples&#x2F;assets&#x2F;tailwind.js"></script>
-    <style type="text/tailwindcss">
-      @layer base {
-        body { @apply bg-slate-100 text-slate-900 antialiased; }
-        h1 { @apply text-2xl font-bold tracking-tight text-slate-900 mb-3; }
-        h2 { @apply text-lg font-semibold tracking-tight text-slate-900 mb-1.5; }
-        h3 { @apply text-base font-semibold text-slate-900 mb-1; }
-        button { @apply inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-800 shadow-xs transition hover:bg-slate-50 active:bg-slate-100 cursor-pointer; }
-        button[type="submit"] { @apply border-blue-600 bg-blue-600 text-white hover:bg-blue-700; }
-        input[type="text"], input[type="email"] { @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20; }
-        label { @apply block text-sm font-medium text-slate-700 mb-1; }
-      }
-      .badge { @apply inline-flex items-center rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-700; }
-      .badge-idle { @apply bg-slate-200 text-slate-700; }
-      .badge-synced { @apply bg-emerald-100 text-emerald-800; }
-      .history-entry { @apply inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs text-slate-700; }
-      #tsx-counter output#count { @apply my-3 block font-mono text-5xl font-extrabold tracking-tight text-slate-900; }
-      #tsx-checklist li label { @apply mb-0 flex cursor-pointer items-center gap-2.5; }
-      #events > li { @apply flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm; }
-      .invalid-feedback, .entry-error, [data-phx-error-for] { @apply mt-1 block text-xs font-medium text-rose-600; }
-      .drawer.is-saved { @apply border-emerald-500 bg-emerald-50; }
-      [phx-drop-target].phx-drop-target-active { @apply border-blue-600 bg-blue-50; }
-      #nprogress { pointer-events: none; }
-      #nprogress .bar { @apply fixed top-0 left-0 z-50 h-0.5 w-full bg-sky-400; }
-      html.is-embed .gallery-header { display: none !important; }
-      html.is-embed .gallery-content { margin: 12px auto !important; padding: 0 12px !important; }
-      .embed-only-link { display: none; }
-      html.is-embed .embed-only-link { display: inline-flex; }
-      .gallery-source-panel { display: none; }
-      html.gallery-mode-source .gallery-live-panel { display: none !important; }
-      html.gallery-mode-source .gallery-source-panel { display: block !important; }
-      .gallery-tab.is-active { @apply bg-white text-slate-900 shadow-xs; }
-    </style>
-    <script defer phx-track-static type="module" src="&#x2F;examples&#x2F;assets&#x2F;client-wasm.js"></script>
-  </head>
-  <body>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="csrf-token" content="Rszi-tuc_idX8ZHkm9Zpe" />
+        <meta name="liveviewjs-base-path" content="&#x2F;examples" />
+        <title data-default="LiveViewJS Examples" data-suffix=" · LiveViewJS">
+          LiveViewJS Examples · LiveViewJS
+        </title>
+        <style>
+          @font-face {
+            font-family: "LibreFranklin";
+            src: url("/examples/assets/fonts/LibreFranklin-VariableFont_wght.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: normal;
+            font-display: swap;
+          }
+          @font-face {
+            font-family: "LibreFranklin";
+            src: url("/examples/assets/fonts/LibreFranklin-Italic-VariableFont_wght.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: italic;
+            font-display: swap;
+          }
+        </style>
+        <script>
+          if (new URLSearchParams(window.location.search).get("embed") === "1")
+            document.documentElement.classList.add("is-embed");
+        </script>
+        <script src="&#x2F;examples&#x2F;assets&#x2F;tailwind.js"></script>
+        <style type="text/tailwindcss">
+          @theme {
+            --color-brand: #0cafba;
+            --color-brand-dark: #09909a;
+            --color-brand-light: rgba(12, 175, 186, 0.12);
+            --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+          }
+          @layer base {
+            :root {
+              --color-brand: #0cafba;
+              --color-brand-dark: #09909a;
+              --color-brand-light: rgba(12, 175, 186, 0.12);
+              --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+            }
+            body {
+              @apply bg-slate-50 text-slate-900 antialiased;
+            }
+            h1 {
+              @apply font-display text-2xl font-bold tracking-tight text-slate-900 mb-3;
+            }
+            h2 {
+              @apply font-display text-lg font-semibold tracking-tight text-slate-900 mb-1.5;
+            }
+            h3 {
+              @apply font-display text-base font-semibold text-slate-900 mb-1;
+            }
+            button {
+              @apply inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-800 shadow-xs transition hover:border-slate-400 hover:bg-slate-50 active:bg-slate-100 cursor-pointer;
+            }
+            button[type="submit"] {
+              @apply border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark;
+            }
+            input[type="text"],
+            input[type="email"] {
+              @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25;
+            }
+            label {
+              @apply block text-sm font-medium text-slate-700 mb-1;
+            }
+          }
+          .badge {
+            @apply inline-flex items-center rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-700;
+          }
+          .badge-idle {
+            @apply bg-slate-200 text-slate-700;
+          }
+          .badge-synced {
+            @apply bg-teal-50 text-brand-dark ring-1 ring-inset ring-brand/25;
+          }
+          .history-entry {
+            @apply inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs text-slate-700;
+          }
+          #tsx-counter output#count {
+            @apply my-3 block font-mono text-5xl font-extrabold tracking-tight text-slate-900;
+          }
+          #tsx-checklist li label {
+            @apply mb-0 flex cursor-pointer items-center gap-2.5;
+          }
+          #events > li {
+            @apply flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm;
+          }
+          .invalid-feedback,
+          .entry-error,
+          [data-phx-error-for] {
+            @apply mt-1 block text-xs font-medium text-rose-600;
+          }
+          .drawer.is-saved {
+            @apply border-brand bg-teal-50/70;
+          }
+          [phx-drop-target].phx-drop-target-active {
+            @apply border-brand bg-teal-50/70;
+          }
+          #nprogress {
+            pointer-events: none;
+          }
+          #nprogress .bar {
+            @apply fixed top-0 left-0 z-50 h-0.5 w-full bg-brand;
+          }
+          html.is-embed .gallery-header {
+            display: none !important;
+          }
+          html.is-embed .gallery-content {
+            margin: 12px auto !important;
+            padding: 0 12px !important;
+          }
+          .embed-only-link {
+            display: none;
+          }
+          html.is-embed .embed-only-link {
+            display: inline-flex;
+          }
+          .gallery-source-panel {
+            display: none;
+          }
+          html.gallery-mode-source .gallery-live-panel {
+            display: none !important;
+          }
+          html.gallery-mode-source .gallery-source-panel {
+            display: block !important;
+          }
+          .gallery-tab {
+            transition: none;
+          }
+          .gallery-tab:hover {
+            @apply bg-transparent text-slate-900;
+          }
+          .gallery-tab.is-active,
+          .gallery-tab.is-active:hover {
+            @apply bg-white text-slate-900 shadow-xs ring-1 ring-slate-200/80;
+          }
+          #copy-tsx-btn {
+            @apply inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800/90 px-2.5 py-1 text-xs font-medium text-slate-200 shadow-none transition hover:border-brand hover:bg-slate-800 hover:text-white;
+          }
+          #copy-tsx-btn.is-copied {
+            @apply border-brand bg-brand/20 text-brand;
+          }
+          #tsx-source-panel pre.shiki {
+            margin: 0;
+            max-height: 68vh;
+            overflow: auto;
+            padding: 0.875rem 0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+              "Courier New", monospace;
+            font-size: 13px;
+            line-height: 1.65;
+            background-color: #0d1117 !important;
+          }
+          #tsx-source-panel pre.shiki code {
+            display: block;
+            min-width: max-content;
+            counter-reset: shiki-line;
+          }
+          #tsx-source-panel pre.shiki .line {
+            display: inline-block;
+            width: 100%;
+            padding-right: 1.25rem;
+            min-height: 1.65em;
+          }
+          #tsx-source-panel pre.shiki .line:hover {
+            background-color: rgba(12, 175, 186, 0.08);
+          }
+          #tsx-source-panel pre.shiki .line::before {
+            counter-increment: shiki-line;
+            content: counter(shiki-line);
+            display: inline-block;
+            width: 3rem;
+            margin-right: 1rem;
+            padding-right: 0.75rem;
+            text-align: right;
+            color: #6e7681;
+            border-right: 1px solid rgba(148, 163, 184, 0.16);
+            user-select: none;
+            -webkit-user-select: none;
+          }
+        </style>
+        <script defer phx-track-static type="module" src="&#x2F;examples&#x2F;assets&#x2F;client-wasm.js"></script>
+      </head>
+      <body>
+        
     <div
       data-phx-main="true"
-      data-phx-session="eyJhbGciOiJIUzI1NiJ9.eyJfY3NyZl90b2tlbiI6IlpSTmNxQmJWNndSSDhCZXp3ZXBwZyJ9.r8YXxbbBHsWgBOqpNqAAy1bNl88rHoDqu2qrhz8htL0"
-      data-phx-static="eyJhbGciOiJIUzI1NiJ9.eyJ2IjoiMS4yLjE4IiwiaWQiOiJwaHgtR2VjSHBhSk5TWG10QmxraFpnamVxIn0.dphuF9k0mDmHvObrFVCkaL6F2Xr3sr8jhZBqnGJB-SU"
-      id="phx-GecHpaJNSXmtBlkhZgjeq">
-      <div id="examples-gallery-shell" class="min-h-screen"><header class="gallery-header sticky top-0 z-20 border-b border-slate-800 bg-slate-900 px-6 py-3.5 text-white"><div class="mx-auto flex max-w-5xl items-center justify-between gap-4"><a href="/examples/" data-phx-link="redirect" data-phx-link-state="push" id="gallery-home-link" class="text-base font-bold text-white no-underline transition hover:text-sky-300">LiveViewJS TSX Examples Gallery</a><span class="rounded-full bg-slate-800 px-3 py-0.5 font-mono text-xs text-slate-300">&#x2F;examples&#x2F;uploads</span></div></header><div class="gallery-content mx-auto my-7 max-w-5xl px-6"><div id="gallery-view-tabs" phx-update="ignore" class="mb-4 flex flex-wrap items-center justify-between gap-3"><div role="tablist" aria-label="Demo view mode" class="inline-flex rounded-lg border border-slate-200 bg-slate-200/70 p-1"><button id="tab-live-demo" type="button" role="tab" aria-selected="true" data-gallery-tab="live" class="gallery-tab is-active rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">Live Demo</button><button id="tab-tsx-source" type="button" role="tab" aria-selected="false" data-gallery-tab="source" class="gallery-tab rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">TSX Source (uploadsTsx.tsx)</button></div><a id="gallery-standalone-link" href="/examples/uploads" target="_blank" rel="noopener noreferrer" class="embed-only-link items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 no-underline transition hover:bg-slate-50">Open standalone ↗</a></div><div class="gallery-live-panel"><section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><div class="mb-3 flex flex-wrap items-center justify-between gap-2"><h1 class="mb-0">TSX File Uploads</h1><div class="flex items-center gap-2"><span id="uploads-storage-backend" class="badge">Memory</span><button id="reset-uploads-btn" type="button" phx-click="reset-uploads" class="text-xs">Reset DB</button></div></div><form id="tsx-upload-form" phx-change="validate" phx-submit="save" class="flex max-w-lg flex-col gap-4"><div phx-drop-target="phx-xAnT1vphhrlW52tknY7ts" class="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-5 text-center transition"><input id="phx-xAnT1vphhrlW52tknY7ts" type="file" name="documents" accept=".txt,image/*" data-phx-hook="Phoenix.LiveFileUpload" data-phx-upload-ref="phx-xAnT1vphhrlW52tknY7ts" data-phx-active-refs="" data-phx-done-refs="" data-phx-preflighted-refs="" data-phx-auto-upload multiple></div><ul id="selected-files" class="m-0 flex list-none flex-col gap-2 p-0"></ul><div><button type="submit">Save Uploads</button></div></form><ul id="saved-uploads" class="mt-4 flex list-none flex-col gap-2 p-0"></ul></section></div><div id="tsx-source-panel" phx-update="ignore" class="gallery-source-panel overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 text-slate-100 shadow-sm"><div class="flex items-center justify-between border-b border-slate-800 bg-slate-900 px-4 py-2.5"><span class="font-mono text-xs font-semibold text-sky-300">uploadsTsx.tsx</span><span class="font-mono text-xs text-slate-400">TSX LiveView</span></div><pre class="m-0 max-h-[68vh] overflow-auto p-4 font-mono text-xs leading-relaxed text-slate-100"><code>import {
+      data-phx-session="eyJhbGciOiJIUzI1NiJ9.eyJfY3NyZl90b2tlbiI6IlJzemktdHVjX2lkWDhaSGttOVpwZSJ9.lwIYytmoYfSTHKpKx_8A9Kz3dHnKWr6sz9c4gjC7V1o"
+      data-phx-static="eyJhbGciOiJIUzI1NiJ9.eyJ2IjoiMS4yLjE4IiwiaWQiOiJwaHgtdE50bmFFOEY2WkJSNjd5VHlZVmxrIn0.fhUGyYw3BJB6xKuccgB3qIIKrU65PSJGIVPqSbgqut4"
+      id="phx-tNtnaE8F6ZBR67yTyYVlk">
+      <div id="examples-gallery-shell" class="min-h-screen"><header class="gallery-header sticky top-0 z-20 border-b border-slate-800/90 bg-slate-950/95 px-6 py-3 text-white backdrop-blur"><div class="mx-auto flex max-w-5xl items-center justify-between gap-4"><a href="/examples/" data-phx-link="redirect" data-phx-link-state="push" id="gallery-home-link" class="flex items-center gap-3 text-white no-underline transition hover:opacity-90"><span class="font-display text-xl tracking-wide text-brand"><span class="font-semibold">LiveView</span><span class="font-thin">JS</span></span><span class="hidden border-l border-slate-700 pl-3 text-xs font-medium tracking-wide text-slate-300 sm:inline">TSX Examples Gallery</span></a><span class="rounded-full border border-slate-800 bg-slate-900 px-3 py-0.5 font-mono text-xs text-slate-300">&#x2F;examples&#x2F;uploads</span></div></header><div class="gallery-content mx-auto my-7 max-w-5xl px-6"><div id="gallery-view-tabs" phx-update="ignore" class="mb-4 flex flex-wrap items-center justify-between gap-3"><div role="tablist" aria-label="Demo view mode" class="inline-flex rounded-lg border border-slate-200 bg-slate-200/70 p-1"><button id="tab-live-demo" type="button" role="tab" aria-selected="true" data-gallery-tab="live" class="gallery-tab is-active rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">Live Demo</button><button id="tab-tsx-source" type="button" role="tab" aria-selected="false" data-gallery-tab="source" class="gallery-tab rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">TSX Source (uploads.tsx)</button></div><a id="gallery-standalone-link" href="/examples/uploads" target="_blank" rel="noopener noreferrer" class="embed-only-link items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-brand-dark no-underline transition hover:border-brand hover:bg-teal-50/50">Open standalone ↗</a></div><div class="gallery-live-panel"><section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><div class="mb-3 flex flex-wrap items-center justify-between gap-2"><h1 class="mb-0">TSX File Uploads</h1><div class="flex items-center gap-2"><span id="uploads-storage-backend" class="badge">Memory</span><button id="reset-uploads-btn" type="button" phx-click="reset-uploads" class="text-xs">Reset DB</button></div></div><form id="tsx-upload-form" phx-change="validate" phx-submit="save" class="flex max-w-lg flex-col gap-4"><div phx-drop-target="phx-FtBV3ndPFCrraL8ais7gN" class="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-5 text-center transition"><input id="phx-FtBV3ndPFCrraL8ais7gN" type="file" name="documents" accept=".txt,image/*" data-phx-hook="Phoenix.LiveFileUpload" data-phx-upload-ref="phx-FtBV3ndPFCrraL8ais7gN" data-phx-active-refs="" data-phx-done-refs="" data-phx-preflighted-refs="" data-phx-auto-upload multiple></div><ul id="selected-files" class="m-0 flex list-none flex-col gap-2 p-0"></ul><div><button type="submit">Save Uploads</button></div></form><ul id="saved-uploads" class="mt-4 flex list-none flex-col gap-2 p-0"></ul></section></div><div id="tsx-source-panel" phx-update="ignore" class="gallery-source-panel overflow-hidden rounded-2xl border border-slate-800 bg-[#0d1117] text-slate-100 shadow-sm"><div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-[#161b22] px-4 py-2.5"><div class="flex items-center gap-2.5"><span class="font-mono text-xs font-semibold text-brand">uploads.tsx</span><span class="rounded-full border border-slate-700/80 bg-slate-800/80 px-2 py-0.5 font-mono text-[11px] text-slate-400">TSX LiveView</span></div><button id="copy-tsx-btn" type="button" data-raw-source="import {
   createLiveView,
   LiveFileInput,
   LiveImgPreview,
@@ -56,14 +201,9 @@
   uploadErrorToString,
 } from &quot;liveviewjs&quot;;
 
-export const MAX_UPLOADS_STORE_BYTES &#x3D; 16 * 1024 * 1024;
+export const MAX_UPLOADS_STORE_BYTES = 16 * 1024 * 1024;
 
-const ALLOWED_PREVIEW_MIMES &#x3D; new Set([
-  &quot;image&#x2F;png&quot;,
-  &quot;image&#x2F;jpeg&quot;,
-  &quot;image&#x2F;gif&quot;,
-  &quot;image&#x2F;webp&quot;,
-]);
+const ALLOWED_PREVIEW_MIMES = new Set([&quot;image/png&quot;, &quot;image/jpeg&quot;, &quot;image/gif&quot;, &quot;image/webp&quot;]);
 
 export interface SavedUploadRow {
   id: number;
@@ -92,66 +232,66 @@ export interface UploadsStore {
 }
 
 function bytesToBase64(bytes: Uint8Array): string {
-  let binary &#x3D; &quot;&quot;;
-  const chunkSize &#x3D; 0x8000;
-  for (let i &#x3D; 0; i &lt; bytes.byteLength; i +&#x3D; chunkSize) {
-    const slice &#x3D; bytes.subarray(i, Math.min(i + chunkSize, bytes.byteLength));
-    binary +&#x3D; String.fromCharCode(...slice);
+  let binary = &quot;&quot;;
+  const chunkSize = 0x8000;
+  for (let i = 0; i &lt; bytes.byteLength; i += chunkSize) {
+    const slice = bytes.subarray(i, Math.min(i + chunkSize, bytes.byteLength));
+    binary += String.fromCharCode(...slice);
   }
   return btoa(binary);
 }
 
-&#x2F;**
+/**
  * Safely encodes an uploaded image as a data URL ONLY for allowlisted raster MIME types
- * (explicitly excludes image&#x2F;svg+xml and text&#x2F;html).
- *&#x2F;
+ * (explicitly excludes image/svg+xml and text/html).
+ */
 export function buildSafeImagePreviewDataUrl(
   mimeType: string,
   bytes: Uint8Array
 ): string | undefined {
-  const normalized &#x3D; mimeType.trim().toLowerCase();
-  if (!ALLOWED_PREVIEW_MIMES.has(normalized) || bytes.byteLength &#x3D;&#x3D;&#x3D; 0) {
+  const normalized = mimeType.trim().toLowerCase();
+  if (!ALLOWED_PREVIEW_MIMES.has(normalized) || bytes.byteLength === 0) {
     return undefined;
   }
-  return &#x60;data:${normalized};base64,${bytesToBase64(bytes)}&#x60;;
+  return `data:${normalized};base64,${bytesToBase64(bytes)}`;
 }
 
 async function computeSha256Hex(bytes: Uint8Array): Promise&lt;string&gt; {
-  if (typeof globalThis.crypto?.subtle?.digest &#x3D;&#x3D;&#x3D; &quot;function&quot;) {
-    const copy &#x3D; new Uint8Array(bytes.byteLength);
+  if (typeof globalThis.crypto?.subtle?.digest === &quot;function&quot;) {
+    const copy = new Uint8Array(bytes.byteLength);
     copy.set(bytes);
-    const digest &#x3D; await globalThis.crypto.subtle.digest(&quot;SHA-256&quot;, copy.buffer);
-    return Array.from(new Uint8Array(digest), (b) &#x3D;&gt; b.toString(16).padStart(2, &quot;0&quot;)).join(&quot;&quot;);
+    const digest = await globalThis.crypto.subtle.digest(&quot;SHA-256&quot;, copy.buffer);
+    return Array.from(new Uint8Array(digest), (b) =&gt; b.toString(16).padStart(2, &quot;0&quot;)).join(&quot;&quot;);
   }
   return &quot;0&quot;.repeat(64);
 }
 
 export function createMemoryUploadsStore(
-  backendLabel: string &#x3D; &quot;Memory (Node)&quot;,
-  maxBytes: number &#x3D; MAX_UPLOADS_STORE_BYTES
+  backendLabel: string = &quot;Memory (Node)&quot;,
+  maxBytes: number = MAX_UPLOADS_STORE_BYTES
 ): UploadsStore {
-  let nextId &#x3D; 1;
-  let totalBytes &#x3D; 0;
-  const rows: Array&lt;SavedUploadRow &amp; { byteSize: number }&gt; &#x3D; [];
+  let nextId = 1;
+  let totalBytes = 0;
+  const rows: Array&lt;SavedUploadRow &amp; { byteSize: number }&gt; = [];
 
   return {
     getBackendLabel() {
       return backendLabel;
     },
     list() {
-      return rows.map(({ byteSize: _byteSize, ...row }) &#x3D;&gt; ({ ...row }));
+      return rows.map(({ byteSize: _byteSize, ...row }) =&gt; ({ ...row }));
     },
     insert(input) {
       while (rows.length &gt; 0 &amp;&amp; totalBytes + input.size &gt; maxBytes) {
-        const oldest &#x3D; rows.shift();
+        const oldest = rows.shift();
         if (oldest) {
-          totalBytes -&#x3D; oldest.byteSize;
+          totalBytes -= oldest.byteSize;
         }
       }
-      const row: SavedUploadRow &amp; { byteSize: number } &#x3D; {
+      const row: SavedUploadRow &amp; { byteSize: number } = {
         id: nextId++,
         name: input.name,
-        mimeType: input.mimeType || &quot;application&#x2F;octet-stream&quot;,
+        mimeType: input.mimeType || &quot;application/octet-stream&quot;,
         size: input.size,
         sha256: input.sha256,
         previewDataUrl: buildSafeImagePreviewDataUrl(input.mimeType, input.data),
@@ -159,92 +299,92 @@ export function createMemoryUploadsStore(
         byteSize: input.size,
       };
       rows.push(row);
-      totalBytes +&#x3D; input.size;
-      const { byteSize: _byteSize, ...publicRow } &#x3D; row;
+      totalBytes += input.size;
+      const { byteSize: _byteSize, ...publicRow } = row;
       return publicRow;
     },
     remove(id) {
-      const idx &#x3D; rows.findIndex((r) &#x3D;&gt; r.id &#x3D;&#x3D;&#x3D; id);
-      if (idx !&#x3D;&#x3D; -1) {
-        const [removed] &#x3D; rows.splice(idx, 1);
-        totalBytes -&#x3D; removed.byteSize;
+      const idx = rows.findIndex((r) =&gt; r.id === id);
+      if (idx !== -1) {
+        const [removed] = rows.splice(idx, 1);
+        totalBytes -= removed.byteSize;
       }
     },
     reset() {
-      rows.length &#x3D; 0;
-      totalBytes &#x3D; 0;
+      rows.length = 0;
+      totalBytes = 0;
     },
   };
 }
 
-export type UploadsTsxContext &#x3D; {
+export type UploadsTsxContext = {
   uploadedSummaries: string[];
   savedUploads?: SavedUploadRow[];
   storageBackend?: string;
 };
 
-export type UploadsTsxEvents &#x3D;
+export type UploadsTsxEvents =
   | { type: &quot;validate&quot; }
   | { type: &quot;cancel&quot;; ref: string }
   | { type: &quot;save&quot; }
   | { type: &quot;delete-saved&quot;; id: string }
   | { type: &quot;reset-uploads&quot; };
 
-export function createTsxUploadsLiveView(store: UploadsStore &#x3D; createMemoryUploadsStore()) {
+export function createTsxUploadsLiveView(store: UploadsStore = createMemoryUploadsStore()) {
   return createLiveView&lt;UploadsTsxContext, UploadsTsxEvents&gt;({
     async mount(socket) {
-      const [backendLabel, existingRows] &#x3D; socket.connected
+      const [backendLabel, existingRows] = socket.connected
         ? await Promise.all([store.getBackendLabel(), store.list()])
         : [&quot;Memory&quot;, [] as SavedUploadRow[]];
 
       socket.assign({
-        uploadedSummaries: existingRows.map((r) &#x3D;&gt; &#x60;${r.name} (${r.size} bytes)&#x60;),
+        uploadedSummaries: existingRows.map((r) =&gt; `${r.name} (${r.size} bytes)`),
         savedUploads: existingRows,
         storageBackend: backendLabel,
       });
 
       await socket.allowUpload(&quot;documents&quot;, {
-        accept: [&quot;.txt&quot;, &quot;image&#x2F;*&quot;],
+        accept: [&quot;.txt&quot;, &quot;image/*&quot;],
         max_entries: 3,
         max_file_size: 2 * 1024 * 1024,
         auto_upload: true,
       });
     },
     async handleEvent(event, socket) {
-      if (event.type &#x3D;&#x3D;&#x3D; &quot;cancel&quot;) {
+      if (event.type === &quot;cancel&quot;) {
         await socket.cancelUpload(&quot;documents&quot;, event.ref);
-      } else if (event.type &#x3D;&#x3D;&#x3D; &quot;save&quot;) {
-        await socket.consumeUploadedEntries(&quot;documents&quot;, async (meta, entry) &#x3D;&gt; {
-          const bytes &#x3D; await meta.readBytes();
-          const ownedBytes &#x3D; new Uint8Array(bytes.byteLength);
+      } else if (event.type === &quot;save&quot;) {
+        await socket.consumeUploadedEntries(&quot;documents&quot;, async (meta, entry) =&gt; {
+          const bytes = await meta.readBytes();
+          const ownedBytes = new Uint8Array(bytes.byteLength);
           ownedBytes.set(bytes);
-          const sha256 &#x3D; await computeSha256Hex(ownedBytes);
+          const sha256 = await computeSha256Hex(ownedBytes);
           await store.insert({
             name: entry.name,
-            mimeType: entry.type || &quot;application&#x2F;octet-stream&quot;,
+            mimeType: entry.type || &quot;application/octet-stream&quot;,
             size: ownedBytes.byteLength,
             sha256,
             data: ownedBytes,
           });
-          return &#x60;${entry.name} (${ownedBytes.byteLength} bytes)&#x60;;
+          return `${entry.name} (${ownedBytes.byteLength} bytes)`;
         });
-        const [backendLabel, rows] &#x3D; await Promise.all([store.getBackendLabel(), store.list()]);
+        const [backendLabel, rows] = await Promise.all([store.getBackendLabel(), store.list()]);
         socket.assign({
-          uploadedSummaries: rows.map((r) &#x3D;&gt; &#x60;${r.name} (${r.size} bytes)&#x60;),
+          uploadedSummaries: rows.map((r) =&gt; `${r.name} (${r.size} bytes)`),
           savedUploads: rows,
           storageBackend: backendLabel,
         });
-      } else if (event.type &#x3D;&#x3D;&#x3D; &quot;delete-saved&quot;) {
-        const parsedId &#x3D; Number.parseInt(event.id, 10);
+      } else if (event.type === &quot;delete-saved&quot;) {
+        const parsedId = Number.parseInt(event.id, 10);
         if (Number.isFinite(parsedId)) {
           await store.remove(parsedId);
         }
-        const rows &#x3D; await store.list();
+        const rows = await store.list();
         socket.assign({
-          uploadedSummaries: rows.map((r) &#x3D;&gt; &#x60;${r.name} (${r.size} bytes)&#x60;),
+          uploadedSummaries: rows.map((r) =&gt; `${r.name} (${r.size} bytes)`),
           savedUploads: rows,
         });
-      } else if (event.type &#x3D;&#x3D;&#x3D; &quot;reset-uploads&quot;) {
+      } else if (event.type === &quot;reset-uploads&quot;) {
         await store.reset();
         socket.assign({
           uploadedSummaries: [],
@@ -253,110 +393,399 @@ export function createTsxUploadsLiveView(store: UploadsStore &#x3D; createMemory
       }
     },
     render(ctx, meta) {
-      const upload &#x3D; meta.uploads.documents;
-      const configErrors &#x3D; uploadErrors(upload);
-      const savedRows &#x3D; ctx.savedUploads;
+      const upload = meta.uploads.documents;
+      const configErrors = uploadErrors(upload);
+      const savedRows = ctx.savedUploads;
       return (
-        &lt;section className&#x3D;&quot;rounded-2xl border border-slate-200 bg-white p-6 shadow-sm&quot;&gt;
-          &lt;div className&#x3D;&quot;mb-3 flex flex-wrap items-center justify-between gap-2&quot;&gt;
-            &lt;h1 className&#x3D;&quot;mb-0&quot;&gt;TSX File Uploads&lt;&#x2F;h1&gt;
-            &lt;div className&#x3D;&quot;flex items-center gap-2&quot;&gt;
-              &lt;span id&#x3D;&quot;uploads-storage-backend&quot; className&#x3D;&quot;badge&quot;&gt;
+        &lt;section className=&quot;rounded-2xl border border-slate-200 bg-white p-6 shadow-sm&quot;&gt;
+          &lt;div className=&quot;mb-3 flex flex-wrap items-center justify-between gap-2&quot;&gt;
+            &lt;h1 className=&quot;mb-0&quot;&gt;TSX File Uploads&lt;/h1&gt;
+            &lt;div className=&quot;flex items-center gap-2&quot;&gt;
+              &lt;span id=&quot;uploads-storage-backend&quot; className=&quot;badge&quot;&gt;
                 {ctx.storageBackend ?? &quot;Memory&quot;}
-              &lt;&#x2F;span&gt;
+              &lt;/span&gt;
               &lt;button
-                id&#x3D;&quot;reset-uploads-btn&quot;
-                type&#x3D;&quot;button&quot;
-                phx-click&#x3D;&quot;reset-uploads&quot;
-                className&#x3D;&quot;text-xs&quot;
-              &gt;
+                id=&quot;reset-uploads-btn&quot;
+                type=&quot;button&quot;
+                phx-click=&quot;reset-uploads&quot;
+                className=&quot;text-xs&quot;&gt;
                 Reset DB
-              &lt;&#x2F;button&gt;
-            &lt;&#x2F;div&gt;
-          &lt;&#x2F;div&gt;
+              &lt;/button&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
           &lt;form
-            id&#x3D;&quot;tsx-upload-form&quot;
-            phx-change&#x3D;&quot;validate&quot;
-            phx-submit&#x3D;&quot;save&quot;
-            className&#x3D;&quot;flex max-w-lg flex-col gap-4&quot;
-          &gt;
+            id=&quot;tsx-upload-form&quot;
+            phx-change=&quot;validate&quot;
+            phx-submit=&quot;save&quot;
+            className=&quot;flex max-w-lg flex-col gap-4&quot;&gt;
             &lt;div
-              phx-drop-target&#x3D;{upload.ref}
-              className&#x3D;&quot;rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-5 text-center transition&quot;
-            &gt;
-              &lt;LiveFileInput upload&#x3D;{upload} &#x2F;&gt;
-            &lt;&#x2F;div&gt;
-            {configErrors.map((err) &#x3D;&gt; (
-              &lt;p className&#x3D;&quot;invalid-feedback&quot;&gt;{uploadErrorToString(err)}&lt;&#x2F;p&gt;
+              phx-drop-target={upload.ref}
+              className=&quot;rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-5 text-center transition&quot;&gt;
+              &lt;LiveFileInput upload={upload} /&gt;
+            &lt;/div&gt;
+            {configErrors.map((err) =&gt; (
+              &lt;p className=&quot;invalid-feedback&quot;&gt;{uploadErrorToString(err)}&lt;/p&gt;
             ))}
-            &lt;ul id&#x3D;&quot;selected-files&quot; className&#x3D;&quot;m-0 flex list-none flex-col gap-2 p-0&quot;&gt;
-              {upload.entries.map((entry) &#x3D;&gt; (
+            &lt;ul id=&quot;selected-files&quot; className=&quot;m-0 flex list-none flex-col gap-2 p-0&quot;&gt;
+              {upload.entries.map((entry) =&gt; (
                 &lt;li
-                  id&#x3D;{&#x60;entry-${entry.ref}&#x60;}
-                  className&#x3D;&quot;flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm&quot;
-                &gt;
-                  {entry.type.startsWith(&quot;image&#x2F;&quot;) ? &lt;LiveImgPreview entry&#x3D;{entry} width&#x3D;{48} &#x2F;&gt; : null}
-                  &lt;span className&#x3D;&quot;font-medium text-slate-800&quot;&gt;{entry.name}&lt;&#x2F;span&gt;
-                  &lt;progress value&#x3D;{entry.progress} max&#x3D;{100} className&#x3D;&quot;h-2.5 w-36 accent-blue-600&quot; &#x2F;&gt;
-                  {uploadErrors(upload, entry).map((err) &#x3D;&gt; (
-                    &lt;span className&#x3D;&quot;entry-error&quot;&gt;{uploadErrorToString(err)}&lt;&#x2F;span&gt;
+                  id={`entry-${entry.ref}`}
+                  className=&quot;flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm&quot;&gt;
+                  {entry.type.startsWith(&quot;image/&quot;) ? (
+                    &lt;LiveImgPreview entry={entry} width={48} /&gt;
+                  ) : null}
+                  &lt;span className=&quot;font-medium text-slate-800&quot;&gt;{entry.name}&lt;/span&gt;
+                  &lt;progress value={entry.progress} max={100} className=&quot;h-2.5 w-36 accent-brand&quot; /&gt;
+                  {uploadErrors(upload, entry).map((err) =&gt; (
+                    &lt;span className=&quot;entry-error&quot;&gt;{uploadErrorToString(err)}&lt;/span&gt;
                   ))}
-                  &lt;button type&#x3D;&quot;button&quot; phx-click&#x3D;&quot;cancel&quot; phx-value-ref&#x3D;{entry.ref}&gt;
+                  &lt;button type=&quot;button&quot; phx-click=&quot;cancel&quot; phx-value-ref={entry.ref}&gt;
                     Cancel
-                  &lt;&#x2F;button&gt;
-                &lt;&#x2F;li&gt;
+                  &lt;/button&gt;
+                &lt;/li&gt;
               ))}
-            &lt;&#x2F;ul&gt;
+            &lt;/ul&gt;
             &lt;div&gt;
-              &lt;button type&#x3D;&quot;submit&quot;&gt;Save Uploads&lt;&#x2F;button&gt;
-            &lt;&#x2F;div&gt;
-          &lt;&#x2F;form&gt;
-          &lt;ul id&#x3D;&quot;saved-uploads&quot; className&#x3D;&quot;mt-4 flex list-none flex-col gap-2 p-0&quot;&gt;
+              &lt;button type=&quot;submit&quot;&gt;Save Uploads&lt;/button&gt;
+            &lt;/div&gt;
+          &lt;/form&gt;
+          &lt;ul id=&quot;saved-uploads&quot; className=&quot;mt-4 flex list-none flex-col gap-2 p-0&quot;&gt;
             {savedRows
-              ? savedRows.map((row) &#x3D;&gt; (
+              ? savedRows.map((row) =&gt; (
                   &lt;li
-                    id&#x3D;{&#x60;saved-upload-${row.id}&#x60;}
-                    className&#x3D;&quot;flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-700&quot;
-                  &gt;
-                    &lt;div className&#x3D;&quot;flex flex-wrap items-center gap-3&quot;&gt;
+                    id={`saved-upload-${row.id}`}
+                    className=&quot;flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-700&quot;&gt;
+                    &lt;div className=&quot;flex flex-wrap items-center gap-3&quot;&gt;
                       {row.previewDataUrl ? (
                         &lt;img
-                          className&#x3D;&quot;saved-upload-thumb h-10 w-10 rounded border border-slate-200 object-cover&quot;
-                          src&#x3D;{row.previewDataUrl}
-                          alt&#x3D;{row.name}
-                        &#x2F;&gt;
+                          className=&quot;saved-upload-thumb h-10 w-10 rounded border border-slate-200 object-cover&quot;
+                          src={row.previewDataUrl}
+                          alt={row.name}
+                        /&gt;
                       ) : null}
-                      &lt;span className&#x3D;&quot;font-medium text-slate-900&quot;&gt;
-                        {&#x60;${row.name} (${row.size} bytes)&#x60;}
-                      &lt;&#x2F;span&gt;
-                      &lt;span className&#x3D;&quot;badge&quot;&gt;{row.mimeType}&lt;&#x2F;span&gt;
-                      &lt;code className&#x3D;&quot;rounded bg-slate-200&#x2F;70 px-1.5 py-0.5 font-mono text-xs text-slate-700&quot;&gt;
+                      &lt;span className=&quot;font-medium text-slate-900&quot;&gt;
+                        {`${row.name} (${row.size} bytes)`}
+                      &lt;/span&gt;
+                      &lt;span className=&quot;badge&quot;&gt;{row.mimeType}&lt;/span&gt;
+                      &lt;code className=&quot;rounded bg-slate-200/70 px-1.5 py-0.5 font-mono text-xs text-slate-700&quot;&gt;
                         {row.sha256.slice(0, 12)}
-                      &lt;&#x2F;code&gt;
-                    &lt;&#x2F;div&gt;
-                    &lt;button
-                      type&#x3D;&quot;button&quot;
-                      phx-click&#x3D;&quot;delete-saved&quot;
-                      phx-value-id&#x3D;{String(row.id)}
-                    &gt;
+                      &lt;/code&gt;
+                    &lt;/div&gt;
+                    &lt;button type=&quot;button&quot; phx-click=&quot;delete-saved&quot; phx-value-id={String(row.id)}&gt;
                       Delete
-                    &lt;&#x2F;button&gt;
-                  &lt;&#x2F;li&gt;
+                    &lt;/button&gt;
+                  &lt;/li&gt;
                 ))
-              : ctx.uploadedSummaries.map((summary) &#x3D;&gt; (
-                  &lt;li className&#x3D;&quot;rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-700&quot;&gt;
+              : ctx.uploadedSummaries.map((summary) =&gt; (
+                  &lt;li className=&quot;rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-700&quot;&gt;
                     {summary}
-                  &lt;&#x2F;li&gt;
+                  &lt;/li&gt;
                 ))}
-          &lt;&#x2F;ul&gt;
-        &lt;&#x2F;section&gt;
+          &lt;/ul&gt;
+        &lt;/section&gt;
       );
     },
   });
 }
 
-export const tsxUploadsLiveView &#x3D; createTsxUploadsLiveView();
-</code></pre></div></div></div>
+export const tsxUploadsLiveView = createTsxUploadsLiveView();
+" aria-label="Copy uploads.tsx source"><span data-copy-label="true">Copy TSX</span></button></div><pre class="shiki github-dark-default" style="background-color:#0d1117;color:#f0f6fc" tabindex="0"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">  createLiveView,</span></span>
+<span class="line"><span style="color:#F0F6FC">  LiveFileInput,</span></span>
+<span class="line"><span style="color:#F0F6FC">  LiveImgPreview,</span></span>
+<span class="line"><span style="color:#F0F6FC">  uploadErrors,</span></span>
+<span class="line"><span style="color:#F0F6FC">  uploadErrorToString,</span></span>
+<span class="line"><span style="color:#F0F6FC">} </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "liveviewjs"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> const</span><span style="color:#79C0FF"> MAX_UPLOADS_STORE_BYTES</span><span style="color:#FF7B72"> =</span><span style="color:#79C0FF"> 16</span><span style="color:#FF7B72"> *</span><span style="color:#79C0FF"> 1024</span><span style="color:#FF7B72"> *</span><span style="color:#79C0FF"> 1024</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> ALLOWED_PREVIEW_MIMES</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> new</span><span style="color:#D2A8FF"> Set</span><span style="color:#F0F6FC">([</span><span style="color:#A5D6FF">"image/png"</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"image/jpeg"</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"image/gif"</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"image/webp"</span><span style="color:#F0F6FC">]);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> interface</span><span style="color:#FFA657"> SavedUploadRow</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FFA657">  id</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  name</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  mimeType</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  size</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  sha256</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  previewDataUrl</span><span style="color:#FF7B72">?:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  createdAt</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> interface</span><span style="color:#FFA657"> InsertUploadInput</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FFA657">  name</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  mimeType</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  size</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  sha256</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  data</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Uint8Array</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> interface</span><span style="color:#FFA657"> UploadsStore</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#D2A8FF">  getBackendLabel</span><span style="color:#F0F6FC">()</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Promise</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#79C0FF">string</span><span style="color:#F0F6FC">> </span><span style="color:#FF7B72">|</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#D2A8FF">  list</span><span style="color:#F0F6FC">()</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Promise</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">SavedUploadRow</span><span style="color:#F0F6FC">[]> </span><span style="color:#FF7B72">|</span><span style="color:#FFA657"> SavedUploadRow</span><span style="color:#F0F6FC">[];</span></span>
+<span class="line"><span style="color:#D2A8FF">  insert</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">input</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> InsertUploadInput</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Promise</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">SavedUploadRow</span><span style="color:#F0F6FC">> </span><span style="color:#FF7B72">|</span><span style="color:#FFA657"> SavedUploadRow</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#D2A8FF">  remove</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">id</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Promise</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#79C0FF">void</span><span style="color:#F0F6FC">> </span><span style="color:#FF7B72">|</span><span style="color:#79C0FF"> void</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#D2A8FF">  reset</span><span style="color:#F0F6FC">()</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Promise</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#79C0FF">void</span><span style="color:#F0F6FC">> </span><span style="color:#FF7B72">|</span><span style="color:#79C0FF"> void</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">function</span><span style="color:#D2A8FF"> bytesToBase64</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">bytes</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Uint8Array</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">  let</span><span style="color:#F0F6FC"> binary </span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF"> ""</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> chunkSize</span><span style="color:#FF7B72"> =</span><span style="color:#79C0FF"> 0x8000</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">  for</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">let</span><span style="color:#F0F6FC"> i </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">; i </span><span style="color:#FF7B72">&#x3C;</span><span style="color:#F0F6FC"> bytes.byteLength; i </span><span style="color:#FF7B72">+=</span><span style="color:#F0F6FC"> chunkSize) {</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> slice</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> bytes.</span><span style="color:#D2A8FF">subarray</span><span style="color:#F0F6FC">(i, Math.</span><span style="color:#D2A8FF">min</span><span style="color:#F0F6FC">(i </span><span style="color:#FF7B72">+</span><span style="color:#F0F6FC"> chunkSize, bytes.byteLength));</span></span>
+<span class="line"><span style="color:#F0F6FC">    binary </span><span style="color:#FF7B72">+=</span><span style="color:#F0F6FC"> String.</span><span style="color:#D2A8FF">fromCharCode</span><span style="color:#F0F6FC">(</span><span style="color:#FF7B72">...</span><span style="color:#F0F6FC">slice);</span></span>
+<span class="line"><span style="color:#F0F6FC">  }</span></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#D2A8FF"> btoa</span><span style="color:#F0F6FC">(binary);</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9198A1">/**</span></span>
+<span class="line"><span style="color:#9198A1"> * Safely encodes an uploaded image as a data URL ONLY for allowlisted raster MIME types</span></span>
+<span class="line"><span style="color:#9198A1"> * (explicitly excludes image/svg+xml and text/html).</span></span>
+<span class="line"><span style="color:#9198A1"> */</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> buildSafeImagePreviewDataUrl</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#FFA657">  mimeType</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#FFA657">  bytes</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Uint8Array</span></span>
+<span class="line"><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#FF7B72"> |</span><span style="color:#79C0FF"> undefined</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> normalized</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> mimeType.</span><span style="color:#D2A8FF">trim</span><span style="color:#F0F6FC">().</span><span style="color:#D2A8FF">toLowerCase</span><span style="color:#F0F6FC">();</span></span>
+<span class="line"><span style="color:#FF7B72">  if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#79C0FF">ALLOWED_PREVIEW_MIMES</span><span style="color:#F0F6FC">.</span><span style="color:#D2A8FF">has</span><span style="color:#F0F6FC">(normalized) </span><span style="color:#FF7B72">||</span><span style="color:#F0F6FC"> bytes.byteLength </span><span style="color:#FF7B72">===</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">    return</span><span style="color:#79C0FF"> undefined</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">  }</span></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#A5D6FF"> `data:${</span><span style="color:#F0F6FC">normalized</span><span style="color:#A5D6FF">};base64,${</span><span style="color:#D2A8FF">bytesToBase64</span><span style="color:#A5D6FF">(</span><span style="color:#F0F6FC">bytes</span><span style="color:#A5D6FF">)</span><span style="color:#A5D6FF">}`</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">async</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> computeSha256Hex</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">bytes</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Uint8Array</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Promise</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#79C0FF">string</span><span style="color:#F0F6FC">> {</span></span>
+<span class="line"><span style="color:#FF7B72">  if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">typeof</span><span style="color:#F0F6FC"> globalThis.crypto?.subtle?.digest </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "function"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> copy</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> new</span><span style="color:#D2A8FF"> Uint8Array</span><span style="color:#F0F6FC">(bytes.byteLength);</span></span>
+<span class="line"><span style="color:#F0F6FC">    copy.</span><span style="color:#D2A8FF">set</span><span style="color:#F0F6FC">(bytes);</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> digest</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> await</span><span style="color:#F0F6FC"> globalThis.crypto.subtle.</span><span style="color:#D2A8FF">digest</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"SHA-256"</span><span style="color:#F0F6FC">, copy.buffer);</span></span>
+<span class="line"><span style="color:#FF7B72">    return</span><span style="color:#F0F6FC"> Array.</span><span style="color:#D2A8FF">from</span><span style="color:#F0F6FC">(</span><span style="color:#FF7B72">new</span><span style="color:#D2A8FF"> Uint8Array</span><span style="color:#F0F6FC">(digest), (</span><span style="color:#FFA657">b</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> b.</span><span style="color:#D2A8FF">toString</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">16</span><span style="color:#F0F6FC">).</span><span style="color:#D2A8FF">padStart</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">2</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"0"</span><span style="color:#F0F6FC">)).</span><span style="color:#D2A8FF">join</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">""</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#F0F6FC">  }</span></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#A5D6FF"> "0"</span><span style="color:#F0F6FC">.</span><span style="color:#D2A8FF">repeat</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">64</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> createMemoryUploadsStore</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#FFA657">  backendLabel</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#FF7B72"> =</span><span style="color:#A5D6FF"> "Memory (Node)"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#FFA657">  maxBytes</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#FF7B72"> =</span><span style="color:#79C0FF"> MAX_UPLOADS_STORE_BYTES</span></span>
+<span class="line"><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> UploadsStore</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">  let</span><span style="color:#F0F6FC"> nextId </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">  let</span><span style="color:#F0F6FC"> totalBytes </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> rows</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Array</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">SavedUploadRow</span><span style="color:#FF7B72"> &#x26;</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">byteSize</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC"> }> </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> [];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#D2A8FF">    getBackendLabel</span><span style="color:#F0F6FC">() {</span></span>
+<span class="line"><span style="color:#FF7B72">      return</span><span style="color:#F0F6FC"> backendLabel;</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"><span style="color:#D2A8FF">    list</span><span style="color:#F0F6FC">() {</span></span>
+<span class="line"><span style="color:#FF7B72">      return</span><span style="color:#F0F6FC"> rows.</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">(({ </span><span style="color:#FFA657">byteSize</span><span style="color:#F0F6FC">: </span><span style="color:#FFA657">_byteSize</span><span style="color:#F0F6FC">, </span><span style="color:#FF7B72">...</span><span style="color:#FFA657">row</span><span style="color:#F0F6FC"> }) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> ({ </span><span style="color:#FF7B72">...</span><span style="color:#F0F6FC">row }));</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"><span style="color:#D2A8FF">    insert</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">input</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">      while</span><span style="color:#F0F6FC"> (rows.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> ></span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> &#x26;&#x26;</span><span style="color:#F0F6FC"> totalBytes </span><span style="color:#FF7B72">+</span><span style="color:#F0F6FC"> input.size </span><span style="color:#FF7B72">></span><span style="color:#F0F6FC"> maxBytes) {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> oldest</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> rows.</span><span style="color:#D2A8FF">shift</span><span style="color:#F0F6FC">();</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (oldest) {</span></span>
+<span class="line"><span style="color:#F0F6FC">          totalBytes </span><span style="color:#FF7B72">-=</span><span style="color:#F0F6FC"> oldest.byteSize;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> row</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> SavedUploadRow</span><span style="color:#FF7B72"> &#x26;</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">byteSize</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC"> } </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">        id: nextId</span><span style="color:#FF7B72">++</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        name: input.name,</span></span>
+<span class="line"><span style="color:#F0F6FC">        mimeType: input.mimeType </span><span style="color:#FF7B72">||</span><span style="color:#A5D6FF"> "application/octet-stream"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        size: input.size,</span></span>
+<span class="line"><span style="color:#F0F6FC">        sha256: input.sha256,</span></span>
+<span class="line"><span style="color:#F0F6FC">        previewDataUrl: </span><span style="color:#D2A8FF">buildSafeImagePreviewDataUrl</span><span style="color:#F0F6FC">(input.mimeType, input.data),</span></span>
+<span class="line"><span style="color:#F0F6FC">        createdAt: </span><span style="color:#FF7B72">new</span><span style="color:#D2A8FF"> Date</span><span style="color:#F0F6FC">().</span><span style="color:#D2A8FF">toISOString</span><span style="color:#F0F6FC">(),</span></span>
+<span class="line"><span style="color:#F0F6FC">        byteSize: input.size,</span></span>
+<span class="line"><span style="color:#F0F6FC">      };</span></span>
+<span class="line"><span style="color:#F0F6FC">      rows.</span><span style="color:#D2A8FF">push</span><span style="color:#F0F6FC">(row);</span></span>
+<span class="line"><span style="color:#F0F6FC">      totalBytes </span><span style="color:#FF7B72">+=</span><span style="color:#F0F6FC"> input.size;</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">byteSize</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">_byteSize</span><span style="color:#F0F6FC">, </span><span style="color:#FF7B72">...</span><span style="color:#79C0FF">publicRow</span><span style="color:#F0F6FC"> } </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> row;</span></span>
+<span class="line"><span style="color:#FF7B72">      return</span><span style="color:#F0F6FC"> publicRow;</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"><span style="color:#D2A8FF">    remove</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">id</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> idx</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> rows.</span><span style="color:#D2A8FF">findIndex</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">r</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> r.id </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> id);</span></span>
+<span class="line"><span style="color:#FF7B72">      if</span><span style="color:#F0F6FC"> (idx </span><span style="color:#FF7B72">!==</span><span style="color:#FF7B72"> -</span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#F0F6FC"> [</span><span style="color:#79C0FF">removed</span><span style="color:#F0F6FC">] </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> rows.</span><span style="color:#D2A8FF">splice</span><span style="color:#F0F6FC">(idx, </span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#F0F6FC">        totalBytes </span><span style="color:#FF7B72">-=</span><span style="color:#F0F6FC"> removed.byteSize;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"><span style="color:#D2A8FF">    reset</span><span style="color:#F0F6FC">() {</span></span>
+<span class="line"><span style="color:#F0F6FC">      rows.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> =</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      totalBytes </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"><span style="color:#F0F6FC">  };</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> type</span><span style="color:#FFA657"> UploadsTsxContext</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FFA657">  uploadedSummaries</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">[];</span></span>
+<span class="line"><span style="color:#FFA657">  savedUploads</span><span style="color:#FF7B72">?:</span><span style="color:#FFA657"> SavedUploadRow</span><span style="color:#F0F6FC">[];</span></span>
+<span class="line"><span style="color:#FFA657">  storageBackend</span><span style="color:#FF7B72">?:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> type</span><span style="color:#FFA657"> UploadsTsxEvents</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "validate"</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "cancel"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">ref</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "save"</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "delete-saved"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">id</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "reset-uploads"</span><span style="color:#F0F6FC"> };</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> createTsxUploadsLiveView</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">store</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> UploadsStore</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> createMemoryUploadsStore</span><span style="color:#F0F6FC">()) {</span></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#D2A8FF"> createLiveView</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">UploadsTsxContext</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">UploadsTsxEvents</span><span style="color:#F0F6FC">>({</span></span>
+<span class="line"><span style="color:#FF7B72">    async</span><span style="color:#D2A8FF"> mount</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#F0F6FC"> [</span><span style="color:#79C0FF">backendLabel</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">existingRows</span><span style="color:#F0F6FC">] </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> socket.connected</span></span>
+<span class="line"><span style="color:#FF7B72">        ?</span><span style="color:#FF7B72"> await</span><span style="color:#79C0FF"> Promise</span><span style="color:#F0F6FC">.</span><span style="color:#D2A8FF">all</span><span style="color:#F0F6FC">([store.</span><span style="color:#D2A8FF">getBackendLabel</span><span style="color:#F0F6FC">(), store.</span><span style="color:#D2A8FF">list</span><span style="color:#F0F6FC">()])</span></span>
+<span class="line"><span style="color:#FF7B72">        :</span><span style="color:#F0F6FC"> [</span><span style="color:#A5D6FF">"Memory"</span><span style="color:#F0F6FC">, [] </span><span style="color:#FF7B72">as</span><span style="color:#FFA657"> SavedUploadRow</span><span style="color:#F0F6FC">[]];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">        uploadedSummaries: existingRows.</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">r</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#A5D6FF"> `${</span><span style="color:#F0F6FC">r</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">name</span><span style="color:#A5D6FF">} (${</span><span style="color:#F0F6FC">r</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">size</span><span style="color:#A5D6FF">} bytes)`</span><span style="color:#F0F6FC">),</span></span>
+<span class="line"><span style="color:#F0F6FC">        savedUploads: existingRows,</span></span>
+<span class="line"><span style="color:#F0F6FC">        storageBackend: backendLabel,</span></span>
+<span class="line"><span style="color:#F0F6FC">      });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      await</span><span style="color:#F0F6FC"> socket.</span><span style="color:#D2A8FF">allowUpload</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"documents"</span><span style="color:#F0F6FC">, {</span></span>
+<span class="line"><span style="color:#F0F6FC">        accept: [</span><span style="color:#A5D6FF">".txt"</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"image/*"</span><span style="color:#F0F6FC">],</span></span>
+<span class="line"><span style="color:#F0F6FC">        max_entries: </span><span style="color:#79C0FF">3</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        max_file_size: </span><span style="color:#79C0FF">2</span><span style="color:#FF7B72"> *</span><span style="color:#79C0FF"> 1024</span><span style="color:#FF7B72"> *</span><span style="color:#79C0FF"> 1024</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        auto_upload: </span><span style="color:#79C0FF">true</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      });</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"><span style="color:#FF7B72">    async</span><span style="color:#D2A8FF"> handleEvent</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">event</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">      if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "cancel"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">        await</span><span style="color:#F0F6FC"> socket.</span><span style="color:#D2A8FF">cancelUpload</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"documents"</span><span style="color:#F0F6FC">, event.ref);</span></span>
+<span class="line"><span style="color:#F0F6FC">      } </span><span style="color:#FF7B72">else</span><span style="color:#FF7B72"> if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "save"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">        await</span><span style="color:#F0F6FC"> socket.</span><span style="color:#D2A8FF">consumeUploadedEntries</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"documents"</span><span style="color:#F0F6FC">, </span><span style="color:#FF7B72">async</span><span style="color:#F0F6FC"> (</span><span style="color:#FFA657">meta</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">entry</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> bytes</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> await</span><span style="color:#F0F6FC"> meta.</span><span style="color:#D2A8FF">readBytes</span><span style="color:#F0F6FC">();</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> ownedBytes</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> new</span><span style="color:#D2A8FF"> Uint8Array</span><span style="color:#F0F6FC">(bytes.byteLength);</span></span>
+<span class="line"><span style="color:#F0F6FC">          ownedBytes.</span><span style="color:#D2A8FF">set</span><span style="color:#F0F6FC">(bytes);</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> sha256</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> await</span><span style="color:#D2A8FF"> computeSha256Hex</span><span style="color:#F0F6FC">(ownedBytes);</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#F0F6FC"> store.</span><span style="color:#D2A8FF">insert</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">            name: entry.name,</span></span>
+<span class="line"><span style="color:#F0F6FC">            mimeType: entry.type </span><span style="color:#FF7B72">||</span><span style="color:#A5D6FF"> "application/octet-stream"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            size: ownedBytes.byteLength,</span></span>
+<span class="line"><span style="color:#F0F6FC">            sha256,</span></span>
+<span class="line"><span style="color:#F0F6FC">            data: ownedBytes,</span></span>
+<span class="line"><span style="color:#F0F6FC">          });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#A5D6FF"> `${</span><span style="color:#F0F6FC">entry</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">name</span><span style="color:#A5D6FF">} (${</span><span style="color:#F0F6FC">ownedBytes</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">byteLength</span><span style="color:#A5D6FF">} bytes)`</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#F0F6FC"> [</span><span style="color:#79C0FF">backendLabel</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">rows</span><span style="color:#F0F6FC">] </span><span style="color:#FF7B72">=</span><span style="color:#FF7B72"> await</span><span style="color:#79C0FF"> Promise</span><span style="color:#F0F6FC">.</span><span style="color:#D2A8FF">all</span><span style="color:#F0F6FC">([store.</span><span style="color:#D2A8FF">getBackendLabel</span><span style="color:#F0F6FC">(), store.</span><span style="color:#D2A8FF">list</span><span style="color:#F0F6FC">()]);</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          uploadedSummaries: rows.</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">r</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#A5D6FF"> `${</span><span style="color:#F0F6FC">r</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">name</span><span style="color:#A5D6FF">} (${</span><span style="color:#F0F6FC">r</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">size</span><span style="color:#A5D6FF">} bytes)`</span><span style="color:#F0F6FC">),</span></span>
+<span class="line"><span style="color:#F0F6FC">          savedUploads: rows,</span></span>
+<span class="line"><span style="color:#F0F6FC">          storageBackend: backendLabel,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#F0F6FC">      } </span><span style="color:#FF7B72">else</span><span style="color:#FF7B72"> if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "delete-saved"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> parsedId</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Number.</span><span style="color:#D2A8FF">parseInt</span><span style="color:#F0F6FC">(event.id, </span><span style="color:#79C0FF">10</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (Number.</span><span style="color:#D2A8FF">isFinite</span><span style="color:#F0F6FC">(parsedId)) {</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#F0F6FC"> store.</span><span style="color:#D2A8FF">remove</span><span style="color:#F0F6FC">(parsedId);</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> rows</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> await</span><span style="color:#F0F6FC"> store.</span><span style="color:#D2A8FF">list</span><span style="color:#F0F6FC">();</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          uploadedSummaries: rows.</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">r</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#A5D6FF"> `${</span><span style="color:#F0F6FC">r</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">name</span><span style="color:#A5D6FF">} (${</span><span style="color:#F0F6FC">r</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">size</span><span style="color:#A5D6FF">} bytes)`</span><span style="color:#F0F6FC">),</span></span>
+<span class="line"><span style="color:#F0F6FC">          savedUploads: rows,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#F0F6FC">      } </span><span style="color:#FF7B72">else</span><span style="color:#FF7B72"> if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "reset-uploads"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">        await</span><span style="color:#F0F6FC"> store.</span><span style="color:#D2A8FF">reset</span><span style="color:#F0F6FC">();</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          uploadedSummaries: [],</span></span>
+<span class="line"><span style="color:#F0F6FC">          savedUploads: [],</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"><span style="color:#D2A8FF">    render</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">ctx</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">meta</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> upload</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> meta.uploads.documents;</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> configErrors</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> uploadErrors</span><span style="color:#F0F6FC">(upload);</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> savedRows</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.savedUploads;</span></span>
+<span class="line"><span style="color:#FF7B72">      return</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;</span><span style="color:#7EE787">section</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mb-3 flex flex-wrap items-center justify-between gap-2"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">h1</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mb-0"</span><span style="color:#F0F6FC">>TSX File Uploads&#x3C;/</span><span style="color:#7EE787">h1</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex items-center gap-2"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"uploads-storage-backend"</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"badge"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                {</span><span style="color:#F0F6FC">ctx.storageBackend </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> "Memory"</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">button</span></span>
+<span class="line"><span style="color:#79C0FF">                id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"reset-uploads-btn"</span></span>
+<span class="line"><span style="color:#79C0FF">                type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span></span>
+<span class="line"><span style="color:#79C0FF">                phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"reset-uploads"</span></span>
+<span class="line"><span style="color:#79C0FF">                className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"text-xs"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                Reset DB</span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">form</span></span>
+<span class="line"><span style="color:#79C0FF">            id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"tsx-upload-form"</span></span>
+<span class="line"><span style="color:#79C0FF">            phx-change</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"validate"</span></span>
+<span class="line"><span style="color:#79C0FF">            phx-submit</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"save"</span></span>
+<span class="line"><span style="color:#79C0FF">            className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex max-w-lg flex-col gap-4"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">div</span></span>
+<span class="line"><span style="color:#79C0FF">              phx-drop-target</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">upload.ref</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">              className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-5 text-center transition"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">LiveFileInput</span><span style="color:#79C0FF"> upload</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">upload</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> /></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">            {</span><span style="color:#F0F6FC">configErrors.</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">err</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">p</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"invalid-feedback"</span><span style="color:#F0F6FC">></span><span style="color:#FF7B72">{</span><span style="color:#D2A8FF">uploadErrorToString</span><span style="color:#F0F6FC">(err)</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">&#x3C;/</span><span style="color:#7EE787">p</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            ))</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">ul</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"selected-files"</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"m-0 flex list-none flex-col gap-2 p-0"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">              {</span><span style="color:#F0F6FC">upload.entries.</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">entry</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">li</span></span>
+<span class="line"><span style="color:#79C0FF">                  id</span><span style="color:#FF7B72">={</span><span style="color:#A5D6FF">`entry-${</span><span style="color:#F0F6FC">entry</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">ref</span><span style="color:#A5D6FF">}`</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                  className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                  {</span><span style="color:#F0F6FC">entry.type.</span><span style="color:#D2A8FF">startsWith</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"image/"</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;</span><span style="color:#7EE787">LiveImgPreview</span><span style="color:#79C0FF"> entry</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">entry</span><span style="color:#FF7B72">}</span><span style="color:#79C0FF"> width</span><span style="color:#FF7B72">={</span><span style="color:#79C0FF">48</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> /></span></span>
+<span class="line"><span style="color:#F0F6FC">                  ) </span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> null</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                  &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"font-medium text-slate-800"</span><span style="color:#F0F6FC">></span><span style="color:#FF7B72">{</span><span style="color:#F0F6FC">entry.name</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">&#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                  &#x3C;</span><span style="color:#7EE787">progress</span><span style="color:#79C0FF"> value</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">entry.progress</span><span style="color:#FF7B72">}</span><span style="color:#79C0FF"> max</span><span style="color:#FF7B72">={</span><span style="color:#79C0FF">100</span><span style="color:#FF7B72">}</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"h-2.5 w-36 accent-brand"</span><span style="color:#F0F6FC"> /></span></span>
+<span class="line"><span style="color:#FF7B72">                  {</span><span style="color:#D2A8FF">uploadErrors</span><span style="color:#F0F6FC">(upload, entry).</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">err</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"entry-error"</span><span style="color:#F0F6FC">></span><span style="color:#FF7B72">{</span><span style="color:#D2A8FF">uploadErrorToString</span><span style="color:#F0F6FC">(err)</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">&#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                  ))</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                  &#x3C;</span><span style="color:#7EE787">button</span><span style="color:#79C0FF"> type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span><span style="color:#79C0FF"> phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"cancel"</span><span style="color:#79C0FF"> phx-value-ref</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">entry.ref</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                    Cancel</span></span>
+<span class="line"><span style="color:#F0F6FC">                  &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;/</span><span style="color:#7EE787">li</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              ))</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">ul</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">button</span><span style="color:#79C0FF"> type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"submit"</span><span style="color:#F0F6FC">>Save Uploads&#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">form</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">ul</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"saved-uploads"</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mt-4 flex list-none flex-col gap-2 p-0"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">            {</span><span style="color:#F0F6FC">savedRows</span></span>
+<span class="line"><span style="color:#FF7B72">              ?</span><span style="color:#F0F6FC"> savedRows.</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">row</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                  &#x3C;</span><span style="color:#7EE787">li</span></span>
+<span class="line"><span style="color:#79C0FF">                    id</span><span style="color:#FF7B72">={</span><span style="color:#A5D6FF">`saved-upload-${</span><span style="color:#F0F6FC">row</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">id</span><span style="color:#A5D6FF">}`</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                    className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-700"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex flex-wrap items-center gap-3"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                      {</span><span style="color:#F0F6FC">row.previewDataUrl </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                        &#x3C;</span><span style="color:#7EE787">img</span></span>
+<span class="line"><span style="color:#79C0FF">                          className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"saved-upload-thumb h-10 w-10 rounded border border-slate-200 object-cover"</span></span>
+<span class="line"><span style="color:#79C0FF">                          src</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">row.previewDataUrl</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                          alt</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">row.name</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                        /></span></span>
+<span class="line"><span style="color:#F0F6FC">                      ) </span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> null</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"font-medium text-slate-900"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                        {</span><span style="color:#A5D6FF">`${</span><span style="color:#F0F6FC">row</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">name</span><span style="color:#A5D6FF">} (${</span><span style="color:#F0F6FC">row</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">size</span><span style="color:#A5D6FF">} bytes)`</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"badge"</span><span style="color:#F0F6FC">></span><span style="color:#FF7B72">{</span><span style="color:#F0F6FC">row.mimeType</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">&#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;</span><span style="color:#7EE787">code</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"rounded bg-slate-200/70 px-1.5 py-0.5 font-mono text-xs text-slate-700"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                        {</span><span style="color:#F0F6FC">row.sha256.</span><span style="color:#D2A8FF">slice</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">12</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;/</span><span style="color:#7EE787">code</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;</span><span style="color:#7EE787">button</span><span style="color:#79C0FF"> type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span><span style="color:#79C0FF"> phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"delete-saved"</span><span style="color:#79C0FF"> phx-value-id</span><span style="color:#FF7B72">={</span><span style="color:#D2A8FF">String</span><span style="color:#F0F6FC">(row.id)</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      Delete</span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                  &#x3C;/</span><span style="color:#7EE787">li</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                ))</span></span>
+<span class="line"><span style="color:#FF7B72">              :</span><span style="color:#F0F6FC"> ctx.uploadedSummaries.</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">summary</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                  &#x3C;</span><span style="color:#7EE787">li</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-700"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                    {</span><span style="color:#F0F6FC">summary</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                  &#x3C;/</span><span style="color:#7EE787">li</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                ))</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">ul</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;/</span><span style="color:#7EE787">section</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">      );</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"><span style="color:#F0F6FC">  });</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> const</span><span style="color:#79C0FF"> tsxUploadsLiveView</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> createTsxUploadsLiveView</span><span style="color:#F0F6FC">();</span></span></code></pre></div></div></div>
     </div>
-  </body>
-</html>
+  
+      </body>
+    </html>

@@ -1,71 +1,216 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="csrf-token" content="GjAE7v9Lq53oaaA0579pe" />
-    <meta name="liveviewjs-base-path" content="&#x2F;examples" />
-    <title data-default="LiveViewJS Examples" data-suffix=" · LiveViewJS">LiveViewJS Examples · LiveViewJS</title>
-    <script>if (new URLSearchParams(window.location.search).get("embed") === "1") document.documentElement.classList.add("is-embed");</script>
-    <script src="&#x2F;examples&#x2F;assets&#x2F;tailwind.js"></script>
-    <style type="text/tailwindcss">
-      @layer base {
-        body { @apply bg-slate-100 text-slate-900 antialiased; }
-        h1 { @apply text-2xl font-bold tracking-tight text-slate-900 mb-3; }
-        h2 { @apply text-lg font-semibold tracking-tight text-slate-900 mb-1.5; }
-        h3 { @apply text-base font-semibold text-slate-900 mb-1; }
-        button { @apply inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-800 shadow-xs transition hover:bg-slate-50 active:bg-slate-100 cursor-pointer; }
-        button[type="submit"] { @apply border-blue-600 bg-blue-600 text-white hover:bg-blue-700; }
-        input[type="text"], input[type="email"] { @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20; }
-        label { @apply block text-sm font-medium text-slate-700 mb-1; }
-      }
-      .badge { @apply inline-flex items-center rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-700; }
-      .badge-idle { @apply bg-slate-200 text-slate-700; }
-      .badge-synced { @apply bg-emerald-100 text-emerald-800; }
-      .history-entry { @apply inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs text-slate-700; }
-      #tsx-counter output#count { @apply my-3 block font-mono text-5xl font-extrabold tracking-tight text-slate-900; }
-      #tsx-checklist li label { @apply mb-0 flex cursor-pointer items-center gap-2.5; }
-      #events > li { @apply flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm; }
-      .invalid-feedback, .entry-error, [data-phx-error-for] { @apply mt-1 block text-xs font-medium text-rose-600; }
-      .drawer.is-saved { @apply border-emerald-500 bg-emerald-50; }
-      [phx-drop-target].phx-drop-target-active { @apply border-blue-600 bg-blue-50; }
-      #nprogress { pointer-events: none; }
-      #nprogress .bar { @apply fixed top-0 left-0 z-50 h-0.5 w-full bg-sky-400; }
-      html.is-embed .gallery-header { display: none !important; }
-      html.is-embed .gallery-content { margin: 12px auto !important; padding: 0 12px !important; }
-      .embed-only-link { display: none; }
-      html.is-embed .embed-only-link { display: inline-flex; }
-      .gallery-source-panel { display: none; }
-      html.gallery-mode-source .gallery-live-panel { display: none !important; }
-      html.gallery-mode-source .gallery-source-panel { display: block !important; }
-      .gallery-tab.is-active { @apply bg-white text-slate-900 shadow-xs; }
-    </style>
-    <script defer phx-track-static type="module" src="&#x2F;examples&#x2F;assets&#x2F;client-wasm.js"></script>
-  </head>
-  <body>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="csrf-token" content="8XFqwi2h2OMApCwVhkw2f" />
+        <meta name="liveviewjs-base-path" content="&#x2F;examples" />
+        <title data-default="LiveViewJS Examples" data-suffix=" · LiveViewJS">
+          LiveViewJS Examples · LiveViewJS
+        </title>
+        <style>
+          @font-face {
+            font-family: "LibreFranklin";
+            src: url("/examples/assets/fonts/LibreFranklin-VariableFont_wght.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: normal;
+            font-display: swap;
+          }
+          @font-face {
+            font-family: "LibreFranklin";
+            src: url("/examples/assets/fonts/LibreFranklin-Italic-VariableFont_wght.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: italic;
+            font-display: swap;
+          }
+        </style>
+        <script>
+          if (new URLSearchParams(window.location.search).get("embed") === "1")
+            document.documentElement.classList.add("is-embed");
+        </script>
+        <script src="&#x2F;examples&#x2F;assets&#x2F;tailwind.js"></script>
+        <style type="text/tailwindcss">
+          @theme {
+            --color-brand: #0cafba;
+            --color-brand-dark: #09909a;
+            --color-brand-light: rgba(12, 175, 186, 0.12);
+            --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+          }
+          @layer base {
+            :root {
+              --color-brand: #0cafba;
+              --color-brand-dark: #09909a;
+              --color-brand-light: rgba(12, 175, 186, 0.12);
+              --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+            }
+            body {
+              @apply bg-slate-50 text-slate-900 antialiased;
+            }
+            h1 {
+              @apply font-display text-2xl font-bold tracking-tight text-slate-900 mb-3;
+            }
+            h2 {
+              @apply font-display text-lg font-semibold tracking-tight text-slate-900 mb-1.5;
+            }
+            h3 {
+              @apply font-display text-base font-semibold text-slate-900 mb-1;
+            }
+            button {
+              @apply inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-800 shadow-xs transition hover:border-slate-400 hover:bg-slate-50 active:bg-slate-100 cursor-pointer;
+            }
+            button[type="submit"] {
+              @apply border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark;
+            }
+            input[type="text"],
+            input[type="email"] {
+              @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25;
+            }
+            label {
+              @apply block text-sm font-medium text-slate-700 mb-1;
+            }
+          }
+          .badge {
+            @apply inline-flex items-center rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-700;
+          }
+          .badge-idle {
+            @apply bg-slate-200 text-slate-700;
+          }
+          .badge-synced {
+            @apply bg-teal-50 text-brand-dark ring-1 ring-inset ring-brand/25;
+          }
+          .history-entry {
+            @apply inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs text-slate-700;
+          }
+          #tsx-counter output#count {
+            @apply my-3 block font-mono text-5xl font-extrabold tracking-tight text-slate-900;
+          }
+          #tsx-checklist li label {
+            @apply mb-0 flex cursor-pointer items-center gap-2.5;
+          }
+          #events > li {
+            @apply flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm;
+          }
+          .invalid-feedback,
+          .entry-error,
+          [data-phx-error-for] {
+            @apply mt-1 block text-xs font-medium text-rose-600;
+          }
+          .drawer.is-saved {
+            @apply border-brand bg-teal-50/70;
+          }
+          [phx-drop-target].phx-drop-target-active {
+            @apply border-brand bg-teal-50/70;
+          }
+          #nprogress {
+            pointer-events: none;
+          }
+          #nprogress .bar {
+            @apply fixed top-0 left-0 z-50 h-0.5 w-full bg-brand;
+          }
+          html.is-embed .gallery-header {
+            display: none !important;
+          }
+          html.is-embed .gallery-content {
+            margin: 12px auto !important;
+            padding: 0 12px !important;
+          }
+          .embed-only-link {
+            display: none;
+          }
+          html.is-embed .embed-only-link {
+            display: inline-flex;
+          }
+          .gallery-source-panel {
+            display: none;
+          }
+          html.gallery-mode-source .gallery-live-panel {
+            display: none !important;
+          }
+          html.gallery-mode-source .gallery-source-panel {
+            display: block !important;
+          }
+          .gallery-tab {
+            transition: none;
+          }
+          .gallery-tab:hover {
+            @apply bg-transparent text-slate-900;
+          }
+          .gallery-tab.is-active,
+          .gallery-tab.is-active:hover {
+            @apply bg-white text-slate-900 shadow-xs ring-1 ring-slate-200/80;
+          }
+          #copy-tsx-btn {
+            @apply inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800/90 px-2.5 py-1 text-xs font-medium text-slate-200 shadow-none transition hover:border-brand hover:bg-slate-800 hover:text-white;
+          }
+          #copy-tsx-btn.is-copied {
+            @apply border-brand bg-brand/20 text-brand;
+          }
+          #tsx-source-panel pre.shiki {
+            margin: 0;
+            max-height: 68vh;
+            overflow: auto;
+            padding: 0.875rem 0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+              "Courier New", monospace;
+            font-size: 13px;
+            line-height: 1.65;
+            background-color: #0d1117 !important;
+          }
+          #tsx-source-panel pre.shiki code {
+            display: block;
+            min-width: max-content;
+            counter-reset: shiki-line;
+          }
+          #tsx-source-panel pre.shiki .line {
+            display: inline-block;
+            width: 100%;
+            padding-right: 1.25rem;
+            min-height: 1.65em;
+          }
+          #tsx-source-panel pre.shiki .line:hover {
+            background-color: rgba(12, 175, 186, 0.08);
+          }
+          #tsx-source-panel pre.shiki .line::before {
+            counter-increment: shiki-line;
+            content: counter(shiki-line);
+            display: inline-block;
+            width: 3rem;
+            margin-right: 1rem;
+            padding-right: 0.75rem;
+            text-align: right;
+            color: #6e7681;
+            border-right: 1px solid rgba(148, 163, 184, 0.16);
+            user-select: none;
+            -webkit-user-select: none;
+          }
+        </style>
+        <script defer phx-track-static type="module" src="&#x2F;examples&#x2F;assets&#x2F;client-wasm.js"></script>
+      </head>
+      <body>
+        
     <div
       data-phx-main="true"
-      data-phx-session="eyJhbGciOiJIUzI1NiJ9.eyJfY3NyZl90b2tlbiI6IkdqQUU3djlMcTUzb2FhQTA1NzlwZSJ9.2cV_o-7rPTPIpL5r8mDU0ExRbZ88-tcCZerwL1Zhk54"
-      data-phx-static="eyJhbGciOiJIUzI1NiJ9.eyJ2IjoiMS4yLjE4IiwiaWQiOiJwaHgtcGVXUTdRcDJGOVAyVFdfaTdDbDc0In0.EjLJljU01vJBZxJeFJGCoRHro_-e2dqRa8AU1m6CrA8"
-      id="phx-peWQ7Qp2F9P2TW_i7Cl74">
-      <div id="examples-gallery-shell" class="min-h-screen"><header class="gallery-header sticky top-0 z-20 border-b border-slate-800 bg-slate-900 px-6 py-3.5 text-white"><div class="mx-auto flex max-w-5xl items-center justify-between gap-4"><a href="/examples/" data-phx-link="redirect" data-phx-link-state="push" id="gallery-home-link" class="text-base font-bold text-white no-underline transition hover:text-sky-300">LiveViewJS TSX Examples Gallery</a><span class="rounded-full bg-slate-800 px-3 py-0.5 font-mono text-xs text-slate-300">&#x2F;examples&#x2F;streams</span></div></header><div class="gallery-content mx-auto my-7 max-w-5xl px-6"><div id="gallery-view-tabs" phx-update="ignore" class="mb-4 flex flex-wrap items-center justify-between gap-3"><div role="tablist" aria-label="Demo view mode" class="inline-flex rounded-lg border border-slate-200 bg-slate-200/70 p-1"><button id="tab-live-demo" type="button" role="tab" aria-selected="true" data-gallery-tab="live" class="gallery-tab is-active rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">Live Demo</button><button id="tab-tsx-source" type="button" role="tab" aria-selected="false" data-gallery-tab="source" class="gallery-tab rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">TSX Source (streamsTsx.tsx)</button></div><a id="gallery-standalone-link" href="/examples/streams" target="_blank" rel="noopener noreferrer" class="embed-only-link items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 no-underline transition hover:bg-slate-50">Open standalone ↗</a></div><div class="gallery-live-panel"><section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><h1>Activity Stream</h1><div class="my-4 flex flex-wrap gap-2"><button type="button" phx-click="prepend">Prepend event</button><button type="button" phx-click="append">Append event</button><button type="button" phx-click="reset">Reset stream</button></div><ul id="events" phx-update="stream" class="mt-4 flex list-none flex-col gap-2 p-0"><li id="events-1"><span>Deployed release v1.0</span><button type="button" phx-click="remove" phx-value-dom_id="events-1">Delete</button></li><li id="events-2"><span>Connected WebSocket clients</span><button type="button" phx-click="remove" phx-value-dom_id="events-2">Delete</button></li></ul></section></div><div id="tsx-source-panel" phx-update="ignore" class="gallery-source-panel overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 text-slate-100 shadow-sm"><div class="flex items-center justify-between border-b border-slate-800 bg-slate-900 px-4 py-2.5"><span class="font-mono text-xs font-semibold text-sky-300">streamsTsx.tsx</span><span class="font-mono text-xs text-slate-400">TSX LiveView</span></div><pre class="m-0 max-h-[68vh] overflow-auto p-4 font-mono text-xs leading-relaxed text-slate-100"><code>import { createLiveView } from &quot;liveviewjs&quot;;
+      data-phx-session="eyJhbGciOiJIUzI1NiJ9.eyJfY3NyZl90b2tlbiI6IjhYRnF3aTJoMk9NQXBDd1Zoa3cyZiJ9._QdAPE-F7Zavf90DEx6cuGbvD4_FG0q8xPpB8KjfDzU"
+      data-phx-static="eyJhbGciOiJIUzI1NiJ9.eyJ2IjoiMS4yLjE4IiwiaWQiOiJwaHgtTVN1V2xab1BBaHMzN1JCZ0tXNE5ZIn0._g3ePcENoSk_wEm74mAazd64R9vRUqdwUBakM28ktRM"
+      id="phx-MSuWlZoPAhs37RBgKW4NY">
+      <div id="examples-gallery-shell" class="min-h-screen"><header class="gallery-header sticky top-0 z-20 border-b border-slate-800/90 bg-slate-950/95 px-6 py-3 text-white backdrop-blur"><div class="mx-auto flex max-w-5xl items-center justify-between gap-4"><a href="/examples/" data-phx-link="redirect" data-phx-link-state="push" id="gallery-home-link" class="flex items-center gap-3 text-white no-underline transition hover:opacity-90"><span class="font-display text-xl tracking-wide text-brand"><span class="font-semibold">LiveView</span><span class="font-thin">JS</span></span><span class="hidden border-l border-slate-700 pl-3 text-xs font-medium tracking-wide text-slate-300 sm:inline">TSX Examples Gallery</span></a><span class="rounded-full border border-slate-800 bg-slate-900 px-3 py-0.5 font-mono text-xs text-slate-300">&#x2F;examples&#x2F;streams</span></div></header><div class="gallery-content mx-auto my-7 max-w-5xl px-6"><div id="gallery-view-tabs" phx-update="ignore" class="mb-4 flex flex-wrap items-center justify-between gap-3"><div role="tablist" aria-label="Demo view mode" class="inline-flex rounded-lg border border-slate-200 bg-slate-200/70 p-1"><button id="tab-live-demo" type="button" role="tab" aria-selected="true" data-gallery-tab="live" class="gallery-tab is-active rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">Live Demo</button><button id="tab-tsx-source" type="button" role="tab" aria-selected="false" data-gallery-tab="source" class="gallery-tab rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">TSX Source (streams.tsx)</button></div><a id="gallery-standalone-link" href="/examples/streams" target="_blank" rel="noopener noreferrer" class="embed-only-link items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-brand-dark no-underline transition hover:border-brand hover:bg-teal-50/50">Open standalone ↗</a></div><div class="gallery-live-panel"><section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><h1>Activity Stream</h1><div class="my-4 flex flex-wrap gap-2"><button type="button" phx-click="prepend">Prepend event</button><button type="button" phx-click="append">Append event</button><button type="button" phx-click="reset">Reset stream</button></div><ul id="events" phx-update="stream" class="mt-4 flex list-none flex-col gap-2 p-0"><li id="events-1"><span>Deployed release v1.0</span><button type="button" phx-click="remove" phx-value-dom_id="events-1">Delete</button></li><li id="events-2"><span>Connected WebSocket clients</span><button type="button" phx-click="remove" phx-value-dom_id="events-2">Delete</button></li></ul></section></div><div id="tsx-source-panel" phx-update="ignore" class="gallery-source-panel overflow-hidden rounded-2xl border border-slate-800 bg-[#0d1117] text-slate-100 shadow-sm"><div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-[#161b22] px-4 py-2.5"><div class="flex items-center gap-2.5"><span class="font-mono text-xs font-semibold text-brand">streams.tsx</span><span class="rounded-full border border-slate-700/80 bg-slate-800/80 px-2 py-0.5 font-mono text-[11px] text-slate-400">TSX LiveView</span></div><button id="copy-tsx-btn" type="button" data-raw-source="import { createLiveView } from &quot;liveviewjs&quot;;
 
 export interface ActivityEvent {
   id: number;
   title: string;
 }
 
-export type TsxStreamsContext &#x3D; {
+export type TsxStreamsContext = {
   nextId: number;
 };
 
-export type TsxStreamsEvents &#x3D;
+export type TsxStreamsEvents =
   | { type: &quot;prepend&quot; }
   | { type: &quot;append&quot; }
   | { type: &quot;remove&quot;; dom_id: string }
   | { type: &quot;reset&quot; };
 
-export const tsxStreamsLiveView &#x3D; createLiveView&lt;TsxStreamsContext, TsxStreamsEvents&gt;({
+export const tsxStreamsLiveView = createLiveView&lt;TsxStreamsContext, TsxStreamsEvents&gt;({
   mount(socket) {
     socket.assign({ nextId: 3 });
     socket.stream&lt;ActivityEvent&gt;(&quot;events&quot;, [
@@ -74,50 +219,139 @@ export const tsxStreamsLiveView &#x3D; createLiveView&lt;TsxStreamsContext, TsxS
     ]);
   },
   handleEvent(event, socket) {
-    const id &#x3D; socket.context.nextId;
-    if (event.type &#x3D;&#x3D;&#x3D; &quot;prepend&quot;) {
+    const id = socket.context.nextId;
+    if (event.type === &quot;prepend&quot;) {
       socket.assign({ nextId: id + 1 });
-      socket.streamInsert&lt;ActivityEvent&gt;(&quot;events&quot;, { id, title: &#x60;Event #${id} (top)&#x60; }, { at: 0, limit: 10 });
-    } else if (event.type &#x3D;&#x3D;&#x3D; &quot;append&quot;) {
+      socket.streamInsert&lt;ActivityEvent&gt;(
+        &quot;events&quot;,
+        { id, title: `Event #${id} (top)` },
+        { at: 0, limit: 10 }
+      );
+    } else if (event.type === &quot;append&quot;) {
       socket.assign({ nextId: id + 1 });
-      socket.streamInsert&lt;ActivityEvent&gt;(&quot;events&quot;, { id, title: &#x60;Event #${id} (bottom)&#x60; }, { at: -1, limit: -10 });
-    } else if (event.type &#x3D;&#x3D;&#x3D; &quot;remove&quot;) {
+      socket.streamInsert&lt;ActivityEvent&gt;(
+        &quot;events&quot;,
+        { id, title: `Event #${id} (bottom)` },
+        { at: -1, limit: -10 }
+      );
+    } else if (event.type === &quot;remove&quot;) {
       socket.streamDeleteByDomId(&quot;events&quot;, event.dom_id);
-    } else if (event.type &#x3D;&#x3D;&#x3D; &quot;reset&quot;) {
-      socket.stream&lt;ActivityEvent&gt;(&quot;events&quot;, [{ id, title: &#x60;Reset snapshot #${id}&#x60; }], { reset: true });
+    } else if (event.type === &quot;reset&quot;) {
+      socket.stream&lt;ActivityEvent&gt;(&quot;events&quot;, [{ id, title: `Reset snapshot #${id}` }], {
+        reset: true,
+      });
       socket.assign({ nextId: id + 1 });
     }
   },
   render(_ctx, meta) {
     return (
-      &lt;section class&#x3D;&quot;rounded-2xl border border-slate-200 bg-white p-6 shadow-sm&quot;&gt;
-        &lt;h1&gt;Activity Stream&lt;&#x2F;h1&gt;
-        &lt;div class&#x3D;&quot;my-4 flex flex-wrap gap-2&quot;&gt;
-          &lt;button type&#x3D;&quot;button&quot; phx-click&#x3D;&quot;prepend&quot;&gt;
+      &lt;section class=&quot;rounded-2xl border border-slate-200 bg-white p-6 shadow-sm&quot;&gt;
+        &lt;h1&gt;Activity Stream&lt;/h1&gt;
+        &lt;div class=&quot;my-4 flex flex-wrap gap-2&quot;&gt;
+          &lt;button type=&quot;button&quot; phx-click=&quot;prepend&quot;&gt;
             Prepend event
-          &lt;&#x2F;button&gt;
-          &lt;button type&#x3D;&quot;button&quot; phx-click&#x3D;&quot;append&quot;&gt;
+          &lt;/button&gt;
+          &lt;button type=&quot;button&quot; phx-click=&quot;append&quot;&gt;
             Append event
-          &lt;&#x2F;button&gt;
-          &lt;button type&#x3D;&quot;button&quot; phx-click&#x3D;&quot;reset&quot;&gt;
+          &lt;/button&gt;
+          &lt;button type=&quot;button&quot; phx-click=&quot;reset&quot;&gt;
             Reset stream
-          &lt;&#x2F;button&gt;
-        &lt;&#x2F;div&gt;
-        &lt;ul id&#x3D;&quot;events&quot; phx-update&#x3D;&quot;stream&quot; class&#x3D;&quot;mt-4 flex list-none flex-col gap-2 p-0&quot;&gt;
-          {meta.streams.events.map(([domId, item]: [string, ActivityEvent]) &#x3D;&gt; (
-            &lt;li id&#x3D;{domId}&gt;
-              &lt;span&gt;{item.title}&lt;&#x2F;span&gt;
-              &lt;button type&#x3D;&quot;button&quot; phx-click&#x3D;&quot;remove&quot; phx-value-dom_id&#x3D;{domId}&gt;
+          &lt;/button&gt;
+        &lt;/div&gt;
+        &lt;ul id=&quot;events&quot; phx-update=&quot;stream&quot; class=&quot;mt-4 flex list-none flex-col gap-2 p-0&quot;&gt;
+          {meta.streams.events.map(([domId, item]: [string, ActivityEvent]) =&gt; (
+            &lt;li id={domId}&gt;
+              &lt;span&gt;{item.title}&lt;/span&gt;
+              &lt;button type=&quot;button&quot; phx-click=&quot;remove&quot; phx-value-dom_id={domId}&gt;
                 Delete
-              &lt;&#x2F;button&gt;
-            &lt;&#x2F;li&gt;
+              &lt;/button&gt;
+            &lt;/li&gt;
           ))}
-        &lt;&#x2F;ul&gt;
-      &lt;&#x2F;section&gt;
+        &lt;/ul&gt;
+      &lt;/section&gt;
     );
   },
 });
-</code></pre></div></div></div>
+" aria-label="Copy streams.tsx source"><span data-copy-label="true">Copy TSX</span></button></div><pre class="shiki github-dark-default" style="background-color:#0d1117;color:#f0f6fc" tabindex="0"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> { createLiveView } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "liveviewjs"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> interface</span><span style="color:#FFA657"> ActivityEvent</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FFA657">  id</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  title</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> type</span><span style="color:#FFA657"> TsxStreamsContext</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FFA657">  nextId</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> type</span><span style="color:#FFA657"> TsxStreamsEvents</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "prepend"</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "append"</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "remove"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">dom_id</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "reset"</span><span style="color:#F0F6FC"> };</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> const</span><span style="color:#79C0FF"> tsxStreamsLiveView</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> createLiveView</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">TsxStreamsContext</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">TsxStreamsEvents</span><span style="color:#F0F6FC">>({</span></span>
+<span class="line"><span style="color:#D2A8FF">  mount</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">    socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ nextId: </span><span style="color:#79C0FF">3</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#F0F6FC">    socket.</span><span style="color:#D2A8FF">stream</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">ActivityEvent</span><span style="color:#F0F6FC">>(</span><span style="color:#A5D6FF">"events"</span><span style="color:#F0F6FC">, [</span></span>
+<span class="line"><span style="color:#F0F6FC">      { id: </span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">, title: </span><span style="color:#A5D6FF">"Deployed release v1.0"</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">      { id: </span><span style="color:#79C0FF">2</span><span style="color:#F0F6FC">, title: </span><span style="color:#A5D6FF">"Connected WebSocket clients"</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">    ]);</span></span>
+<span class="line"><span style="color:#F0F6FC">  },</span></span>
+<span class="line"><span style="color:#D2A8FF">  handleEvent</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">event</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> socket.context.nextId;</span></span>
+<span class="line"><span style="color:#FF7B72">    if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "prepend"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ nextId: id </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">streamInsert</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">ActivityEvent</span><span style="color:#F0F6FC">>(</span></span>
+<span class="line"><span style="color:#A5D6FF">        "events"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        { id, title: </span><span style="color:#A5D6FF">`Event #${</span><span style="color:#F0F6FC">id</span><span style="color:#A5D6FF">} (top)`</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">        { at: </span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">, limit: </span><span style="color:#79C0FF">10</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#F0F6FC">      );</span></span>
+<span class="line"><span style="color:#F0F6FC">    } </span><span style="color:#FF7B72">else</span><span style="color:#FF7B72"> if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "append"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ nextId: id </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">streamInsert</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">ActivityEvent</span><span style="color:#F0F6FC">>(</span></span>
+<span class="line"><span style="color:#A5D6FF">        "events"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        { id, title: </span><span style="color:#A5D6FF">`Event #${</span><span style="color:#F0F6FC">id</span><span style="color:#A5D6FF">} (bottom)`</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">        { at: </span><span style="color:#FF7B72">-</span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">, limit: </span><span style="color:#FF7B72">-</span><span style="color:#79C0FF">10</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#F0F6FC">      );</span></span>
+<span class="line"><span style="color:#F0F6FC">    } </span><span style="color:#FF7B72">else</span><span style="color:#FF7B72"> if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "remove"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">streamDeleteByDomId</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"events"</span><span style="color:#F0F6FC">, event.dom_id);</span></span>
+<span class="line"><span style="color:#F0F6FC">    } </span><span style="color:#FF7B72">else</span><span style="color:#FF7B72"> if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "reset"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">stream</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">ActivityEvent</span><span style="color:#F0F6FC">>(</span><span style="color:#A5D6FF">"events"</span><span style="color:#F0F6FC">, [{ id, title: </span><span style="color:#A5D6FF">`Reset snapshot #${</span><span style="color:#F0F6FC">id</span><span style="color:#A5D6FF">}`</span><span style="color:#F0F6FC"> }], {</span></span>
+<span class="line"><span style="color:#F0F6FC">        reset: </span><span style="color:#79C0FF">true</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      });</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ nextId: id </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#F0F6FC">    }</span></span>
+<span class="line"><span style="color:#F0F6FC">  },</span></span>
+<span class="line"><span style="color:#D2A8FF">  render</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">_ctx</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">meta</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">    return</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">      &#x3C;</span><span style="color:#7EE787">section</span><span style="color:#79C0FF"> class</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;</span><span style="color:#7EE787">h1</span><span style="color:#F0F6FC">>Activity Stream&#x3C;/</span><span style="color:#7EE787">h1</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> class</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"my-4 flex flex-wrap gap-2"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">button</span><span style="color:#79C0FF"> type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span><span style="color:#79C0FF"> phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"prepend"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            Prepend event</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">button</span><span style="color:#79C0FF"> type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span><span style="color:#79C0FF"> phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"append"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            Append event</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">button</span><span style="color:#79C0FF"> type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span><span style="color:#79C0FF"> phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"reset"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            Reset stream</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;</span><span style="color:#7EE787">ul</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"events"</span><span style="color:#79C0FF"> phx-update</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"stream"</span><span style="color:#79C0FF"> class</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mt-4 flex list-none flex-col gap-2 p-0"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">          {</span><span style="color:#F0F6FC">meta.streams.events.</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">(([</span><span style="color:#FFA657">domId</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">item</span><span style="color:#F0F6FC">]</span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> [</span><span style="color:#79C0FF">string</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">ActivityEvent</span><span style="color:#F0F6FC">]) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">li</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">domId</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span><span style="color:#FF7B72">{</span><span style="color:#F0F6FC">item.title</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">&#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">button</span><span style="color:#79C0FF"> type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span><span style="color:#79C0FF"> phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"remove"</span><span style="color:#79C0FF"> phx-value-dom_id</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">domId</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                Delete</span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">li</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          ))</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;/</span><span style="color:#7EE787">ul</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">      &#x3C;/</span><span style="color:#7EE787">section</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">    );</span></span>
+<span class="line"><span style="color:#F0F6FC">  },</span></span>
+<span class="line"><span style="color:#F0F6FC">});</span></span></code></pre></div></div></div>
     </div>
-  </body>
-</html>
+  
+      </body>
+    </html>

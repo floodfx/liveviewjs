@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="csrf-token" content="Mm7SUCR7NNC95pgMnOIQG" />
+        <meta name="liveviewjs-base-path" content="&#x2F;examples" />
+        <title data-default="LiveViewJS Examples" data-suffix=" · LiveViewJS">
+          LiveViewJS Examples · LiveViewJS
+        </title>
+        <style>
+          @font-face {
+            font-family: "LibreFranklin";
+            src: url("/examples/assets/fonts/LibreFranklin-VariableFont_wght.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: normal;
+            font-display: swap;
+          }
+          @font-face {
+            font-family: "LibreFranklin";
+            src: url("/examples/assets/fonts/LibreFranklin-Italic-VariableFont_wght.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: italic;
+            font-display: swap;
+          }
+        </style>
+        <script>
+          if (new URLSearchParams(window.location.search).get("embed") === "1")
+            document.documentElement.classList.add("is-embed");
+        </script>
+        <script src="&#x2F;examples&#x2F;assets&#x2F;tailwind.js"></script>
+        <style type="text/tailwindcss">
+          @theme {
+            --color-brand: #0cafba;
+            --color-brand-dark: #09909a;
+            --color-brand-light: rgba(12, 175, 186, 0.12);
+            --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+          }
+          @layer base {
+            :root {
+              --color-brand: #0cafba;
+              --color-brand-dark: #09909a;
+              --color-brand-light: rgba(12, 175, 186, 0.12);
+              --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+            }
+            body {
+              @apply bg-slate-50 text-slate-900 antialiased;
+            }
+            h1 {
+              @apply font-display text-2xl font-bold tracking-tight text-slate-900 mb-3;
+            }
+            h2 {
+              @apply font-display text-lg font-semibold tracking-tight text-slate-900 mb-1.5;
+            }
+            h3 {
+              @apply font-display text-base font-semibold text-slate-900 mb-1;
+            }
+            button {
+              @apply inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-800 shadow-xs transition hover:border-slate-400 hover:bg-slate-50 active:bg-slate-100 cursor-pointer;
+            }
+            button[type="submit"] {
+              @apply border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark;
+            }
+            input[type="text"],
+            input[type="email"] {
+              @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25;
+            }
+            label {
+              @apply block text-sm font-medium text-slate-700 mb-1;
+            }
+          }
+          .badge {
+            @apply inline-flex items-center rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-700;
+          }
+          .badge-idle {
+            @apply bg-slate-200 text-slate-700;
+          }
+          .badge-synced {
+            @apply bg-teal-50 text-brand-dark ring-1 ring-inset ring-brand/25;
+          }
+          .history-entry {
+            @apply inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs text-slate-700;
+          }
+          #tsx-counter output#count {
+            @apply my-3 block font-mono text-5xl font-extrabold tracking-tight text-slate-900;
+          }
+          #tsx-checklist li label {
+            @apply mb-0 flex cursor-pointer items-center gap-2.5;
+          }
+          #events > li {
+            @apply flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm;
+          }
+          .invalid-feedback,
+          .entry-error,
+          [data-phx-error-for] {
+            @apply mt-1 block text-xs font-medium text-rose-600;
+          }
+          .drawer.is-saved {
+            @apply border-brand bg-teal-50/70;
+          }
+          [phx-drop-target].phx-drop-target-active {
+            @apply border-brand bg-teal-50/70;
+          }
+          #nprogress {
+            pointer-events: none;
+          }
+          #nprogress .bar {
+            @apply fixed top-0 left-0 z-50 h-0.5 w-full bg-brand;
+          }
+          html.is-embed .gallery-header {
+            display: none !important;
+          }
+          html.is-embed .gallery-content {
+            margin: 12px auto !important;
+            padding: 0 12px !important;
+          }
+          .embed-only-link {
+            display: none;
+          }
+          html.is-embed .embed-only-link {
+            display: inline-flex;
+          }
+          .gallery-source-panel {
+            display: none;
+          }
+          html.gallery-mode-source .gallery-live-panel {
+            display: none !important;
+          }
+          html.gallery-mode-source .gallery-source-panel {
+            display: block !important;
+          }
+          .gallery-tab {
+            transition: none;
+          }
+          .gallery-tab:hover {
+            @apply bg-transparent text-slate-900;
+          }
+          .gallery-tab.is-active,
+          .gallery-tab.is-active:hover {
+            @apply bg-white text-slate-900 shadow-xs ring-1 ring-slate-200/80;
+          }
+          #copy-tsx-btn {
+            @apply inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800/90 px-2.5 py-1 text-xs font-medium text-slate-200 shadow-none transition hover:border-brand hover:bg-slate-800 hover:text-white;
+          }
+          #copy-tsx-btn.is-copied {
+            @apply border-brand bg-brand/20 text-brand;
+          }
+          #tsx-source-panel pre.shiki {
+            margin: 0;
+            max-height: 68vh;
+            overflow: auto;
+            padding: 0.875rem 0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+              "Courier New", monospace;
+            font-size: 13px;
+            line-height: 1.65;
+            background-color: #0d1117 !important;
+          }
+          #tsx-source-panel pre.shiki code {
+            display: block;
+            min-width: max-content;
+            counter-reset: shiki-line;
+          }
+          #tsx-source-panel pre.shiki .line {
+            display: inline-block;
+            width: 100%;
+            padding-right: 1.25rem;
+            min-height: 1.65em;
+          }
+          #tsx-source-panel pre.shiki .line:hover {
+            background-color: rgba(12, 175, 186, 0.08);
+          }
+          #tsx-source-panel pre.shiki .line::before {
+            counter-increment: shiki-line;
+            content: counter(shiki-line);
+            display: inline-block;
+            width: 3rem;
+            margin-right: 1rem;
+            padding-right: 0.75rem;
+            text-align: right;
+            color: #6e7681;
+            border-right: 1px solid rgba(148, 163, 184, 0.16);
+            user-select: none;
+            -webkit-user-select: none;
+          }
+        </style>
+        <script defer phx-track-static type="module" src="&#x2F;examples&#x2F;assets&#x2F;client-wasm.js"></script>
+      </head>
+      <body>
+        
+    <div
+      data-phx-main="true"
+      data-phx-session="eyJhbGciOiJIUzI1NiJ9.eyJfY3NyZl90b2tlbiI6Ik1tN1NVQ1I3Tk5DOTVwZ01uT0lRRyJ9.agSDgZOPiFMrUYozgvvGIKu8TRwQy339D0Oaw-GM5As"
+      data-phx-static="eyJhbGciOiJIUzI1NiJ9.eyJ2IjoiMS4yLjE4IiwiaWQiOiJwaHgtQ0RnS0JfcmQ5NnR3SnhXbmRBb0JMIn0.7H2jkB16kyEoAYZgm6AStpSyfV7_sJfrz2MA6f4f-xo"
+      id="phx-CDgKB_rd96twJxWndAoBL">
+      <div id="examples-gallery-shell" class="min-h-screen"><header class="gallery-header sticky top-0 z-20 border-b border-slate-800/90 bg-slate-950/95 px-6 py-3 text-white backdrop-blur"><div class="mx-auto flex max-w-5xl items-center justify-between gap-4"><a href="/examples/" data-phx-link="redirect" data-phx-link-state="push" id="gallery-home-link" class="flex items-center gap-3 text-white no-underline transition hover:opacity-90"><span class="font-display text-xl tracking-wide text-brand"><span class="font-semibold">LiveView</span><span class="font-thin">JS</span></span><span class="hidden border-l border-slate-700 pl-3 text-xs font-medium tracking-wide text-slate-300 sm:inline">TSX Examples Gallery</span></a><span class="rounded-full border border-slate-800 bg-slate-900 px-3 py-0.5 font-mono text-xs text-slate-300">&#x2F;examples&#x2F;volume</span></div></header><div class="gallery-content mx-auto my-7 max-w-5xl px-6"><div id="gallery-view-tabs" phx-update="ignore" class="mb-4 flex flex-wrap items-center justify-between gap-3"><div role="tablist" aria-label="Demo view mode" class="inline-flex rounded-lg border border-slate-200 bg-slate-200/70 p-1"><button id="tab-live-demo" type="button" role="tab" aria-selected="true" data-gallery-tab="live" class="gallery-tab is-active rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">Live Demo</button><button id="tab-tsx-source" type="button" role="tab" aria-selected="false" data-gallery-tab="source" class="gallery-tab rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">TSX Source (volume.tsx)</button></div><a id="gallery-standalone-link" href="/examples/volume" target="_blank" rel="noopener noreferrer" class="embed-only-link items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-brand-dark no-underline transition hover:border-brand hover:bg-teal-50/50">Open standalone ↗</a></div><div class="gallery-live-panel"><section id="tsx-volume" phx-window-keydown="key-control" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><div class="flex flex-wrap items-start justify-between gap-3"><div><h1 class="mb-1">Volume Equalizer</h1><p class="m-0 text-sm text-slate-600">Window keyboard controls via <code class="text-xs">phx-window-keydown</code> and a zero-JS server-rendered SVG equalizer meter.</p></div><span id="volume-status-badge" class="inline-flex items-center gap-1.5 rounded-full border border-brand/25 bg-teal-50 px-3 py-1 font-mono text-xs font-semibold text-brand-dark">Balanced · 45%</span></div><div class="mt-5 rounded-xl border border-slate-200 bg-slate-950 p-5 text-white"><div class="mb-4 flex flex-wrap items-center justify-between gap-3"><div class="flex items-center gap-3"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-brand"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg><div><output id="volume-readout" class="block font-mono text-3xl font-bold tracking-tight text-white">45%</output><span id="volume-last-action" class="text-xs text-slate-400">Ready — try ArrowUp, ArrowDown, M, or 0</span></div></div><span class="rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1 font-mono text-xs text-slate-300">OUTPUT ACTIVE</span></div><svg id="volume-equalizer-svg" viewBox="0 0 500 144" role="img" aria-label="Volume level 45 percent" class="h-36 w-full select-none"><line x1="10" y1="134" x2="490" y2="134" stroke="#334155" stroke-width="1"></line><rect x="14" y="97" width="16" height="33" rx="4" fill="#0cafba" opacity="1" phx-click="set-level" phx-value-level="5" style="cursor: pointer; transition: fill 120ms ease, opacity 120ms ease;"></rect><rect x="38" y="93" width="16" height="37" rx="4" fill="#0cafba" opacity="1" phx-click="set-level" phx-value-level="10" style="cursor: pointer; transition: fill 120ms ease, opacity 120ms ease;"></rect><rect x="62" y="88" width="16" height="42" rx="4" fill="#0cafba" opacity="1" phx-click="set-level" phx-value-level="15" style="cursor: pointer; transition: fill 120ms ease, opacity 120ms ease;"></rect><rect x="86" y="84" width="16" height="46" rx="4" fill="#0cafba" opacity="1" phx-click="set-level" phx-value-level="20" style="cursor: pointer; transition: fill 120ms ease, opacity 120ms ease;"></rect><rect x="110" y="79" width="16" height="51" rx="4" fill="#0cafba" opacity="1" phx-click="set-level" phx-value-level="25" style="cursor: pointer; transition: fill 120ms ease, opacity 120ms ease;"></rect><rect x="134" y="74" width="16" height="56" rx="4" fill="#0cafba" opacity="1" phx-click="set-level" phx-value-level="30" style="cursor: pointer; transition: fill 120ms ease, opacity 120ms ease;"></rect><rect x="158" y="70" width="16" height="60" rx="4" fill="#0cafba" opacity="1" phx-click="set-level" phx-value-level="35" style="cursor: pointer; transition: fill 120ms ease, opacity 120ms ease;"></rect><rect x="182" y="65" width="16" height="65" rx="4" fill="#0cafba" opacity="1" phx-click="set-level" phx-value-level="40" style="cursor: pointer; transition: fill 120ms ease, opacity 120ms ease;"></rect><rect x="206" y="61" width="16" height="69" rx="4" fill="#0cafba" opacity="1" phx-click="set-level" phx-value-level="45" style="cursor: pointer; transition: fill 120ms ease, opacity 120ms ease;"></rect><rect x="230" y="56" width="16" height="74" rx="4" fill="#e2e8f0" opacity="0.24" phx-click="set-level" phx-value-level="50" style="cursor: pointer; transition: fill 120ms ease, opacity 120ms ease;"></rect><rect x="254" y="51" width="16" height="79" rx="4" fill="#e2e8f0" opacity="0.24" phx-click="set-level" phx-value-level="55" style="cursor: pointer; transition: fill 120ms ease, opacity 120ms ease;"></rect><rect x="278" y="47" width="16" height="83" rx="4" fill="#e2e8f0" opacity="0.24" phx-click="set-level" phx-value-level="60" style="cursor: pointer; transition: fill 120ms ease, opacity 120ms ease;"></rect><rect x="302" y="42" width="16" height="88" rx="4" fill="#e2e8f0" opacity="0.24" phx-click="set-level" phx-value-level="65" style="cursor: pointer; transition: fill 120ms ease, opacity 120ms ease;"></rect><rect x="326" y="38" width="16" height="92" rx="4" fill="#e2e8f0" opacity="0.24" phx-click="set-level" phx-value-level="70" style="cursor: pointer; transition: fill 120ms ease, opacity 120ms ease;"></rect><rect x="350" y="33" width="16" height="97" rx="4" fill="#e2e8f0" opacity="0.24" phx-click="set-level" phx-value-level="75" style="cursor: pointer; transition: fill 120ms ease, opacity 120ms ease;"></rect><rect x="374" y="28" width="16" height="102" rx="4" fill="#e2e8f0" opacity="0.24" phx-click="set-level" phx-value-level="80" style="cursor: pointer; transition: fill 120ms ease, opacity 120ms ease;"></rect><rect x="398" y="24" width="16" height="106" rx="4" fill="#e2e8f0" opacity="0.24" phx-click="set-level" phx-value-level="85" style="cursor: pointer; transition: fill 120ms ease, opacity 120ms ease;"></rect><rect x="422" y="19" width="16" height="111" rx="4" fill="#e2e8f0" opacity="0.24" phx-click="set-level" phx-value-level="90" style="cursor: pointer; transition: fill 120ms ease, opacity 120ms ease;"></rect><rect x="446" y="15" width="16" height="115" rx="4" fill="#e2e8f0" opacity="0.24" phx-click="set-level" phx-value-level="95" style="cursor: pointer; transition: fill 120ms ease, opacity 120ms ease;"></rect><rect x="470" y="10" width="16" height="120" rx="4" fill="#e2e8f0" opacity="0.24" phx-click="set-level" phx-value-level="100" style="cursor: pointer; transition: fill 120ms ease, opacity 120ms ease;"></rect></svg></div><form phx-change="set-volume" class="mt-4"><label for="volume-slider" class="mb-1.5 flex items-center justify-between"><span>Fine Level Control</span><span class="font-mono text-xs text-slate-500">45 / 100</span></label><input id="volume-slider" type="range" name="volume" min="0" max="100" step="5" value="45" class="h-2 w-full cursor-pointer accent-brand"></form><div class="mt-4 flex flex-wrap items-center gap-2"><button type="button" id="vol-down-10" phx-click="adjust" phx-value-delta="-10">-10%</button><button type="button" id="vol-down-5" phx-click="adjust" phx-value-delta="-5">-5%</button><button type="button" id="vol-up-5" phx-click="adjust" phx-value-delta="5" class="border-brand/40 bg-teal-50 text-brand-dark hover:bg-teal-100">+5%</button><button type="button" id="vol-up-10" phx-click="adjust" phx-value-delta="10" class="border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark">+10%</button><button type="button" id="vol-mute-btn" phx-click="toggle-mute">Mute</button><button type="button" id="vol-reset-btn" phx-click="reset">Reset (0%)</button><button type="button" id="vol-max-btn" phx-click="set-level" phx-value-level="100">Max (100%)</button></div><div class="mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600"><span class="font-semibold text-slate-800">Keyboard shortcuts:</span><span><kbd class="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-800">↑</kbd> +10%</span><span><kbd class="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-800">↓</kbd> -10%</span><span><kbd class="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-800">M</kbd> Mute / Unmute</span><span><kbd class="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-800">0</kbd> Reset</span><span><kbd class="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-800">1–9</kbd> 10%–90%</span></div></section></div><div id="tsx-source-panel" phx-update="ignore" class="gallery-source-panel overflow-hidden rounded-2xl border border-slate-800 bg-[#0d1117] text-slate-100 shadow-sm"><div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-[#161b22] px-4 py-2.5"><div class="flex items-center gap-2.5"><span class="font-mono text-xs font-semibold text-brand">volume.tsx</span><span class="rounded-full border border-slate-700/80 bg-slate-800/80 px-2 py-0.5 font-mono text-[11px] text-slate-400">TSX LiveView</span></div><button id="copy-tsx-btn" type="button" data-raw-source="import { createLiveView } from &quot;liveviewjs&quot;;
+
+export interface VolumeContext {
+  volume: number;
+  muted: boolean;
+  previousVolume: number;
+  lastAction: string;
+}
+
+export type VolumeEvents =
+  | { type: &quot;adjust&quot;; delta: string }
+  | { type: &quot;set-level&quot;; level: string }
+  | { type: &quot;set-volume&quot;; volume?: string }
+  | { type: &quot;toggle-mute&quot; }
+  | { type: &quot;reset&quot; }
+  | { type: &quot;key-control&quot;; key?: string };
+
+const TOTAL_BARS = 20;
+
+function clampVolume(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.max(0, Math.min(100, Math.round(value)));
+}
+
+function getBarColor(barIndex: number, active: boolean, muted: boolean): string {
+  if (!active || muted) return &quot;#e2e8f0&quot;;
+  const ratio = (barIndex + 1) / TOTAL_BARS;
+  if (ratio &lt;= 0.55) return &quot;#0cafba&quot;;
+  if (ratio &lt;= 0.8) return &quot;#f59e0b&quot;;
+  return &quot;#f43f5e&quot;;
+}
+
+function getVolumeLabel(volume: number, muted: boolean): string {
+  if (muted || volume === 0) return &quot;Muted&quot;;
+  if (volume &lt; 35) return &quot;Quiet&quot;;
+  if (volume &lt; 75) return &quot;Balanced&quot;;
+  return &quot;Peak&quot;;
+}
+
+function SpeakerIcon({ volume, muted }: { volume: number; muted: boolean }) {
+  const effective = muted ? 0 : volume;
+  return (
+    &lt;svg
+      viewBox=&quot;0 0 24 24&quot;
+      width=&quot;24&quot;
+      height=&quot;24&quot;
+      fill=&quot;none&quot;
+      stroke=&quot;currentColor&quot;
+      stroke-width=&quot;2&quot;
+      stroke-linecap=&quot;round&quot;
+      stroke-linejoin=&quot;round&quot;
+      aria-hidden=&quot;true&quot;
+      className={effective === 0 ? &quot;text-slate-400&quot; : &quot;text-brand&quot;}&gt;
+      &lt;polygon points=&quot;11 5 6 9 2 9 2 15 6 15 11 19 11 5&quot; /&gt;
+      {effective === 0 ? (
+        &lt;&gt;
+          &lt;line x1=&quot;23&quot; y1=&quot;9&quot; x2=&quot;17&quot; y2=&quot;15&quot; /&gt;
+          &lt;line x1=&quot;17&quot; y1=&quot;9&quot; x2=&quot;23&quot; y2=&quot;15&quot; /&gt;
+        &lt;/&gt;
+      ) : (
+        &lt;&gt;
+          &lt;path d=&quot;M15.54 8.46a5 5 0 0 1 0 7.07&quot; /&gt;
+          {effective &gt;= 50 &amp;&amp; &lt;path d=&quot;M19.07 4.93a10 10 0 0 1 0 14.14&quot; /&gt;}
+        &lt;/&gt;
+      )}
+    &lt;/svg&gt;
+  );
+}
+
+export const tsxVolumeLiveView = createLiveView&lt;VolumeContext, VolumeEvents&gt;({
+  mount(socket) {
+    socket.assign({
+      volume: 45,
+      muted: false,
+      previousVolume: 45,
+      lastAction: &quot;Ready — try ArrowUp, ArrowDown, M, or 0&quot;,
+    });
+  },
+  handleEvent(event, socket) {
+    const ctx = socket.context;
+    switch (event.type) {
+      case &quot;adjust&quot;: {
+        const delta = Number.parseInt(event.delta, 10);
+        const base = ctx.muted ? ctx.previousVolume : ctx.volume;
+        const next = clampVolume(base + (Number.isNaN(delta) ? 0 : delta));
+        socket.assign({
+          volume: next,
+          muted: next === 0,
+          previousVolume: next &gt; 0 ? next : ctx.previousVolume,
+          lastAction: `${delta &gt;= 0 ? &quot;+&quot; : &quot;&quot;}${delta}% → ${next}%`,
+        });
+        break;
+      }
+      case &quot;set-level&quot;: {
+        const level = clampVolume(Number.parseInt(event.level, 10));
+        socket.assign({
+          volume: level,
+          muted: level === 0,
+          previousVolume: level &gt; 0 ? level : ctx.previousVolume,
+          lastAction: `Set to ${level}%`,
+        });
+        break;
+      }
+      case &quot;set-volume&quot;: {
+        const level = clampVolume(Number.parseInt(event.volume ?? &quot;0&quot;, 10));
+        socket.assign({
+          volume: level,
+          muted: level === 0,
+          previousVolume: level &gt; 0 ? level : ctx.previousVolume,
+          lastAction: `Scrubbed to ${level}%`,
+        });
+        break;
+      }
+      case &quot;toggle-mute&quot;: {
+        if (ctx.muted) {
+          const restored = ctx.previousVolume &gt; 0 ? ctx.previousVolume : 45;
+          socket.assign({
+            volume: restored,
+            muted: false,
+            lastAction: `Unmuted (${restored}%)`,
+          });
+        } else {
+          socket.assign({
+            previousVolume: ctx.volume &gt; 0 ? ctx.volume : ctx.previousVolume,
+            muted: true,
+            lastAction: &quot;Muted&quot;,
+          });
+        }
+        break;
+      }
+      case &quot;reset&quot;: {
+        socket.assign({
+          volume: 0,
+          muted: false,
+          previousVolume: ctx.volume &gt; 0 ? ctx.volume : ctx.previousVolume,
+          lastAction: &quot;Reset to 0%&quot;,
+        });
+        break;
+      }
+      case &quot;key-control&quot;: {
+        const key = event.key ?? &quot;&quot;;
+        if (key === &quot;ArrowUp&quot; || key === &quot;+&quot; || key === &quot;=&quot;) {
+          const base = ctx.muted ? ctx.previousVolume : ctx.volume;
+          const next = clampVolume(base + 10);
+          socket.assign({
+            volume: next,
+            muted: false,
+            previousVolume: next &gt; 0 ? next : ctx.previousVolume,
+            lastAction: `Key [${key}] → ${next}%`,
+          });
+        } else if (key === &quot;ArrowDown&quot; || key === &quot;-&quot;) {
+          const base = ctx.muted ? ctx.previousVolume : ctx.volume;
+          const next = clampVolume(base - 10);
+          socket.assign({
+            volume: next,
+            muted: next === 0,
+            previousVolume: next &gt; 0 ? next : ctx.previousVolume,
+            lastAction: `Key [${key}] → ${next}%`,
+          });
+        } else if (key === &quot;m&quot; || key === &quot;M&quot;) {
+          if (ctx.muted) {
+            const restored = ctx.previousVolume &gt; 0 ? ctx.previousVolume : 45;
+            socket.assign({
+              volume: restored,
+              muted: false,
+              lastAction: `Key [${key}] → Unmuted (${restored}%)`,
+            });
+          } else {
+            socket.assign({
+              previousVolume: ctx.volume &gt; 0 ? ctx.volume : ctx.previousVolume,
+              muted: true,
+              lastAction: `Key [${key}] → Muted`,
+            });
+          }
+        } else if (key === &quot;0&quot;) {
+          socket.assign({
+            volume: 0,
+            muted: false,
+            previousVolume: ctx.volume &gt; 0 ? ctx.volume : ctx.previousVolume,
+            lastAction: &quot;Key [0] → Reset to 0%&quot;,
+          });
+        } else if (/^[1-9]$/.test(key)) {
+          const next = Number.parseInt(key, 10) * 10;
+          socket.assign({
+            volume: next,
+            muted: false,
+            previousVolume: next,
+            lastAction: `Key [${key}] → ${next}%`,
+          });
+        }
+        break;
+      }
+    }
+  },
+  render(ctx) {
+    const effectiveVolume = ctx.muted ? 0 : ctx.volume;
+    const activeBars = Math.round((effectiveVolume / 100) * TOTAL_BARS);
+    const levelLabel = getVolumeLabel(ctx.volume, ctx.muted);
+
+    const bars = Array.from({ length: TOTAL_BARS }, (_, i) =&gt; {
+      const barLevel = Math.round(((i + 1) / TOTAL_BARS) * 100);
+      const isActive = i &lt; activeBars;
+      const height = 28 + Math.round(((i + 1) / TOTAL_BARS) * 92);
+      const y = 130 - height;
+      const x = 14 + i * 24;
+      return {
+        index: i,
+        barLevel,
+        isActive,
+        x,
+        y,
+        height,
+        fill: getBarColor(i, isActive, ctx.muted),
+      };
+    });
+
+    return (
+      &lt;section
+        id=&quot;tsx-volume&quot;
+        phx-window-keydown=&quot;key-control&quot;
+        className=&quot;rounded-2xl border border-slate-200 bg-white p-6 shadow-sm&quot;&gt;
+        &lt;div className=&quot;flex flex-wrap items-start justify-between gap-3&quot;&gt;
+          &lt;div&gt;
+            &lt;h1 className=&quot;mb-1&quot;&gt;Volume Equalizer&lt;/h1&gt;
+            &lt;p className=&quot;m-0 text-sm text-slate-600&quot;&gt;
+              Window keyboard controls via &lt;code className=&quot;text-xs&quot;&gt;phx-window-keydown&lt;/code&gt; and a
+              zero-JS server-rendered SVG equalizer meter.
+            &lt;/p&gt;
+          &lt;/div&gt;
+          &lt;span
+            id=&quot;volume-status-badge&quot;
+            className={
+              ctx.muted || effectiveVolume === 0
+                ? &quot;inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 font-mono text-xs font-semibold text-slate-600&quot;
+                : effectiveVolume &gt;= 80
+                ? &quot;inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1 font-mono text-xs font-semibold text-rose-700 ring-1 ring-rose-200&quot;
+                : &quot;inline-flex items-center gap-1.5 rounded-full border border-brand/25 bg-teal-50 px-3 py-1 font-mono text-xs font-semibold text-brand-dark&quot;
+            }&gt;
+            {levelLabel} · {effectiveVolume}%
+          &lt;/span&gt;
+        &lt;/div&gt;
+
+        &lt;div className=&quot;mt-5 rounded-xl border border-slate-200 bg-slate-950 p-5 text-white&quot;&gt;
+          &lt;div className=&quot;mb-4 flex flex-wrap items-center justify-between gap-3&quot;&gt;
+            &lt;div className=&quot;flex items-center gap-3&quot;&gt;
+              &lt;SpeakerIcon volume={ctx.volume} muted={ctx.muted} /&gt;
+              &lt;div&gt;
+                &lt;output
+                  id=&quot;volume-readout&quot;
+                  className=&quot;block font-mono text-3xl font-bold tracking-tight text-white&quot;&gt;
+                  {effectiveVolume}%
+                &lt;/output&gt;
+                &lt;span id=&quot;volume-last-action&quot; className=&quot;text-xs text-slate-400&quot;&gt;
+                  {ctx.lastAction}
+                &lt;/span&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;span className=&quot;rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1 font-mono text-xs text-slate-300&quot;&gt;
+              {ctx.muted ? &quot;AUDIO MUTED&quot; : &quot;OUTPUT ACTIVE&quot;}
+            &lt;/span&gt;
+          &lt;/div&gt;
+
+          &lt;svg
+            id=&quot;volume-equalizer-svg&quot;
+            viewBox=&quot;0 0 500 144&quot;
+            role=&quot;img&quot;
+            aria-label={`Volume level ${effectiveVolume} percent`}
+            className=&quot;h-36 w-full select-none&quot;&gt;
+            &lt;line x1=&quot;10&quot; y1=&quot;134&quot; x2=&quot;490&quot; y2=&quot;134&quot; stroke=&quot;#334155&quot; stroke-width=&quot;1&quot; /&gt;
+            {bars.map((bar) =&gt; (
+              &lt;rect
+                key={bar.index}
+                x={bar.x}
+                y={bar.y}
+                width=&quot;16&quot;
+                height={bar.height}
+                rx=&quot;4&quot;
+                fill={bar.fill}
+                opacity={bar.isActive ? &quot;1&quot; : &quot;0.24&quot;}
+                phx-click=&quot;set-level&quot;
+                phx-value-level={bar.barLevel}
+                style=&quot;cursor: pointer; transition: fill 120ms ease, opacity 120ms ease;&quot;
+              /&gt;
+            ))}
+          &lt;/svg&gt;
+        &lt;/div&gt;
+
+        &lt;form phx-change=&quot;set-volume&quot; className=&quot;mt-4&quot;&gt;
+          &lt;label htmlFor=&quot;volume-slider&quot; className=&quot;mb-1.5 flex items-center justify-between&quot;&gt;
+            &lt;span&gt;Fine Level Control&lt;/span&gt;
+            &lt;span className=&quot;font-mono text-xs text-slate-500&quot;&gt;{effectiveVolume} / 100&lt;/span&gt;
+          &lt;/label&gt;
+          &lt;input
+            id=&quot;volume-slider&quot;
+            type=&quot;range&quot;
+            name=&quot;volume&quot;
+            min={0}
+            max={100}
+            step={5}
+            value={effectiveVolume}
+            className=&quot;h-2 w-full cursor-pointer accent-brand&quot;
+          /&gt;
+        &lt;/form&gt;
+
+        &lt;div className=&quot;mt-4 flex flex-wrap items-center gap-2&quot;&gt;
+          &lt;button type=&quot;button&quot; id=&quot;vol-down-10&quot; phx-click=&quot;adjust&quot; phx-value-delta=&quot;-10&quot;&gt;
+            -10%
+          &lt;/button&gt;
+          &lt;button type=&quot;button&quot; id=&quot;vol-down-5&quot; phx-click=&quot;adjust&quot; phx-value-delta=&quot;-5&quot;&gt;
+            -5%
+          &lt;/button&gt;
+          &lt;button
+            type=&quot;button&quot;
+            id=&quot;vol-up-5&quot;
+            phx-click=&quot;adjust&quot;
+            phx-value-delta=&quot;5&quot;
+            className=&quot;border-brand/40 bg-teal-50 text-brand-dark hover:bg-teal-100&quot;&gt;
+            +5%
+          &lt;/button&gt;
+          &lt;button
+            type=&quot;button&quot;
+            id=&quot;vol-up-10&quot;
+            phx-click=&quot;adjust&quot;
+            phx-value-delta=&quot;10&quot;
+            className=&quot;border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark&quot;&gt;
+            +10%
+          &lt;/button&gt;
+          &lt;button
+            type=&quot;button&quot;
+            id=&quot;vol-mute-btn&quot;
+            phx-click=&quot;toggle-mute&quot;
+            className={
+              ctx.muted
+                ? &quot;border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100&quot;
+                : undefined
+            }&gt;
+            {ctx.muted ? &quot;Unmute&quot; : &quot;Mute&quot;}
+          &lt;/button&gt;
+          &lt;button type=&quot;button&quot; id=&quot;vol-reset-btn&quot; phx-click=&quot;reset&quot;&gt;
+            Reset (0%)
+          &lt;/button&gt;
+          &lt;button type=&quot;button&quot; id=&quot;vol-max-btn&quot; phx-click=&quot;set-level&quot; phx-value-level=&quot;100&quot;&gt;
+            Max (100%)
+          &lt;/button&gt;
+        &lt;/div&gt;
+
+        &lt;div className=&quot;mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600&quot;&gt;
+          &lt;span className=&quot;font-semibold text-slate-800&quot;&gt;Keyboard shortcuts:&lt;/span&gt;
+          &lt;span&gt;
+            &lt;kbd className=&quot;rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-800&quot;&gt;
+              ↑
+            &lt;/kbd&gt;{&quot; &quot;}
+            +10%
+          &lt;/span&gt;
+          &lt;span&gt;
+            &lt;kbd className=&quot;rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-800&quot;&gt;
+              ↓
+            &lt;/kbd&gt;{&quot; &quot;}
+            -10%
+          &lt;/span&gt;
+          &lt;span&gt;
+            &lt;kbd className=&quot;rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-800&quot;&gt;
+              M
+            &lt;/kbd&gt;{&quot; &quot;}
+            Mute / Unmute
+          &lt;/span&gt;
+          &lt;span&gt;
+            &lt;kbd className=&quot;rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-800&quot;&gt;
+              0
+            &lt;/kbd&gt;{&quot; &quot;}
+            Reset
+          &lt;/span&gt;
+          &lt;span&gt;
+            &lt;kbd className=&quot;rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-800&quot;&gt;
+              1–9
+            &lt;/kbd&gt;{&quot; &quot;}
+            10%–90%
+          &lt;/span&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+    );
+  },
+});
+" aria-label="Copy volume.tsx source"><span data-copy-label="true">Copy TSX</span></button></div><pre class="shiki github-dark-default" style="background-color:#0d1117;color:#f0f6fc" tabindex="0"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> { createLiveView } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "liveviewjs"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> interface</span><span style="color:#FFA657"> VolumeContext</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FFA657">  volume</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  muted</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> boolean</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  previousVolume</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  lastAction</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> type</span><span style="color:#FFA657"> VolumeEvents</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "adjust"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">delta</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "set-level"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">level</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "set-volume"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">volume</span><span style="color:#FF7B72">?:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "toggle-mute"</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "reset"</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "key-control"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">key</span><span style="color:#FF7B72">?:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> };</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> TOTAL_BARS</span><span style="color:#FF7B72"> =</span><span style="color:#79C0FF"> 20</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">function</span><span style="color:#D2A8FF"> clampVolume</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">value</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">  if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">Number.</span><span style="color:#D2A8FF">isFinite</span><span style="color:#F0F6FC">(value)) </span><span style="color:#FF7B72">return</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#F0F6FC"> Math.</span><span style="color:#D2A8FF">max</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">, Math.</span><span style="color:#D2A8FF">min</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">100</span><span style="color:#F0F6FC">, Math.</span><span style="color:#D2A8FF">round</span><span style="color:#F0F6FC">(value)));</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">function</span><span style="color:#D2A8FF"> getBarColor</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">barIndex</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">active</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> boolean</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">muted</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> boolean</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">  if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">active </span><span style="color:#FF7B72">||</span><span style="color:#F0F6FC"> muted) </span><span style="color:#FF7B72">return</span><span style="color:#A5D6FF"> "#e2e8f0"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> ratio</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> (barIndex </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">/</span><span style="color:#79C0FF"> TOTAL_BARS</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">  if</span><span style="color:#F0F6FC"> (ratio </span><span style="color:#FF7B72">&#x3C;=</span><span style="color:#79C0FF"> 0.55</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">return</span><span style="color:#A5D6FF"> "#0cafba"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">  if</span><span style="color:#F0F6FC"> (ratio </span><span style="color:#FF7B72">&#x3C;=</span><span style="color:#79C0FF"> 0.8</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">return</span><span style="color:#A5D6FF"> "#f59e0b"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#A5D6FF"> "#f43f5e"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">function</span><span style="color:#D2A8FF"> getVolumeLabel</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">volume</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">muted</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> boolean</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">  if</span><span style="color:#F0F6FC"> (muted </span><span style="color:#FF7B72">||</span><span style="color:#F0F6FC"> volume </span><span style="color:#FF7B72">===</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">return</span><span style="color:#A5D6FF"> "Muted"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">  if</span><span style="color:#F0F6FC"> (volume </span><span style="color:#FF7B72">&#x3C;</span><span style="color:#79C0FF"> 35</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">return</span><span style="color:#A5D6FF"> "Quiet"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">  if</span><span style="color:#F0F6FC"> (volume </span><span style="color:#FF7B72">&#x3C;</span><span style="color:#79C0FF"> 75</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">return</span><span style="color:#A5D6FF"> "Balanced"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#A5D6FF"> "Peak"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">function</span><span style="color:#D2A8FF"> SpeakerIcon</span><span style="color:#F0F6FC">({ </span><span style="color:#FFA657">volume</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">muted</span><span style="color:#F0F6FC"> }</span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">volume</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">muted</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> boolean</span><span style="color:#F0F6FC"> }) {</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> effective</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> muted </span><span style="color:#FF7B72">?</span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> :</span><span style="color:#F0F6FC"> volume;</span></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">    &#x3C;</span><span style="color:#7EE787">svg</span></span>
+<span class="line"><span style="color:#79C0FF">      viewBox</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"0 0 24 24"</span></span>
+<span class="line"><span style="color:#79C0FF">      width</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"24"</span></span>
+<span class="line"><span style="color:#79C0FF">      height</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"24"</span></span>
+<span class="line"><span style="color:#79C0FF">      fill</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"none"</span></span>
+<span class="line"><span style="color:#79C0FF">      stroke</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"currentColor"</span></span>
+<span class="line"><span style="color:#79C0FF">      stroke-width</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"2"</span></span>
+<span class="line"><span style="color:#79C0FF">      stroke-linecap</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"round"</span></span>
+<span class="line"><span style="color:#79C0FF">      stroke-linejoin</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"round"</span></span>
+<span class="line"><span style="color:#79C0FF">      aria-hidden</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"true"</span></span>
+<span class="line"><span style="color:#79C0FF">      className</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">effective </span><span style="color:#FF7B72">===</span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> ?</span><span style="color:#A5D6FF"> "text-slate-400"</span><span style="color:#FF7B72"> :</span><span style="color:#A5D6FF"> "text-brand"</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">      &#x3C;</span><span style="color:#7EE787">polygon</span><span style="color:#79C0FF"> points</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"11 5 6 9 2 9 2 15 6 15 11 19 11 5"</span><span style="color:#F0F6FC"> /></span></span>
+<span class="line"><span style="color:#FF7B72">      {</span><span style="color:#F0F6FC">effective </span><span style="color:#FF7B72">===</span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">line</span><span style="color:#79C0FF"> x1</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"23"</span><span style="color:#79C0FF"> y1</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"9"</span><span style="color:#79C0FF"> x2</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"17"</span><span style="color:#79C0FF"> y2</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"15"</span><span style="color:#F0F6FC"> /></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">line</span><span style="color:#79C0FF"> x1</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"17"</span><span style="color:#79C0FF"> y1</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"9"</span><span style="color:#79C0FF"> x2</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"23"</span><span style="color:#79C0FF"> y2</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"15"</span><span style="color:#F0F6FC"> /></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;/></span></span>
+<span class="line"><span style="color:#F0F6FC">      ) </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">path</span><span style="color:#79C0FF"> d</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"M15.54 8.46a5 5 0 0 1 0 7.07"</span><span style="color:#F0F6FC"> /></span></span>
+<span class="line"><span style="color:#FF7B72">          {</span><span style="color:#F0F6FC">effective </span><span style="color:#FF7B72">>=</span><span style="color:#79C0FF"> 50</span><span style="color:#FF7B72"> &#x26;&#x26;</span><span style="color:#F0F6FC"> &#x3C;</span><span style="color:#7EE787">path</span><span style="color:#79C0FF"> d</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"M19.07 4.93a10 10 0 0 1 0 14.14"</span><span style="color:#F0F6FC"> /></span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;/></span></span>
+<span class="line"><span style="color:#F0F6FC">      )</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">    &#x3C;/</span><span style="color:#7EE787">svg</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">  );</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> const</span><span style="color:#79C0FF"> tsxVolumeLiveView</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> createLiveView</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">VolumeContext</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">VolumeEvents</span><span style="color:#F0F6FC">>({</span></span>
+<span class="line"><span style="color:#D2A8FF">  mount</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">    socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">      volume: </span><span style="color:#79C0FF">45</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      muted: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      previousVolume: </span><span style="color:#79C0FF">45</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      lastAction: </span><span style="color:#A5D6FF">"Ready — try ArrowUp, ArrowDown, M, or 0"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">    });</span></span>
+<span class="line"><span style="color:#F0F6FC">  },</span></span>
+<span class="line"><span style="color:#D2A8FF">  handleEvent</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">event</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> ctx</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> socket.context;</span></span>
+<span class="line"><span style="color:#FF7B72">    switch</span><span style="color:#F0F6FC"> (event.type) {</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "adjust"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> delta</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Number.</span><span style="color:#D2A8FF">parseInt</span><span style="color:#F0F6FC">(event.delta, </span><span style="color:#79C0FF">10</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> base</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.muted </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> ctx.previousVolume </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> ctx.volume;</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> next</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> clampVolume</span><span style="color:#F0F6FC">(base </span><span style="color:#FF7B72">+</span><span style="color:#F0F6FC"> (Number.</span><span style="color:#D2A8FF">isNaN</span><span style="color:#F0F6FC">(delta) </span><span style="color:#FF7B72">?</span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> :</span><span style="color:#F0F6FC"> delta));</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          volume: next,</span></span>
+<span class="line"><span style="color:#F0F6FC">          muted: next </span><span style="color:#FF7B72">===</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          previousVolume: next </span><span style="color:#FF7B72">></span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> next </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> ctx.previousVolume,</span></span>
+<span class="line"><span style="color:#F0F6FC">          lastAction: </span><span style="color:#A5D6FF">`${</span><span style="color:#F0F6FC">delta</span><span style="color:#FF7B72"> >=</span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> ?</span><span style="color:#A5D6FF"> "+"</span><span style="color:#FF7B72"> :</span><span style="color:#A5D6FF"> ""}${</span><span style="color:#F0F6FC">delta</span><span style="color:#A5D6FF">}% → ${</span><span style="color:#F0F6FC">next</span><span style="color:#A5D6FF">}%`</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "set-level"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> level</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> clampVolume</span><span style="color:#F0F6FC">(Number.</span><span style="color:#D2A8FF">parseInt</span><span style="color:#F0F6FC">(event.level, </span><span style="color:#79C0FF">10</span><span style="color:#F0F6FC">));</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          volume: level,</span></span>
+<span class="line"><span style="color:#F0F6FC">          muted: level </span><span style="color:#FF7B72">===</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          previousVolume: level </span><span style="color:#FF7B72">></span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> level </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> ctx.previousVolume,</span></span>
+<span class="line"><span style="color:#F0F6FC">          lastAction: </span><span style="color:#A5D6FF">`Set to ${</span><span style="color:#F0F6FC">level</span><span style="color:#A5D6FF">}%`</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "set-volume"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> level</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> clampVolume</span><span style="color:#F0F6FC">(Number.</span><span style="color:#D2A8FF">parseInt</span><span style="color:#F0F6FC">(event.volume </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> "0"</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">10</span><span style="color:#F0F6FC">));</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          volume: level,</span></span>
+<span class="line"><span style="color:#F0F6FC">          muted: level </span><span style="color:#FF7B72">===</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          previousVolume: level </span><span style="color:#FF7B72">></span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> level </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> ctx.previousVolume,</span></span>
+<span class="line"><span style="color:#F0F6FC">          lastAction: </span><span style="color:#A5D6FF">`Scrubbed to ${</span><span style="color:#F0F6FC">level</span><span style="color:#A5D6FF">}%`</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "toggle-mute"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (ctx.muted) {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> restored</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.previousVolume </span><span style="color:#FF7B72">></span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> ctx.previousVolume </span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> 45</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">            volume: restored,</span></span>
+<span class="line"><span style="color:#F0F6FC">            muted: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            lastAction: </span><span style="color:#A5D6FF">`Unmuted (${</span><span style="color:#F0F6FC">restored</span><span style="color:#A5D6FF">}%)`</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          });</span></span>
+<span class="line"><span style="color:#F0F6FC">        } </span><span style="color:#FF7B72">else</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">            previousVolume: ctx.volume </span><span style="color:#FF7B72">></span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> ctx.volume </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> ctx.previousVolume,</span></span>
+<span class="line"><span style="color:#F0F6FC">            muted: </span><span style="color:#79C0FF">true</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            lastAction: </span><span style="color:#A5D6FF">"Muted"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          });</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "reset"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          volume: </span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          muted: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          previousVolume: ctx.volume </span><span style="color:#FF7B72">></span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> ctx.volume </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> ctx.previousVolume,</span></span>
+<span class="line"><span style="color:#F0F6FC">          lastAction: </span><span style="color:#A5D6FF">"Reset to 0%"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "key-control"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> key</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> event.key </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> ""</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (key </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "ArrowUp"</span><span style="color:#FF7B72"> ||</span><span style="color:#F0F6FC"> key </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "+"</span><span style="color:#FF7B72"> ||</span><span style="color:#F0F6FC"> key </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "="</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> base</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.muted </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> ctx.previousVolume </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> ctx.volume;</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> next</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> clampVolume</span><span style="color:#F0F6FC">(base </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 10</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">            volume: next,</span></span>
+<span class="line"><span style="color:#F0F6FC">            muted: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            previousVolume: next </span><span style="color:#FF7B72">></span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> next </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> ctx.previousVolume,</span></span>
+<span class="line"><span style="color:#F0F6FC">            lastAction: </span><span style="color:#A5D6FF">`Key [${</span><span style="color:#F0F6FC">key</span><span style="color:#A5D6FF">}] → ${</span><span style="color:#F0F6FC">next</span><span style="color:#A5D6FF">}%`</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          });</span></span>
+<span class="line"><span style="color:#F0F6FC">        } </span><span style="color:#FF7B72">else</span><span style="color:#FF7B72"> if</span><span style="color:#F0F6FC"> (key </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "ArrowDown"</span><span style="color:#FF7B72"> ||</span><span style="color:#F0F6FC"> key </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "-"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> base</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.muted </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> ctx.previousVolume </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> ctx.volume;</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> next</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> clampVolume</span><span style="color:#F0F6FC">(base </span><span style="color:#FF7B72">-</span><span style="color:#79C0FF"> 10</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">            volume: next,</span></span>
+<span class="line"><span style="color:#F0F6FC">            muted: next </span><span style="color:#FF7B72">===</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            previousVolume: next </span><span style="color:#FF7B72">></span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> next </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> ctx.previousVolume,</span></span>
+<span class="line"><span style="color:#F0F6FC">            lastAction: </span><span style="color:#A5D6FF">`Key [${</span><span style="color:#F0F6FC">key</span><span style="color:#A5D6FF">}] → ${</span><span style="color:#F0F6FC">next</span><span style="color:#A5D6FF">}%`</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          });</span></span>
+<span class="line"><span style="color:#F0F6FC">        } </span><span style="color:#FF7B72">else</span><span style="color:#FF7B72"> if</span><span style="color:#F0F6FC"> (key </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "m"</span><span style="color:#FF7B72"> ||</span><span style="color:#F0F6FC"> key </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "M"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (ctx.muted) {</span></span>
+<span class="line"><span style="color:#FF7B72">            const</span><span style="color:#79C0FF"> restored</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.previousVolume </span><span style="color:#FF7B72">></span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> ctx.previousVolume </span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> 45</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">            socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">              volume: restored,</span></span>
+<span class="line"><span style="color:#F0F6FC">              muted: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">              lastAction: </span><span style="color:#A5D6FF">`Key [${</span><span style="color:#F0F6FC">key</span><span style="color:#A5D6FF">}] → Unmuted (${</span><span style="color:#F0F6FC">restored</span><span style="color:#A5D6FF">}%)`</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            });</span></span>
+<span class="line"><span style="color:#F0F6FC">          } </span><span style="color:#FF7B72">else</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">            socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">              previousVolume: ctx.volume </span><span style="color:#FF7B72">></span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> ctx.volume </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> ctx.previousVolume,</span></span>
+<span class="line"><span style="color:#F0F6FC">              muted: </span><span style="color:#79C0FF">true</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">              lastAction: </span><span style="color:#A5D6FF">`Key [${</span><span style="color:#F0F6FC">key</span><span style="color:#A5D6FF">}] → Muted`</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            });</span></span>
+<span class="line"><span style="color:#F0F6FC">          }</span></span>
+<span class="line"><span style="color:#F0F6FC">        } </span><span style="color:#FF7B72">else</span><span style="color:#FF7B72"> if</span><span style="color:#F0F6FC"> (key </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "0"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">            volume: </span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            muted: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            previousVolume: ctx.volume </span><span style="color:#FF7B72">></span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> ctx.volume </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> ctx.previousVolume,</span></span>
+<span class="line"><span style="color:#F0F6FC">            lastAction: </span><span style="color:#A5D6FF">"Key [0] → Reset to 0%"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          });</span></span>
+<span class="line"><span style="color:#F0F6FC">        } </span><span style="color:#FF7B72">else</span><span style="color:#FF7B72"> if</span><span style="color:#F0F6FC"> (</span><span style="color:#A5D6FF">/</span><span style="color:#FF7B72">^</span><span style="color:#79C0FF">[1-9]</span><span style="color:#FF7B72">$</span><span style="color:#A5D6FF">/</span><span style="color:#F0F6FC">.</span><span style="color:#D2A8FF">test</span><span style="color:#F0F6FC">(key)) {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> next</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Number.</span><span style="color:#D2A8FF">parseInt</span><span style="color:#F0F6FC">(key, </span><span style="color:#79C0FF">10</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">*</span><span style="color:#79C0FF"> 10</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">            volume: next,</span></span>
+<span class="line"><span style="color:#F0F6FC">            muted: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            previousVolume: next,</span></span>
+<span class="line"><span style="color:#F0F6FC">            lastAction: </span><span style="color:#A5D6FF">`Key [${</span><span style="color:#F0F6FC">key</span><span style="color:#A5D6FF">}] → ${</span><span style="color:#F0F6FC">next</span><span style="color:#A5D6FF">}%`</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          });</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#F0F6FC">    }</span></span>
+<span class="line"><span style="color:#F0F6FC">  },</span></span>
+<span class="line"><span style="color:#D2A8FF">  render</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">ctx</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> effectiveVolume</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.muted </span><span style="color:#FF7B72">?</span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> :</span><span style="color:#F0F6FC"> ctx.volume;</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> activeBars</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Math.</span><span style="color:#D2A8FF">round</span><span style="color:#F0F6FC">((effectiveVolume </span><span style="color:#FF7B72">/</span><span style="color:#79C0FF"> 100</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">*</span><span style="color:#79C0FF"> TOTAL_BARS</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> levelLabel</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> getVolumeLabel</span><span style="color:#F0F6FC">(ctx.volume, ctx.muted);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> bars</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Array.</span><span style="color:#D2A8FF">from</span><span style="color:#F0F6FC">({ length: </span><span style="color:#79C0FF">TOTAL_BARS</span><span style="color:#F0F6FC"> }, (</span><span style="color:#FFA657">_</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">i</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> barLevel</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Math.</span><span style="color:#D2A8FF">round</span><span style="color:#F0F6FC">(((i </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">/</span><span style="color:#79C0FF"> TOTAL_BARS</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">*</span><span style="color:#79C0FF"> 100</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> isActive</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> i </span><span style="color:#FF7B72">&#x3C;</span><span style="color:#F0F6FC"> activeBars;</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> height</span><span style="color:#FF7B72"> =</span><span style="color:#79C0FF"> 28</span><span style="color:#FF7B72"> +</span><span style="color:#F0F6FC"> Math.</span><span style="color:#D2A8FF">round</span><span style="color:#F0F6FC">(((i </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">/</span><span style="color:#79C0FF"> TOTAL_BARS</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">*</span><span style="color:#79C0FF"> 92</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> y</span><span style="color:#FF7B72"> =</span><span style="color:#79C0FF"> 130</span><span style="color:#FF7B72"> -</span><span style="color:#F0F6FC"> height;</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> x</span><span style="color:#FF7B72"> =</span><span style="color:#79C0FF"> 14</span><span style="color:#FF7B72"> +</span><span style="color:#F0F6FC"> i </span><span style="color:#FF7B72">*</span><span style="color:#79C0FF"> 24</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">      return</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">        index: i,</span></span>
+<span class="line"><span style="color:#F0F6FC">        barLevel,</span></span>
+<span class="line"><span style="color:#F0F6FC">        isActive,</span></span>
+<span class="line"><span style="color:#F0F6FC">        x,</span></span>
+<span class="line"><span style="color:#F0F6FC">        y,</span></span>
+<span class="line"><span style="color:#F0F6FC">        height,</span></span>
+<span class="line"><span style="color:#F0F6FC">        fill: </span><span style="color:#D2A8FF">getBarColor</span><span style="color:#F0F6FC">(i, isActive, ctx.muted),</span></span>
+<span class="line"><span style="color:#F0F6FC">      };</span></span>
+<span class="line"><span style="color:#F0F6FC">    });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">    return</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">      &#x3C;</span><span style="color:#7EE787">section</span></span>
+<span class="line"><span style="color:#79C0FF">        id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"tsx-volume"</span></span>
+<span class="line"><span style="color:#79C0FF">        phx-window-keydown</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"key-control"</span></span>
+<span class="line"><span style="color:#79C0FF">        className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex flex-wrap items-start justify-between gap-3"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">h1</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mb-1"</span><span style="color:#F0F6FC">>Volume Equalizer&#x3C;/</span><span style="color:#7EE787">h1</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">p</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"m-0 text-sm text-slate-600"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              Window keyboard controls via &#x3C;</span><span style="color:#7EE787">code</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"text-xs"</span><span style="color:#F0F6FC">>phx-window-keydown&#x3C;/</span><span style="color:#7EE787">code</span><span style="color:#F0F6FC">> and a</span></span>
+<span class="line"><span style="color:#F0F6FC">              zero-JS server-rendered SVG equalizer meter.</span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">p</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">span</span></span>
+<span class="line"><span style="color:#79C0FF">            id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"volume-status-badge"</span></span>
+<span class="line"><span style="color:#79C0FF">            className</span><span style="color:#FF7B72">={</span></span>
+<span class="line"><span style="color:#F0F6FC">              ctx.muted </span><span style="color:#FF7B72">||</span><span style="color:#F0F6FC"> effectiveVolume </span><span style="color:#FF7B72">===</span><span style="color:#79C0FF"> 0</span></span>
+<span class="line"><span style="color:#FF7B72">                ?</span><span style="color:#A5D6FF"> "inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 font-mono text-xs font-semibold text-slate-600"</span></span>
+<span class="line"><span style="color:#FF7B72">                :</span><span style="color:#F0F6FC"> effectiveVolume </span><span style="color:#FF7B72">>=</span><span style="color:#79C0FF"> 80</span></span>
+<span class="line"><span style="color:#FF7B72">                ?</span><span style="color:#A5D6FF"> "inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1 font-mono text-xs font-semibold text-rose-700 ring-1 ring-rose-200"</span></span>
+<span class="line"><span style="color:#FF7B72">                :</span><span style="color:#A5D6FF"> "inline-flex items-center gap-1.5 rounded-full border border-brand/25 bg-teal-50 px-3 py-1 font-mono text-xs font-semibold text-brand-dark"</span></span>
+<span class="line"><span style="color:#FF7B72">            }</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">            {</span><span style="color:#F0F6FC">levelLabel</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> · </span><span style="color:#FF7B72">{</span><span style="color:#F0F6FC">effectiveVolume</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">%</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mt-5 rounded-xl border border-slate-200 bg-slate-950 p-5 text-white"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mb-4 flex flex-wrap items-center justify-between gap-3"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex items-center gap-3"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">SpeakerIcon</span><span style="color:#79C0FF"> volume</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.volume</span><span style="color:#FF7B72">}</span><span style="color:#79C0FF"> muted</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.muted</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> /></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">output</span></span>
+<span class="line"><span style="color:#79C0FF">                  id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"volume-readout"</span></span>
+<span class="line"><span style="color:#79C0FF">                  className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"block font-mono text-3xl font-bold tracking-tight text-white"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                  {</span><span style="color:#F0F6FC">effectiveVolume</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">%</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;/</span><span style="color:#7EE787">output</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"volume-last-action"</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"text-xs text-slate-400"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                  {</span><span style="color:#F0F6FC">ctx.lastAction</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1 font-mono text-xs text-slate-300"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">              {</span><span style="color:#F0F6FC">ctx.muted </span><span style="color:#FF7B72">?</span><span style="color:#A5D6FF"> "AUDIO MUTED"</span><span style="color:#FF7B72"> :</span><span style="color:#A5D6FF"> "OUTPUT ACTIVE"</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">svg</span></span>
+<span class="line"><span style="color:#79C0FF">            id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"volume-equalizer-svg"</span></span>
+<span class="line"><span style="color:#79C0FF">            viewBox</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"0 0 500 144"</span></span>
+<span class="line"><span style="color:#79C0FF">            role</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"img"</span></span>
+<span class="line"><span style="color:#79C0FF">            aria-label</span><span style="color:#FF7B72">={</span><span style="color:#A5D6FF">`Volume level ${</span><span style="color:#F0F6FC">effectiveVolume</span><span style="color:#A5D6FF">} percent`</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">            className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"h-36 w-full select-none"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">line</span><span style="color:#79C0FF"> x1</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"10"</span><span style="color:#79C0FF"> y1</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"134"</span><span style="color:#79C0FF"> x2</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"490"</span><span style="color:#79C0FF"> y2</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"134"</span><span style="color:#79C0FF"> stroke</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"#334155"</span><span style="color:#79C0FF"> stroke-width</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"1"</span><span style="color:#F0F6FC"> /></span></span>
+<span class="line"><span style="color:#FF7B72">            {</span><span style="color:#F0F6FC">bars.</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">bar</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">rect</span></span>
+<span class="line"><span style="color:#79C0FF">                key</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">bar.index</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                x</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">bar.x</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                y</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">bar.y</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                width</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"16"</span></span>
+<span class="line"><span style="color:#79C0FF">                height</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">bar.height</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                rx</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"4"</span></span>
+<span class="line"><span style="color:#79C0FF">                fill</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">bar.fill</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                opacity</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">bar.isActive </span><span style="color:#FF7B72">?</span><span style="color:#A5D6FF"> "1"</span><span style="color:#FF7B72"> :</span><span style="color:#A5D6FF"> "0.24"</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"set-level"</span></span>
+<span class="line"><span style="color:#79C0FF">                phx-value-level</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">bar.barLevel</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                style</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"cursor: pointer; transition: fill 120ms ease, opacity 120ms ease;"</span></span>
+<span class="line"><span style="color:#F0F6FC">              /></span></span>
+<span class="line"><span style="color:#F0F6FC">            ))</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">svg</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;</span><span style="color:#7EE787">form</span><span style="color:#79C0FF"> phx-change</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"set-volume"</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mt-4"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">label</span><span style="color:#79C0FF"> htmlFor</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"volume-slider"</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mb-1.5 flex items-center justify-between"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">>Fine Level Control&#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"font-mono text-xs text-slate-500"</span><span style="color:#F0F6FC">></span><span style="color:#FF7B72">{</span><span style="color:#F0F6FC">effectiveVolume</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> / 100&#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">label</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">input</span></span>
+<span class="line"><span style="color:#79C0FF">            id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"volume-slider"</span></span>
+<span class="line"><span style="color:#79C0FF">            type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"range"</span></span>
+<span class="line"><span style="color:#79C0FF">            name</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"volume"</span></span>
+<span class="line"><span style="color:#79C0FF">            min</span><span style="color:#FF7B72">={</span><span style="color:#79C0FF">0</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">            max</span><span style="color:#FF7B72">={</span><span style="color:#79C0FF">100</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">            step</span><span style="color:#FF7B72">={</span><span style="color:#79C0FF">5</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">            value</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">effectiveVolume</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">            className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"h-2 w-full cursor-pointer accent-brand"</span></span>
+<span class="line"><span style="color:#F0F6FC">          /></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;/</span><span style="color:#7EE787">form</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mt-4 flex flex-wrap items-center gap-2"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">button</span><span style="color:#79C0FF"> type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"vol-down-10"</span><span style="color:#79C0FF"> phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"adjust"</span><span style="color:#79C0FF"> phx-value-delta</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"-10"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            -10%</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">button</span><span style="color:#79C0FF"> type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"vol-down-5"</span><span style="color:#79C0FF"> phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"adjust"</span><span style="color:#79C0FF"> phx-value-delta</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"-5"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            -5%</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">button</span></span>
+<span class="line"><span style="color:#79C0FF">            type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span></span>
+<span class="line"><span style="color:#79C0FF">            id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"vol-up-5"</span></span>
+<span class="line"><span style="color:#79C0FF">            phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"adjust"</span></span>
+<span class="line"><span style="color:#79C0FF">            phx-value-delta</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"5"</span></span>
+<span class="line"><span style="color:#79C0FF">            className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"border-brand/40 bg-teal-50 text-brand-dark hover:bg-teal-100"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            +5%</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">button</span></span>
+<span class="line"><span style="color:#79C0FF">            type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span></span>
+<span class="line"><span style="color:#79C0FF">            id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"vol-up-10"</span></span>
+<span class="line"><span style="color:#79C0FF">            phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"adjust"</span></span>
+<span class="line"><span style="color:#79C0FF">            phx-value-delta</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"10"</span></span>
+<span class="line"><span style="color:#79C0FF">            className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            +10%</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">button</span></span>
+<span class="line"><span style="color:#79C0FF">            type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span></span>
+<span class="line"><span style="color:#79C0FF">            id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"vol-mute-btn"</span></span>
+<span class="line"><span style="color:#79C0FF">            phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"toggle-mute"</span></span>
+<span class="line"><span style="color:#79C0FF">            className</span><span style="color:#FF7B72">={</span></span>
+<span class="line"><span style="color:#F0F6FC">              ctx.muted</span></span>
+<span class="line"><span style="color:#FF7B72">                ?</span><span style="color:#A5D6FF"> "border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100"</span></span>
+<span class="line"><span style="color:#FF7B72">                :</span><span style="color:#79C0FF"> undefined</span></span>
+<span class="line"><span style="color:#FF7B72">            }</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">            {</span><span style="color:#F0F6FC">ctx.muted </span><span style="color:#FF7B72">?</span><span style="color:#A5D6FF"> "Unmute"</span><span style="color:#FF7B72"> :</span><span style="color:#A5D6FF"> "Mute"</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">button</span><span style="color:#79C0FF"> type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"vol-reset-btn"</span><span style="color:#79C0FF"> phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"reset"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            Reset (0%)</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">button</span><span style="color:#79C0FF"> type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"vol-max-btn"</span><span style="color:#79C0FF"> phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"set-level"</span><span style="color:#79C0FF"> phx-value-level</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"100"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            Max (100%)</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"font-semibold text-slate-800"</span><span style="color:#F0F6FC">>Keyboard shortcuts:&#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">kbd</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-800"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              ↑</span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">kbd</span><span style="color:#F0F6FC">></span><span style="color:#FF7B72">{</span><span style="color:#A5D6FF">" "</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">            +10%</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">kbd</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-800"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              ↓</span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">kbd</span><span style="color:#F0F6FC">></span><span style="color:#FF7B72">{</span><span style="color:#A5D6FF">" "</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">            -10%</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">kbd</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-800"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              M</span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">kbd</span><span style="color:#F0F6FC">></span><span style="color:#FF7B72">{</span><span style="color:#A5D6FF">" "</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">            Mute / Unmute</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">kbd</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-800"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              0</span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">kbd</span><span style="color:#F0F6FC">></span><span style="color:#FF7B72">{</span><span style="color:#A5D6FF">" "</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">            Reset</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">kbd</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-800"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              1–9</span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">kbd</span><span style="color:#F0F6FC">></span><span style="color:#FF7B72">{</span><span style="color:#A5D6FF">" "</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">            10%–90%</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">      &#x3C;/</span><span style="color:#7EE787">section</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">    );</span></span>
+<span class="line"><span style="color:#F0F6FC">  },</span></span>
+<span class="line"><span style="color:#F0F6FC">});</span></span></code></pre></div></div></div>
+    </div>
+  
+      </body>
+    </html>

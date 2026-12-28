@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="csrf-token" content="fNNd2dLmtNQZI1wju8MVX" />
+        <meta name="liveviewjs-base-path" content="&#x2F;examples" />
+        <title data-default="LiveViewJS Examples" data-suffix=" · LiveViewJS">
+          LiveViewJS Examples · LiveViewJS
+        </title>
+        <style>
+          @font-face {
+            font-family: "LibreFranklin";
+            src: url("/examples/assets/fonts/LibreFranklin-VariableFont_wght.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: normal;
+            font-display: swap;
+          }
+          @font-face {
+            font-family: "LibreFranklin";
+            src: url("/examples/assets/fonts/LibreFranklin-Italic-VariableFont_wght.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: italic;
+            font-display: swap;
+          }
+        </style>
+        <script>
+          if (new URLSearchParams(window.location.search).get("embed") === "1")
+            document.documentElement.classList.add("is-embed");
+        </script>
+        <script src="&#x2F;examples&#x2F;assets&#x2F;tailwind.js"></script>
+        <style type="text/tailwindcss">
+          @theme {
+            --color-brand: #0cafba;
+            --color-brand-dark: #09909a;
+            --color-brand-light: rgba(12, 175, 186, 0.12);
+            --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+          }
+          @layer base {
+            :root {
+              --color-brand: #0cafba;
+              --color-brand-dark: #09909a;
+              --color-brand-light: rgba(12, 175, 186, 0.12);
+              --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+            }
+            body {
+              @apply bg-slate-50 text-slate-900 antialiased;
+            }
+            h1 {
+              @apply font-display text-2xl font-bold tracking-tight text-slate-900 mb-3;
+            }
+            h2 {
+              @apply font-display text-lg font-semibold tracking-tight text-slate-900 mb-1.5;
+            }
+            h3 {
+              @apply font-display text-base font-semibold text-slate-900 mb-1;
+            }
+            button {
+              @apply inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-800 shadow-xs transition hover:border-slate-400 hover:bg-slate-50 active:bg-slate-100 cursor-pointer;
+            }
+            button[type="submit"] {
+              @apply border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark;
+            }
+            input[type="text"],
+            input[type="email"] {
+              @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25;
+            }
+            label {
+              @apply block text-sm font-medium text-slate-700 mb-1;
+            }
+          }
+          .badge {
+            @apply inline-flex items-center rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-700;
+          }
+          .badge-idle {
+            @apply bg-slate-200 text-slate-700;
+          }
+          .badge-synced {
+            @apply bg-teal-50 text-brand-dark ring-1 ring-inset ring-brand/25;
+          }
+          .history-entry {
+            @apply inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs text-slate-700;
+          }
+          #tsx-counter output#count {
+            @apply my-3 block font-mono text-5xl font-extrabold tracking-tight text-slate-900;
+          }
+          #tsx-checklist li label {
+            @apply mb-0 flex cursor-pointer items-center gap-2.5;
+          }
+          #events > li {
+            @apply flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm;
+          }
+          .invalid-feedback,
+          .entry-error,
+          [data-phx-error-for] {
+            @apply mt-1 block text-xs font-medium text-rose-600;
+          }
+          .drawer.is-saved {
+            @apply border-brand bg-teal-50/70;
+          }
+          [phx-drop-target].phx-drop-target-active {
+            @apply border-brand bg-teal-50/70;
+          }
+          #nprogress {
+            pointer-events: none;
+          }
+          #nprogress .bar {
+            @apply fixed top-0 left-0 z-50 h-0.5 w-full bg-brand;
+          }
+          html.is-embed .gallery-header {
+            display: none !important;
+          }
+          html.is-embed .gallery-content {
+            margin: 12px auto !important;
+            padding: 0 12px !important;
+          }
+          .embed-only-link {
+            display: none;
+          }
+          html.is-embed .embed-only-link {
+            display: inline-flex;
+          }
+          .gallery-source-panel {
+            display: none;
+          }
+          html.gallery-mode-source .gallery-live-panel {
+            display: none !important;
+          }
+          html.gallery-mode-source .gallery-source-panel {
+            display: block !important;
+          }
+          .gallery-tab {
+            transition: none;
+          }
+          .gallery-tab:hover {
+            @apply bg-transparent text-slate-900;
+          }
+          .gallery-tab.is-active,
+          .gallery-tab.is-active:hover {
+            @apply bg-white text-slate-900 shadow-xs ring-1 ring-slate-200/80;
+          }
+          #copy-tsx-btn {
+            @apply inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800/90 px-2.5 py-1 text-xs font-medium text-slate-200 shadow-none transition hover:border-brand hover:bg-slate-800 hover:text-white;
+          }
+          #copy-tsx-btn.is-copied {
+            @apply border-brand bg-brand/20 text-brand;
+          }
+          #tsx-source-panel pre.shiki {
+            margin: 0;
+            max-height: 68vh;
+            overflow: auto;
+            padding: 0.875rem 0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+              "Courier New", monospace;
+            font-size: 13px;
+            line-height: 1.65;
+            background-color: #0d1117 !important;
+          }
+          #tsx-source-panel pre.shiki code {
+            display: block;
+            min-width: max-content;
+            counter-reset: shiki-line;
+          }
+          #tsx-source-panel pre.shiki .line {
+            display: inline-block;
+            width: 100%;
+            padding-right: 1.25rem;
+            min-height: 1.65em;
+          }
+          #tsx-source-panel pre.shiki .line:hover {
+            background-color: rgba(12, 175, 186, 0.08);
+          }
+          #tsx-source-panel pre.shiki .line::before {
+            counter-increment: shiki-line;
+            content: counter(shiki-line);
+            display: inline-block;
+            width: 3rem;
+            margin-right: 1rem;
+            padding-right: 0.75rem;
+            text-align: right;
+            color: #6e7681;
+            border-right: 1px solid rgba(148, 163, 184, 0.16);
+            user-select: none;
+            -webkit-user-select: none;
+          }
+        </style>
+        <script defer phx-track-static type="module" src="&#x2F;examples&#x2F;assets&#x2F;client-wasm.js"></script>
+      </head>
+      <body>
+        
+    <div
+      data-phx-main="true"
+      data-phx-session="eyJhbGciOiJIUzI1NiJ9.eyJfY3NyZl90b2tlbiI6ImZOTmQyZExtdE5RWkkxd2p1OE1WWCJ9.0if9etCeq0tCC_HLeUJ56tr_ErnMN_r-KgFwgGTtfOA"
+      data-phx-static="eyJhbGciOiJIUzI1NiJ9.eyJ2IjoiMS4yLjE4IiwiaWQiOiJwaHgtVDhMRnhnYm1rVmpQQ2VDdEsyUEdzIn0.GHr-EElpTQiONTknZt4rS-wBkq04gpvKeSbr8cNQIzI"
+      id="phx-T8LFxgbmkVjPCeCtK2PGs">
+      <div id="examples-gallery-shell" class="min-h-screen"><header class="gallery-header sticky top-0 z-20 border-b border-slate-800/90 bg-slate-950/95 px-6 py-3 text-white backdrop-blur"><div class="mx-auto flex max-w-5xl items-center justify-between gap-4"><a href="/examples/" data-phx-link="redirect" data-phx-link-state="push" id="gallery-home-link" class="flex items-center gap-3 text-white no-underline transition hover:opacity-90"><span class="font-display text-xl tracking-wide text-brand"><span class="font-semibold">LiveView</span><span class="font-thin">JS</span></span><span class="hidden border-l border-slate-700 pl-3 text-xs font-medium tracking-wide text-slate-300 sm:inline">TSX Examples Gallery</span></a><span class="rounded-full border border-slate-800 bg-slate-900 px-3 py-0.5 font-mono text-xs text-slate-300">&#x2F;examples&#x2F;dynamic-form</span></div></header><div class="gallery-content mx-auto my-7 max-w-5xl px-6"><div id="gallery-view-tabs" phx-update="ignore" class="mb-4 flex flex-wrap items-center justify-between gap-3"><div role="tablist" aria-label="Demo view mode" class="inline-flex rounded-lg border border-slate-200 bg-slate-200/70 p-1"><button id="tab-live-demo" type="button" role="tab" aria-selected="true" data-gallery-tab="live" class="gallery-tab is-active rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">Live Demo</button><button id="tab-tsx-source" type="button" role="tab" aria-selected="false" data-gallery-tab="source" class="gallery-tab rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">TSX Source (dynamicForm.tsx)</button></div><a id="gallery-standalone-link" href="/examples/dynamic-form" target="_blank" rel="noopener noreferrer" class="embed-only-link items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-brand-dark no-underline transition hover:border-brand hover:bg-teal-50/50">Open standalone ↗</a></div><div class="gallery-live-panel"><section id="tsx-dynamic-form" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><div class="flex flex-wrap items-start justify-between gap-3"><div><h1 class="mb-1">Dynamic Invoice Builder</h1><p class="m-0 text-sm text-slate-600">Typed <code class="text-xs">&lt;Select&gt;</code>, <code class="text-xs">&lt;Textarea&gt;</code>, and <code class="text-xs">&lt;Checkbox&gt;</code> form helpers combined with nested dynamic line items and live Zod totals.</p></div><span id="invoice-live-total-pill" class="inline-flex items-center rounded-full border border-brand/25 bg-teal-50 px-3.5 py-1 font-mono text-sm font-bold text-brand-dark">Total: $4,059.38</span></div><form id="invoice-builder-form" novalidate phx-change="validate" phx-auto-recover="validate" phx-submit="save" class="mt-6 space-y-6"><input type="hidden" name="_csrf_token" value="fNNd2dLmtNQZI1wju8MVX"><div class="grid grid-cols-1 gap-4 sm:grid-cols-2"><div><label for="invoice_clientName">Client &#x2F; Organization</label><input id="invoice_clientName" type="text" name="invoice[clientName]" value="Acme Realtime Labs" placeholder="Acme Corp"></div><div><label for="invoice_clientEmail">Billing Email</label><input id="invoice_clientEmail" type="email" name="invoice[clientEmail]" value="billing@acmerealtimelabs.dev" placeholder="billing@example.com"></div><div><label for="invoice_department">Department</label><select id="invoice_department" name="invoice[department]" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25"><option value="">Choose a department...</option><optgroup label="Engineering"><option value="platform-eng" selected>Platform Engineering</option><option value="realtime-infra">Realtime Infrastructure</option><option value="devex">Developer Experience</option></optgroup><optgroup label="Design &amp; Product"><option value="design-systems">Design Systems</option><option value="product-ops">Product Operations</option></optgroup></select></div><div class="grid grid-cols-2 gap-3"><div><label for="invoice_currency">Currency</label><select id="invoice_currency" name="invoice[currency]" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25"><option value="USD" selected>USD ($)</option><option value="EUR">EUR (€)</option><option value="GBP">GBP (£)</option><option value="CAD">CAD (CA$)</option></select></div><div><label for="invoice_taxRate">Tax Rate</label><select id="invoice_taxRate" name="invoice[taxRate]" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25"><option value="0">0% (Tax Exempt)</option><option value="5">5% (Standard Low)</option><option value="8.25" selected>8.25% (US Sales)</option><option value="10">10% (GST)</option><option value="20">20% (EU VAT)</option></select></div></div></div><div class="rounded-xl border border-slate-200 bg-slate-50 p-4"><div class="mb-3 flex flex-wrap items-center justify-between gap-2"><div><h2 class="m-0 text-base font-semibold text-slate-900">Line Items (2)</h2><p class="m-0 text-xs text-slate-500">Add, duplicate, or remove nested expense rows with instant recalculation.</p></div><button id="invoice-add-item-btn" type="button" phx-click="add-item" class="border-brand/40 bg-teal-50 text-xs font-semibold text-brand-dark hover:bg-teal-100">+ Add line item</button></div><div id="invoice-line-items" class="space-y-3"><div id="row-line-1" class="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-3.5 sm:grid-cols-12"><div class="sm:col-span-5"><label for="desc-line-1" class="text-xs">Item #1 Description</label><input id="desc-line-1" type="text" name="items[line-1][description]" value="LiveViewJS Architecture &amp; TSX Migration Sprint" placeholder="Consulting, hosting, license..."></div><div class="sm:col-span-2"><label for="qty-line-1" class="text-xs">Qty</label><input id="qty-line-1" type="number" name="items[line-1][quantity]" min="1" max="999" value="2" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25"></div><div class="sm:col-span-2"><label for="price-line-1" class="text-xs">Unit Price</label><input id="price-line-1" type="number" name="items[line-1][unitPrice]" min="0" step="0.01" value="1450" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25"></div><div class="flex flex-col justify-between sm:col-span-3 sm:items-end"><span class="font-mono text-sm font-semibold text-slate-900">$2,900.00</span><div class="mt-2 flex items-center gap-1.5"><button type="button" phx-click="duplicate-item" phx-value-id="line-1" class="px-2 py-1 text-xs text-slate-600">Duplicate</button><button type="button" phx-click="remove-item" phx-value-id="line-1" class="border-rose-200 px-2 py-1 text-xs text-rose-600 hover:bg-rose-50">Remove</button></div></div></div><div id="row-line-2" class="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-3.5 sm:grid-cols-12"><div class="sm:col-span-5"><label for="desc-line-2" class="text-xs">Item #2 Description</label><input id="desc-line-2" type="text" name="items[line-2][description]" value="Zero-Host WASM Edge Preview Setup" placeholder="Consulting, hosting, license..."></div><div class="sm:col-span-2"><label for="qty-line-2" class="text-xs">Qty</label><input id="qty-line-2" type="number" name="items[line-2][quantity]" min="1" max="999" value="1" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25"></div><div class="sm:col-span-2"><label for="price-line-2" class="text-xs">Unit Price</label><input id="price-line-2" type="number" name="items[line-2][unitPrice]" min="0" step="0.01" value="850" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25"></div><div class="flex flex-col justify-between sm:col-span-3 sm:items-end"><span class="font-mono text-sm font-semibold text-slate-900">$850.00</span><div class="mt-2 flex items-center gap-1.5"><button type="button" phx-click="duplicate-item" phx-value-id="line-2" class="px-2 py-1 text-xs text-slate-600">Duplicate</button><button type="button" phx-click="remove-item" phx-value-id="line-2" class="border-rose-200 px-2 py-1 text-xs text-rose-600 hover:bg-rose-50">Remove</button></div></div></div></div></div><div class="grid grid-cols-1 gap-6 lg:grid-cols-12"><div class="space-y-4 lg:col-span-7"><div class="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 p-4"><div class="flex flex-row-reverse items-center justify-end gap-2.5"><label for="invoice_applyDiscount" class="mb-0 cursor-pointer text-sm font-medium text-slate-800">Apply 10% loyal-partner discount</label><input type="hidden" name="invoice[applyDiscount]" value="false"><input id="invoice_applyDiscount" type="checkbox" name="invoice[applyDiscount]" value="true" class="h-4 w-4 rounded border-slate-300 accent-brand"></div><div class="flex flex-row-reverse items-center justify-end gap-2.5"><label for="invoice_sendCopy" class="mb-0 cursor-pointer text-sm font-medium text-slate-800">Email a PDF receipt copy to accounting</label><input type="hidden" name="invoice[sendCopy]" value="false"><input id="invoice_sendCopy" type="checkbox" name="invoice[sendCopy]" value="true" checked class="h-4 w-4 rounded border-slate-300 accent-brand"></div></div><div><label for="invoice_notes">Payment Terms &amp; Notes</label><textarea id="invoice_notes" name="invoice[notes]" rows="3" placeholder="Add PO number, wire instructions, or thank-you note..." class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25">Net 30 terms. Thank you for building with LiveViewJS.</textarea></div></div><div class="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-900 p-5 text-white lg:col-span-5"><div><h2 class="m-0 text-sm font-semibold tracking-wide text-brand uppercase">Live Summary</h2><dl class="mt-4 mb-0 space-y-2.5 text-sm"><div class="flex items-center justify-between text-slate-300"><dt>Subtotal</dt><dd id="invoice-subtotal" class="m-0 font-mono">$3,750.00</dd></div><div class="flex items-center justify-between text-slate-300"><dt>Tax (8.25%)</dt><dd id="invoice-tax" class="m-0 font-mono">$309.38</dd></div><div class="flex items-baseline justify-between border-t border-slate-700 pt-3 text-base font-bold text-white"><dt>Grand Total</dt><dd id="invoice-grand-total" class="m-0 font-mono text-xl text-brand">$4,059.38</dd></div></dl></div><div class="mt-5 flex flex-wrap gap-2"><button id="invoice-submit-btn" type="submit" class="flex-1">Generate Invoice</button><button id="invoice-reset-btn" type="button" phx-click="reset-invoice" class="border-slate-700 bg-slate-800 text-slate-200 hover:border-slate-600 hover:bg-slate-700">Reset</button></div></div></div></form></section></div><div id="tsx-source-panel" phx-update="ignore" class="gallery-source-panel overflow-hidden rounded-2xl border border-slate-800 bg-[#0d1117] text-slate-100 shadow-sm"><div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-[#161b22] px-4 py-2.5"><div class="flex items-center gap-2.5"><span class="font-mono text-xs font-semibold text-brand">dynamicForm.tsx</span><span class="rounded-full border border-slate-700/80 bg-slate-800/80 px-2 py-0.5 font-mono text-[11px] text-slate-400">TSX LiveView</span></div><button id="copy-tsx-btn" type="button" data-raw-source="import {
+  Checkbox,
+  createFormFactory,
+  createLiveView,
+  Form,
+  Input,
+  type LiveForm,
+  Select,
+  Textarea,
+} from &quot;liveviewjs&quot;;
+import { z } from &quot;zod&quot;;
+
+export type CurrencyCode = &quot;USD&quot; | &quot;EUR&quot; | &quot;GBP&quot; | &quot;CAD&quot;;
+
+export interface InvoiceLineItem {
+  id: string;
+  description: string;
+  quantity: string;
+  unitPrice: string;
+}
+
+export interface InvoiceLineItemErrors {
+  description?: string;
+  quantity?: string;
+  unitPrice?: string;
+}
+
+function coerceBoolean(val: unknown): boolean {
+  if (Array.isArray(val)) return coerceBoolean(val[val.length - 1]);
+  if (typeof val === &quot;boolean&quot;) return val;
+  if (typeof val === &quot;string&quot;) {
+    const norm = val.trim().toLowerCase();
+    return norm === &quot;true&quot; || norm === &quot;on&quot; || norm === &quot;1&quot;;
+  }
+  return Boolean(val);
+}
+
+const invoiceHeaderSchema = z.object({
+  clientName: z.string().min(2, &quot;Client name must be at least 2 characters&quot;),
+  clientEmail: z.string().refine((val) =&gt; /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim()), {
+    message: &quot;Enter a valid billing email&quot;,
+  }),
+  department: z.string().min(1, &quot;Select a billing department&quot;),
+  currency: z.enum([&quot;USD&quot;, &quot;EUR&quot;, &quot;GBP&quot;, &quot;CAD&quot;]),
+  taxRate: z.enum([&quot;0&quot;, &quot;5&quot;, &quot;8.25&quot;, &quot;10&quot;, &quot;20&quot;]),
+  applyDiscount: z.preprocess(coerceBoolean, z.boolean()),
+  sendCopy: z.preprocess(coerceBoolean, z.boolean()),
+  notes: z.string().max(400, &quot;Notes must be 400 characters or fewer&quot;),
+});
+
+export type InvoiceHeaderData = z.infer&lt;typeof invoiceHeaderSchema&gt;;
+
+const lineItemSchema = z.object({
+  description: z
+    .string()
+    .transform((v) =&gt; v.trim())
+    .refine((v) =&gt; v.length &gt;= 2, &quot;Description must be at least 2 characters&quot;),
+  quantity: z.preprocess(
+    (v) =&gt; Number(v),
+    z
+      .number()
+      .refine((n) =&gt; Number.isFinite(n) &amp;&amp; n &gt;= 1 &amp;&amp; n &lt;= 999, &quot;Qty must be between 1 and 999&quot;)
+  ),
+  unitPrice: z.preprocess(
+    (v) =&gt; Number(v),
+    z.number().refine((n) =&gt; Number.isFinite(n) &amp;&amp; n &gt;= 0, &quot;Unit price must be 0 or greater&quot;)
+  ),
+});
+
+export const invoiceForm = createFormFactory(invoiceHeaderSchema, {
+  as: &quot;invoice&quot;,
+  defaults: {
+    clientName: &quot;Acme Realtime Labs&quot;,
+    clientEmail: &quot;billing@acmerealtimelabs.dev&quot;,
+    department: &quot;platform-eng&quot;,
+    currency: &quot;USD&quot;,
+    taxRate: &quot;8.25&quot;,
+    applyDiscount: false,
+    sendCopy: true,
+    notes: &quot;Net 30 terms. Thank you for building with LiveViewJS.&quot;,
+  },
+});
+
+export interface SavedInvoice {
+  invoiceNumber: string;
+  header: InvoiceHeaderData;
+  items: Array&lt;{ id: string; description: string; quantity: number; unitPrice: number }&gt;;
+  subtotal: number;
+  discountAmount: number;
+  taxAmount: number;
+  total: number;
+}
+
+export interface DynamicFormContext {
+  form: LiveForm&lt;InvoiceHeaderData&gt;;
+  items: InvoiceLineItem[];
+  itemErrors: Record&lt;string, InvoiceLineItemErrors&gt;;
+  showAllItemErrors: boolean;
+  nextItemId: number;
+  savedInvoice?: SavedInvoice;
+}
+
+export type DynamicFormEvents =
+  | { type: &quot;validate&quot;; invoice?: Record&lt;string, unknown&gt;; items?: Record&lt;string, unknown&gt; }
+  | { type: &quot;save&quot;; invoice?: Record&lt;string, unknown&gt;; items?: Record&lt;string, unknown&gt; }
+  | { type: &quot;add-item&quot; }
+  | { type: &quot;duplicate-item&quot;; id: string }
+  | { type: &quot;remove-item&quot;; id: string }
+  | { type: &quot;reset-invoice&quot; };
+
+const CURRENCY_SYMBOLS: Record&lt;CurrencyCode, string&gt; = {
+  USD: &quot;$&quot;,
+  EUR: &quot;€&quot;,
+  GBP: &quot;£&quot;,
+  CAD: &quot;CA$&quot;,
+};
+
+const DEPARTMENT_OPTIONS = {
+  Engineering: [
+    { label: &quot;Platform Engineering&quot;, value: &quot;platform-eng&quot; },
+    { label: &quot;Realtime Infrastructure&quot;, value: &quot;realtime-infra&quot; },
+    { label: &quot;Developer Experience&quot;, value: &quot;devex&quot; },
+  ],
+  &quot;Design &amp; Product&quot;: [
+    { label: &quot;Design Systems&quot;, value: &quot;design-systems&quot; },
+    { label: &quot;Product Operations&quot;, value: &quot;product-ops&quot; },
+  ],
+} as const;
+
+const CURRENCY_OPTIONS = [
+  { label: &quot;USD ($)&quot;, value: &quot;USD&quot; },
+  { label: &quot;EUR (€)&quot;, value: &quot;EUR&quot; },
+  { label: &quot;GBP (£)&quot;, value: &quot;GBP&quot; },
+  { label: &quot;CAD (CA$)&quot;, value: &quot;CAD&quot; },
+] as const;
+
+const TAX_OPTIONS = [
+  { label: &quot;0% (Tax Exempt)&quot;, value: &quot;0&quot; },
+  { label: &quot;5% (Standard Low)&quot;, value: &quot;5&quot; },
+  { label: &quot;8.25% (US Sales)&quot;, value: &quot;8.25&quot; },
+  { label: &quot;10% (GST)&quot;, value: &quot;10&quot; },
+  { label: &quot;20% (EU VAT)&quot;, value: &quot;20&quot; },
+] as const;
+
+function createSeedItems(): InvoiceLineItem[] {
+  return [
+    {
+      id: &quot;line-1&quot;,
+      description: &quot;LiveViewJS Architecture &amp; TSX Migration Sprint&quot;,
+      quantity: &quot;2&quot;,
+      unitPrice: &quot;1450&quot;,
+    },
+    {
+      id: &quot;line-2&quot;,
+      description: &quot;Zero-Host WASM Edge Preview Setup&quot;,
+      quantity: &quot;1&quot;,
+      unitPrice: &quot;850&quot;,
+    },
+  ];
+}
+
+function normalizeHeaderParams(raw?: Record&lt;string, unknown&gt;): Record&lt;string, unknown&gt; {
+  if (!raw || typeof raw !== &quot;object&quot;) return {};
+  const out: Record&lt;string, unknown&gt; = { ...raw };
+  if (&quot;applyDiscount&quot; in out) {
+    out.applyDiscount = coerceBoolean(out.applyDiscount);
+  }
+  if (&quot;sendCopy&quot; in out) {
+    out.sendCopy = coerceBoolean(out.sendCopy);
+  }
+  return out;
+}
+
+function mergeIncomingItems(
+  current: InvoiceLineItem[],
+  incoming?: Record&lt;string, unknown&gt;
+): InvoiceLineItem[] {
+  if (!incoming || typeof incoming !== &quot;object&quot;) return current;
+  return current.map((item) =&gt; {
+    const rawRow = incoming[item.id];
+    if (!rawRow || typeof rawRow !== &quot;object&quot;) return item;
+    const row = rawRow as Record&lt;string, unknown&gt;;
+    return {
+      ...item,
+      description: typeof row.description === &quot;string&quot; ? row.description : item.description,
+      quantity: typeof row.quantity === &quot;string&quot; ? row.quantity : item.quantity,
+      unitPrice: typeof row.unitPrice === &quot;string&quot; ? row.unitPrice : item.unitPrice,
+    };
+  });
+}
+
+function validateLineItems(items: InvoiceLineItem[]): {
+  valid: boolean;
+  errors: Record&lt;string, InvoiceLineItemErrors&gt;;
+  parsed: Array&lt;{ id: string; description: string; quantity: number; unitPrice: number }&gt;;
+} {
+  const errors: Record&lt;string, InvoiceLineItemErrors&gt; = {};
+  const parsed: Array&lt;{ id: string; description: string; quantity: number; unitPrice: number }&gt; =
+    [];
+  let valid = items.length &gt; 0;
+
+  for (const item of items) {
+    const res = lineItemSchema.safeParse(item);
+    if (res.success) {
+      parsed.push({
+        id: item.id,
+        description: res.data.description,
+        quantity: res.data.quantity,
+        unitPrice: res.data.unitPrice,
+      });
+    } else {
+      valid = false;
+      const rowErrors: InvoiceLineItemErrors = {};
+      for (const issue of res.error.issues) {
+        const field = issue.path[0];
+        if (field === &quot;description&quot; || field === &quot;quantity&quot; || field === &quot;unitPrice&quot;) {
+          rowErrors[field] = issue.message;
+        }
+      }
+      errors[item.id] = rowErrors;
+    }
+  }
+
+  return { valid, errors, parsed };
+}
+
+function computeTotals(
+  items: InvoiceLineItem[],
+  taxRateRaw: unknown,
+  applyDiscountRaw: unknown
+): {
+  subtotal: number;
+  discountAmount: number;
+  taxAmount: number;
+  total: number;
+} {
+  let subtotal = 0;
+  for (const item of items) {
+    const qty = Number(item.quantity);
+    const price = Number(item.unitPrice);
+    if (Number.isFinite(qty) &amp;&amp; qty &gt; 0 &amp;&amp; Number.isFinite(price) &amp;&amp; price &gt;= 0) {
+      subtotal += qty * price;
+    }
+  }
+  const applyDiscount = coerceBoolean(applyDiscountRaw);
+  const discountAmount = applyDiscount ? subtotal * 0.1 : 0;
+  const taxable = Math.max(0, subtotal - discountAmount);
+  const taxRate = Number(taxRateRaw ?? 0);
+  const taxAmount = Number.isFinite(taxRate) ? taxable * (taxRate / 100) : 0;
+  const total = taxable + taxAmount;
+  return { subtotal, discountAmount, taxAmount, total };
+}
+
+function formatMoney(amount: number, currency: unknown): string {
+  const code: CurrencyCode =
+    currency === &quot;EUR&quot; || currency === &quot;GBP&quot; || currency === &quot;CAD&quot; ? currency : &quot;USD&quot;;
+  const symbol = CURRENCY_SYMBOLS[code];
+  return `${symbol}${amount.toLocaleString(&quot;en-US&quot;, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+export const tsxDynamicFormLiveView = createLiveView&lt;DynamicFormContext, DynamicFormEvents&gt;({
+  mount(socket) {
+    socket.assign({
+      form: invoiceForm.empty(),
+      items: createSeedItems(),
+      itemErrors: {},
+      showAllItemErrors: false,
+      nextItemId: 3,
+      savedInvoice: undefined,
+    });
+  },
+  handleEvent(event, socket) {
+    const ctx = socket.context;
+    switch (event.type) {
+      case &quot;validate&quot;: {
+        const normalizedHeader = normalizeHeaderParams(event.invoice);
+        const form = invoiceForm.validate({ invoice: normalizedHeader }, ctx.form.data);
+        const items = mergeIncomingItems(ctx.items, event.items);
+        const { errors } = validateLineItems(items);
+        socket.assign({
+          form,
+          items,
+          itemErrors: ctx.showAllItemErrors ? errors : {},
+        });
+        break;
+      }
+      case &quot;save&quot;: {
+        const normalizedHeader = normalizeHeaderParams(event.invoice);
+        const form = invoiceForm.submit({ invoice: normalizedHeader }, ctx.form.data);
+        const items = mergeIncomingItems(ctx.items, event.items);
+        const itemValidation = validateLineItems(items);
+
+        if (form.result &amp;&amp; itemValidation.valid) {
+          const totals = computeTotals(items, form.result.taxRate, form.result.applyDiscount);
+          const seq = String(1000 + ctx.nextItemId * 17);
+          socket.assign({
+            form,
+            items,
+            itemErrors: {},
+            showAllItemErrors: false,
+            savedInvoice: {
+              invoiceNumber: `INV-2026-${seq}`,
+              header: form.result,
+              items: itemValidation.parsed,
+              ...totals,
+            },
+          });
+        } else {
+          socket.assign({
+            form,
+            items,
+            itemErrors: itemValidation.errors,
+            showAllItemErrors: true,
+            savedInvoice: undefined,
+          });
+        }
+        break;
+      }
+      case &quot;add-item&quot;: {
+        const id = `line-${ctx.nextItemId}`;
+        socket.assign({
+          items: [...ctx.items, { id, description: &quot;&quot;, quantity: &quot;1&quot;, unitPrice: &quot;250&quot; }],
+          nextItemId: ctx.nextItemId + 1,
+        });
+        break;
+      }
+      case &quot;duplicate-item&quot;: {
+        const source = ctx.items.find((i) =&gt; i.id === event.id);
+        if (!source) return;
+        const id = `line-${ctx.nextItemId}`;
+        const idx = ctx.items.findIndex((i) =&gt; i.id === event.id);
+        const nextItems = [...ctx.items];
+        nextItems.splice(idx + 1, 0, {
+          ...source,
+          id,
+          description: source.description ? `${source.description} (copy)` : &quot;&quot;,
+        });
+        socket.assign({
+          items: nextItems,
+          nextItemId: ctx.nextItemId + 1,
+        });
+        break;
+      }
+      case &quot;remove-item&quot;: {
+        if (ctx.items.length &lt;= 1) return;
+        const nextErrors = { ...ctx.itemErrors };
+        delete nextErrors[event.id];
+        socket.assign({
+          items: ctx.items.filter((i) =&gt; i.id !== event.id),
+          itemErrors: nextErrors,
+        });
+        break;
+      }
+      case &quot;reset-invoice&quot;: {
+        socket.assign({
+          form: invoiceForm.empty(),
+          items: createSeedItems(),
+          itemErrors: {},
+          showAllItemErrors: false,
+          nextItemId: 3,
+          savedInvoice: undefined,
+        });
+        break;
+      }
+    }
+  },
+  render(ctx, meta) {
+    const currency = ctx.form.data.currency ?? &quot;USD&quot;;
+    const totals = computeTotals(
+      ctx.items,
+      ctx.form.data.taxRate ?? &quot;0&quot;,
+      ctx.form.data.applyDiscount ?? false
+    );
+    const selectClass =
+      &quot;block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25&quot;;
+    const textareaClass =
+      &quot;block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25&quot;;
+
+    return (
+      &lt;section
+        id=&quot;tsx-dynamic-form&quot;
+        className=&quot;rounded-2xl border border-slate-200 bg-white p-6 shadow-sm&quot;&gt;
+        &lt;div className=&quot;flex flex-wrap items-start justify-between gap-3&quot;&gt;
+          &lt;div&gt;
+            &lt;h1 className=&quot;mb-1&quot;&gt;Dynamic Invoice Builder&lt;/h1&gt;
+            &lt;p className=&quot;m-0 text-sm text-slate-600&quot;&gt;
+              Typed &lt;code className=&quot;text-xs&quot;&gt;&amp;lt;Select&amp;gt;&lt;/code&gt;,{&quot; &quot;}
+              &lt;code className=&quot;text-xs&quot;&gt;&amp;lt;Textarea&amp;gt;&lt;/code&gt;, and{&quot; &quot;}
+              &lt;code className=&quot;text-xs&quot;&gt;&amp;lt;Checkbox&amp;gt;&lt;/code&gt; form helpers combined with nested
+              dynamic line items and live Zod totals.
+            &lt;/p&gt;
+          &lt;/div&gt;
+          &lt;span
+            id=&quot;invoice-live-total-pill&quot;
+            className=&quot;inline-flex items-center rounded-full border border-brand/25 bg-teal-50 px-3.5 py-1 font-mono text-sm font-bold text-brand-dark&quot;&gt;
+            Total: {formatMoney(totals.total, currency)}
+          &lt;/span&gt;
+        &lt;/div&gt;
+
+        &lt;Form
+          id=&quot;invoice-builder-form&quot;
+          for={ctx.form}
+          csrfToken={meta.csrfToken}
+          novalidate
+          phx-change=&quot;validate&quot;
+          phx-auto-recover=&quot;validate&quot;
+          phx-submit=&quot;save&quot;
+          className=&quot;mt-6 space-y-6&quot;&gt;
+          &lt;div className=&quot;grid grid-cols-1 gap-4 sm:grid-cols-2&quot;&gt;
+            &lt;Input
+              for={ctx.form}
+              name=&quot;clientName&quot;
+              label=&quot;Client / Organization&quot;
+              placeholder=&quot;Acme Corp&quot;
+            /&gt;
+            &lt;Input
+              for={ctx.form}
+              name=&quot;clientEmail&quot;
+              type=&quot;email&quot;
+              label=&quot;Billing Email&quot;
+              placeholder=&quot;billing@example.com&quot;
+            /&gt;
+            &lt;Select
+              for={ctx.form}
+              name=&quot;department&quot;
+              label=&quot;Department&quot;
+              prompt=&quot;Choose a department...&quot;
+              options={DEPARTMENT_OPTIONS}
+              className={selectClass}
+            /&gt;
+            &lt;div className=&quot;grid grid-cols-2 gap-3&quot;&gt;
+              &lt;Select
+                for={ctx.form}
+                name=&quot;currency&quot;
+                label=&quot;Currency&quot;
+                options={CURRENCY_OPTIONS}
+                className={selectClass}
+              /&gt;
+              &lt;Select
+                for={ctx.form}
+                name=&quot;taxRate&quot;
+                label=&quot;Tax Rate&quot;
+                options={TAX_OPTIONS}
+                className={selectClass}
+              /&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+
+          &lt;div className=&quot;rounded-xl border border-slate-200 bg-slate-50 p-4&quot;&gt;
+            &lt;div className=&quot;mb-3 flex flex-wrap items-center justify-between gap-2&quot;&gt;
+              &lt;div&gt;
+                &lt;h2 className=&quot;m-0 text-base font-semibold text-slate-900&quot;&gt;
+                  Line Items ({ctx.items.length})
+                &lt;/h2&gt;
+                &lt;p className=&quot;m-0 text-xs text-slate-500&quot;&gt;
+                  Add, duplicate, or remove nested expense rows with instant recalculation.
+                &lt;/p&gt;
+              &lt;/div&gt;
+              &lt;button
+                id=&quot;invoice-add-item-btn&quot;
+                type=&quot;button&quot;
+                phx-click=&quot;add-item&quot;
+                className=&quot;border-brand/40 bg-teal-50 text-xs font-semibold text-brand-dark hover:bg-teal-100&quot;&gt;
+                + Add line item
+              &lt;/button&gt;
+            &lt;/div&gt;
+
+            &lt;div id=&quot;invoice-line-items&quot; className=&quot;space-y-3&quot;&gt;
+              {ctx.items.map((item, idx) =&gt; {
+                const rowErrors = ctx.itemErrors[item.id];
+                const qty = Number(item.quantity);
+                const price = Number(item.unitPrice);
+                const lineSubtotal =
+                  Number.isFinite(qty) &amp;&amp; Number.isFinite(price) &amp;&amp; qty &gt; 0 &amp;&amp; price &gt;= 0
+                    ? qty * price
+                    : 0;
+
+                return (
+                  &lt;div
+                    key={item.id}
+                    id={`row-${item.id}`}
+                    className=&quot;grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-3.5 sm:grid-cols-12&quot;&gt;
+                    &lt;div className=&quot;sm:col-span-5&quot;&gt;
+                      &lt;label htmlFor={`desc-${item.id}`} className=&quot;text-xs&quot;&gt;
+                        Item #{idx + 1} Description
+                      &lt;/label&gt;
+                      &lt;input
+                        id={`desc-${item.id}`}
+                        type=&quot;text&quot;
+                        name={`items[${item.id}][description]`}
+                        value={item.description}
+                        placeholder=&quot;Consulting, hosting, license...&quot;
+                      /&gt;
+                      {rowErrors?.description &amp;&amp; (
+                        &lt;span className=&quot;invalid-feedback&quot;&gt;{rowErrors.description}&lt;/span&gt;
+                      )}
+                    &lt;/div&gt;
+
+                    &lt;div className=&quot;sm:col-span-2&quot;&gt;
+                      &lt;label htmlFor={`qty-${item.id}`} className=&quot;text-xs&quot;&gt;
+                        Qty
+                      &lt;/label&gt;
+                      &lt;input
+                        id={`qty-${item.id}`}
+                        type=&quot;number&quot;
+                        name={`items[${item.id}][quantity]`}
+                        min={1}
+                        max={999}
+                        value={item.quantity}
+                        className=&quot;block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25&quot;
+                      /&gt;
+                      {rowErrors?.quantity &amp;&amp; (
+                        &lt;span className=&quot;invalid-feedback&quot;&gt;{rowErrors.quantity}&lt;/span&gt;
+                      )}
+                    &lt;/div&gt;
+
+                    &lt;div className=&quot;sm:col-span-2&quot;&gt;
+                      &lt;label htmlFor={`price-${item.id}`} className=&quot;text-xs&quot;&gt;
+                        Unit Price
+                      &lt;/label&gt;
+                      &lt;input
+                        id={`price-${item.id}`}
+                        type=&quot;number&quot;
+                        name={`items[${item.id}][unitPrice]`}
+                        min={0}
+                        step=&quot;0.01&quot;
+                        value={item.unitPrice}
+                        className=&quot;block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25&quot;
+                      /&gt;
+                      {rowErrors?.unitPrice &amp;&amp; (
+                        &lt;span className=&quot;invalid-feedback&quot;&gt;{rowErrors.unitPrice}&lt;/span&gt;
+                      )}
+                    &lt;/div&gt;
+
+                    &lt;div className=&quot;flex flex-col justify-between sm:col-span-3 sm:items-end&quot;&gt;
+                      &lt;span className=&quot;font-mono text-sm font-semibold text-slate-900&quot;&gt;
+                        {formatMoney(lineSubtotal, currency)}
+                      &lt;/span&gt;
+                      &lt;div className=&quot;mt-2 flex items-center gap-1.5&quot;&gt;
+                        &lt;button
+                          type=&quot;button&quot;
+                          phx-click=&quot;duplicate-item&quot;
+                          phx-value-id={item.id}
+                          className=&quot;px-2 py-1 text-xs text-slate-600&quot;&gt;
+                          Duplicate
+                        &lt;/button&gt;
+                        &lt;button
+                          type=&quot;button&quot;
+                          phx-click=&quot;remove-item&quot;
+                          phx-value-id={item.id}
+                          disabled={ctx.items.length &lt;= 1}
+                          className={
+                            ctx.items.length &lt;= 1
+                              ? &quot;cursor-not-allowed px-2 py-1 text-xs opacity-40&quot;
+                              : &quot;border-rose-200 px-2 py-1 text-xs text-rose-600 hover:bg-rose-50&quot;
+                          }&gt;
+                          Remove
+                        &lt;/button&gt;
+                      &lt;/div&gt;
+                    &lt;/div&gt;
+                  &lt;/div&gt;
+                );
+              })}
+            &lt;/div&gt;
+          &lt;/div&gt;
+
+          &lt;div className=&quot;grid grid-cols-1 gap-6 lg:grid-cols-12&quot;&gt;
+            &lt;div className=&quot;space-y-4 lg:col-span-7&quot;&gt;
+              &lt;div className=&quot;space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 p-4&quot;&gt;
+                &lt;Checkbox
+                  for={ctx.form}
+                  name=&quot;applyDiscount&quot;
+                  label=&quot;Apply 10% loyal-partner discount&quot;
+                  wrapperClass=&quot;flex flex-row-reverse items-center justify-end gap-2.5&quot;
+                  labelClass=&quot;mb-0 cursor-pointer text-sm font-medium text-slate-800&quot;
+                  className=&quot;h-4 w-4 rounded border-slate-300 accent-brand&quot;
+                /&gt;
+                &lt;Checkbox
+                  for={ctx.form}
+                  name=&quot;sendCopy&quot;
+                  label=&quot;Email a PDF receipt copy to accounting&quot;
+                  wrapperClass=&quot;flex flex-row-reverse items-center justify-end gap-2.5&quot;
+                  labelClass=&quot;mb-0 cursor-pointer text-sm font-medium text-slate-800&quot;
+                  className=&quot;h-4 w-4 rounded border-slate-300 accent-brand&quot;
+                /&gt;
+              &lt;/div&gt;
+
+              &lt;Textarea
+                for={ctx.form}
+                name=&quot;notes&quot;
+                label=&quot;Payment Terms &amp; Notes&quot;
+                rows={3}
+                placeholder=&quot;Add PO number, wire instructions, or thank-you note...&quot;
+                className={textareaClass}
+              /&gt;
+            &lt;/div&gt;
+
+            &lt;div className=&quot;flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-900 p-5 text-white lg:col-span-5&quot;&gt;
+              &lt;div&gt;
+                &lt;h2 className=&quot;m-0 text-sm font-semibold tracking-wide text-brand uppercase&quot;&gt;
+                  Live Summary
+                &lt;/h2&gt;
+                &lt;dl className=&quot;mt-4 mb-0 space-y-2.5 text-sm&quot;&gt;
+                  &lt;div className=&quot;flex items-center justify-between text-slate-300&quot;&gt;
+                    &lt;dt&gt;Subtotal&lt;/dt&gt;
+                    &lt;dd id=&quot;invoice-subtotal&quot; className=&quot;m-0 font-mono&quot;&gt;
+                      {formatMoney(totals.subtotal, currency)}
+                    &lt;/dd&gt;
+                  &lt;/div&gt;
+                  {totals.discountAmount &gt; 0 &amp;&amp; (
+                    &lt;div className=&quot;flex items-center justify-between text-emerald-400&quot;&gt;
+                      &lt;dt&gt;Partner Discount (10%)&lt;/dt&gt;
+                      &lt;dd id=&quot;invoice-discount&quot; className=&quot;m-0 font-mono&quot;&gt;
+                        -{formatMoney(totals.discountAmount, currency)}
+                      &lt;/dd&gt;
+                    &lt;/div&gt;
+                  )}
+                  &lt;div className=&quot;flex items-center justify-between text-slate-300&quot;&gt;
+                    &lt;dt&gt;Tax ({ctx.form.data.taxRate ?? &quot;0&quot;}%)&lt;/dt&gt;
+                    &lt;dd id=&quot;invoice-tax&quot; className=&quot;m-0 font-mono&quot;&gt;
+                      {formatMoney(totals.taxAmount, currency)}
+                    &lt;/dd&gt;
+                  &lt;/div&gt;
+                  &lt;div className=&quot;flex items-baseline justify-between border-t border-slate-700 pt-3 text-base font-bold text-white&quot;&gt;
+                    &lt;dt&gt;Grand Total&lt;/dt&gt;
+                    &lt;dd id=&quot;invoice-grand-total&quot; className=&quot;m-0 font-mono text-xl text-brand&quot;&gt;
+                      {formatMoney(totals.total, currency)}
+                    &lt;/dd&gt;
+                  &lt;/div&gt;
+                &lt;/dl&gt;
+              &lt;/div&gt;
+
+              &lt;div className=&quot;mt-5 flex flex-wrap gap-2&quot;&gt;
+                &lt;button id=&quot;invoice-submit-btn&quot; type=&quot;submit&quot; className=&quot;flex-1&quot;&gt;
+                  Generate Invoice
+                &lt;/button&gt;
+                &lt;button
+                  id=&quot;invoice-reset-btn&quot;
+                  type=&quot;button&quot;
+                  phx-click=&quot;reset-invoice&quot;
+                  className=&quot;border-slate-700 bg-slate-800 text-slate-200 hover:border-slate-600 hover:bg-slate-700&quot;&gt;
+                  Reset
+                &lt;/button&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/Form&gt;
+
+        {ctx.savedInvoice &amp;&amp; (
+          &lt;div
+            id=&quot;invoice-saved-banner&quot;
+            role=&quot;status&quot;
+            className=&quot;mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-950&quot;&gt;
+            &lt;div className=&quot;flex flex-wrap items-center justify-between gap-2&quot;&gt;
+              &lt;div&gt;
+                &lt;span className=&quot;font-mono text-xs font-bold text-emerald-700&quot;&gt;
+                  {ctx.savedInvoice.invoiceNumber}
+                &lt;/span&gt;
+                &lt;h3 className=&quot;m-0 text-base font-bold text-emerald-950&quot;&gt;
+                  Invoice issued to {ctx.savedInvoice.header.clientName} (
+                  {ctx.savedInvoice.header.clientEmail})
+                &lt;/h3&gt;
+              &lt;/div&gt;
+              &lt;span className=&quot;rounded-full bg-emerald-600 px-3 py-1 font-mono text-sm font-bold text-white&quot;&gt;
+                {formatMoney(ctx.savedInvoice.total, ctx.savedInvoice.header.currency)}
+              &lt;/span&gt;
+            &lt;/div&gt;
+            &lt;p className=&quot;mt-2 mb-0 text-xs text-emerald-800&quot;&gt;
+              {ctx.savedInvoice.items.length} line item
+              {ctx.savedInvoice.items.length === 1 ? &quot;&quot; : &quot;s&quot;} · Department:{&quot; &quot;}
+              {ctx.savedInvoice.header.department} ·{&quot; &quot;}
+              {ctx.savedInvoice.header.sendCopy
+                ? &quot;Accounting receipt queued&quot;
+                : &quot;No accounting copy&quot;}
+            &lt;/p&gt;
+          &lt;/div&gt;
+        )}
+      &lt;/section&gt;
+    );
+  },
+});
+" aria-label="Copy dynamicForm.tsx source"><span data-copy-label="true">Copy TSX</span></button></div><pre class="shiki github-dark-default" style="background-color:#0d1117;color:#f0f6fc" tabindex="0"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">  Checkbox,</span></span>
+<span class="line"><span style="color:#F0F6FC">  createFormFactory,</span></span>
+<span class="line"><span style="color:#F0F6FC">  createLiveView,</span></span>
+<span class="line"><span style="color:#F0F6FC">  Form,</span></span>
+<span class="line"><span style="color:#F0F6FC">  Input,</span></span>
+<span class="line"><span style="color:#FF7B72">  type</span><span style="color:#F0F6FC"> LiveForm,</span></span>
+<span class="line"><span style="color:#F0F6FC">  Select,</span></span>
+<span class="line"><span style="color:#F0F6FC">  Textarea,</span></span>
+<span class="line"><span style="color:#F0F6FC">} </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "liveviewjs"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> { z } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "zod"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> type</span><span style="color:#FFA657"> CurrencyCode</span><span style="color:#FF7B72"> =</span><span style="color:#A5D6FF"> "USD"</span><span style="color:#FF7B72"> |</span><span style="color:#A5D6FF"> "EUR"</span><span style="color:#FF7B72"> |</span><span style="color:#A5D6FF"> "GBP"</span><span style="color:#FF7B72"> |</span><span style="color:#A5D6FF"> "CAD"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> interface</span><span style="color:#FFA657"> InvoiceLineItem</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FFA657">  id</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  description</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  quantity</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  unitPrice</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> interface</span><span style="color:#FFA657"> InvoiceLineItemErrors</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FFA657">  description</span><span style="color:#FF7B72">?:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  quantity</span><span style="color:#FF7B72">?:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  unitPrice</span><span style="color:#FF7B72">?:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">function</span><span style="color:#D2A8FF"> coerceBoolean</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">val</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> unknown</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> boolean</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">  if</span><span style="color:#F0F6FC"> (Array.</span><span style="color:#D2A8FF">isArray</span><span style="color:#F0F6FC">(val)) </span><span style="color:#FF7B72">return</span><span style="color:#D2A8FF"> coerceBoolean</span><span style="color:#F0F6FC">(val[val.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> -</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">]);</span></span>
+<span class="line"><span style="color:#FF7B72">  if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">typeof</span><span style="color:#F0F6FC"> val </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "boolean"</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC"> val;</span></span>
+<span class="line"><span style="color:#FF7B72">  if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">typeof</span><span style="color:#F0F6FC"> val </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "string"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> norm</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> val.</span><span style="color:#D2A8FF">trim</span><span style="color:#F0F6FC">().</span><span style="color:#D2A8FF">toLowerCase</span><span style="color:#F0F6FC">();</span></span>
+<span class="line"><span style="color:#FF7B72">    return</span><span style="color:#F0F6FC"> norm </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "true"</span><span style="color:#FF7B72"> ||</span><span style="color:#F0F6FC"> norm </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "on"</span><span style="color:#FF7B72"> ||</span><span style="color:#F0F6FC"> norm </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "1"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">  }</span></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#D2A8FF"> Boolean</span><span style="color:#F0F6FC">(val);</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> invoiceHeaderSchema</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> z.</span><span style="color:#D2A8FF">object</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">  clientName: z.</span><span style="color:#D2A8FF">string</span><span style="color:#F0F6FC">().</span><span style="color:#D2A8FF">min</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">2</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"Client name must be at least 2 characters"</span><span style="color:#F0F6FC">),</span></span>
+<span class="line"><span style="color:#F0F6FC">  clientEmail: z.</span><span style="color:#D2A8FF">string</span><span style="color:#F0F6FC">().</span><span style="color:#D2A8FF">refine</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">val</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#A5D6FF"> /</span><span style="color:#FF7B72">^</span><span style="color:#79C0FF">[</span><span style="color:#FF7B72">^</span><span style="color:#79C0FF">\s@]</span><span style="color:#FF7B72">+</span><span style="color:#A5D6FF">@</span><span style="color:#79C0FF">[</span><span style="color:#FF7B72">^</span><span style="color:#79C0FF">\s@]</span><span style="color:#FF7B72">+</span><span style="color:#7EE787;font-weight:bold">\.</span><span style="color:#79C0FF">[</span><span style="color:#FF7B72">^</span><span style="color:#79C0FF">\s@]</span><span style="color:#FF7B72">+$</span><span style="color:#A5D6FF">/</span><span style="color:#F0F6FC">.</span><span style="color:#D2A8FF">test</span><span style="color:#F0F6FC">(val.</span><span style="color:#D2A8FF">trim</span><span style="color:#F0F6FC">()), {</span></span>
+<span class="line"><span style="color:#F0F6FC">    message: </span><span style="color:#A5D6FF">"Enter a valid billing email"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">  }),</span></span>
+<span class="line"><span style="color:#F0F6FC">  department: z.</span><span style="color:#D2A8FF">string</span><span style="color:#F0F6FC">().</span><span style="color:#D2A8FF">min</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"Select a billing department"</span><span style="color:#F0F6FC">),</span></span>
+<span class="line"><span style="color:#F0F6FC">  currency: z.</span><span style="color:#D2A8FF">enum</span><span style="color:#F0F6FC">([</span><span style="color:#A5D6FF">"USD"</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"EUR"</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"GBP"</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"CAD"</span><span style="color:#F0F6FC">]),</span></span>
+<span class="line"><span style="color:#F0F6FC">  taxRate: z.</span><span style="color:#D2A8FF">enum</span><span style="color:#F0F6FC">([</span><span style="color:#A5D6FF">"0"</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"5"</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"8.25"</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"10"</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"20"</span><span style="color:#F0F6FC">]),</span></span>
+<span class="line"><span style="color:#F0F6FC">  applyDiscount: z.</span><span style="color:#D2A8FF">preprocess</span><span style="color:#F0F6FC">(coerceBoolean, z.</span><span style="color:#D2A8FF">boolean</span><span style="color:#F0F6FC">()),</span></span>
+<span class="line"><span style="color:#F0F6FC">  sendCopy: z.</span><span style="color:#D2A8FF">preprocess</span><span style="color:#F0F6FC">(coerceBoolean, z.</span><span style="color:#D2A8FF">boolean</span><span style="color:#F0F6FC">()),</span></span>
+<span class="line"><span style="color:#F0F6FC">  notes: z.</span><span style="color:#D2A8FF">string</span><span style="color:#F0F6FC">().</span><span style="color:#D2A8FF">max</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">400</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"Notes must be 400 characters or fewer"</span><span style="color:#F0F6FC">),</span></span>
+<span class="line"><span style="color:#F0F6FC">});</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> type</span><span style="color:#FFA657"> InvoiceHeaderData</span><span style="color:#FF7B72"> =</span><span style="color:#FFA657"> z</span><span style="color:#F0F6FC">.</span><span style="color:#FFA657">infer</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FF7B72">typeof</span><span style="color:#F0F6FC"> invoiceHeaderSchema>;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> lineItemSchema</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> z.</span><span style="color:#D2A8FF">object</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">  description: z</span></span>
+<span class="line"><span style="color:#F0F6FC">    .</span><span style="color:#D2A8FF">string</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"><span style="color:#F0F6FC">    .</span><span style="color:#D2A8FF">transform</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">v</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> v.</span><span style="color:#D2A8FF">trim</span><span style="color:#F0F6FC">())</span></span>
+<span class="line"><span style="color:#F0F6FC">    .</span><span style="color:#D2A8FF">refine</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">v</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> v.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> >=</span><span style="color:#79C0FF"> 2</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"Description must be at least 2 characters"</span><span style="color:#F0F6FC">),</span></span>
+<span class="line"><span style="color:#F0F6FC">  quantity: z.</span><span style="color:#D2A8FF">preprocess</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#F0F6FC">    (</span><span style="color:#FFA657">v</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#D2A8FF"> Number</span><span style="color:#F0F6FC">(v),</span></span>
+<span class="line"><span style="color:#F0F6FC">    z</span></span>
+<span class="line"><span style="color:#F0F6FC">      .</span><span style="color:#D2A8FF">number</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"><span style="color:#F0F6FC">      .</span><span style="color:#D2A8FF">refine</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">n</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> Number.</span><span style="color:#D2A8FF">isFinite</span><span style="color:#F0F6FC">(n) </span><span style="color:#FF7B72">&#x26;&#x26;</span><span style="color:#F0F6FC"> n </span><span style="color:#FF7B72">>=</span><span style="color:#79C0FF"> 1</span><span style="color:#FF7B72"> &#x26;&#x26;</span><span style="color:#F0F6FC"> n </span><span style="color:#FF7B72">&#x3C;=</span><span style="color:#79C0FF"> 999</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"Qty must be between 1 and 999"</span><span style="color:#F0F6FC">)</span></span>
+<span class="line"><span style="color:#F0F6FC">  ),</span></span>
+<span class="line"><span style="color:#F0F6FC">  unitPrice: z.</span><span style="color:#D2A8FF">preprocess</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#F0F6FC">    (</span><span style="color:#FFA657">v</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#D2A8FF"> Number</span><span style="color:#F0F6FC">(v),</span></span>
+<span class="line"><span style="color:#F0F6FC">    z.</span><span style="color:#D2A8FF">number</span><span style="color:#F0F6FC">().</span><span style="color:#D2A8FF">refine</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">n</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> Number.</span><span style="color:#D2A8FF">isFinite</span><span style="color:#F0F6FC">(n) </span><span style="color:#FF7B72">&#x26;&#x26;</span><span style="color:#F0F6FC"> n </span><span style="color:#FF7B72">>=</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"Unit price must be 0 or greater"</span><span style="color:#F0F6FC">)</span></span>
+<span class="line"><span style="color:#F0F6FC">  ),</span></span>
+<span class="line"><span style="color:#F0F6FC">});</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> const</span><span style="color:#79C0FF"> invoiceForm</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> createFormFactory</span><span style="color:#F0F6FC">(invoiceHeaderSchema, {</span></span>
+<span class="line"><span style="color:#F0F6FC">  as: </span><span style="color:#A5D6FF">"invoice"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">  defaults: {</span></span>
+<span class="line"><span style="color:#F0F6FC">    clientName: </span><span style="color:#A5D6FF">"Acme Realtime Labs"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">    clientEmail: </span><span style="color:#A5D6FF">"billing@acmerealtimelabs.dev"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">    department: </span><span style="color:#A5D6FF">"platform-eng"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">    currency: </span><span style="color:#A5D6FF">"USD"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">    taxRate: </span><span style="color:#A5D6FF">"8.25"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">    applyDiscount: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">    sendCopy: </span><span style="color:#79C0FF">true</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">    notes: </span><span style="color:#A5D6FF">"Net 30 terms. Thank you for building with LiveViewJS."</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">  },</span></span>
+<span class="line"><span style="color:#F0F6FC">});</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> interface</span><span style="color:#FFA657"> SavedInvoice</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FFA657">  invoiceNumber</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  header</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> InvoiceHeaderData</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  items</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Array</span><span style="color:#F0F6FC">&#x3C;{ </span><span style="color:#FFA657">id</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">description</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">quantity</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">unitPrice</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC"> }>;</span></span>
+<span class="line"><span style="color:#FFA657">  subtotal</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  discountAmount</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  taxAmount</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  total</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> interface</span><span style="color:#FFA657"> DynamicFormContext</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FFA657">  form</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> LiveForm</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">InvoiceHeaderData</span><span style="color:#F0F6FC">>;</span></span>
+<span class="line"><span style="color:#FFA657">  items</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> InvoiceLineItem</span><span style="color:#F0F6FC">[];</span></span>
+<span class="line"><span style="color:#FFA657">  itemErrors</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Record</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#79C0FF">string</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">InvoiceLineItemErrors</span><span style="color:#F0F6FC">>;</span></span>
+<span class="line"><span style="color:#FFA657">  showAllItemErrors</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> boolean</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  nextItemId</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  savedInvoice</span><span style="color:#FF7B72">?:</span><span style="color:#FFA657"> SavedInvoice</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> type</span><span style="color:#FFA657"> DynamicFormEvents</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "validate"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">invoice</span><span style="color:#FF7B72">?:</span><span style="color:#FFA657"> Record</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#79C0FF">string</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">unknown</span><span style="color:#F0F6FC">>; </span><span style="color:#FFA657">items</span><span style="color:#FF7B72">?:</span><span style="color:#FFA657"> Record</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#79C0FF">string</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">unknown</span><span style="color:#F0F6FC">> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "save"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">invoice</span><span style="color:#FF7B72">?:</span><span style="color:#FFA657"> Record</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#79C0FF">string</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">unknown</span><span style="color:#F0F6FC">>; </span><span style="color:#FFA657">items</span><span style="color:#FF7B72">?:</span><span style="color:#FFA657"> Record</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#79C0FF">string</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">unknown</span><span style="color:#F0F6FC">> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "add-item"</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "duplicate-item"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">id</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "remove-item"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">id</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "reset-invoice"</span><span style="color:#F0F6FC"> };</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> CURRENCY_SYMBOLS</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Record</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">CurrencyCode</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">string</span><span style="color:#F0F6FC">> </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">  USD: </span><span style="color:#A5D6FF">"$"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">  EUR: </span><span style="color:#A5D6FF">"€"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">  GBP: </span><span style="color:#A5D6FF">"£"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">  CAD: </span><span style="color:#A5D6FF">"CA$"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> DEPARTMENT_OPTIONS</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">  Engineering: [</span></span>
+<span class="line"><span style="color:#F0F6FC">    { label: </span><span style="color:#A5D6FF">"Platform Engineering"</span><span style="color:#F0F6FC">, value: </span><span style="color:#A5D6FF">"platform-eng"</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">    { label: </span><span style="color:#A5D6FF">"Realtime Infrastructure"</span><span style="color:#F0F6FC">, value: </span><span style="color:#A5D6FF">"realtime-infra"</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">    { label: </span><span style="color:#A5D6FF">"Developer Experience"</span><span style="color:#F0F6FC">, value: </span><span style="color:#A5D6FF">"devex"</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">  ],</span></span>
+<span class="line"><span style="color:#A5D6FF">  "Design &#x26; Product"</span><span style="color:#F0F6FC">: [</span></span>
+<span class="line"><span style="color:#F0F6FC">    { label: </span><span style="color:#A5D6FF">"Design Systems"</span><span style="color:#F0F6FC">, value: </span><span style="color:#A5D6FF">"design-systems"</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">    { label: </span><span style="color:#A5D6FF">"Product Operations"</span><span style="color:#F0F6FC">, value: </span><span style="color:#A5D6FF">"product-ops"</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">  ],</span></span>
+<span class="line"><span style="color:#F0F6FC">} </span><span style="color:#FF7B72">as</span><span style="color:#FF7B72"> const</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> CURRENCY_OPTIONS</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> [</span></span>
+<span class="line"><span style="color:#F0F6FC">  { label: </span><span style="color:#A5D6FF">"USD ($)"</span><span style="color:#F0F6FC">, value: </span><span style="color:#A5D6FF">"USD"</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">  { label: </span><span style="color:#A5D6FF">"EUR (€)"</span><span style="color:#F0F6FC">, value: </span><span style="color:#A5D6FF">"EUR"</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">  { label: </span><span style="color:#A5D6FF">"GBP (£)"</span><span style="color:#F0F6FC">, value: </span><span style="color:#A5D6FF">"GBP"</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">  { label: </span><span style="color:#A5D6FF">"CAD (CA$)"</span><span style="color:#F0F6FC">, value: </span><span style="color:#A5D6FF">"CAD"</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">] </span><span style="color:#FF7B72">as</span><span style="color:#FF7B72"> const</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> TAX_OPTIONS</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> [</span></span>
+<span class="line"><span style="color:#F0F6FC">  { label: </span><span style="color:#A5D6FF">"0% (Tax Exempt)"</span><span style="color:#F0F6FC">, value: </span><span style="color:#A5D6FF">"0"</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">  { label: </span><span style="color:#A5D6FF">"5% (Standard Low)"</span><span style="color:#F0F6FC">, value: </span><span style="color:#A5D6FF">"5"</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">  { label: </span><span style="color:#A5D6FF">"8.25% (US Sales)"</span><span style="color:#F0F6FC">, value: </span><span style="color:#A5D6FF">"8.25"</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">  { label: </span><span style="color:#A5D6FF">"10% (GST)"</span><span style="color:#F0F6FC">, value: </span><span style="color:#A5D6FF">"10"</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">  { label: </span><span style="color:#A5D6FF">"20% (EU VAT)"</span><span style="color:#F0F6FC">, value: </span><span style="color:#A5D6FF">"20"</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">] </span><span style="color:#FF7B72">as</span><span style="color:#FF7B72"> const</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">function</span><span style="color:#D2A8FF"> createSeedItems</span><span style="color:#F0F6FC">()</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> InvoiceLineItem</span><span style="color:#F0F6FC">[] {</span></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#F0F6FC"> [</span></span>
+<span class="line"><span style="color:#F0F6FC">    {</span></span>
+<span class="line"><span style="color:#F0F6FC">      id: </span><span style="color:#A5D6FF">"line-1"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      description: </span><span style="color:#A5D6FF">"LiveViewJS Architecture &#x26; TSX Migration Sprint"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      quantity: </span><span style="color:#A5D6FF">"2"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      unitPrice: </span><span style="color:#A5D6FF">"1450"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"><span style="color:#F0F6FC">    {</span></span>
+<span class="line"><span style="color:#F0F6FC">      id: </span><span style="color:#A5D6FF">"line-2"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      description: </span><span style="color:#A5D6FF">"Zero-Host WASM Edge Preview Setup"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      quantity: </span><span style="color:#A5D6FF">"1"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      unitPrice: </span><span style="color:#A5D6FF">"850"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"><span style="color:#F0F6FC">  ];</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">function</span><span style="color:#D2A8FF"> normalizeHeaderParams</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">raw</span><span style="color:#FF7B72">?:</span><span style="color:#FFA657"> Record</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#79C0FF">string</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">unknown</span><span style="color:#F0F6FC">>)</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Record</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#79C0FF">string</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">unknown</span><span style="color:#F0F6FC">> {</span></span>
+<span class="line"><span style="color:#FF7B72">  if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">raw </span><span style="color:#FF7B72">||</span><span style="color:#FF7B72"> typeof</span><span style="color:#F0F6FC"> raw </span><span style="color:#FF7B72">!==</span><span style="color:#A5D6FF"> "object"</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC"> {};</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> out</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Record</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#79C0FF">string</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">unknown</span><span style="color:#F0F6FC">> </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> { </span><span style="color:#FF7B72">...</span><span style="color:#F0F6FC">raw };</span></span>
+<span class="line"><span style="color:#FF7B72">  if</span><span style="color:#F0F6FC"> (</span><span style="color:#A5D6FF">"applyDiscount"</span><span style="color:#FF7B72"> in</span><span style="color:#F0F6FC"> out) {</span></span>
+<span class="line"><span style="color:#F0F6FC">    out.applyDiscount </span><span style="color:#FF7B72">=</span><span style="color:#D2A8FF"> coerceBoolean</span><span style="color:#F0F6FC">(out.applyDiscount);</span></span>
+<span class="line"><span style="color:#F0F6FC">  }</span></span>
+<span class="line"><span style="color:#FF7B72">  if</span><span style="color:#F0F6FC"> (</span><span style="color:#A5D6FF">"sendCopy"</span><span style="color:#FF7B72"> in</span><span style="color:#F0F6FC"> out) {</span></span>
+<span class="line"><span style="color:#F0F6FC">    out.sendCopy </span><span style="color:#FF7B72">=</span><span style="color:#D2A8FF"> coerceBoolean</span><span style="color:#F0F6FC">(out.sendCopy);</span></span>
+<span class="line"><span style="color:#F0F6FC">  }</span></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#F0F6FC"> out;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">function</span><span style="color:#D2A8FF"> mergeIncomingItems</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#FFA657">  current</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> InvoiceLineItem</span><span style="color:#F0F6FC">[],</span></span>
+<span class="line"><span style="color:#FFA657">  incoming</span><span style="color:#FF7B72">?:</span><span style="color:#FFA657"> Record</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#79C0FF">string</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">unknown</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> InvoiceLineItem</span><span style="color:#F0F6FC">[] {</span></span>
+<span class="line"><span style="color:#FF7B72">  if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">incoming </span><span style="color:#FF7B72">||</span><span style="color:#FF7B72"> typeof</span><span style="color:#F0F6FC"> incoming </span><span style="color:#FF7B72">!==</span><span style="color:#A5D6FF"> "object"</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC"> current;</span></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#F0F6FC"> current.</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">item</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> rawRow</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> incoming[item.id];</span></span>
+<span class="line"><span style="color:#FF7B72">    if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">rawRow </span><span style="color:#FF7B72">||</span><span style="color:#FF7B72"> typeof</span><span style="color:#F0F6FC"> rawRow </span><span style="color:#FF7B72">!==</span><span style="color:#A5D6FF"> "object"</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC"> item;</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> row</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> rawRow </span><span style="color:#FF7B72">as</span><span style="color:#FFA657"> Record</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#79C0FF">string</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">unknown</span><span style="color:#F0F6FC">>;</span></span>
+<span class="line"><span style="color:#FF7B72">    return</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">      ...</span><span style="color:#F0F6FC">item,</span></span>
+<span class="line"><span style="color:#F0F6FC">      description: </span><span style="color:#FF7B72">typeof</span><span style="color:#F0F6FC"> row.description </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "string"</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> row.description </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> item.description,</span></span>
+<span class="line"><span style="color:#F0F6FC">      quantity: </span><span style="color:#FF7B72">typeof</span><span style="color:#F0F6FC"> row.quantity </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "string"</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> row.quantity </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> item.quantity,</span></span>
+<span class="line"><span style="color:#F0F6FC">      unitPrice: </span><span style="color:#FF7B72">typeof</span><span style="color:#F0F6FC"> row.unitPrice </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "string"</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> row.unitPrice </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> item.unitPrice,</span></span>
+<span class="line"><span style="color:#F0F6FC">    };</span></span>
+<span class="line"><span style="color:#F0F6FC">  });</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">function</span><span style="color:#D2A8FF"> validateLineItems</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">items</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> InvoiceLineItem</span><span style="color:#F0F6FC">[])</span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FFA657">  valid</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> boolean</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  errors</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Record</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#79C0FF">string</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">InvoiceLineItemErrors</span><span style="color:#F0F6FC">>;</span></span>
+<span class="line"><span style="color:#FFA657">  parsed</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Array</span><span style="color:#F0F6FC">&#x3C;{ </span><span style="color:#FFA657">id</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">description</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">quantity</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">unitPrice</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC"> }>;</span></span>
+<span class="line"><span style="color:#F0F6FC">} {</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> errors</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Record</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#79C0FF">string</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">InvoiceLineItemErrors</span><span style="color:#F0F6FC">> </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> {};</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> parsed</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Array</span><span style="color:#F0F6FC">&#x3C;{ </span><span style="color:#FFA657">id</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">description</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">quantity</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">unitPrice</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC"> }> </span><span style="color:#FF7B72">=</span></span>
+<span class="line"><span style="color:#F0F6FC">    [];</span></span>
+<span class="line"><span style="color:#FF7B72">  let</span><span style="color:#F0F6FC"> valid </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> items.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> ></span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">  for</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> item</span><span style="color:#FF7B72"> of</span><span style="color:#F0F6FC"> items) {</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> res</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> lineItemSchema.</span><span style="color:#D2A8FF">safeParse</span><span style="color:#F0F6FC">(item);</span></span>
+<span class="line"><span style="color:#FF7B72">    if</span><span style="color:#F0F6FC"> (res.success) {</span></span>
+<span class="line"><span style="color:#F0F6FC">      parsed.</span><span style="color:#D2A8FF">push</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">        id: item.id,</span></span>
+<span class="line"><span style="color:#F0F6FC">        description: res.data.description,</span></span>
+<span class="line"><span style="color:#F0F6FC">        quantity: res.data.quantity,</span></span>
+<span class="line"><span style="color:#F0F6FC">        unitPrice: res.data.unitPrice,</span></span>
+<span class="line"><span style="color:#F0F6FC">      });</span></span>
+<span class="line"><span style="color:#F0F6FC">    } </span><span style="color:#FF7B72">else</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">      valid </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> false</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> rowErrors</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> InvoiceLineItemErrors</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> {};</span></span>
+<span class="line"><span style="color:#FF7B72">      for</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> issue</span><span style="color:#FF7B72"> of</span><span style="color:#F0F6FC"> res.error.issues) {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> field</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> issue.path[</span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">];</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (field </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "description"</span><span style="color:#FF7B72"> ||</span><span style="color:#F0F6FC"> field </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "quantity"</span><span style="color:#FF7B72"> ||</span><span style="color:#F0F6FC"> field </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "unitPrice"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">          rowErrors[field] </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> issue.message;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#F0F6FC">      errors[item.id] </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> rowErrors;</span></span>
+<span class="line"><span style="color:#F0F6FC">    }</span></span>
+<span class="line"><span style="color:#F0F6FC">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#F0F6FC"> { valid, errors, parsed };</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">function</span><span style="color:#D2A8FF"> computeTotals</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#FFA657">  items</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> InvoiceLineItem</span><span style="color:#F0F6FC">[],</span></span>
+<span class="line"><span style="color:#FFA657">  taxRateRaw</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> unknown</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#FFA657">  applyDiscountRaw</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> unknown</span></span>
+<span class="line"><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FFA657">  subtotal</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  discountAmount</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  taxAmount</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  total</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">} {</span></span>
+<span class="line"><span style="color:#FF7B72">  let</span><span style="color:#F0F6FC"> subtotal </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">  for</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> item</span><span style="color:#FF7B72"> of</span><span style="color:#F0F6FC"> items) {</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> qty</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> Number</span><span style="color:#F0F6FC">(item.quantity);</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> price</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> Number</span><span style="color:#F0F6FC">(item.unitPrice);</span></span>
+<span class="line"><span style="color:#FF7B72">    if</span><span style="color:#F0F6FC"> (Number.</span><span style="color:#D2A8FF">isFinite</span><span style="color:#F0F6FC">(qty) </span><span style="color:#FF7B72">&#x26;&#x26;</span><span style="color:#F0F6FC"> qty </span><span style="color:#FF7B72">></span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> &#x26;&#x26;</span><span style="color:#F0F6FC"> Number.</span><span style="color:#D2A8FF">isFinite</span><span style="color:#F0F6FC">(price) </span><span style="color:#FF7B72">&#x26;&#x26;</span><span style="color:#F0F6FC"> price </span><span style="color:#FF7B72">>=</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">      subtotal </span><span style="color:#FF7B72">+=</span><span style="color:#F0F6FC"> qty </span><span style="color:#FF7B72">*</span><span style="color:#F0F6FC"> price;</span></span>
+<span class="line"><span style="color:#F0F6FC">    }</span></span>
+<span class="line"><span style="color:#F0F6FC">  }</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> applyDiscount</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> coerceBoolean</span><span style="color:#F0F6FC">(applyDiscountRaw);</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> discountAmount</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> applyDiscount </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> subtotal </span><span style="color:#FF7B72">*</span><span style="color:#79C0FF"> 0.1</span><span style="color:#FF7B72"> :</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> taxable</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Math.</span><span style="color:#D2A8FF">max</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">, subtotal </span><span style="color:#FF7B72">-</span><span style="color:#F0F6FC"> discountAmount);</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> taxRate</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> Number</span><span style="color:#F0F6FC">(taxRateRaw </span><span style="color:#FF7B72">??</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> taxAmount</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Number.</span><span style="color:#D2A8FF">isFinite</span><span style="color:#F0F6FC">(taxRate) </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> taxable </span><span style="color:#FF7B72">*</span><span style="color:#F0F6FC"> (taxRate </span><span style="color:#FF7B72">/</span><span style="color:#79C0FF"> 100</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> total</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> taxable </span><span style="color:#FF7B72">+</span><span style="color:#F0F6FC"> taxAmount;</span></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#F0F6FC"> { subtotal, discountAmount, taxAmount, total };</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">function</span><span style="color:#D2A8FF"> formatMoney</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">amount</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">currency</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> unknown</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> code</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> CurrencyCode</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#F0F6FC">    currency </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "EUR"</span><span style="color:#FF7B72"> ||</span><span style="color:#F0F6FC"> currency </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "GBP"</span><span style="color:#FF7B72"> ||</span><span style="color:#F0F6FC"> currency </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "CAD"</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> currency </span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "USD"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> symbol</span><span style="color:#FF7B72"> =</span><span style="color:#79C0FF"> CURRENCY_SYMBOLS</span><span style="color:#F0F6FC">[code];</span></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#A5D6FF"> `${</span><span style="color:#F0F6FC">symbol</span><span style="color:#A5D6FF">}${</span><span style="color:#F0F6FC">amount</span><span style="color:#A5D6FF">.</span><span style="color:#D2A8FF">toLocaleString</span><span style="color:#A5D6FF">(</span><span style="color:#A5D6FF">"en-US"</span><span style="color:#A5D6FF">, {</span></span>
+<span class="line"><span style="color:#F0F6FC">    minimumFractionDigits: </span><span style="color:#79C0FF">2</span><span style="color:#A5D6FF">,</span></span>
+<span class="line"><span style="color:#F0F6FC">    maximumFractionDigits: </span><span style="color:#79C0FF">2</span><span style="color:#A5D6FF">,</span></span>
+<span class="line"><span style="color:#A5D6FF">  })</span><span style="color:#A5D6FF">}`</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> const</span><span style="color:#79C0FF"> tsxDynamicFormLiveView</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> createLiveView</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">DynamicFormContext</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">DynamicFormEvents</span><span style="color:#F0F6FC">>({</span></span>
+<span class="line"><span style="color:#D2A8FF">  mount</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">    socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">      form: invoiceForm.</span><span style="color:#D2A8FF">empty</span><span style="color:#F0F6FC">(),</span></span>
+<span class="line"><span style="color:#F0F6FC">      items: </span><span style="color:#D2A8FF">createSeedItems</span><span style="color:#F0F6FC">(),</span></span>
+<span class="line"><span style="color:#F0F6FC">      itemErrors: {},</span></span>
+<span class="line"><span style="color:#F0F6FC">      showAllItemErrors: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      nextItemId: </span><span style="color:#79C0FF">3</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      savedInvoice: </span><span style="color:#79C0FF">undefined</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">    });</span></span>
+<span class="line"><span style="color:#F0F6FC">  },</span></span>
+<span class="line"><span style="color:#D2A8FF">  handleEvent</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">event</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> ctx</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> socket.context;</span></span>
+<span class="line"><span style="color:#FF7B72">    switch</span><span style="color:#F0F6FC"> (event.type) {</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "validate"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> normalizedHeader</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> normalizeHeaderParams</span><span style="color:#F0F6FC">(event.invoice);</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> form</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> invoiceForm.</span><span style="color:#D2A8FF">validate</span><span style="color:#F0F6FC">({ invoice: normalizedHeader }, ctx.form.data);</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> items</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> mergeIncomingItems</span><span style="color:#F0F6FC">(ctx.items, event.items);</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#F0F6FC"> { </span><span style="color:#79C0FF">errors</span><span style="color:#F0F6FC"> } </span><span style="color:#FF7B72">=</span><span style="color:#D2A8FF"> validateLineItems</span><span style="color:#F0F6FC">(items);</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          form,</span></span>
+<span class="line"><span style="color:#F0F6FC">          items,</span></span>
+<span class="line"><span style="color:#F0F6FC">          itemErrors: ctx.showAllItemErrors </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> errors </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> {},</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "save"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> normalizedHeader</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> normalizeHeaderParams</span><span style="color:#F0F6FC">(event.invoice);</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> form</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> invoiceForm.</span><span style="color:#D2A8FF">submit</span><span style="color:#F0F6FC">({ invoice: normalizedHeader }, ctx.form.data);</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> items</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> mergeIncomingItems</span><span style="color:#F0F6FC">(ctx.items, event.items);</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> itemValidation</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> validateLineItems</span><span style="color:#F0F6FC">(items);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (form.result </span><span style="color:#FF7B72">&#x26;&#x26;</span><span style="color:#F0F6FC"> itemValidation.valid) {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> totals</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> computeTotals</span><span style="color:#F0F6FC">(items, form.result.taxRate, form.result.applyDiscount);</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> seq</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> String</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">1000</span><span style="color:#FF7B72"> +</span><span style="color:#F0F6FC"> ctx.nextItemId </span><span style="color:#FF7B72">*</span><span style="color:#79C0FF"> 17</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">            form,</span></span>
+<span class="line"><span style="color:#F0F6FC">            items,</span></span>
+<span class="line"><span style="color:#F0F6FC">            itemErrors: {},</span></span>
+<span class="line"><span style="color:#F0F6FC">            showAllItemErrors: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            savedInvoice: {</span></span>
+<span class="line"><span style="color:#F0F6FC">              invoiceNumber: </span><span style="color:#A5D6FF">`INV-2026-${</span><span style="color:#F0F6FC">seq</span><span style="color:#A5D6FF">}`</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">              header: form.result,</span></span>
+<span class="line"><span style="color:#F0F6FC">              items: itemValidation.parsed,</span></span>
+<span class="line"><span style="color:#FF7B72">              ...</span><span style="color:#F0F6FC">totals,</span></span>
+<span class="line"><span style="color:#F0F6FC">            },</span></span>
+<span class="line"><span style="color:#F0F6FC">          });</span></span>
+<span class="line"><span style="color:#F0F6FC">        } </span><span style="color:#FF7B72">else</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">            form,</span></span>
+<span class="line"><span style="color:#F0F6FC">            items,</span></span>
+<span class="line"><span style="color:#F0F6FC">            itemErrors: itemValidation.errors,</span></span>
+<span class="line"><span style="color:#F0F6FC">            showAllItemErrors: </span><span style="color:#79C0FF">true</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            savedInvoice: </span><span style="color:#79C0FF">undefined</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          });</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "add-item"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72"> =</span><span style="color:#A5D6FF"> `line-${</span><span style="color:#F0F6FC">ctx</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">nextItemId</span><span style="color:#A5D6FF">}`</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          items: [</span><span style="color:#FF7B72">...</span><span style="color:#F0F6FC">ctx.items, { id, description: </span><span style="color:#A5D6FF">""</span><span style="color:#F0F6FC">, quantity: </span><span style="color:#A5D6FF">"1"</span><span style="color:#F0F6FC">, unitPrice: </span><span style="color:#A5D6FF">"250"</span><span style="color:#F0F6FC"> }],</span></span>
+<span class="line"><span style="color:#F0F6FC">          nextItemId: ctx.nextItemId </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "duplicate-item"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> source</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.items.</span><span style="color:#D2A8FF">find</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">i</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> i.id </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> event.id);</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">source) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72"> =</span><span style="color:#A5D6FF"> `line-${</span><span style="color:#F0F6FC">ctx</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">nextItemId</span><span style="color:#A5D6FF">}`</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> idx</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.items.</span><span style="color:#D2A8FF">findIndex</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">i</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> i.id </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> event.id);</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> nextItems</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> [</span><span style="color:#FF7B72">...</span><span style="color:#F0F6FC">ctx.items];</span></span>
+<span class="line"><span style="color:#F0F6FC">        nextItems.</span><span style="color:#D2A8FF">splice</span><span style="color:#F0F6FC">(idx </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">, {</span></span>
+<span class="line"><span style="color:#FF7B72">          ...</span><span style="color:#F0F6FC">source,</span></span>
+<span class="line"><span style="color:#F0F6FC">          id,</span></span>
+<span class="line"><span style="color:#F0F6FC">          description: source.description </span><span style="color:#FF7B72">?</span><span style="color:#A5D6FF"> `${</span><span style="color:#F0F6FC">source</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">description</span><span style="color:#A5D6FF">} (copy)`</span><span style="color:#FF7B72"> :</span><span style="color:#A5D6FF"> ""</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          items: nextItems,</span></span>
+<span class="line"><span style="color:#F0F6FC">          nextItemId: ctx.nextItemId </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "remove-item"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (ctx.items.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> &#x3C;=</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> nextErrors</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> { </span><span style="color:#FF7B72">...</span><span style="color:#F0F6FC">ctx.itemErrors };</span></span>
+<span class="line"><span style="color:#FF7B72">        delete</span><span style="color:#F0F6FC"> nextErrors[event.id];</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          items: ctx.items.</span><span style="color:#D2A8FF">filter</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">i</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> i.id </span><span style="color:#FF7B72">!==</span><span style="color:#F0F6FC"> event.id),</span></span>
+<span class="line"><span style="color:#F0F6FC">          itemErrors: nextErrors,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "reset-invoice"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          form: invoiceForm.</span><span style="color:#D2A8FF">empty</span><span style="color:#F0F6FC">(),</span></span>
+<span class="line"><span style="color:#F0F6FC">          items: </span><span style="color:#D2A8FF">createSeedItems</span><span style="color:#F0F6FC">(),</span></span>
+<span class="line"><span style="color:#F0F6FC">          itemErrors: {},</span></span>
+<span class="line"><span style="color:#F0F6FC">          showAllItemErrors: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          nextItemId: </span><span style="color:#79C0FF">3</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          savedInvoice: </span><span style="color:#79C0FF">undefined</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#F0F6FC">    }</span></span>
+<span class="line"><span style="color:#F0F6FC">  },</span></span>
+<span class="line"><span style="color:#D2A8FF">  render</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">ctx</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">meta</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> currency</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.form.data.currency </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> "USD"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> totals</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> computeTotals</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#F0F6FC">      ctx.items,</span></span>
+<span class="line"><span style="color:#F0F6FC">      ctx.form.data.taxRate </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> "0"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      ctx.form.data.applyDiscount </span><span style="color:#FF7B72">??</span><span style="color:#79C0FF"> false</span></span>
+<span class="line"><span style="color:#F0F6FC">    );</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> selectClass</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#A5D6FF">      "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> textareaClass</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#A5D6FF">      "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">    return</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">      &#x3C;</span><span style="color:#7EE787">section</span></span>
+<span class="line"><span style="color:#79C0FF">        id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"tsx-dynamic-form"</span></span>
+<span class="line"><span style="color:#79C0FF">        className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex flex-wrap items-start justify-between gap-3"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">h1</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mb-1"</span><span style="color:#F0F6FC">>Dynamic Invoice Builder&#x3C;/</span><span style="color:#7EE787">h1</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">p</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"m-0 text-sm text-slate-600"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              Typed &#x3C;</span><span style="color:#7EE787">code</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"text-xs"</span><span style="color:#F0F6FC">></span><span style="color:#FF7B72">&#x26;lt;</span><span style="color:#F0F6FC">Select</span><span style="color:#FF7B72">&#x26;gt;</span><span style="color:#F0F6FC">&#x3C;/</span><span style="color:#7EE787">code</span><span style="color:#F0F6FC">>,</span><span style="color:#FF7B72">{</span><span style="color:#A5D6FF">" "</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">code</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"text-xs"</span><span style="color:#F0F6FC">></span><span style="color:#FF7B72">&#x26;lt;</span><span style="color:#F0F6FC">Textarea</span><span style="color:#FF7B72">&#x26;gt;</span><span style="color:#F0F6FC">&#x3C;/</span><span style="color:#7EE787">code</span><span style="color:#F0F6FC">>, and</span><span style="color:#FF7B72">{</span><span style="color:#A5D6FF">" "</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">code</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"text-xs"</span><span style="color:#F0F6FC">></span><span style="color:#FF7B72">&#x26;lt;</span><span style="color:#F0F6FC">Checkbox</span><span style="color:#FF7B72">&#x26;gt;</span><span style="color:#F0F6FC">&#x3C;/</span><span style="color:#7EE787">code</span><span style="color:#F0F6FC">> form helpers combined with nested</span></span>
+<span class="line"><span style="color:#F0F6FC">              dynamic line items and live Zod totals.</span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">p</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">span</span></span>
+<span class="line"><span style="color:#79C0FF">            id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"invoice-live-total-pill"</span></span>
+<span class="line"><span style="color:#79C0FF">            className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"inline-flex items-center rounded-full border border-brand/25 bg-teal-50 px-3.5 py-1 font-mono text-sm font-bold text-brand-dark"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            Total: </span><span style="color:#FF7B72">{</span><span style="color:#D2A8FF">formatMoney</span><span style="color:#F0F6FC">(totals.total, currency)</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;</span><span style="color:#7EE787">Form</span></span>
+<span class="line"><span style="color:#79C0FF">          id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"invoice-builder-form"</span></span>
+<span class="line"><span style="color:#79C0FF">          for</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.form</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">          csrfToken</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">meta.csrfToken</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">          novalidate</span></span>
+<span class="line"><span style="color:#79C0FF">          phx-change</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"validate"</span></span>
+<span class="line"><span style="color:#79C0FF">          phx-auto-recover</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"validate"</span></span>
+<span class="line"><span style="color:#79C0FF">          phx-submit</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"save"</span></span>
+<span class="line"><span style="color:#79C0FF">          className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mt-6 space-y-6"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"grid grid-cols-1 gap-4 sm:grid-cols-2"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">Input</span></span>
+<span class="line"><span style="color:#79C0FF">              for</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.form</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">              name</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"clientName"</span></span>
+<span class="line"><span style="color:#79C0FF">              label</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"Client / Organization"</span></span>
+<span class="line"><span style="color:#79C0FF">              placeholder</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"Acme Corp"</span></span>
+<span class="line"><span style="color:#F0F6FC">            /></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">Input</span></span>
+<span class="line"><span style="color:#79C0FF">              for</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.form</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">              name</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"clientEmail"</span></span>
+<span class="line"><span style="color:#79C0FF">              type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"email"</span></span>
+<span class="line"><span style="color:#79C0FF">              label</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"Billing Email"</span></span>
+<span class="line"><span style="color:#79C0FF">              placeholder</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"billing@example.com"</span></span>
+<span class="line"><span style="color:#F0F6FC">            /></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">Select</span></span>
+<span class="line"><span style="color:#79C0FF">              for</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.form</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">              name</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"department"</span></span>
+<span class="line"><span style="color:#79C0FF">              label</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"Department"</span></span>
+<span class="line"><span style="color:#79C0FF">              prompt</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"Choose a department..."</span></span>
+<span class="line"><span style="color:#79C0FF">              options</span><span style="color:#FF7B72">={</span><span style="color:#79C0FF">DEPARTMENT_OPTIONS</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">              className</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">selectClass</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">            /></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"grid grid-cols-2 gap-3"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">Select</span></span>
+<span class="line"><span style="color:#79C0FF">                for</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.form</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                name</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"currency"</span></span>
+<span class="line"><span style="color:#79C0FF">                label</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"Currency"</span></span>
+<span class="line"><span style="color:#79C0FF">                options</span><span style="color:#FF7B72">={</span><span style="color:#79C0FF">CURRENCY_OPTIONS</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                className</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">selectClass</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">              /></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">Select</span></span>
+<span class="line"><span style="color:#79C0FF">                for</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.form</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                name</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"taxRate"</span></span>
+<span class="line"><span style="color:#79C0FF">                label</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"Tax Rate"</span></span>
+<span class="line"><span style="color:#79C0FF">                options</span><span style="color:#FF7B72">={</span><span style="color:#79C0FF">TAX_OPTIONS</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                className</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">selectClass</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">              /></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"rounded-xl border border-slate-200 bg-slate-50 p-4"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mb-3 flex flex-wrap items-center justify-between gap-2"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">h2</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"m-0 text-base font-semibold text-slate-900"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                  Line Items (</span><span style="color:#FF7B72">{</span><span style="color:#F0F6FC">ctx.items.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">)</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;/</span><span style="color:#7EE787">h2</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">p</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"m-0 text-xs text-slate-500"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                  Add, duplicate, or remove nested expense rows with instant recalculation.</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;/</span><span style="color:#7EE787">p</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">button</span></span>
+<span class="line"><span style="color:#79C0FF">                id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"invoice-add-item-btn"</span></span>
+<span class="line"><span style="color:#79C0FF">                type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span></span>
+<span class="line"><span style="color:#79C0FF">                phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"add-item"</span></span>
+<span class="line"><span style="color:#79C0FF">                className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"border-brand/40 bg-teal-50 text-xs font-semibold text-brand-dark hover:bg-teal-100"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                + Add line item</span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"invoice-line-items"</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"space-y-3"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">              {</span><span style="color:#F0F6FC">ctx.items.</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">item</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">idx</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">                const</span><span style="color:#79C0FF"> rowErrors</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.itemErrors[item.id];</span></span>
+<span class="line"><span style="color:#FF7B72">                const</span><span style="color:#79C0FF"> qty</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> Number</span><span style="color:#F0F6FC">(item.quantity);</span></span>
+<span class="line"><span style="color:#FF7B72">                const</span><span style="color:#79C0FF"> price</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> Number</span><span style="color:#F0F6FC">(item.unitPrice);</span></span>
+<span class="line"><span style="color:#FF7B72">                const</span><span style="color:#79C0FF"> lineSubtotal</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#F0F6FC">                  Number.</span><span style="color:#D2A8FF">isFinite</span><span style="color:#F0F6FC">(qty) </span><span style="color:#FF7B72">&#x26;&#x26;</span><span style="color:#F0F6FC"> Number.</span><span style="color:#D2A8FF">isFinite</span><span style="color:#F0F6FC">(price) </span><span style="color:#FF7B72">&#x26;&#x26;</span><span style="color:#F0F6FC"> qty </span><span style="color:#FF7B72">></span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> &#x26;&#x26;</span><span style="color:#F0F6FC"> price </span><span style="color:#FF7B72">>=</span><span style="color:#79C0FF"> 0</span></span>
+<span class="line"><span style="color:#FF7B72">                    ?</span><span style="color:#F0F6FC"> qty </span><span style="color:#FF7B72">*</span><span style="color:#F0F6FC"> price</span></span>
+<span class="line"><span style="color:#FF7B72">                    :</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">                return</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                  &#x3C;</span><span style="color:#7EE787">div</span></span>
+<span class="line"><span style="color:#79C0FF">                    key</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">item.id</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                    id</span><span style="color:#FF7B72">={</span><span style="color:#A5D6FF">`row-${</span><span style="color:#F0F6FC">item</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">id</span><span style="color:#A5D6FF">}`</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                    className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-3.5 sm:grid-cols-12"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"sm:col-span-5"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;</span><span style="color:#7EE787">label</span><span style="color:#79C0FF"> htmlFor</span><span style="color:#FF7B72">={</span><span style="color:#A5D6FF">`desc-${</span><span style="color:#F0F6FC">item</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">id</span><span style="color:#A5D6FF">}`</span><span style="color:#FF7B72">}</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"text-xs"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                        Item #</span><span style="color:#FF7B72">{</span><span style="color:#F0F6FC">idx </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> Description</span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;/</span><span style="color:#7EE787">label</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;</span><span style="color:#7EE787">input</span></span>
+<span class="line"><span style="color:#79C0FF">                        id</span><span style="color:#FF7B72">={</span><span style="color:#A5D6FF">`desc-${</span><span style="color:#F0F6FC">item</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">id</span><span style="color:#A5D6FF">}`</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                        type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"text"</span></span>
+<span class="line"><span style="color:#79C0FF">                        name</span><span style="color:#FF7B72">={</span><span style="color:#A5D6FF">`items[${</span><span style="color:#F0F6FC">item</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">id</span><span style="color:#A5D6FF">}][description]`</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                        value</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">item.description</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                        placeholder</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"Consulting, hosting, license..."</span></span>
+<span class="line"><span style="color:#F0F6FC">                      /></span></span>
+<span class="line"><span style="color:#FF7B72">                      {</span><span style="color:#F0F6FC">rowErrors?.description </span><span style="color:#FF7B72">&#x26;&#x26;</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                        &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"invalid-feedback"</span><span style="color:#F0F6FC">></span><span style="color:#FF7B72">{</span><span style="color:#F0F6FC">rowErrors.description</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">&#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      )</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"sm:col-span-2"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;</span><span style="color:#7EE787">label</span><span style="color:#79C0FF"> htmlFor</span><span style="color:#FF7B72">={</span><span style="color:#A5D6FF">`qty-${</span><span style="color:#F0F6FC">item</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">id</span><span style="color:#A5D6FF">}`</span><span style="color:#FF7B72">}</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"text-xs"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                        Qty</span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;/</span><span style="color:#7EE787">label</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;</span><span style="color:#7EE787">input</span></span>
+<span class="line"><span style="color:#79C0FF">                        id</span><span style="color:#FF7B72">={</span><span style="color:#A5D6FF">`qty-${</span><span style="color:#F0F6FC">item</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">id</span><span style="color:#A5D6FF">}`</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                        type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"number"</span></span>
+<span class="line"><span style="color:#79C0FF">                        name</span><span style="color:#FF7B72">={</span><span style="color:#A5D6FF">`items[${</span><span style="color:#F0F6FC">item</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">id</span><span style="color:#A5D6FF">}][quantity]`</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                        min</span><span style="color:#FF7B72">={</span><span style="color:#79C0FF">1</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                        max</span><span style="color:#FF7B72">={</span><span style="color:#79C0FF">999</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                        value</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">item.quantity</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                        className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25"</span></span>
+<span class="line"><span style="color:#F0F6FC">                      /></span></span>
+<span class="line"><span style="color:#FF7B72">                      {</span><span style="color:#F0F6FC">rowErrors?.quantity </span><span style="color:#FF7B72">&#x26;&#x26;</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                        &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"invalid-feedback"</span><span style="color:#F0F6FC">></span><span style="color:#FF7B72">{</span><span style="color:#F0F6FC">rowErrors.quantity</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">&#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      )</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"sm:col-span-2"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;</span><span style="color:#7EE787">label</span><span style="color:#79C0FF"> htmlFor</span><span style="color:#FF7B72">={</span><span style="color:#A5D6FF">`price-${</span><span style="color:#F0F6FC">item</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">id</span><span style="color:#A5D6FF">}`</span><span style="color:#FF7B72">}</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"text-xs"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                        Unit Price</span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;/</span><span style="color:#7EE787">label</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;</span><span style="color:#7EE787">input</span></span>
+<span class="line"><span style="color:#79C0FF">                        id</span><span style="color:#FF7B72">={</span><span style="color:#A5D6FF">`price-${</span><span style="color:#F0F6FC">item</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">id</span><span style="color:#A5D6FF">}`</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                        type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"number"</span></span>
+<span class="line"><span style="color:#79C0FF">                        name</span><span style="color:#FF7B72">={</span><span style="color:#A5D6FF">`items[${</span><span style="color:#F0F6FC">item</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">id</span><span style="color:#A5D6FF">}][unitPrice]`</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                        min</span><span style="color:#FF7B72">={</span><span style="color:#79C0FF">0</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                        step</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"0.01"</span></span>
+<span class="line"><span style="color:#79C0FF">                        value</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">item.unitPrice</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                        className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25"</span></span>
+<span class="line"><span style="color:#F0F6FC">                      /></span></span>
+<span class="line"><span style="color:#FF7B72">                      {</span><span style="color:#F0F6FC">rowErrors?.unitPrice </span><span style="color:#FF7B72">&#x26;&#x26;</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                        &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"invalid-feedback"</span><span style="color:#F0F6FC">></span><span style="color:#FF7B72">{</span><span style="color:#F0F6FC">rowErrors.unitPrice</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">&#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      )</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex flex-col justify-between sm:col-span-3 sm:items-end"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"font-mono text-sm font-semibold text-slate-900"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                        {</span><span style="color:#D2A8FF">formatMoney</span><span style="color:#F0F6FC">(lineSubtotal, currency)</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mt-2 flex items-center gap-1.5"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                        &#x3C;</span><span style="color:#7EE787">button</span></span>
+<span class="line"><span style="color:#79C0FF">                          type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span></span>
+<span class="line"><span style="color:#79C0FF">                          phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"duplicate-item"</span></span>
+<span class="line"><span style="color:#79C0FF">                          phx-value-id</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">item.id</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                          className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"px-2 py-1 text-xs text-slate-600"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                          Duplicate</span></span>
+<span class="line"><span style="color:#F0F6FC">                        &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                        &#x3C;</span><span style="color:#7EE787">button</span></span>
+<span class="line"><span style="color:#79C0FF">                          type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span></span>
+<span class="line"><span style="color:#79C0FF">                          phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"remove-item"</span></span>
+<span class="line"><span style="color:#79C0FF">                          phx-value-id</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">item.id</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                          disabled</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.items.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> &#x3C;=</span><span style="color:#79C0FF"> 1</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                          className</span><span style="color:#FF7B72">={</span></span>
+<span class="line"><span style="color:#F0F6FC">                            ctx.items.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> &#x3C;=</span><span style="color:#79C0FF"> 1</span></span>
+<span class="line"><span style="color:#FF7B72">                              ?</span><span style="color:#A5D6FF"> "cursor-not-allowed px-2 py-1 text-xs opacity-40"</span></span>
+<span class="line"><span style="color:#FF7B72">                              :</span><span style="color:#A5D6FF"> "border-rose-200 px-2 py-1 text-xs text-rose-600 hover:bg-rose-50"</span></span>
+<span class="line"><span style="color:#FF7B72">                          }</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                          Remove</span></span>
+<span class="line"><span style="color:#F0F6FC">                        &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                  &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                );</span></span>
+<span class="line"><span style="color:#F0F6FC">              })</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"grid grid-cols-1 gap-6 lg:grid-cols-12"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"space-y-4 lg:col-span-7"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 p-4"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">Checkbox</span></span>
+<span class="line"><span style="color:#79C0FF">                  for</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.form</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                  name</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"applyDiscount"</span></span>
+<span class="line"><span style="color:#79C0FF">                  label</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"Apply 10% loyal-partner discount"</span></span>
+<span class="line"><span style="color:#79C0FF">                  wrapperClass</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex flex-row-reverse items-center justify-end gap-2.5"</span></span>
+<span class="line"><span style="color:#79C0FF">                  labelClass</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mb-0 cursor-pointer text-sm font-medium text-slate-800"</span></span>
+<span class="line"><span style="color:#79C0FF">                  className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"h-4 w-4 rounded border-slate-300 accent-brand"</span></span>
+<span class="line"><span style="color:#F0F6FC">                /></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">Checkbox</span></span>
+<span class="line"><span style="color:#79C0FF">                  for</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.form</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                  name</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"sendCopy"</span></span>
+<span class="line"><span style="color:#79C0FF">                  label</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"Email a PDF receipt copy to accounting"</span></span>
+<span class="line"><span style="color:#79C0FF">                  wrapperClass</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex flex-row-reverse items-center justify-end gap-2.5"</span></span>
+<span class="line"><span style="color:#79C0FF">                  labelClass</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mb-0 cursor-pointer text-sm font-medium text-slate-800"</span></span>
+<span class="line"><span style="color:#79C0FF">                  className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"h-4 w-4 rounded border-slate-300 accent-brand"</span></span>
+<span class="line"><span style="color:#F0F6FC">                /></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">Textarea</span></span>
+<span class="line"><span style="color:#79C0FF">                for</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.form</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                name</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"notes"</span></span>
+<span class="line"><span style="color:#79C0FF">                label</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"Payment Terms &#x26; Notes"</span></span>
+<span class="line"><span style="color:#79C0FF">                rows</span><span style="color:#FF7B72">={</span><span style="color:#79C0FF">3</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                placeholder</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"Add PO number, wire instructions, or thank-you note..."</span></span>
+<span class="line"><span style="color:#79C0FF">                className</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">textareaClass</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">              /></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-900 p-5 text-white lg:col-span-5"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">h2</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"m-0 text-sm font-semibold tracking-wide text-brand uppercase"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                  Live Summary</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;/</span><span style="color:#7EE787">h2</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">dl</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mt-4 mb-0 space-y-2.5 text-sm"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                  &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex items-center justify-between text-slate-300"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;</span><span style="color:#7EE787">dt</span><span style="color:#F0F6FC">>Subtotal&#x3C;/</span><span style="color:#7EE787">dt</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;</span><span style="color:#7EE787">dd</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"invoice-subtotal"</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"m-0 font-mono"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                      {</span><span style="color:#D2A8FF">formatMoney</span><span style="color:#F0F6FC">(totals.subtotal, currency)</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;/</span><span style="color:#7EE787">dd</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                  &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                  {</span><span style="color:#F0F6FC">totals.discountAmount </span><span style="color:#FF7B72">></span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> &#x26;&#x26;</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex items-center justify-between text-emerald-400"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;</span><span style="color:#7EE787">dt</span><span style="color:#F0F6FC">>Partner Discount (10%)&#x3C;/</span><span style="color:#7EE787">dt</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;</span><span style="color:#7EE787">dd</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"invoice-discount"</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"m-0 font-mono"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                        -</span><span style="color:#FF7B72">{</span><span style="color:#D2A8FF">formatMoney</span><span style="color:#F0F6FC">(totals.discountAmount, currency)</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;/</span><span style="color:#7EE787">dd</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                  )</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                  &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex items-center justify-between text-slate-300"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;</span><span style="color:#7EE787">dt</span><span style="color:#F0F6FC">>Tax (</span><span style="color:#FF7B72">{</span><span style="color:#F0F6FC">ctx.form.data.taxRate </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> "0"</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">%)&#x3C;/</span><span style="color:#7EE787">dt</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;</span><span style="color:#7EE787">dd</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"invoice-tax"</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"m-0 font-mono"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                      {</span><span style="color:#D2A8FF">formatMoney</span><span style="color:#F0F6FC">(totals.taxAmount, currency)</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;/</span><span style="color:#7EE787">dd</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                  &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                  &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex items-baseline justify-between border-t border-slate-700 pt-3 text-base font-bold text-white"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;</span><span style="color:#7EE787">dt</span><span style="color:#F0F6FC">>Grand Total&#x3C;/</span><span style="color:#7EE787">dt</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;</span><span style="color:#7EE787">dd</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"invoice-grand-total"</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"m-0 font-mono text-xl text-brand"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                      {</span><span style="color:#D2A8FF">formatMoney</span><span style="color:#F0F6FC">(totals.total, currency)</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;/</span><span style="color:#7EE787">dd</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                  &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;/</span><span style="color:#7EE787">dl</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mt-5 flex flex-wrap gap-2"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">button</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"invoice-submit-btn"</span><span style="color:#79C0FF"> type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"submit"</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex-1"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                  Generate Invoice</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">button</span></span>
+<span class="line"><span style="color:#79C0FF">                  id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"invoice-reset-btn"</span></span>
+<span class="line"><span style="color:#79C0FF">                  type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span></span>
+<span class="line"><span style="color:#79C0FF">                  phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"reset-invoice"</span></span>
+<span class="line"><span style="color:#79C0FF">                  className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"border-slate-700 bg-slate-800 text-slate-200 hover:border-slate-600 hover:bg-slate-700"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                  Reset</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;/</span><span style="color:#7EE787">Form</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        {</span><span style="color:#F0F6FC">ctx.savedInvoice </span><span style="color:#FF7B72">&#x26;&#x26;</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">div</span></span>
+<span class="line"><span style="color:#79C0FF">            id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"invoice-saved-banner"</span></span>
+<span class="line"><span style="color:#79C0FF">            role</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"status"</span></span>
+<span class="line"><span style="color:#79C0FF">            className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-950"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex flex-wrap items-center justify-between gap-2"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"font-mono text-xs font-bold text-emerald-700"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                  {</span><span style="color:#F0F6FC">ctx.savedInvoice.invoiceNumber</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">h3</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"m-0 text-base font-bold text-emerald-950"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                  Invoice issued to </span><span style="color:#FF7B72">{</span><span style="color:#F0F6FC">ctx.savedInvoice.header.clientName</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#FF7B72">                  {</span><span style="color:#F0F6FC">ctx.savedInvoice.header.clientEmail</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">)</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;/</span><span style="color:#7EE787">h3</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"rounded-full bg-emerald-600 px-3 py-1 font-mono text-sm font-bold text-white"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                {</span><span style="color:#D2A8FF">formatMoney</span><span style="color:#F0F6FC">(ctx.savedInvoice.total, ctx.savedInvoice.header.currency)</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">p</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mt-2 mb-0 text-xs text-emerald-800"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">              {</span><span style="color:#F0F6FC">ctx.savedInvoice.items.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> line item</span></span>
+<span class="line"><span style="color:#FF7B72">              {</span><span style="color:#F0F6FC">ctx.savedInvoice.items.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> ===</span><span style="color:#79C0FF"> 1</span><span style="color:#FF7B72"> ?</span><span style="color:#A5D6FF"> ""</span><span style="color:#FF7B72"> :</span><span style="color:#A5D6FF"> "s"</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> · Department:</span><span style="color:#FF7B72">{</span><span style="color:#A5D6FF">" "</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#FF7B72">              {</span><span style="color:#F0F6FC">ctx.savedInvoice.header.department</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> ·</span><span style="color:#FF7B72">{</span><span style="color:#A5D6FF">" "</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#FF7B72">              {</span><span style="color:#F0F6FC">ctx.savedInvoice.header.sendCopy</span></span>
+<span class="line"><span style="color:#FF7B72">                ?</span><span style="color:#A5D6FF"> "Accounting receipt queued"</span></span>
+<span class="line"><span style="color:#FF7B72">                :</span><span style="color:#A5D6FF"> "No accounting copy"</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">p</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        )</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">      &#x3C;/</span><span style="color:#7EE787">section</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">    );</span></span>
+<span class="line"><span style="color:#F0F6FC">  },</span></span>
+<span class="line"><span style="color:#F0F6FC">});</span></span></code></pre></div></div></div>
+    </div>
+  
+      </body>
+    </html>

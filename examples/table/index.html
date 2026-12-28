@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="csrf-token" content="kZsTnp6nz_fIRyLiWXbcA" />
+        <meta name="liveviewjs-base-path" content="&#x2F;examples" />
+        <title data-default="LiveViewJS Examples" data-suffix=" · LiveViewJS">
+          LiveViewJS Examples · LiveViewJS
+        </title>
+        <style>
+          @font-face {
+            font-family: "LibreFranklin";
+            src: url("/examples/assets/fonts/LibreFranklin-VariableFont_wght.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: normal;
+            font-display: swap;
+          }
+          @font-face {
+            font-family: "LibreFranklin";
+            src: url("/examples/assets/fonts/LibreFranklin-Italic-VariableFont_wght.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: italic;
+            font-display: swap;
+          }
+        </style>
+        <script>
+          if (new URLSearchParams(window.location.search).get("embed") === "1")
+            document.documentElement.classList.add("is-embed");
+        </script>
+        <script src="&#x2F;examples&#x2F;assets&#x2F;tailwind.js"></script>
+        <style type="text/tailwindcss">
+          @theme {
+            --color-brand: #0cafba;
+            --color-brand-dark: #09909a;
+            --color-brand-light: rgba(12, 175, 186, 0.12);
+            --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+          }
+          @layer base {
+            :root {
+              --color-brand: #0cafba;
+              --color-brand-dark: #09909a;
+              --color-brand-light: rgba(12, 175, 186, 0.12);
+              --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+            }
+            body {
+              @apply bg-slate-50 text-slate-900 antialiased;
+            }
+            h1 {
+              @apply font-display text-2xl font-bold tracking-tight text-slate-900 mb-3;
+            }
+            h2 {
+              @apply font-display text-lg font-semibold tracking-tight text-slate-900 mb-1.5;
+            }
+            h3 {
+              @apply font-display text-base font-semibold text-slate-900 mb-1;
+            }
+            button {
+              @apply inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-800 shadow-xs transition hover:border-slate-400 hover:bg-slate-50 active:bg-slate-100 cursor-pointer;
+            }
+            button[type="submit"] {
+              @apply border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark;
+            }
+            input[type="text"],
+            input[type="email"] {
+              @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25;
+            }
+            label {
+              @apply block text-sm font-medium text-slate-700 mb-1;
+            }
+          }
+          .badge {
+            @apply inline-flex items-center rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-700;
+          }
+          .badge-idle {
+            @apply bg-slate-200 text-slate-700;
+          }
+          .badge-synced {
+            @apply bg-teal-50 text-brand-dark ring-1 ring-inset ring-brand/25;
+          }
+          .history-entry {
+            @apply inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs text-slate-700;
+          }
+          #tsx-counter output#count {
+            @apply my-3 block font-mono text-5xl font-extrabold tracking-tight text-slate-900;
+          }
+          #tsx-checklist li label {
+            @apply mb-0 flex cursor-pointer items-center gap-2.5;
+          }
+          #events > li {
+            @apply flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm;
+          }
+          .invalid-feedback,
+          .entry-error,
+          [data-phx-error-for] {
+            @apply mt-1 block text-xs font-medium text-rose-600;
+          }
+          .drawer.is-saved {
+            @apply border-brand bg-teal-50/70;
+          }
+          [phx-drop-target].phx-drop-target-active {
+            @apply border-brand bg-teal-50/70;
+          }
+          #nprogress {
+            pointer-events: none;
+          }
+          #nprogress .bar {
+            @apply fixed top-0 left-0 z-50 h-0.5 w-full bg-brand;
+          }
+          html.is-embed .gallery-header {
+            display: none !important;
+          }
+          html.is-embed .gallery-content {
+            margin: 12px auto !important;
+            padding: 0 12px !important;
+          }
+          .embed-only-link {
+            display: none;
+          }
+          html.is-embed .embed-only-link {
+            display: inline-flex;
+          }
+          .gallery-source-panel {
+            display: none;
+          }
+          html.gallery-mode-source .gallery-live-panel {
+            display: none !important;
+          }
+          html.gallery-mode-source .gallery-source-panel {
+            display: block !important;
+          }
+          .gallery-tab {
+            transition: none;
+          }
+          .gallery-tab:hover {
+            @apply bg-transparent text-slate-900;
+          }
+          .gallery-tab.is-active,
+          .gallery-tab.is-active:hover {
+            @apply bg-white text-slate-900 shadow-xs ring-1 ring-slate-200/80;
+          }
+          #copy-tsx-btn {
+            @apply inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800/90 px-2.5 py-1 text-xs font-medium text-slate-200 shadow-none transition hover:border-brand hover:bg-slate-800 hover:text-white;
+          }
+          #copy-tsx-btn.is-copied {
+            @apply border-brand bg-brand/20 text-brand;
+          }
+          #tsx-source-panel pre.shiki {
+            margin: 0;
+            max-height: 68vh;
+            overflow: auto;
+            padding: 0.875rem 0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+              "Courier New", monospace;
+            font-size: 13px;
+            line-height: 1.65;
+            background-color: #0d1117 !important;
+          }
+          #tsx-source-panel pre.shiki code {
+            display: block;
+            min-width: max-content;
+            counter-reset: shiki-line;
+          }
+          #tsx-source-panel pre.shiki .line {
+            display: inline-block;
+            width: 100%;
+            padding-right: 1.25rem;
+            min-height: 1.65em;
+          }
+          #tsx-source-panel pre.shiki .line:hover {
+            background-color: rgba(12, 175, 186, 0.08);
+          }
+          #tsx-source-panel pre.shiki .line::before {
+            counter-increment: shiki-line;
+            content: counter(shiki-line);
+            display: inline-block;
+            width: 3rem;
+            margin-right: 1rem;
+            padding-right: 0.75rem;
+            text-align: right;
+            color: #6e7681;
+            border-right: 1px solid rgba(148, 163, 184, 0.16);
+            user-select: none;
+            -webkit-user-select: none;
+          }
+        </style>
+        <script defer phx-track-static type="module" src="&#x2F;examples&#x2F;assets&#x2F;client-wasm.js"></script>
+      </head>
+      <body>
+        
+    <div
+      data-phx-main="true"
+      data-phx-session="eyJhbGciOiJIUzI1NiJ9.eyJfY3NyZl90b2tlbiI6Imtac1RucDZuel9mSVJ5TGlXWGJjQSJ9.RqYMcmMG-sSBKf7Bry-iBKFBK2K5Z6JRHTOPZHrMDiM"
+      data-phx-static="eyJhbGciOiJIUzI1NiJ9.eyJ2IjoiMS4yLjE4IiwiaWQiOiJwaHgtV0pudlhFMlVaOUpPRzZOYzBCa1pNIn0.dYVLmJF3crzZsIVwk0nKlIM-pnbowE3O-4qVtA1_0Tw"
+      id="phx-WJnvXE2UZ9JOG6Nc0BkZM">
+      <div id="examples-gallery-shell" class="min-h-screen"><header class="gallery-header sticky top-0 z-20 border-b border-slate-800/90 bg-slate-950/95 px-6 py-3 text-white backdrop-blur"><div class="mx-auto flex max-w-5xl items-center justify-between gap-4"><a href="/examples/" data-phx-link="redirect" data-phx-link-state="push" id="gallery-home-link" class="flex items-center gap-3 text-white no-underline transition hover:opacity-90"><span class="font-display text-xl tracking-wide text-brand"><span class="font-semibold">LiveView</span><span class="font-thin">JS</span></span><span class="hidden border-l border-slate-700 pl-3 text-xs font-medium tracking-wide text-slate-300 sm:inline">TSX Examples Gallery</span></a><span class="rounded-full border border-slate-800 bg-slate-900 px-3 py-0.5 font-mono text-xs text-slate-300">&#x2F;examples&#x2F;table</span></div></header><div class="gallery-content mx-auto my-7 max-w-5xl px-6"><div id="gallery-view-tabs" phx-update="ignore" class="mb-4 flex flex-wrap items-center justify-between gap-3"><div role="tablist" aria-label="Demo view mode" class="inline-flex rounded-lg border border-slate-200 bg-slate-200/70 p-1"><button id="tab-live-demo" type="button" role="tab" aria-selected="true" data-gallery-tab="live" class="gallery-tab is-active rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">Live Demo</button><button id="tab-tsx-source" type="button" role="tab" aria-selected="false" data-gallery-tab="source" class="gallery-tab rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">TSX Source (sortableTable.tsx)</button></div><a id="gallery-standalone-link" href="/examples/table" target="_blank" rel="noopener noreferrer" class="embed-only-link items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-brand-dark no-underline transition hover:border-brand hover:bg-teal-50/50">Open standalone ↗</a></div><div class="gallery-live-panel"><section id="tsx-sortable-table" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><div class="flex flex-wrap items-start justify-between gap-3"><div><h1 class="mb-1">Sortable &amp; Paginated Table</h1><p class="m-0 text-sm text-slate-600">60 services synced to the URL via <code class="text-xs">pushPatch</code> with <code class="text-xs">key=&#123;row.id&#125;</code> keyed-move diffing on sort.</p></div><span id="table-url-preview" class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-mono text-xs text-slate-600">&#x2F;table</span></div><form id="table-controls-form" phx-change="filter-change" class="mt-5 grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-12"><div class="sm:col-span-5"><label for="table-search-input">Search services or regions</label><input id="table-search-input" type="text" name="q" value="" phx-debounce="150" placeholder="e.g. socket-router, eu-central-1, Degraded..." autocomplete="off"></div><div class="sm:col-span-3"><label for="table-category-select">Category</label><select id="table-category-select" name="category" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25"><option value="All" selected>All categories</option><option value="Core">Core</option><option value="Realtime">Realtime</option><option value="Storage">Storage</option><option value="Auth">Auth</option><option value="Edge">Edge</option><option value="Analytics">Analytics</option></select></div><div class="sm:col-span-2"><label for="table-pagesize-select">Rows / page</label><select id="table-pagesize-select" name="pageSize" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25"><option value="10" selected>10 rows</option><option value="15">15 rows</option><option value="25">25 rows</option><option value="60">60 rows</option></select></div><div class="flex items-end sm:col-span-2"><button id="table-reset-btn" type="button" phx-click="reset-filters" disabled class="w-full cursor-not-allowed py-2 text-xs opacity-50">Reset</button></div></form><div class="mt-4 overflow-x-auto rounded-xl border border-slate-200"><table class="w-full border-collapse text-left text-sm"><thead class="border-b border-slate-200 bg-slate-50 text-xs font-semibold tracking-wide text-slate-600 uppercase"><tr><th scope="col" class="px-4 py-3"><button id="sort-service" type="button" phx-click="sort" phx-value-field="service" class="inline-flex items-center gap-1 border-0 bg-transparent p-0 text-xs font-semibold tracking-wide text-slate-600 uppercase shadow-none hover:bg-transparent hover:text-slate-900"><span>Service</span><span class="font-mono text-[11px]">↕</span></button></th><th scope="col" class="px-4 py-3"><button id="sort-category" type="button" phx-click="sort" phx-value-field="category" class="inline-flex items-center gap-1 border-0 bg-transparent p-0 text-xs font-semibold tracking-wide text-slate-600 uppercase shadow-none hover:bg-transparent hover:text-slate-900"><span>Category</span><span class="font-mono text-[11px]">↕</span></button></th><th scope="col" class="px-4 py-3 text-right"><button id="sort-requestsPerMin" type="button" phx-click="sort" phx-value-field="requestsPerMin" class="inline-flex items-center gap-1 border-0 bg-transparent p-0 text-xs font-bold tracking-wide text-brand-dark uppercase shadow-none hover:bg-transparent"><span>Req &#x2F; min</span><span class="font-mono text-[11px]">↓</span></button></th><th scope="col" class="px-4 py-3 text-right"><button id="sort-p95Ms" type="button" phx-click="sort" phx-value-field="p95Ms" class="inline-flex items-center gap-1 border-0 bg-transparent p-0 text-xs font-semibold tracking-wide text-slate-600 uppercase shadow-none hover:bg-transparent hover:text-slate-900"><span>p95 Latency</span><span class="font-mono text-[11px]">↕</span></button></th><th scope="col" class="px-4 py-3 text-right"><button id="sort-uptimePct" type="button" phx-click="sort" phx-value-field="uptimePct" class="inline-flex items-center gap-1 border-0 bg-transparent p-0 text-xs font-semibold tracking-wide text-slate-600 uppercase shadow-none hover:bg-transparent hover:text-slate-900"><span>Uptime</span><span class="font-mono text-[11px]">↕</span></button></th><th scope="col" class="px-4 py-3"><button id="sort-status" type="button" phx-click="sort" phx-value-field="status" class="inline-flex items-center gap-1 border-0 bg-transparent p-0 text-xs font-semibold tracking-wide text-slate-600 uppercase shadow-none hover:bg-transparent hover:text-slate-900"><span>Status</span><span class="font-mono text-[11px]">↕</span></button></th></tr></thead><tbody id="sortable-table-body" class="divide-y divide-slate-100 bg-white"><tr id="svc-50" class="transition hover:bg-slate-50/80"><td class="px-4 py-2.5"><div class="font-mono text-xs font-semibold text-slate-900">query-planner-primary-50</div><div class="text-[11px] text-slate-500">eu-west-1</div></td><td class="px-4 py-2.5"><span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">Core</span></td><td class="px-4 py-2.5 text-right font-mono text-xs text-slate-800">49,496</td><td class="px-4 py-2.5 text-right font-mono text-xs text-slate-800">126 ms</td><td class="px-4 py-2.5 text-right font-mono text-xs text-slate-800">99.97%</td><td class="px-4 py-2.5"><span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold border-emerald-200 bg-emerald-50 text-emerald-800">Healthy</span></td></tr><tr id="svc-25" class="transition hover:bg-slate-50/80"><td class="px-4 py-2.5"><div class="font-mono text-xs font-semibold text-slate-900">upload-relay-canary-25</div><div class="text-[11px] text-slate-500">eu-central-1</div></td><td class="px-4 py-2.5"><span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">Realtime</span></td><td class="px-4 py-2.5 text-right font-mono text-xs text-slate-800">48,971</td><td class="px-4 py-2.5 text-right font-mono text-xs text-slate-800">53 ms</td><td class="px-4 py-2.5 text-right font-mono text-xs text-slate-800">99.96%</td><td class="px-4 py-2.5"><span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold border-emerald-200 bg-emerald-50 text-emerald-800">Healthy</span></td></tr><tr id="svc-49" class="transition hover:bg-slate-50/80"><td class="px-4 py-2.5"><div class="font-mono text-xs font-semibold text-slate-900">metrics-ingest-primary-49</div><div class="text-[11px] text-slate-500">eu-central-1</div></td><td class="px-4 py-2.5"><span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">Realtime</span></td><td class="px-4 py-2.5 text-right font-mono text-xs text-slate-800">47,523</td><td class="px-4 py-2.5 text-right font-mono text-xs text-slate-800">89 ms</td><td class="px-4 py-2.5 text-right font-mono text-xs text-slate-800">99.93%</td><td class="px-4 py-2.5"><span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold border-emerald-200 bg-emerald-50 text-emerald-800">Healthy</span></td></tr><tr id="svc-24" class="transition hover:bg-slate-50/80"><td class="px-4 py-2.5"><div class="font-mono text-xs font-semibold text-slate-900">session-vault-canary-24</div><div class="text-[11px] text-slate-500">us-east-1</div></td><td class="px-4 py-2.5"><span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">Storage</span></td><td class="px-4 py-2.5 text-right font-mono text-xs text-slate-800">46,998</td><td class="px-4 py-2.5 text-right font-mono text-xs text-slate-800">16 ms</td><td class="px-4 py-2.5 text-right font-mono text-xs text-slate-800">99.92%</td><td class="px-4 py-2.5"><span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold border-emerald-200 bg-emerald-50 text-emerald-800">Healthy</span></td></tr><tr id="svc-48" class="transition hover:bg-slate-50/80"><td class="px-4 py-2.5"><div class="font-mono text-xs font-semibold text-slate-900">token-signer-primary-48</div><div class="text-[11px] text-slate-500">us-east-1</div></td><td class="px-4 py-2.5"><span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">Storage</span></td><td class="px-4 py-2.5 text-right font-mono text-xs text-slate-800">45,550</td><td class="px-4 py-2.5 text-right font-mono text-xs text-slate-800">52 ms</td><td class="px-4 py-2.5 text-right font-mono text-xs text-slate-800">99.98%</td><td class="px-4 py-2.5"><span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold border-emerald-200 bg-emerald-50 text-emerald-800">Healthy</span></td></tr><tr id="svc-23" class="transition hover:bg-slate-50/80"><td class="px-4 py-2.5"><div class="font-mono text-xs font-semibold text-slate-900">presence-mesh-canary-23</div><div class="text-[11px] text-slate-500">us-west-2</div></td><td class="px-4 py-2.5"><span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">Auth</span></td><td class="px-4 py-2.5 text-right font-mono text-xs text-slate-800">45,025</td><td class="px-4 py-2.5 text-right font-mono text-xs text-slate-800">121 ms</td><td class="px-4 py-2.5 text-right font-mono text-xs text-slate-800">99.97%</td><td class="px-4 py-2.5"><span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold border-emerald-200 bg-emerald-50 text-emerald-800">Healthy</span></td></tr><tr id="svc-47" class="transition hover:bg-slate-50/80"><td class="px-4 py-2.5"><div class="font-mono text-xs font-semibold text-slate-900">edge-cache-primary-47</div><div class="text-[11px] text-slate-500">us-west-2</div></td><td class="px-4 py-2.5"><span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">Auth</span></td><td class="px-4 py-2.5 text-right font-mono text-xs text-slate-800">43,577</td><td class="px-4 py-2.5 text-right font-mono text-xs text-slate-800">15 ms</td><td class="px-4 py-2.5 text-right font-mono text-xs text-slate-800">99.94%</td><td class="px-4 py-2.5"><span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold border-emerald-200 bg-emerald-50 text-emerald-800">Healthy</span></td></tr><tr id="svc-22" class="transition hover:bg-slate-50/80"><td class="px-4 py-2.5"><div class="font-mono text-xs font-semibold text-slate-900">diff-engine-canary-22</div><div class="text-[11px] text-slate-500">ap-southeast-1</div></td><td class="px-4 py-2.5"><span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">Edge</span></td><td class="px-4 py-2.5 text-right font-mono text-xs text-slate-800">43,052</td><td class="px-4 py-2.5 text-right font-mono text-xs text-slate-800">84 ms</td><td class="px-4 py-2.5 text-right font-mono text-xs text-slate-800">99.93%</td><td class="px-4 py-2.5"><span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold border-emerald-200 bg-emerald-50 text-emerald-800">Healthy</span></td></tr><tr id="svc-46" class="transition hover:bg-slate-50/80"><td class="px-4 py-2.5"><div class="font-mono text-xs font-semibold text-slate-900">stream-broker-primary-46</div><div class="text-[11px] text-slate-500">ap-southeast-1</div></td><td class="px-4 py-2.5"><span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">Edge</span></td><td class="px-4 py-2.5 text-right font-mono text-xs text-slate-800">41,604</td><td class="px-4 py-2.5 text-right font-mono text-xs text-slate-800">120 ms</td><td class="px-4 py-2.5 text-right font-mono text-xs text-slate-800">98.40%</td><td class="px-4 py-2.5"><span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold border-amber-200 bg-amber-50 text-amber-800">Degraded</span></td></tr><tr id="svc-21" class="transition hover:bg-slate-50/80"><td class="px-4 py-2.5"><div class="font-mono text-xs font-semibold text-slate-900">socket-router-canary-21</div><div class="text-[11px] text-slate-500">ap-northeast-1</div></td><td class="px-4 py-2.5"><span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">Analytics</span></td><td class="px-4 py-2.5 text-right font-mono text-xs text-slate-800">41,079</td><td class="px-4 py-2.5 text-right font-mono text-xs text-slate-800">47 ms</td><td class="px-4 py-2.5 text-right font-mono text-xs text-slate-800">99.98%</td><td class="px-4 py-2.5"><span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold border-emerald-200 bg-emerald-50 text-emerald-800">Healthy</span></td></tr></tbody></table></div><div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600"><span id="table-showing-summary" class="font-mono">Showing 1–10 of 60 services (page 1 of 6)</span><nav aria-label="Table pagination" class="flex flex-wrap items-center gap-1.5"><button id="page-prev-btn" type="button" phx-click="set-page" phx-value-page="1" disabled class="cursor-not-allowed px-2.5 py-1 text-xs opacity-50">Prev</button><button type="button" phx-click="set-page" phx-value-page="1" aria-current="page" class="border-brand bg-brand px-2.5 py-1 font-mono text-xs font-semibold text-white hover:border-brand-dark hover:bg-brand-dark">1</button><button type="button" phx-click="set-page" phx-value-page="2" class="px-2.5 py-1 font-mono text-xs">2</button><button type="button" phx-click="set-page" phx-value-page="3" class="px-2.5 py-1 font-mono text-xs">3</button><button type="button" phx-click="set-page" phx-value-page="4" class="px-2.5 py-1 font-mono text-xs">4</button><button type="button" phx-click="set-page" phx-value-page="5" class="px-2.5 py-1 font-mono text-xs">5</button><button type="button" phx-click="set-page" phx-value-page="6" class="px-2.5 py-1 font-mono text-xs">6</button><button id="page-next-btn" type="button" phx-click="set-page" phx-value-page="2" class="px-2.5 py-1 text-xs">Next</button></nav></div></section></div><div id="tsx-source-panel" phx-update="ignore" class="gallery-source-panel overflow-hidden rounded-2xl border border-slate-800 bg-[#0d1117] text-slate-100 shadow-sm"><div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-[#161b22] px-4 py-2.5"><div class="flex items-center gap-2.5"><span class="font-mono text-xs font-semibold text-brand">sortableTable.tsx</span><span class="rounded-full border border-slate-700/80 bg-slate-800/80 px-2 py-0.5 font-mono text-[11px] text-slate-400">TSX LiveView</span></div><button id="copy-tsx-btn" type="button" data-raw-source="import { createLiveView } from &quot;liveviewjs&quot;;
+import { normalizeBasePath, withBasePath } from &quot;../../galleryBasePath&quot;;
+
+export type ServiceCategory = &quot;Core&quot; | &quot;Realtime&quot; | &quot;Storage&quot; | &quot;Auth&quot; | &quot;Edge&quot; | &quot;Analytics&quot;;
+export type ServiceStatus = &quot;Healthy&quot; | &quot;Degraded&quot; | &quot;Maintenance&quot;;
+export type SortField =
+  | &quot;service&quot;
+  | &quot;category&quot;
+  | &quot;requestsPerMin&quot;
+  | &quot;p95Ms&quot;
+  | &quot;uptimePct&quot;
+  | &quot;status&quot;;
+export type SortDirection = &quot;asc&quot; | &quot;desc&quot;;
+
+export interface CatalogRow {
+  id: string;
+  service: string;
+  category: ServiceCategory;
+  region: string;
+  requestsPerMin: number;
+  p95Ms: number;
+  uptimePct: number;
+  status: ServiceStatus;
+}
+
+const SERVICE_PREFIXES = [
+  &quot;socket-router&quot;,
+  &quot;diff-engine&quot;,
+  &quot;presence-mesh&quot;,
+  &quot;session-vault&quot;,
+  &quot;upload-relay&quot;,
+  &quot;stream-broker&quot;,
+  &quot;edge-cache&quot;,
+  &quot;token-signer&quot;,
+  &quot;metrics-ingest&quot;,
+  &quot;query-planner&quot;,
+] as const;
+
+const CATEGORIES: readonly ServiceCategory[] = [
+  &quot;Core&quot;,
+  &quot;Realtime&quot;,
+  &quot;Storage&quot;,
+  &quot;Auth&quot;,
+  &quot;Edge&quot;,
+  &quot;Analytics&quot;,
+];
+
+const REGIONS = [
+  &quot;us-west-2&quot;,
+  &quot;us-east-1&quot;,
+  &quot;eu-central-1&quot;,
+  &quot;eu-west-1&quot;,
+  &quot;ap-northeast-1&quot;,
+  &quot;ap-southeast-1&quot;,
+] as const;
+const TIERS = [&quot;alpha&quot;, &quot;beta&quot;, &quot;canary&quot;, &quot;edge&quot;, &quot;primary&quot;, &quot;replica&quot;] as const;
+const STATUSES: readonly ServiceStatus[] = [&quot;Healthy&quot;, &quot;Degraded&quot;, &quot;Maintenance&quot;];
+
+function buildCatalogRows(): CatalogRow[] {
+  const rows: CatalogRow[] = [];
+  for (let i = 0; i &lt; 60; i++) {
+    const prefix = SERVICE_PREFIXES[i % SERVICE_PREFIXES.length];
+    const tier = TIERS[Math.floor(i / SERVICE_PREFIXES.length) % TIERS.length];
+    const category = CATEGORIES[(i * 5 + 1) % CATEGORIES.length];
+    const region = REGIONS[(i * 7 + 2) % REGIONS.length];
+    // Deterministic realistic telemetry metrics
+    const requestsPerMin = 1200 + ((i * 1973 + 419) % 48800);
+    const p95Ms = 6 + ((i * 37 + 11) % 142);
+    const statusIdx = i % 19 === 0 ? 2 : i % 9 === 0 ? 1 : 0;
+    const status = STATUSES[statusIdx];
+    const uptimeBase = status === &quot;Healthy&quot; ? 99.9 : status === &quot;Degraded&quot; ? 98.4 : 97.1;
+    const uptimePct = Number((uptimeBase + ((i * 13) % 9) * 0.01).toFixed(2));
+
+    rows.push({
+      id: `svc-${String(i + 1).padStart(2, &quot;0&quot;)}`,
+      service: `${prefix}-${tier}-${String(i + 1).padStart(2, &quot;0&quot;)}`,
+      category,
+      region,
+      requestsPerMin,
+      p95Ms,
+      uptimePct,
+      status,
+    });
+  }
+  return rows;
+}
+
+export const TABLE_ROWS_DATASET: readonly CatalogRow[] = buildCatalogRows();
+
+const VALID_SORT_FIELDS: readonly SortField[] = [
+  &quot;service&quot;,
+  &quot;category&quot;,
+  &quot;requestsPerMin&quot;,
+  &quot;p95Ms&quot;,
+  &quot;uptimePct&quot;,
+  &quot;status&quot;,
+];
+const VALID_PAGE_SIZES = [10, 15, 25, 60] as const;
+
+export interface SortableTableContext {
+  query: string;
+  category: &quot;All&quot; | ServiceCategory;
+  sortBy: SortField;
+  sortDir: SortDirection;
+  pageSize: number;
+  page: number;
+}
+
+export type SortableTableEvents =
+  | { type: &quot;filter-change&quot;; q?: string; category?: string; pageSize?: string }
+  | { type: &quot;sort&quot;; field: SortField }
+  | { type: &quot;set-page&quot;; page: string }
+  | { type: &quot;reset-filters&quot; };
+
+function buildSearchParams(next: SortableTableContext): URLSearchParams {
+  const params = new URLSearchParams();
+  if (next.query.trim()) params.set(&quot;q&quot;, next.query.trim());
+  if (next.category !== &quot;All&quot;) params.set(&quot;category&quot;, next.category);
+  if (next.sortBy !== &quot;requestsPerMin&quot;) params.set(&quot;sort&quot;, next.sortBy);
+  if (next.sortDir !== &quot;desc&quot;) params.set(&quot;dir&quot;, next.sortDir);
+  if (next.pageSize !== 10) params.set(&quot;pageSize&quot;, String(next.pageSize));
+  if (next.page &gt; 1) params.set(&quot;page&quot;, String(next.page));
+  return params;
+}
+
+function parseCategory(raw: string | null | undefined): &quot;All&quot; | ServiceCategory {
+  if (!raw) return &quot;All&quot;;
+  return CATEGORIES.includes(raw as ServiceCategory) ? (raw as ServiceCategory) : &quot;All&quot;;
+}
+
+function parseSortField(raw: string | null | undefined): SortField {
+  return VALID_SORT_FIELDS.includes(raw as SortField) ? (raw as SortField) : &quot;requestsPerMin&quot;;
+}
+
+function parsePageSize(raw: string | null | undefined): number {
+  const parsed = Number.parseInt(raw ?? &quot;&quot;, 10);
+  return (VALID_PAGE_SIZES as readonly number[]).includes(parsed) ? parsed : 10;
+}
+
+function filterAndSortRows(ctx: SortableTableContext): CatalogRow[] {
+  const needle = ctx.query.trim().toLowerCase();
+  const filtered = TABLE_ROWS_DATASET.filter((row) =&gt; {
+    if (ctx.category !== &quot;All&quot; &amp;&amp; row.category !== ctx.category) return false;
+    if (!needle) return true;
+    return (
+      row.service.toLowerCase().includes(needle) ||
+      row.region.toLowerCase().includes(needle) ||
+      row.category.toLowerCase().includes(needle) ||
+      row.status.toLowerCase().includes(needle)
+    );
+  });
+
+  const dirMul = ctx.sortDir === &quot;asc&quot; ? 1 : -1;
+  return [...filtered].sort((a, b) =&gt; {
+    const field = ctx.sortBy;
+    const av = a[field];
+    const bv = b[field];
+    if (typeof av === &quot;number&quot; &amp;&amp; typeof bv === &quot;number&quot;) {
+      return (av - bv) * dirMul || a.id.localeCompare(b.id);
+    }
+    return String(av).localeCompare(String(bv)) * dirMul || a.id.localeCompare(b.id);
+  });
+}
+
+function statusPillClass(status: ServiceStatus): string {
+  if (status === &quot;Healthy&quot;) {
+    return &quot;border-emerald-200 bg-emerald-50 text-emerald-800&quot;;
+  }
+  if (status === &quot;Degraded&quot;) {
+    return &quot;border-amber-200 bg-amber-50 text-amber-800&quot;;
+  }
+  return &quot;border-slate-200 bg-slate-100 text-slate-600&quot;;
+}
+
+export function createTsxSortableTableLiveView(basePath: string = &quot;&quot;) {
+  const normalizedBase = normalizeBasePath(basePath);
+  const tablePath = withBasePath(normalizedBase, &quot;/table&quot;);
+
+  return createLiveView&lt;SortableTableContext, SortableTableEvents&gt;({
+    mount(socket) {
+      socket.assign({
+        query: &quot;&quot;,
+        category: &quot;All&quot;,
+        sortBy: &quot;requestsPerMin&quot;,
+        sortDir: &quot;desc&quot;,
+        pageSize: 10,
+        page: 1,
+      });
+    },
+    handleParams(url, socket) {
+      const query = url.searchParams.get(&quot;q&quot;) ?? &quot;&quot;;
+      const category = parseCategory(url.searchParams.get(&quot;category&quot;));
+      const sortBy = parseSortField(url.searchParams.get(&quot;sort&quot;));
+      const sortDir: SortDirection = url.searchParams.get(&quot;dir&quot;) === &quot;asc&quot; ? &quot;asc&quot; : &quot;desc&quot;;
+      const pageSize = parsePageSize(url.searchParams.get(&quot;pageSize&quot;));
+      const rawPage = Number.parseInt(url.searchParams.get(&quot;page&quot;) ?? &quot;1&quot;, 10);
+      const page = Number.isFinite(rawPage) &amp;&amp; rawPage &gt;= 1 ? rawPage : 1;
+
+      socket.assign({ query, category, sortBy, sortDir, pageSize, page });
+    },
+    async handleEvent(event, socket) {
+      const ctx = socket.context;
+      switch (event.type) {
+        case &quot;filter-change&quot;: {
+          const next: SortableTableContext = {
+            ...ctx,
+            query: typeof event.q === &quot;string&quot; ? event.q : ctx.query,
+            category:
+              typeof event.category === &quot;string&quot; ? parseCategory(event.category) : ctx.category,
+            pageSize:
+              typeof event.pageSize === &quot;string&quot; ? parsePageSize(event.pageSize) : ctx.pageSize,
+            page: 1,
+          };
+          socket.assign(next);
+          await socket.pushPatch(tablePath, buildSearchParams(next), true);
+          break;
+        }
+        case &quot;sort&quot;: {
+          if (!VALID_SORT_FIELDS.includes(event.field)) return;
+          const sortDir: SortDirection =
+            ctx.sortBy === event.field ? (ctx.sortDir === &quot;asc&quot; ? &quot;desc&quot; : &quot;asc&quot;) : &quot;asc&quot;;
+          const next: SortableTableContext = {
+            ...ctx,
+            sortBy: event.field,
+            sortDir,
+            page: 1,
+          };
+          socket.assign(next);
+          await socket.pushPatch(tablePath, buildSearchParams(next));
+          break;
+        }
+        case &quot;set-page&quot;: {
+          const parsed = Number.parseInt(event.page, 10);
+          if (!Number.isFinite(parsed) || parsed &lt; 1) return;
+          const next: SortableTableContext = { ...ctx, page: parsed };
+          socket.assign(next);
+          await socket.pushPatch(tablePath, buildSearchParams(next));
+          break;
+        }
+        case &quot;reset-filters&quot;: {
+          const next: SortableTableContext = {
+            query: &quot;&quot;,
+            category: &quot;All&quot;,
+            sortBy: &quot;requestsPerMin&quot;,
+            sortDir: &quot;desc&quot;,
+            pageSize: 10,
+            page: 1,
+          };
+          socket.assign(next);
+          await socket.pushPatch(tablePath, buildSearchParams(next));
+          break;
+        }
+      }
+    },
+    render(ctx) {
+      const sorted = filterAndSortRows(ctx);
+      const totalRows = sorted.length;
+      const totalPages = Math.max(1, Math.ceil(totalRows / ctx.pageSize));
+      const currentPage = Math.min(ctx.page, totalPages);
+      const startIndex = (currentPage - 1) * ctx.pageSize;
+      const pageRows = sorted.slice(startIndex, startIndex + ctx.pageSize);
+      const showingFrom = totalRows === 0 ? 0 : startIndex + 1;
+      const showingTo = startIndex + pageRows.length;
+
+      const qs = buildSearchParams({ ...ctx, page: currentPage }).toString();
+      const hasActiveFilters =
+        ctx.query.trim().length &gt; 0 ||
+        ctx.category !== &quot;All&quot; ||
+        ctx.sortBy !== &quot;requestsPerMin&quot; ||
+        ctx.sortDir !== &quot;desc&quot; ||
+        ctx.pageSize !== 10 ||
+        currentPage &gt; 1;
+
+      const columns: ReadonlyArray&lt;{ field: SortField; label: string; align?: &quot;right&quot; }&gt; = [
+        { field: &quot;service&quot;, label: &quot;Service&quot; },
+        { field: &quot;category&quot;, label: &quot;Category&quot; },
+        { field: &quot;requestsPerMin&quot;, label: &quot;Req / min&quot;, align: &quot;right&quot; },
+        { field: &quot;p95Ms&quot;, label: &quot;p95 Latency&quot;, align: &quot;right&quot; },
+        { field: &quot;uptimePct&quot;, label: &quot;Uptime&quot;, align: &quot;right&quot; },
+        { field: &quot;status&quot;, label: &quot;Status&quot; },
+      ];
+
+      const pageNumbers = Array.from({ length: totalPages }, (_, idx) =&gt; idx + 1);
+
+      return (
+        &lt;section
+          id=&quot;tsx-sortable-table&quot;
+          className=&quot;rounded-2xl border border-slate-200 bg-white p-6 shadow-sm&quot;&gt;
+          &lt;div className=&quot;flex flex-wrap items-start justify-between gap-3&quot;&gt;
+            &lt;div&gt;
+              &lt;h1 className=&quot;mb-1&quot;&gt;Sortable &amp;amp; Paginated Table&lt;/h1&gt;
+              &lt;p className=&quot;m-0 text-sm text-slate-600&quot;&gt;
+                {TABLE_ROWS_DATASET.length} services synced to the URL via{&quot; &quot;}
+                &lt;code className=&quot;text-xs&quot;&gt;pushPatch&lt;/code&gt; with{&quot; &quot;}
+                &lt;code className=&quot;text-xs&quot;&gt;key=&amp;#123;row.id&amp;#125;&lt;/code&gt; keyed-move diffing on sort.
+              &lt;/p&gt;
+            &lt;/div&gt;
+            &lt;span
+              id=&quot;table-url-preview&quot;
+              className=&quot;inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-mono text-xs text-slate-600&quot;&gt;
+              {qs ? `/table?${qs}` : &quot;/table&quot;}
+            &lt;/span&gt;
+          &lt;/div&gt;
+
+          &lt;form
+            id=&quot;table-controls-form&quot;
+            phx-change=&quot;filter-change&quot;
+            className=&quot;mt-5 grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-12&quot;&gt;
+            &lt;div className=&quot;sm:col-span-5&quot;&gt;
+              &lt;label htmlFor=&quot;table-search-input&quot;&gt;Search services or regions&lt;/label&gt;
+              &lt;input
+                id=&quot;table-search-input&quot;
+                type=&quot;text&quot;
+                name=&quot;q&quot;
+                value={ctx.query}
+                phx-debounce=&quot;150&quot;
+                placeholder=&quot;e.g. socket-router, eu-central-1, Degraded...&quot;
+                autocomplete=&quot;off&quot;
+              /&gt;
+            &lt;/div&gt;
+
+            &lt;div className=&quot;sm:col-span-3&quot;&gt;
+              &lt;label htmlFor=&quot;table-category-select&quot;&gt;Category&lt;/label&gt;
+              &lt;select
+                id=&quot;table-category-select&quot;
+                name=&quot;category&quot;
+                className=&quot;block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25&quot;&gt;
+                &lt;option value=&quot;All&quot; selected={ctx.category === &quot;All&quot;}&gt;
+                  All categories
+                &lt;/option&gt;
+                {CATEGORIES.map((cat) =&gt; (
+                  &lt;option key={cat} value={cat} selected={ctx.category === cat}&gt;
+                    {cat}
+                  &lt;/option&gt;
+                ))}
+              &lt;/select&gt;
+            &lt;/div&gt;
+
+            &lt;div className=&quot;sm:col-span-2&quot;&gt;
+              &lt;label htmlFor=&quot;table-pagesize-select&quot;&gt;Rows / page&lt;/label&gt;
+              &lt;select
+                id=&quot;table-pagesize-select&quot;
+                name=&quot;pageSize&quot;
+                className=&quot;block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25&quot;&gt;
+                {VALID_PAGE_SIZES.map((size) =&gt; (
+                  &lt;option key={size} value={size} selected={ctx.pageSize === size}&gt;
+                    {size} rows
+                  &lt;/option&gt;
+                ))}
+              &lt;/select&gt;
+            &lt;/div&gt;
+
+            &lt;div className=&quot;flex items-end sm:col-span-2&quot;&gt;
+              &lt;button
+                id=&quot;table-reset-btn&quot;
+                type=&quot;button&quot;
+                phx-click=&quot;reset-filters&quot;
+                disabled={!hasActiveFilters}
+                className={
+                  hasActiveFilters
+                    ? &quot;w-full py-2 text-xs font-semibold text-brand-dark hover:border-brand&quot;
+                    : &quot;w-full cursor-not-allowed py-2 text-xs opacity-50&quot;
+                }&gt;
+                Reset
+              &lt;/button&gt;
+            &lt;/div&gt;
+          &lt;/form&gt;
+
+          &lt;div className=&quot;mt-4 overflow-x-auto rounded-xl border border-slate-200&quot;&gt;
+            &lt;table className=&quot;w-full border-collapse text-left text-sm&quot;&gt;
+              &lt;thead className=&quot;border-b border-slate-200 bg-slate-50 text-xs font-semibold tracking-wide text-slate-600 uppercase&quot;&gt;
+                &lt;tr&gt;
+                  {columns.map((col) =&gt; {
+                    const isSorted = ctx.sortBy === col.field;
+                    const arrow = isSorted ? (ctx.sortDir === &quot;asc&quot; ? &quot;↑&quot; : &quot;↓&quot;) : &quot;↕&quot;;
+                    return (
+                      &lt;th
+                        key={col.field}
+                        scope=&quot;col&quot;
+                        className={col.align === &quot;right&quot; ? &quot;px-4 py-3 text-right&quot; : &quot;px-4 py-3&quot;}&gt;
+                        &lt;button
+                          id={`sort-${col.field}`}
+                          type=&quot;button&quot;
+                          phx-click=&quot;sort&quot;
+                          phx-value-field={col.field}
+                          className={
+                            isSorted
+                              ? &quot;inline-flex items-center gap-1 border-0 bg-transparent p-0 text-xs font-bold tracking-wide text-brand-dark uppercase shadow-none hover:bg-transparent&quot;
+                              : &quot;inline-flex items-center gap-1 border-0 bg-transparent p-0 text-xs font-semibold tracking-wide text-slate-600 uppercase shadow-none hover:bg-transparent hover:text-slate-900&quot;
+                          }&gt;
+                          &lt;span&gt;{col.label}&lt;/span&gt;
+                          &lt;span className=&quot;font-mono text-[11px]&quot;&gt;{arrow}&lt;/span&gt;
+                        &lt;/button&gt;
+                      &lt;/th&gt;
+                    );
+                  })}
+                &lt;/tr&gt;
+              &lt;/thead&gt;
+              &lt;tbody id=&quot;sortable-table-body&quot; className=&quot;divide-y divide-slate-100 bg-white&quot;&gt;
+                {pageRows.length === 0 ? (
+                  &lt;tr&gt;
+                    &lt;td colSpan={6} className=&quot;px-4 py-8 text-center text-sm text-slate-500&quot;&gt;
+                      No services matched your current filter criteria.
+                    &lt;/td&gt;
+                  &lt;/tr&gt;
+                ) : (
+                  pageRows.map((row) =&gt; (
+                    &lt;tr key={row.id} id={row.id} className=&quot;transition hover:bg-slate-50/80&quot;&gt;
+                      &lt;td className=&quot;px-4 py-2.5&quot;&gt;
+                        &lt;div className=&quot;font-mono text-xs font-semibold text-slate-900&quot;&gt;
+                          {row.service}
+                        &lt;/div&gt;
+                        &lt;div className=&quot;text-[11px] text-slate-500&quot;&gt;{row.region}&lt;/div&gt;
+                      &lt;/td&gt;
+                      &lt;td className=&quot;px-4 py-2.5&quot;&gt;
+                        &lt;span className=&quot;rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700&quot;&gt;
+                          {row.category}
+                        &lt;/span&gt;
+                      &lt;/td&gt;
+                      &lt;td className=&quot;px-4 py-2.5 text-right font-mono text-xs text-slate-800&quot;&gt;
+                        {row.requestsPerMin.toLocaleString(&quot;en-US&quot;)}
+                      &lt;/td&gt;
+                      &lt;td className=&quot;px-4 py-2.5 text-right font-mono text-xs text-slate-800&quot;&gt;
+                        {row.p95Ms} ms
+                      &lt;/td&gt;
+                      &lt;td className=&quot;px-4 py-2.5 text-right font-mono text-xs text-slate-800&quot;&gt;
+                        {row.uptimePct.toFixed(2)}%
+                      &lt;/td&gt;
+                      &lt;td className=&quot;px-4 py-2.5&quot;&gt;
+                        &lt;span
+                          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusPillClass(
+                            row.status
+                          )}`}&gt;
+                          {row.status}
+                        &lt;/span&gt;
+                      &lt;/td&gt;
+                    &lt;/tr&gt;
+                  ))
+                )}
+              &lt;/tbody&gt;
+            &lt;/table&gt;
+          &lt;/div&gt;
+
+          &lt;div className=&quot;mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600&quot;&gt;
+            &lt;span id=&quot;table-showing-summary&quot; className=&quot;font-mono&quot;&gt;
+              Showing {showingFrom}–{showingTo} of {totalRows} services (page {currentPage} of{&quot; &quot;}
+              {totalPages})
+            &lt;/span&gt;
+
+            &lt;nav aria-label=&quot;Table pagination&quot; className=&quot;flex flex-wrap items-center gap-1.5&quot;&gt;
+              &lt;button
+                id=&quot;page-prev-btn&quot;
+                type=&quot;button&quot;
+                phx-click=&quot;set-page&quot;
+                phx-value-page={Math.max(1, currentPage - 1)}
+                disabled={currentPage &lt;= 1}
+                className={
+                  currentPage &lt;= 1
+                    ? &quot;cursor-not-allowed px-2.5 py-1 text-xs opacity-50&quot;
+                    : &quot;px-2.5 py-1 text-xs&quot;
+                }&gt;
+                Prev
+              &lt;/button&gt;
+              {pageNumbers.map((pageNum) =&gt; (
+                &lt;button
+                  key={pageNum}
+                  type=&quot;button&quot;
+                  phx-click=&quot;set-page&quot;
+                  phx-value-page={pageNum}
+                  aria-current={pageNum === currentPage ? &quot;page&quot; : undefined}
+                  className={
+                    pageNum === currentPage
+                      ? &quot;border-brand bg-brand px-2.5 py-1 font-mono text-xs font-semibold text-white hover:border-brand-dark hover:bg-brand-dark&quot;
+                      : &quot;px-2.5 py-1 font-mono text-xs&quot;
+                  }&gt;
+                  {pageNum}
+                &lt;/button&gt;
+              ))}
+              &lt;button
+                id=&quot;page-next-btn&quot;
+                type=&quot;button&quot;
+                phx-click=&quot;set-page&quot;
+                phx-value-page={Math.min(totalPages, currentPage + 1)}
+                disabled={currentPage &gt;= totalPages}
+                className={
+                  currentPage &gt;= totalPages
+                    ? &quot;cursor-not-allowed px-2.5 py-1 text-xs opacity-50&quot;
+                    : &quot;px-2.5 py-1 text-xs&quot;
+                }&gt;
+                Next
+              &lt;/button&gt;
+            &lt;/nav&gt;
+          &lt;/div&gt;
+        &lt;/section&gt;
+      );
+    },
+  });
+}
+
+export const tsxSortableTableLiveView = createTsxSortableTableLiveView();
+" aria-label="Copy sortableTable.tsx source"><span data-copy-label="true">Copy TSX</span></button></div><pre class="shiki github-dark-default" style="background-color:#0d1117;color:#f0f6fc" tabindex="0"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> { createLiveView } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "liveviewjs"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> { normalizeBasePath, withBasePath } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "../../galleryBasePath"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> type</span><span style="color:#FFA657"> ServiceCategory</span><span style="color:#FF7B72"> =</span><span style="color:#A5D6FF"> "Core"</span><span style="color:#FF7B72"> |</span><span style="color:#A5D6FF"> "Realtime"</span><span style="color:#FF7B72"> |</span><span style="color:#A5D6FF"> "Storage"</span><span style="color:#FF7B72"> |</span><span style="color:#A5D6FF"> "Auth"</span><span style="color:#FF7B72"> |</span><span style="color:#A5D6FF"> "Edge"</span><span style="color:#FF7B72"> |</span><span style="color:#A5D6FF"> "Analytics"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> type</span><span style="color:#FFA657"> ServiceStatus</span><span style="color:#FF7B72"> =</span><span style="color:#A5D6FF"> "Healthy"</span><span style="color:#FF7B72"> |</span><span style="color:#A5D6FF"> "Degraded"</span><span style="color:#FF7B72"> |</span><span style="color:#A5D6FF"> "Maintenance"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> type</span><span style="color:#FFA657"> SortField</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#A5D6FF"> "service"</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#A5D6FF"> "category"</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#A5D6FF"> "requestsPerMin"</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#A5D6FF"> "p95Ms"</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#A5D6FF"> "uptimePct"</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#A5D6FF"> "status"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> type</span><span style="color:#FFA657"> SortDirection</span><span style="color:#FF7B72"> =</span><span style="color:#A5D6FF"> "asc"</span><span style="color:#FF7B72"> |</span><span style="color:#A5D6FF"> "desc"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> interface</span><span style="color:#FFA657"> CatalogRow</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FFA657">  id</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  service</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  category</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> ServiceCategory</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  region</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  requestsPerMin</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  p95Ms</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  uptimePct</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  status</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> ServiceStatus</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> SERVICE_PREFIXES</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> [</span></span>
+<span class="line"><span style="color:#A5D6FF">  "socket-router"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#A5D6FF">  "diff-engine"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#A5D6FF">  "presence-mesh"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#A5D6FF">  "session-vault"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#A5D6FF">  "upload-relay"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#A5D6FF">  "stream-broker"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#A5D6FF">  "edge-cache"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#A5D6FF">  "token-signer"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#A5D6FF">  "metrics-ingest"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#A5D6FF">  "query-planner"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">] </span><span style="color:#FF7B72">as</span><span style="color:#FF7B72"> const</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> CATEGORIES</span><span style="color:#FF7B72">:</span><span style="color:#FF7B72"> readonly</span><span style="color:#FFA657"> ServiceCategory</span><span style="color:#F0F6FC">[] </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> [</span></span>
+<span class="line"><span style="color:#A5D6FF">  "Core"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#A5D6FF">  "Realtime"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#A5D6FF">  "Storage"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#A5D6FF">  "Auth"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#A5D6FF">  "Edge"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#A5D6FF">  "Analytics"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> REGIONS</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> [</span></span>
+<span class="line"><span style="color:#A5D6FF">  "us-west-2"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#A5D6FF">  "us-east-1"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#A5D6FF">  "eu-central-1"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#A5D6FF">  "eu-west-1"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#A5D6FF">  "ap-northeast-1"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#A5D6FF">  "ap-southeast-1"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">] </span><span style="color:#FF7B72">as</span><span style="color:#FF7B72"> const</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> TIERS</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> [</span><span style="color:#A5D6FF">"alpha"</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"beta"</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"canary"</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"edge"</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"primary"</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"replica"</span><span style="color:#F0F6FC">] </span><span style="color:#FF7B72">as</span><span style="color:#FF7B72"> const</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> STATUSES</span><span style="color:#FF7B72">:</span><span style="color:#FF7B72"> readonly</span><span style="color:#FFA657"> ServiceStatus</span><span style="color:#F0F6FC">[] </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> [</span><span style="color:#A5D6FF">"Healthy"</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"Degraded"</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"Maintenance"</span><span style="color:#F0F6FC">];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">function</span><span style="color:#D2A8FF"> buildCatalogRows</span><span style="color:#F0F6FC">()</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> CatalogRow</span><span style="color:#F0F6FC">[] {</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> rows</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> CatalogRow</span><span style="color:#F0F6FC">[] </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> [];</span></span>
+<span class="line"><span style="color:#FF7B72">  for</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">let</span><span style="color:#F0F6FC"> i </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">; i </span><span style="color:#FF7B72">&#x3C;</span><span style="color:#79C0FF"> 60</span><span style="color:#F0F6FC">; i</span><span style="color:#FF7B72">++</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> prefix</span><span style="color:#FF7B72"> =</span><span style="color:#79C0FF"> SERVICE_PREFIXES</span><span style="color:#F0F6FC">[i </span><span style="color:#FF7B72">%</span><span style="color:#79C0FF"> SERVICE_PREFIXES</span><span style="color:#F0F6FC">.</span><span style="color:#79C0FF">length</span><span style="color:#F0F6FC">];</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> tier</span><span style="color:#FF7B72"> =</span><span style="color:#79C0FF"> TIERS</span><span style="color:#F0F6FC">[Math.</span><span style="color:#D2A8FF">floor</span><span style="color:#F0F6FC">(i </span><span style="color:#FF7B72">/</span><span style="color:#79C0FF"> SERVICE_PREFIXES</span><span style="color:#F0F6FC">.</span><span style="color:#79C0FF">length</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">%</span><span style="color:#79C0FF"> TIERS</span><span style="color:#F0F6FC">.</span><span style="color:#79C0FF">length</span><span style="color:#F0F6FC">];</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> category</span><span style="color:#FF7B72"> =</span><span style="color:#79C0FF"> CATEGORIES</span><span style="color:#F0F6FC">[(i </span><span style="color:#FF7B72">*</span><span style="color:#79C0FF"> 5</span><span style="color:#FF7B72"> +</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">%</span><span style="color:#79C0FF"> CATEGORIES</span><span style="color:#F0F6FC">.</span><span style="color:#79C0FF">length</span><span style="color:#F0F6FC">];</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> region</span><span style="color:#FF7B72"> =</span><span style="color:#79C0FF"> REGIONS</span><span style="color:#F0F6FC">[(i </span><span style="color:#FF7B72">*</span><span style="color:#79C0FF"> 7</span><span style="color:#FF7B72"> +</span><span style="color:#79C0FF"> 2</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">%</span><span style="color:#79C0FF"> REGIONS</span><span style="color:#F0F6FC">.</span><span style="color:#79C0FF">length</span><span style="color:#F0F6FC">];</span></span>
+<span class="line"><span style="color:#9198A1">    // Deterministic realistic telemetry metrics</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> requestsPerMin</span><span style="color:#FF7B72"> =</span><span style="color:#79C0FF"> 1200</span><span style="color:#FF7B72"> +</span><span style="color:#F0F6FC"> ((i </span><span style="color:#FF7B72">*</span><span style="color:#79C0FF"> 1973</span><span style="color:#FF7B72"> +</span><span style="color:#79C0FF"> 419</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">%</span><span style="color:#79C0FF"> 48800</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> p95Ms</span><span style="color:#FF7B72"> =</span><span style="color:#79C0FF"> 6</span><span style="color:#FF7B72"> +</span><span style="color:#F0F6FC"> ((i </span><span style="color:#FF7B72">*</span><span style="color:#79C0FF"> 37</span><span style="color:#FF7B72"> +</span><span style="color:#79C0FF"> 11</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">%</span><span style="color:#79C0FF"> 142</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> statusIdx</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> i </span><span style="color:#FF7B72">%</span><span style="color:#79C0FF"> 19</span><span style="color:#FF7B72"> ===</span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> ?</span><span style="color:#79C0FF"> 2</span><span style="color:#FF7B72"> :</span><span style="color:#F0F6FC"> i </span><span style="color:#FF7B72">%</span><span style="color:#79C0FF"> 9</span><span style="color:#FF7B72"> ===</span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> ?</span><span style="color:#79C0FF"> 1</span><span style="color:#FF7B72"> :</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> status</span><span style="color:#FF7B72"> =</span><span style="color:#79C0FF"> STATUSES</span><span style="color:#F0F6FC">[statusIdx];</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> uptimeBase</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> status </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "Healthy"</span><span style="color:#FF7B72"> ?</span><span style="color:#79C0FF"> 99.9</span><span style="color:#FF7B72"> :</span><span style="color:#F0F6FC"> status </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "Degraded"</span><span style="color:#FF7B72"> ?</span><span style="color:#79C0FF"> 98.4</span><span style="color:#FF7B72"> :</span><span style="color:#79C0FF"> 97.1</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> uptimePct</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> Number</span><span style="color:#F0F6FC">((uptimeBase </span><span style="color:#FF7B72">+</span><span style="color:#F0F6FC"> ((i </span><span style="color:#FF7B72">*</span><span style="color:#79C0FF"> 13</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">%</span><span style="color:#79C0FF"> 9</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">*</span><span style="color:#79C0FF"> 0.01</span><span style="color:#F0F6FC">).</span><span style="color:#D2A8FF">toFixed</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">2</span><span style="color:#F0F6FC">));</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">    rows.</span><span style="color:#D2A8FF">push</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">      id: </span><span style="color:#A5D6FF">`svc-${</span><span style="color:#D2A8FF">String</span><span style="color:#A5D6FF">(</span><span style="color:#F0F6FC">i</span><span style="color:#FF7B72"> +</span><span style="color:#79C0FF"> 1</span><span style="color:#A5D6FF">).</span><span style="color:#D2A8FF">padStart</span><span style="color:#A5D6FF">(</span><span style="color:#79C0FF">2</span><span style="color:#A5D6FF">, </span><span style="color:#A5D6FF">"0"</span><span style="color:#A5D6FF">)</span><span style="color:#A5D6FF">}`</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      service: </span><span style="color:#A5D6FF">`${</span><span style="color:#F0F6FC">prefix</span><span style="color:#A5D6FF">}-${</span><span style="color:#F0F6FC">tier</span><span style="color:#A5D6FF">}-${</span><span style="color:#D2A8FF">String</span><span style="color:#A5D6FF">(</span><span style="color:#F0F6FC">i</span><span style="color:#FF7B72"> +</span><span style="color:#79C0FF"> 1</span><span style="color:#A5D6FF">).</span><span style="color:#D2A8FF">padStart</span><span style="color:#A5D6FF">(</span><span style="color:#79C0FF">2</span><span style="color:#A5D6FF">, </span><span style="color:#A5D6FF">"0"</span><span style="color:#A5D6FF">)</span><span style="color:#A5D6FF">}`</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      category,</span></span>
+<span class="line"><span style="color:#F0F6FC">      region,</span></span>
+<span class="line"><span style="color:#F0F6FC">      requestsPerMin,</span></span>
+<span class="line"><span style="color:#F0F6FC">      p95Ms,</span></span>
+<span class="line"><span style="color:#F0F6FC">      uptimePct,</span></span>
+<span class="line"><span style="color:#F0F6FC">      status,</span></span>
+<span class="line"><span style="color:#F0F6FC">    });</span></span>
+<span class="line"><span style="color:#F0F6FC">  }</span></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#F0F6FC"> rows;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> const</span><span style="color:#79C0FF"> TABLE_ROWS_DATASET</span><span style="color:#FF7B72">:</span><span style="color:#FF7B72"> readonly</span><span style="color:#FFA657"> CatalogRow</span><span style="color:#F0F6FC">[] </span><span style="color:#FF7B72">=</span><span style="color:#D2A8FF"> buildCatalogRows</span><span style="color:#F0F6FC">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> VALID_SORT_FIELDS</span><span style="color:#FF7B72">:</span><span style="color:#FF7B72"> readonly</span><span style="color:#FFA657"> SortField</span><span style="color:#F0F6FC">[] </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> [</span></span>
+<span class="line"><span style="color:#A5D6FF">  "service"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#A5D6FF">  "category"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#A5D6FF">  "requestsPerMin"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#A5D6FF">  "p95Ms"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#A5D6FF">  "uptimePct"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#A5D6FF">  "status"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">];</span></span>
+<span class="line"><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> VALID_PAGE_SIZES</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> [</span><span style="color:#79C0FF">10</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">15</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">25</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">60</span><span style="color:#F0F6FC">] </span><span style="color:#FF7B72">as</span><span style="color:#FF7B72"> const</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> interface</span><span style="color:#FFA657"> SortableTableContext</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FFA657">  query</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  category</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "All"</span><span style="color:#FF7B72"> |</span><span style="color:#FFA657"> ServiceCategory</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  sortBy</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> SortField</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  sortDir</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> SortDirection</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  pageSize</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  page</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> type</span><span style="color:#FFA657"> SortableTableEvents</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "filter-change"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">q</span><span style="color:#FF7B72">?:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">category</span><span style="color:#FF7B72">?:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">pageSize</span><span style="color:#FF7B72">?:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "sort"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">field</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> SortField</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "set-page"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">page</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "reset-filters"</span><span style="color:#F0F6FC"> };</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">function</span><span style="color:#D2A8FF"> buildSearchParams</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">next</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> SortableTableContext</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> URLSearchParams</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> params</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> new</span><span style="color:#D2A8FF"> URLSearchParams</span><span style="color:#F0F6FC">();</span></span>
+<span class="line"><span style="color:#FF7B72">  if</span><span style="color:#F0F6FC"> (next.query.</span><span style="color:#D2A8FF">trim</span><span style="color:#F0F6FC">()) params.</span><span style="color:#D2A8FF">set</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"q"</span><span style="color:#F0F6FC">, next.query.</span><span style="color:#D2A8FF">trim</span><span style="color:#F0F6FC">());</span></span>
+<span class="line"><span style="color:#FF7B72">  if</span><span style="color:#F0F6FC"> (next.category </span><span style="color:#FF7B72">!==</span><span style="color:#A5D6FF"> "All"</span><span style="color:#F0F6FC">) params.</span><span style="color:#D2A8FF">set</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"category"</span><span style="color:#F0F6FC">, next.category);</span></span>
+<span class="line"><span style="color:#FF7B72">  if</span><span style="color:#F0F6FC"> (next.sortBy </span><span style="color:#FF7B72">!==</span><span style="color:#A5D6FF"> "requestsPerMin"</span><span style="color:#F0F6FC">) params.</span><span style="color:#D2A8FF">set</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"sort"</span><span style="color:#F0F6FC">, next.sortBy);</span></span>
+<span class="line"><span style="color:#FF7B72">  if</span><span style="color:#F0F6FC"> (next.sortDir </span><span style="color:#FF7B72">!==</span><span style="color:#A5D6FF"> "desc"</span><span style="color:#F0F6FC">) params.</span><span style="color:#D2A8FF">set</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"dir"</span><span style="color:#F0F6FC">, next.sortDir);</span></span>
+<span class="line"><span style="color:#FF7B72">  if</span><span style="color:#F0F6FC"> (next.pageSize </span><span style="color:#FF7B72">!==</span><span style="color:#79C0FF"> 10</span><span style="color:#F0F6FC">) params.</span><span style="color:#D2A8FF">set</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"pageSize"</span><span style="color:#F0F6FC">, </span><span style="color:#D2A8FF">String</span><span style="color:#F0F6FC">(next.pageSize));</span></span>
+<span class="line"><span style="color:#FF7B72">  if</span><span style="color:#F0F6FC"> (next.page </span><span style="color:#FF7B72">></span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">) params.</span><span style="color:#D2A8FF">set</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"page"</span><span style="color:#F0F6FC">, </span><span style="color:#D2A8FF">String</span><span style="color:#F0F6FC">(next.page));</span></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#F0F6FC"> params;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">function</span><span style="color:#D2A8FF"> parseCategory</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">raw</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#FF7B72"> |</span><span style="color:#79C0FF"> null</span><span style="color:#FF7B72"> |</span><span style="color:#79C0FF"> undefined</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "All"</span><span style="color:#FF7B72"> |</span><span style="color:#FFA657"> ServiceCategory</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">  if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">raw) </span><span style="color:#FF7B72">return</span><span style="color:#A5D6FF"> "All"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#79C0FF"> CATEGORIES</span><span style="color:#F0F6FC">.</span><span style="color:#D2A8FF">includes</span><span style="color:#F0F6FC">(raw </span><span style="color:#FF7B72">as</span><span style="color:#FFA657"> ServiceCategory</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> (raw </span><span style="color:#FF7B72">as</span><span style="color:#FFA657"> ServiceCategory</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "All"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">function</span><span style="color:#D2A8FF"> parseSortField</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">raw</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#FF7B72"> |</span><span style="color:#79C0FF"> null</span><span style="color:#FF7B72"> |</span><span style="color:#79C0FF"> undefined</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> SortField</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#79C0FF"> VALID_SORT_FIELDS</span><span style="color:#F0F6FC">.</span><span style="color:#D2A8FF">includes</span><span style="color:#F0F6FC">(raw </span><span style="color:#FF7B72">as</span><span style="color:#FFA657"> SortField</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> (raw </span><span style="color:#FF7B72">as</span><span style="color:#FFA657"> SortField</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "requestsPerMin"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">function</span><span style="color:#D2A8FF"> parsePageSize</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">raw</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#FF7B72"> |</span><span style="color:#79C0FF"> null</span><span style="color:#FF7B72"> |</span><span style="color:#79C0FF"> undefined</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> parsed</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Number.</span><span style="color:#D2A8FF">parseInt</span><span style="color:#F0F6FC">(raw </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> ""</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">10</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#F0F6FC"> (</span><span style="color:#79C0FF">VALID_PAGE_SIZES</span><span style="color:#FF7B72"> as</span><span style="color:#FF7B72"> readonly</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">[]).</span><span style="color:#D2A8FF">includes</span><span style="color:#F0F6FC">(parsed) </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> parsed </span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> 10</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">function</span><span style="color:#D2A8FF"> filterAndSortRows</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">ctx</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> SortableTableContext</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> CatalogRow</span><span style="color:#F0F6FC">[] {</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> needle</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.query.</span><span style="color:#D2A8FF">trim</span><span style="color:#F0F6FC">().</span><span style="color:#D2A8FF">toLowerCase</span><span style="color:#F0F6FC">();</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> filtered</span><span style="color:#FF7B72"> =</span><span style="color:#79C0FF"> TABLE_ROWS_DATASET</span><span style="color:#F0F6FC">.</span><span style="color:#D2A8FF">filter</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">row</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">    if</span><span style="color:#F0F6FC"> (ctx.category </span><span style="color:#FF7B72">!==</span><span style="color:#A5D6FF"> "All"</span><span style="color:#FF7B72"> &#x26;&#x26;</span><span style="color:#F0F6FC"> row.category </span><span style="color:#FF7B72">!==</span><span style="color:#F0F6FC"> ctx.category) </span><span style="color:#FF7B72">return</span><span style="color:#79C0FF"> false</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">    if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">needle) </span><span style="color:#FF7B72">return</span><span style="color:#79C0FF"> true</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">    return</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">      row.service.</span><span style="color:#D2A8FF">toLowerCase</span><span style="color:#F0F6FC">().</span><span style="color:#D2A8FF">includes</span><span style="color:#F0F6FC">(needle) </span><span style="color:#FF7B72">||</span></span>
+<span class="line"><span style="color:#F0F6FC">      row.region.</span><span style="color:#D2A8FF">toLowerCase</span><span style="color:#F0F6FC">().</span><span style="color:#D2A8FF">includes</span><span style="color:#F0F6FC">(needle) </span><span style="color:#FF7B72">||</span></span>
+<span class="line"><span style="color:#F0F6FC">      row.category.</span><span style="color:#D2A8FF">toLowerCase</span><span style="color:#F0F6FC">().</span><span style="color:#D2A8FF">includes</span><span style="color:#F0F6FC">(needle) </span><span style="color:#FF7B72">||</span></span>
+<span class="line"><span style="color:#F0F6FC">      row.status.</span><span style="color:#D2A8FF">toLowerCase</span><span style="color:#F0F6FC">().</span><span style="color:#D2A8FF">includes</span><span style="color:#F0F6FC">(needle)</span></span>
+<span class="line"><span style="color:#F0F6FC">    );</span></span>
+<span class="line"><span style="color:#F0F6FC">  });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> dirMul</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.sortDir </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "asc"</span><span style="color:#FF7B72"> ?</span><span style="color:#79C0FF"> 1</span><span style="color:#FF7B72"> :</span><span style="color:#FF7B72"> -</span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#F0F6FC"> [</span><span style="color:#FF7B72">...</span><span style="color:#F0F6FC">filtered].</span><span style="color:#D2A8FF">sort</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">a</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">b</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> field</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.sortBy;</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> av</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> a[field];</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> bv</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> b[field];</span></span>
+<span class="line"><span style="color:#FF7B72">    if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">typeof</span><span style="color:#F0F6FC"> av </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "number"</span><span style="color:#FF7B72"> &#x26;&#x26;</span><span style="color:#FF7B72"> typeof</span><span style="color:#F0F6FC"> bv </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "number"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">      return</span><span style="color:#F0F6FC"> (av </span><span style="color:#FF7B72">-</span><span style="color:#F0F6FC"> bv) </span><span style="color:#FF7B72">*</span><span style="color:#F0F6FC"> dirMul </span><span style="color:#FF7B72">||</span><span style="color:#F0F6FC"> a.id.</span><span style="color:#D2A8FF">localeCompare</span><span style="color:#F0F6FC">(b.id);</span></span>
+<span class="line"><span style="color:#F0F6FC">    }</span></span>
+<span class="line"><span style="color:#FF7B72">    return</span><span style="color:#D2A8FF"> String</span><span style="color:#F0F6FC">(av).</span><span style="color:#D2A8FF">localeCompare</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">String</span><span style="color:#F0F6FC">(bv)) </span><span style="color:#FF7B72">*</span><span style="color:#F0F6FC"> dirMul </span><span style="color:#FF7B72">||</span><span style="color:#F0F6FC"> a.id.</span><span style="color:#D2A8FF">localeCompare</span><span style="color:#F0F6FC">(b.id);</span></span>
+<span class="line"><span style="color:#F0F6FC">  });</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">function</span><span style="color:#D2A8FF"> statusPillClass</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">status</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> ServiceStatus</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">  if</span><span style="color:#F0F6FC"> (status </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "Healthy"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">    return</span><span style="color:#A5D6FF"> "border-emerald-200 bg-emerald-50 text-emerald-800"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">  }</span></span>
+<span class="line"><span style="color:#FF7B72">  if</span><span style="color:#F0F6FC"> (status </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "Degraded"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">    return</span><span style="color:#A5D6FF"> "border-amber-200 bg-amber-50 text-amber-800"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">  }</span></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#A5D6FF"> "border-slate-200 bg-slate-100 text-slate-600"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> createTsxSortableTableLiveView</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">basePath</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#FF7B72"> =</span><span style="color:#A5D6FF"> ""</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> normalizedBase</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> normalizeBasePath</span><span style="color:#F0F6FC">(basePath);</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> tablePath</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> withBasePath</span><span style="color:#F0F6FC">(normalizedBase, </span><span style="color:#A5D6FF">"/table"</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#D2A8FF"> createLiveView</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">SortableTableContext</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">SortableTableEvents</span><span style="color:#F0F6FC">>({</span></span>
+<span class="line"><span style="color:#D2A8FF">    mount</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">        query: </span><span style="color:#A5D6FF">""</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        category: </span><span style="color:#A5D6FF">"All"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        sortBy: </span><span style="color:#A5D6FF">"requestsPerMin"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        sortDir: </span><span style="color:#A5D6FF">"desc"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        pageSize: </span><span style="color:#79C0FF">10</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        page: </span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      });</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"><span style="color:#D2A8FF">    handleParams</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">url</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> query</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> url.searchParams.</span><span style="color:#D2A8FF">get</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"q"</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> ""</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> category</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> parseCategory</span><span style="color:#F0F6FC">(url.searchParams.</span><span style="color:#D2A8FF">get</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"category"</span><span style="color:#F0F6FC">));</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> sortBy</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> parseSortField</span><span style="color:#F0F6FC">(url.searchParams.</span><span style="color:#D2A8FF">get</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"sort"</span><span style="color:#F0F6FC">));</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> sortDir</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> SortDirection</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> url.searchParams.</span><span style="color:#D2A8FF">get</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"dir"</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "asc"</span><span style="color:#FF7B72"> ?</span><span style="color:#A5D6FF"> "asc"</span><span style="color:#FF7B72"> :</span><span style="color:#A5D6FF"> "desc"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> pageSize</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> parsePageSize</span><span style="color:#F0F6FC">(url.searchParams.</span><span style="color:#D2A8FF">get</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"pageSize"</span><span style="color:#F0F6FC">));</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> rawPage</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Number.</span><span style="color:#D2A8FF">parseInt</span><span style="color:#F0F6FC">(url.searchParams.</span><span style="color:#D2A8FF">get</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"page"</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> "1"</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">10</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> page</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Number.</span><span style="color:#D2A8FF">isFinite</span><span style="color:#F0F6FC">(rawPage) </span><span style="color:#FF7B72">&#x26;&#x26;</span><span style="color:#F0F6FC"> rawPage </span><span style="color:#FF7B72">>=</span><span style="color:#79C0FF"> 1</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> rawPage </span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ query, category, sortBy, sortDir, pageSize, page });</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"><span style="color:#FF7B72">    async</span><span style="color:#D2A8FF"> handleEvent</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">event</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> ctx</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> socket.context;</span></span>
+<span class="line"><span style="color:#FF7B72">      switch</span><span style="color:#F0F6FC"> (event.type) {</span></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "filter-change"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> next</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> SortableTableContext</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">            ...</span><span style="color:#F0F6FC">ctx,</span></span>
+<span class="line"><span style="color:#F0F6FC">            query: </span><span style="color:#FF7B72">typeof</span><span style="color:#F0F6FC"> event.q </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "string"</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> event.q </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> ctx.query,</span></span>
+<span class="line"><span style="color:#F0F6FC">            category:</span></span>
+<span class="line"><span style="color:#FF7B72">              typeof</span><span style="color:#F0F6FC"> event.category </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "string"</span><span style="color:#FF7B72"> ?</span><span style="color:#D2A8FF"> parseCategory</span><span style="color:#F0F6FC">(event.category) </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> ctx.category,</span></span>
+<span class="line"><span style="color:#F0F6FC">            pageSize:</span></span>
+<span class="line"><span style="color:#FF7B72">              typeof</span><span style="color:#F0F6FC"> event.pageSize </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "string"</span><span style="color:#FF7B72"> ?</span><span style="color:#D2A8FF"> parsePageSize</span><span style="color:#F0F6FC">(event.pageSize) </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> ctx.pageSize,</span></span>
+<span class="line"><span style="color:#F0F6FC">            page: </span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          };</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">(next);</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#F0F6FC"> socket.</span><span style="color:#D2A8FF">pushPatch</span><span style="color:#F0F6FC">(tablePath, </span><span style="color:#D2A8FF">buildSearchParams</span><span style="color:#F0F6FC">(next), </span><span style="color:#79C0FF">true</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">          break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "sort"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#79C0FF">VALID_SORT_FIELDS</span><span style="color:#F0F6FC">.</span><span style="color:#D2A8FF">includes</span><span style="color:#F0F6FC">(event.field)) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> sortDir</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> SortDirection</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#F0F6FC">            ctx.sortBy </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> event.field </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> (ctx.sortDir </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "asc"</span><span style="color:#FF7B72"> ?</span><span style="color:#A5D6FF"> "desc"</span><span style="color:#FF7B72"> :</span><span style="color:#A5D6FF"> "asc"</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "asc"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> next</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> SortableTableContext</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">            ...</span><span style="color:#F0F6FC">ctx,</span></span>
+<span class="line"><span style="color:#F0F6FC">            sortBy: event.field,</span></span>
+<span class="line"><span style="color:#F0F6FC">            sortDir,</span></span>
+<span class="line"><span style="color:#F0F6FC">            page: </span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          };</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">(next);</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#F0F6FC"> socket.</span><span style="color:#D2A8FF">pushPatch</span><span style="color:#F0F6FC">(tablePath, </span><span style="color:#D2A8FF">buildSearchParams</span><span style="color:#F0F6FC">(next));</span></span>
+<span class="line"><span style="color:#FF7B72">          break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "set-page"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> parsed</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Number.</span><span style="color:#D2A8FF">parseInt</span><span style="color:#F0F6FC">(event.page, </span><span style="color:#79C0FF">10</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">Number.</span><span style="color:#D2A8FF">isFinite</span><span style="color:#F0F6FC">(parsed) </span><span style="color:#FF7B72">||</span><span style="color:#F0F6FC"> parsed </span><span style="color:#FF7B72">&#x3C;</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> next</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> SortableTableContext</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> { </span><span style="color:#FF7B72">...</span><span style="color:#F0F6FC">ctx, page: parsed };</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">(next);</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#F0F6FC"> socket.</span><span style="color:#D2A8FF">pushPatch</span><span style="color:#F0F6FC">(tablePath, </span><span style="color:#D2A8FF">buildSearchParams</span><span style="color:#F0F6FC">(next));</span></span>
+<span class="line"><span style="color:#FF7B72">          break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "reset-filters"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> next</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> SortableTableContext</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">            query: </span><span style="color:#A5D6FF">""</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            category: </span><span style="color:#A5D6FF">"All"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            sortBy: </span><span style="color:#A5D6FF">"requestsPerMin"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            sortDir: </span><span style="color:#A5D6FF">"desc"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            pageSize: </span><span style="color:#79C0FF">10</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            page: </span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          };</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">(next);</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#F0F6FC"> socket.</span><span style="color:#D2A8FF">pushPatch</span><span style="color:#F0F6FC">(tablePath, </span><span style="color:#D2A8FF">buildSearchParams</span><span style="color:#F0F6FC">(next));</span></span>
+<span class="line"><span style="color:#FF7B72">          break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"><span style="color:#D2A8FF">    render</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">ctx</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> sorted</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> filterAndSortRows</span><span style="color:#F0F6FC">(ctx);</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> totalRows</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> sorted.</span><span style="color:#79C0FF">length</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> totalPages</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Math.</span><span style="color:#D2A8FF">max</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">, Math.</span><span style="color:#D2A8FF">ceil</span><span style="color:#F0F6FC">(totalRows </span><span style="color:#FF7B72">/</span><span style="color:#F0F6FC"> ctx.pageSize));</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> currentPage</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Math.</span><span style="color:#D2A8FF">min</span><span style="color:#F0F6FC">(ctx.page, totalPages);</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> startIndex</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> (currentPage </span><span style="color:#FF7B72">-</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">*</span><span style="color:#F0F6FC"> ctx.pageSize;</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> pageRows</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> sorted.</span><span style="color:#D2A8FF">slice</span><span style="color:#F0F6FC">(startIndex, startIndex </span><span style="color:#FF7B72">+</span><span style="color:#F0F6FC"> ctx.pageSize);</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> showingFrom</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> totalRows </span><span style="color:#FF7B72">===</span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> ?</span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> :</span><span style="color:#F0F6FC"> startIndex </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> showingTo</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> startIndex </span><span style="color:#FF7B72">+</span><span style="color:#F0F6FC"> pageRows.</span><span style="color:#79C0FF">length</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> qs</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> buildSearchParams</span><span style="color:#F0F6FC">({ </span><span style="color:#FF7B72">...</span><span style="color:#F0F6FC">ctx, page: currentPage }).</span><span style="color:#D2A8FF">toString</span><span style="color:#F0F6FC">();</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> hasActiveFilters</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#F0F6FC">        ctx.query.</span><span style="color:#D2A8FF">trim</span><span style="color:#F0F6FC">().</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> ></span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> ||</span></span>
+<span class="line"><span style="color:#F0F6FC">        ctx.category </span><span style="color:#FF7B72">!==</span><span style="color:#A5D6FF"> "All"</span><span style="color:#FF7B72"> ||</span></span>
+<span class="line"><span style="color:#F0F6FC">        ctx.sortBy </span><span style="color:#FF7B72">!==</span><span style="color:#A5D6FF"> "requestsPerMin"</span><span style="color:#FF7B72"> ||</span></span>
+<span class="line"><span style="color:#F0F6FC">        ctx.sortDir </span><span style="color:#FF7B72">!==</span><span style="color:#A5D6FF"> "desc"</span><span style="color:#FF7B72"> ||</span></span>
+<span class="line"><span style="color:#F0F6FC">        ctx.pageSize </span><span style="color:#FF7B72">!==</span><span style="color:#79C0FF"> 10</span><span style="color:#FF7B72"> ||</span></span>
+<span class="line"><span style="color:#F0F6FC">        currentPage </span><span style="color:#FF7B72">></span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> columns</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> ReadonlyArray</span><span style="color:#F0F6FC">&#x3C;{ </span><span style="color:#FFA657">field</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> SortField</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">label</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">align</span><span style="color:#FF7B72">?:</span><span style="color:#A5D6FF"> "right"</span><span style="color:#F0F6FC"> }> </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> [</span></span>
+<span class="line"><span style="color:#F0F6FC">        { field: </span><span style="color:#A5D6FF">"service"</span><span style="color:#F0F6FC">, label: </span><span style="color:#A5D6FF">"Service"</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">        { field: </span><span style="color:#A5D6FF">"category"</span><span style="color:#F0F6FC">, label: </span><span style="color:#A5D6FF">"Category"</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">        { field: </span><span style="color:#A5D6FF">"requestsPerMin"</span><span style="color:#F0F6FC">, label: </span><span style="color:#A5D6FF">"Req / min"</span><span style="color:#F0F6FC">, align: </span><span style="color:#A5D6FF">"right"</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">        { field: </span><span style="color:#A5D6FF">"p95Ms"</span><span style="color:#F0F6FC">, label: </span><span style="color:#A5D6FF">"p95 Latency"</span><span style="color:#F0F6FC">, align: </span><span style="color:#A5D6FF">"right"</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">        { field: </span><span style="color:#A5D6FF">"uptimePct"</span><span style="color:#F0F6FC">, label: </span><span style="color:#A5D6FF">"Uptime"</span><span style="color:#F0F6FC">, align: </span><span style="color:#A5D6FF">"right"</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">        { field: </span><span style="color:#A5D6FF">"status"</span><span style="color:#F0F6FC">, label: </span><span style="color:#A5D6FF">"Status"</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">      ];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> pageNumbers</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Array.</span><span style="color:#D2A8FF">from</span><span style="color:#F0F6FC">({ length: totalPages }, (</span><span style="color:#FFA657">_</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">idx</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> idx </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      return</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;</span><span style="color:#7EE787">section</span></span>
+<span class="line"><span style="color:#79C0FF">          id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"tsx-sortable-table"</span></span>
+<span class="line"><span style="color:#79C0FF">          className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex flex-wrap items-start justify-between gap-3"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">h1</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mb-1"</span><span style="color:#F0F6FC">>Sortable </span><span style="color:#FF7B72">&#x26;amp;</span><span style="color:#F0F6FC"> Paginated Table&#x3C;/</span><span style="color:#7EE787">h1</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">p</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"m-0 text-sm text-slate-600"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                {</span><span style="color:#79C0FF">TABLE_ROWS_DATASET</span><span style="color:#F0F6FC">.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> services synced to the URL via</span><span style="color:#FF7B72">{</span><span style="color:#A5D6FF">" "</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">code</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"text-xs"</span><span style="color:#F0F6FC">>pushPatch&#x3C;/</span><span style="color:#7EE787">code</span><span style="color:#F0F6FC">> with</span><span style="color:#FF7B72">{</span><span style="color:#A5D6FF">" "</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">code</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"text-xs"</span><span style="color:#F0F6FC">>key=</span><span style="color:#FF7B72">&#x26;#123;</span><span style="color:#F0F6FC">row.id</span><span style="color:#FF7B72">&#x26;#125;</span><span style="color:#F0F6FC">&#x3C;/</span><span style="color:#7EE787">code</span><span style="color:#F0F6FC">> keyed-move diffing on sort.</span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">p</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">span</span></span>
+<span class="line"><span style="color:#79C0FF">              id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"table-url-preview"</span></span>
+<span class="line"><span style="color:#79C0FF">              className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-mono text-xs text-slate-600"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">              {</span><span style="color:#F0F6FC">qs </span><span style="color:#FF7B72">?</span><span style="color:#A5D6FF"> `/table?${</span><span style="color:#F0F6FC">qs</span><span style="color:#A5D6FF">}`</span><span style="color:#FF7B72"> :</span><span style="color:#A5D6FF"> "/table"</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">form</span></span>
+<span class="line"><span style="color:#79C0FF">            id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"table-controls-form"</span></span>
+<span class="line"><span style="color:#79C0FF">            phx-change</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"filter-change"</span></span>
+<span class="line"><span style="color:#79C0FF">            className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mt-5 grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-12"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"sm:col-span-5"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">label</span><span style="color:#79C0FF"> htmlFor</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"table-search-input"</span><span style="color:#F0F6FC">>Search services or regions&#x3C;/</span><span style="color:#7EE787">label</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">input</span></span>
+<span class="line"><span style="color:#79C0FF">                id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"table-search-input"</span></span>
+<span class="line"><span style="color:#79C0FF">                type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"text"</span></span>
+<span class="line"><span style="color:#79C0FF">                name</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"q"</span></span>
+<span class="line"><span style="color:#79C0FF">                value</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.query</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                phx-debounce</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"150"</span></span>
+<span class="line"><span style="color:#79C0FF">                placeholder</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"e.g. socket-router, eu-central-1, Degraded..."</span></span>
+<span class="line"><span style="color:#79C0FF">                autocomplete</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"off"</span></span>
+<span class="line"><span style="color:#F0F6FC">              /></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"sm:col-span-3"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">label</span><span style="color:#79C0FF"> htmlFor</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"table-category-select"</span><span style="color:#F0F6FC">>Category&#x3C;/</span><span style="color:#7EE787">label</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">select</span></span>
+<span class="line"><span style="color:#79C0FF">                id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"table-category-select"</span></span>
+<span class="line"><span style="color:#79C0FF">                name</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"category"</span></span>
+<span class="line"><span style="color:#79C0FF">                className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">option</span><span style="color:#79C0FF"> value</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"All"</span><span style="color:#79C0FF"> selected</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.category </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "All"</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                  All categories</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;/</span><span style="color:#7EE787">option</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                {</span><span style="color:#79C0FF">CATEGORIES</span><span style="color:#F0F6FC">.</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">cat</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                  &#x3C;</span><span style="color:#7EE787">option</span><span style="color:#79C0FF"> key</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">cat</span><span style="color:#FF7B72">}</span><span style="color:#79C0FF"> value</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">cat</span><span style="color:#FF7B72">}</span><span style="color:#79C0FF"> selected</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.category </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> cat</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                    {</span><span style="color:#F0F6FC">cat</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                  &#x3C;/</span><span style="color:#7EE787">option</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                ))</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">select</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"sm:col-span-2"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">label</span><span style="color:#79C0FF"> htmlFor</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"table-pagesize-select"</span><span style="color:#F0F6FC">>Rows / page&#x3C;/</span><span style="color:#7EE787">label</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">select</span></span>
+<span class="line"><span style="color:#79C0FF">                id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"table-pagesize-select"</span></span>
+<span class="line"><span style="color:#79C0FF">                name</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"pageSize"</span></span>
+<span class="line"><span style="color:#79C0FF">                className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                {</span><span style="color:#79C0FF">VALID_PAGE_SIZES</span><span style="color:#F0F6FC">.</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">size</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                  &#x3C;</span><span style="color:#7EE787">option</span><span style="color:#79C0FF"> key</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">size</span><span style="color:#FF7B72">}</span><span style="color:#79C0FF"> value</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">size</span><span style="color:#FF7B72">}</span><span style="color:#79C0FF"> selected</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.pageSize </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> size</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                    {</span><span style="color:#F0F6FC">size</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> rows</span></span>
+<span class="line"><span style="color:#F0F6FC">                  &#x3C;/</span><span style="color:#7EE787">option</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                ))</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">select</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex items-end sm:col-span-2"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">button</span></span>
+<span class="line"><span style="color:#79C0FF">                id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"table-reset-btn"</span></span>
+<span class="line"><span style="color:#79C0FF">                type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span></span>
+<span class="line"><span style="color:#79C0FF">                phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"reset-filters"</span></span>
+<span class="line"><span style="color:#79C0FF">                disabled</span><span style="color:#FF7B72">={!</span><span style="color:#F0F6FC">hasActiveFilters</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                className</span><span style="color:#FF7B72">={</span></span>
+<span class="line"><span style="color:#F0F6FC">                  hasActiveFilters</span></span>
+<span class="line"><span style="color:#FF7B72">                    ?</span><span style="color:#A5D6FF"> "w-full py-2 text-xs font-semibold text-brand-dark hover:border-brand"</span></span>
+<span class="line"><span style="color:#FF7B72">                    :</span><span style="color:#A5D6FF"> "w-full cursor-not-allowed py-2 text-xs opacity-50"</span></span>
+<span class="line"><span style="color:#FF7B72">                }</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                Reset</span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">form</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mt-4 overflow-x-auto rounded-xl border border-slate-200"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">table</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"w-full border-collapse text-left text-sm"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">thead</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"border-b border-slate-200 bg-slate-50 text-xs font-semibold tracking-wide text-slate-600 uppercase"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">tr</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                  {</span><span style="color:#F0F6FC">columns.</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">col</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">                    const</span><span style="color:#79C0FF"> isSorted</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.sortBy </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> col.field;</span></span>
+<span class="line"><span style="color:#FF7B72">                    const</span><span style="color:#79C0FF"> arrow</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> isSorted </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> (ctx.sortDir </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "asc"</span><span style="color:#FF7B72"> ?</span><span style="color:#A5D6FF"> "↑"</span><span style="color:#FF7B72"> :</span><span style="color:#A5D6FF"> "↓"</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "↕"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">                    return</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;</span><span style="color:#7EE787">th</span></span>
+<span class="line"><span style="color:#79C0FF">                        key</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">col.field</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                        scope</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"col"</span></span>
+<span class="line"><span style="color:#79C0FF">                        className</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">col.align </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "right"</span><span style="color:#FF7B72"> ?</span><span style="color:#A5D6FF"> "px-4 py-3 text-right"</span><span style="color:#FF7B72"> :</span><span style="color:#A5D6FF"> "px-4 py-3"</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                        &#x3C;</span><span style="color:#7EE787">button</span></span>
+<span class="line"><span style="color:#79C0FF">                          id</span><span style="color:#FF7B72">={</span><span style="color:#A5D6FF">`sort-${</span><span style="color:#F0F6FC">col</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">field</span><span style="color:#A5D6FF">}`</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                          type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span></span>
+<span class="line"><span style="color:#79C0FF">                          phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"sort"</span></span>
+<span class="line"><span style="color:#79C0FF">                          phx-value-field</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">col.field</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                          className</span><span style="color:#FF7B72">={</span></span>
+<span class="line"><span style="color:#F0F6FC">                            isSorted</span></span>
+<span class="line"><span style="color:#FF7B72">                              ?</span><span style="color:#A5D6FF"> "inline-flex items-center gap-1 border-0 bg-transparent p-0 text-xs font-bold tracking-wide text-brand-dark uppercase shadow-none hover:bg-transparent"</span></span>
+<span class="line"><span style="color:#FF7B72">                              :</span><span style="color:#A5D6FF"> "inline-flex items-center gap-1 border-0 bg-transparent p-0 text-xs font-semibold tracking-wide text-slate-600 uppercase shadow-none hover:bg-transparent hover:text-slate-900"</span></span>
+<span class="line"><span style="color:#FF7B72">                          }</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                          &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span><span style="color:#FF7B72">{</span><span style="color:#F0F6FC">col.label</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">&#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                          &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"font-mono text-[11px]"</span><span style="color:#F0F6FC">></span><span style="color:#FF7B72">{</span><span style="color:#F0F6FC">arrow</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">&#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                        &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;/</span><span style="color:#7EE787">th</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                    );</span></span>
+<span class="line"><span style="color:#F0F6FC">                  })</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;/</span><span style="color:#7EE787">tr</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">thead</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">tbody</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"sortable-table-body"</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"divide-y divide-slate-100 bg-white"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                {</span><span style="color:#F0F6FC">pageRows.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> ===</span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                  &#x3C;</span><span style="color:#7EE787">tr</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;</span><span style="color:#7EE787">td</span><span style="color:#79C0FF"> colSpan</span><span style="color:#FF7B72">={</span><span style="color:#79C0FF">6</span><span style="color:#FF7B72">}</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"px-4 py-8 text-center text-sm text-slate-500"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      No services matched your current filter criteria.</span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;/</span><span style="color:#7EE787">td</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                  &#x3C;/</span><span style="color:#7EE787">tr</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                ) </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                  pageRows.</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">row</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;</span><span style="color:#7EE787">tr</span><span style="color:#79C0FF"> key</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">row.id</span><span style="color:#FF7B72">}</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">row.id</span><span style="color:#FF7B72">}</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"transition hover:bg-slate-50/80"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;</span><span style="color:#7EE787">td</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"px-4 py-2.5"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                        &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"font-mono text-xs font-semibold text-slate-900"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                          {</span><span style="color:#F0F6FC">row.service</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                        &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                        &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"text-[11px] text-slate-500"</span><span style="color:#F0F6FC">></span><span style="color:#FF7B72">{</span><span style="color:#F0F6FC">row.region</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">&#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;/</span><span style="color:#7EE787">td</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;</span><span style="color:#7EE787">td</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"px-4 py-2.5"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                        &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                          {</span><span style="color:#F0F6FC">row.category</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                        &#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;/</span><span style="color:#7EE787">td</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;</span><span style="color:#7EE787">td</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"px-4 py-2.5 text-right font-mono text-xs text-slate-800"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                        {</span><span style="color:#F0F6FC">row.requestsPerMin.</span><span style="color:#D2A8FF">toLocaleString</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"en-US"</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;/</span><span style="color:#7EE787">td</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;</span><span style="color:#7EE787">td</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"px-4 py-2.5 text-right font-mono text-xs text-slate-800"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                        {</span><span style="color:#F0F6FC">row.p95Ms</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> ms</span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;/</span><span style="color:#7EE787">td</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;</span><span style="color:#7EE787">td</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"px-4 py-2.5 text-right font-mono text-xs text-slate-800"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                        {</span><span style="color:#F0F6FC">row.uptimePct.</span><span style="color:#D2A8FF">toFixed</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">2</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">%</span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;/</span><span style="color:#7EE787">td</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;</span><span style="color:#7EE787">td</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"px-4 py-2.5"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                        &#x3C;</span><span style="color:#7EE787">span</span></span>
+<span class="line"><span style="color:#79C0FF">                          className</span><span style="color:#FF7B72">={</span><span style="color:#A5D6FF">`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${</span><span style="color:#D2A8FF">statusPillClass</span><span style="color:#A5D6FF">(</span></span>
+<span class="line"><span style="color:#F0F6FC">                            row</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">status</span></span>
+<span class="line"><span style="color:#A5D6FF">                          )</span><span style="color:#A5D6FF">}`</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                          {</span><span style="color:#F0F6FC">row.status</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                        &#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;/</span><span style="color:#7EE787">td</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;/</span><span style="color:#7EE787">tr</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                  ))</span></span>
+<span class="line"><span style="color:#F0F6FC">                )</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">tbody</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">table</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"table-showing-summary"</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"font-mono"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              Showing </span><span style="color:#FF7B72">{</span><span style="color:#F0F6FC">showingFrom</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">–</span><span style="color:#FF7B72">{</span><span style="color:#F0F6FC">showingTo</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> of </span><span style="color:#FF7B72">{</span><span style="color:#F0F6FC">totalRows</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> services (page </span><span style="color:#FF7B72">{</span><span style="color:#F0F6FC">currentPage</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> of</span><span style="color:#FF7B72">{</span><span style="color:#A5D6FF">" "</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#FF7B72">              {</span><span style="color:#F0F6FC">totalPages</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">)</span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">nav</span><span style="color:#79C0FF"> aria-label</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"Table pagination"</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex flex-wrap items-center gap-1.5"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">button</span></span>
+<span class="line"><span style="color:#79C0FF">                id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"page-prev-btn"</span></span>
+<span class="line"><span style="color:#79C0FF">                type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span></span>
+<span class="line"><span style="color:#79C0FF">                phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"set-page"</span></span>
+<span class="line"><span style="color:#79C0FF">                phx-value-page</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">Math.</span><span style="color:#D2A8FF">max</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">, currentPage </span><span style="color:#FF7B72">-</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                disabled</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">currentPage </span><span style="color:#FF7B72">&#x3C;=</span><span style="color:#79C0FF"> 1</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                className</span><span style="color:#FF7B72">={</span></span>
+<span class="line"><span style="color:#F0F6FC">                  currentPage </span><span style="color:#FF7B72">&#x3C;=</span><span style="color:#79C0FF"> 1</span></span>
+<span class="line"><span style="color:#FF7B72">                    ?</span><span style="color:#A5D6FF"> "cursor-not-allowed px-2.5 py-1 text-xs opacity-50"</span></span>
+<span class="line"><span style="color:#FF7B72">                    :</span><span style="color:#A5D6FF"> "px-2.5 py-1 text-xs"</span></span>
+<span class="line"><span style="color:#FF7B72">                }</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                Prev</span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">              {</span><span style="color:#F0F6FC">pageNumbers.</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">pageNum</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">button</span></span>
+<span class="line"><span style="color:#79C0FF">                  key</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">pageNum</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                  type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span></span>
+<span class="line"><span style="color:#79C0FF">                  phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"set-page"</span></span>
+<span class="line"><span style="color:#79C0FF">                  phx-value-page</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">pageNum</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                  aria-current</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">pageNum </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> currentPage </span><span style="color:#FF7B72">?</span><span style="color:#A5D6FF"> "page"</span><span style="color:#FF7B72"> :</span><span style="color:#79C0FF"> undefined</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                  className</span><span style="color:#FF7B72">={</span></span>
+<span class="line"><span style="color:#F0F6FC">                    pageNum </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> currentPage</span></span>
+<span class="line"><span style="color:#FF7B72">                      ?</span><span style="color:#A5D6FF"> "border-brand bg-brand px-2.5 py-1 font-mono text-xs font-semibold text-white hover:border-brand-dark hover:bg-brand-dark"</span></span>
+<span class="line"><span style="color:#FF7B72">                      :</span><span style="color:#A5D6FF"> "px-2.5 py-1 font-mono text-xs"</span></span>
+<span class="line"><span style="color:#FF7B72">                  }</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                  {</span><span style="color:#F0F6FC">pageNum</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              ))</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">button</span></span>
+<span class="line"><span style="color:#79C0FF">                id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"page-next-btn"</span></span>
+<span class="line"><span style="color:#79C0FF">                type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span></span>
+<span class="line"><span style="color:#79C0FF">                phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"set-page"</span></span>
+<span class="line"><span style="color:#79C0FF">                phx-value-page</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">Math.</span><span style="color:#D2A8FF">min</span><span style="color:#F0F6FC">(totalPages, currentPage </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                disabled</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">currentPage </span><span style="color:#FF7B72">>=</span><span style="color:#F0F6FC"> totalPages</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                className</span><span style="color:#FF7B72">={</span></span>
+<span class="line"><span style="color:#F0F6FC">                  currentPage </span><span style="color:#FF7B72">>=</span><span style="color:#F0F6FC"> totalPages</span></span>
+<span class="line"><span style="color:#FF7B72">                    ?</span><span style="color:#A5D6FF"> "cursor-not-allowed px-2.5 py-1 text-xs opacity-50"</span></span>
+<span class="line"><span style="color:#FF7B72">                    :</span><span style="color:#A5D6FF"> "px-2.5 py-1 text-xs"</span></span>
+<span class="line"><span style="color:#FF7B72">                }</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                Next</span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">nav</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;/</span><span style="color:#7EE787">section</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">      );</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"><span style="color:#F0F6FC">  });</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> const</span><span style="color:#79C0FF"> tsxSortableTableLiveView</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> createTsxSortableTableLiveView</span><span style="color:#F0F6FC">();</span></span></code></pre></div></div></div>
+    </div>
+  
+      </body>
+    </html>

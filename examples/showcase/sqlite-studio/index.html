@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="csrf-token" content="C84EzAd6_qy-U4EegWOI0" />
+        <meta name="liveviewjs-base-path" content="&#x2F;examples" />
+        <title data-default="Live SQLite Query Notebook" data-suffix=" · LiveViewJS">
+          Live SQLite Query Notebook · LiveViewJS
+        </title>
+        <style>
+          @font-face {
+            font-family: "LibreFranklin";
+            src: url("/examples/assets/fonts/LibreFranklin-VariableFont_wght.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: normal;
+            font-display: swap;
+          }
+          @font-face {
+            font-family: "LibreFranklin";
+            src: url("/examples/assets/fonts/LibreFranklin-Italic-VariableFont_wght.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: italic;
+            font-display: swap;
+          }
+        </style>
+        <script>
+          if (new URLSearchParams(window.location.search).get("embed") === "1")
+            document.documentElement.classList.add("is-embed");
+        </script>
+        <script src="&#x2F;examples&#x2F;assets&#x2F;tailwind.js"></script>
+        <style type="text/tailwindcss">
+          @theme {
+            --color-brand: #0cafba;
+            --color-brand-dark: #09909a;
+            --color-brand-light: rgba(12, 175, 186, 0.12);
+            --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+          }
+          @layer base {
+            :root {
+              --color-brand: #0cafba;
+              --color-brand-dark: #09909a;
+              --color-brand-light: rgba(12, 175, 186, 0.12);
+              --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+            }
+            body {
+              @apply bg-slate-50 text-slate-900 antialiased;
+            }
+            h1 {
+              @apply font-display text-2xl font-bold tracking-tight text-slate-900 mb-3;
+            }
+            h2 {
+              @apply font-display text-lg font-semibold tracking-tight text-slate-900 mb-1.5;
+            }
+            h3 {
+              @apply font-display text-base font-semibold text-slate-900 mb-1;
+            }
+            button {
+              @apply inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-800 shadow-xs transition hover:border-slate-400 hover:bg-slate-50 active:bg-slate-100 cursor-pointer;
+            }
+            button[type="submit"] {
+              @apply border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark;
+            }
+            input[type="text"],
+            input[type="email"] {
+              @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25;
+            }
+            label {
+              @apply block text-sm font-medium text-slate-700 mb-1;
+            }
+          }
+          .badge {
+            @apply inline-flex items-center rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-700;
+          }
+          .badge-idle {
+            @apply bg-slate-200 text-slate-700;
+          }
+          .badge-synced {
+            @apply bg-teal-50 text-brand-dark ring-1 ring-inset ring-brand/25;
+          }
+          .history-entry {
+            @apply inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs text-slate-700;
+          }
+          #tsx-counter output#count {
+            @apply my-3 block font-mono text-5xl font-extrabold tracking-tight text-slate-900;
+          }
+          #tsx-checklist li label {
+            @apply mb-0 flex cursor-pointer items-center gap-2.5;
+          }
+          #events > li {
+            @apply flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm;
+          }
+          .invalid-feedback,
+          .entry-error,
+          [data-phx-error-for] {
+            @apply mt-1 block text-xs font-medium text-rose-600;
+          }
+          .drawer.is-saved {
+            @apply border-brand bg-teal-50/70;
+          }
+          [phx-drop-target].phx-drop-target-active {
+            @apply border-brand bg-teal-50/70;
+          }
+          #nprogress {
+            pointer-events: none;
+          }
+          #nprogress .bar {
+            @apply fixed top-0 left-0 z-50 h-0.5 w-full bg-brand;
+          }
+          html.is-embed .gallery-header {
+            display: none !important;
+          }
+          html.is-embed .gallery-content {
+            margin: 12px auto !important;
+            padding: 0 12px !important;
+          }
+          .embed-only-link {
+            display: none;
+          }
+          html.is-embed .embed-only-link {
+            display: inline-flex;
+          }
+          .gallery-source-panel {
+            display: none;
+          }
+          html.gallery-mode-source .gallery-live-panel {
+            display: none !important;
+          }
+          html.gallery-mode-source .gallery-source-panel {
+            display: block !important;
+          }
+          .gallery-tab {
+            transition: none;
+          }
+          .gallery-tab:hover {
+            @apply bg-transparent text-slate-900;
+          }
+          .gallery-tab.is-active,
+          .gallery-tab.is-active:hover {
+            @apply bg-white text-slate-900 shadow-xs ring-1 ring-slate-200/80;
+          }
+          #copy-tsx-btn {
+            @apply inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800/90 px-2.5 py-1 text-xs font-medium text-slate-200 shadow-none transition hover:border-brand hover:bg-slate-800 hover:text-white;
+          }
+          #copy-tsx-btn.is-copied {
+            @apply border-brand bg-brand/20 text-brand;
+          }
+          #tsx-source-panel pre.shiki {
+            margin: 0;
+            max-height: 68vh;
+            overflow: auto;
+            padding: 0.875rem 0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+              "Courier New", monospace;
+            font-size: 13px;
+            line-height: 1.65;
+            background-color: #0d1117 !important;
+          }
+          #tsx-source-panel pre.shiki code {
+            display: block;
+            min-width: max-content;
+            counter-reset: shiki-line;
+          }
+          #tsx-source-panel pre.shiki .line {
+            display: inline-block;
+            width: 100%;
+            padding-right: 1.25rem;
+            min-height: 1.65em;
+          }
+          #tsx-source-panel pre.shiki .line:hover {
+            background-color: rgba(12, 175, 186, 0.08);
+          }
+          #tsx-source-panel pre.shiki .line::before {
+            counter-increment: shiki-line;
+            content: counter(shiki-line);
+            display: inline-block;
+            width: 3rem;
+            margin-right: 1rem;
+            padding-right: 0.75rem;
+            text-align: right;
+            color: #6e7681;
+            border-right: 1px solid rgba(148, 163, 184, 0.16);
+            user-select: none;
+            -webkit-user-select: none;
+          }
+        </style>
+        <script defer phx-track-static type="module" src="&#x2F;examples&#x2F;assets&#x2F;client-wasm.js"></script>
+      </head>
+      <body>
+        
+    <div
+      data-phx-main="true"
+      data-phx-session="eyJhbGciOiJIUzI1NiJ9.eyJfY3NyZl90b2tlbiI6IkM4NEV6QWQ2X3F5LVU0RWVnV09JMCJ9.XbKDNnQ8hfvsH69ESDy4GZwPedlRHrSp81T1nliJhyI"
+      data-phx-static="eyJhbGciOiJIUzI1NiJ9.eyJ2IjoiMS4yLjE4IiwiaWQiOiJwaHgtNmxPWnROLTMwdnUyTzZJdDdVWXM5In0.ll_QBkLIZWeimbmNSbUWGjlsRLHcnsca-EgyTPGTSZk"
+      id="phx-6lOZtN-30vu2O6It7UYs9">
+      <div id="examples-gallery-shell" class="min-h-screen"><header class="gallery-header sticky top-0 z-20 border-b border-slate-800/90 bg-slate-950/95 px-6 py-3 text-white backdrop-blur"><div class="mx-auto flex max-w-5xl items-center justify-between gap-4"><a href="/examples/" data-phx-link="redirect" data-phx-link-state="push" id="gallery-home-link" class="flex items-center gap-3 text-white no-underline transition hover:opacity-90"><span class="font-display text-xl tracking-wide text-brand"><span class="font-semibold">LiveView</span><span class="font-thin">JS</span></span><span class="hidden border-l border-slate-700 pl-3 text-xs font-medium tracking-wide text-slate-300 sm:inline">TSX Examples Gallery</span></a><span class="rounded-full border border-slate-800 bg-slate-900 px-3 py-0.5 font-mono text-xs text-slate-300">&#x2F;examples&#x2F;showcase&#x2F;sqlite-studio</span></div></header><div class="gallery-content mx-auto my-7 max-w-5xl px-6"><div id="gallery-view-tabs" phx-update="ignore" class="mb-4 flex flex-wrap items-center justify-between gap-3"><div role="tablist" aria-label="Demo view mode" class="inline-flex rounded-lg border border-slate-200 bg-slate-200/70 p-1"><button id="tab-live-demo" type="button" role="tab" aria-selected="true" data-gallery-tab="live" class="gallery-tab is-active rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">Live Demo</button><button id="tab-tsx-source" type="button" role="tab" aria-selected="false" data-gallery-tab="source" class="gallery-tab rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">TSX Source (sqlite-studio&#x2F;index.tsx)</button></div><a id="gallery-standalone-link" href="/examples/showcase/sqlite-studio" target="_blank" rel="noopener noreferrer" class="embed-only-link items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-brand-dark no-underline transition hover:border-brand hover:bg-teal-50/50">Open standalone ↗</a></div><div class="gallery-live-panel"><main id="showcase-sqlite-studio" class="space-y-5"><section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"><div class="flex flex-wrap items-start justify-between gap-4"><div><div class="mb-1 flex flex-wrap items-center gap-2"><span class="rounded-full bg-teal-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-brand-dark ring-1 ring-inset ring-brand/25">SQL Notebook</span><span id="sqlite-backend-label" class="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-[11px] font-medium text-slate-600">Memory (Node)</span></div><h1 class="mb-1 text-2xl font-bold tracking-tight text-slate-900">Live SQLite Query Notebook</h1><p class="m-0 text-sm text-slate-600">Interactive SQL editor, collapsible schema browser, keyed sortable results, inline Zod row editing, CSV import, and zero-JS SVG charts.</p></div><div class="flex flex-wrap items-center gap-2"><button id="toggle-schema-btn" type="button" phx-click="toggle-schema" class="text-xs">Hide Schema</button><button id="toggle-csv-btn" type="button" phx-click="toggle-csv" class="text-xs">Import CSV</button><button id="reset-sqlite-btn" type="button" phx-click="reset-db" class="text-xs text-slate-600">Reset Seed Data</button></div></div></section><div class="grid grid-cols-1 gap-5 lg:grid-cols-[260px_minmax(0,1fr)]"><aside id="sqlite-schema-sidebar" class="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs"><div class="flex items-center justify-between border-b border-slate-100 pb-2"><h2 class="m-0 text-sm font-semibold text-slate-900">Schema Browser</h2><span class="font-mono text-[11px] text-slate-500">3 tables</span></div><div class="space-y-3"><div class="rounded-xl border border-brand/40 bg-teal-50/40 p-3"><div class="mb-2 flex items-center justify-between gap-2"><button type="button" phx-click="inspect-table" phx-value-table="services" class="border-0 bg-transparent p-0 font-mono text-xs font-bold text-brand-dark shadow-none hover:bg-transparent hover:underline">services</button><span class="rounded-full bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-slate-600 ring-1 ring-slate-200">8 rows</span></div><ul class="m-0 list-none space-y-1 p-0"><li class="flex items-center justify-between gap-2 text-xs"><span class="truncate font-mono text-slate-700"><span class="mr-1 text-[10px] font-bold text-brand-dark">PK</span>id</span><span class="font-mono text-[10px] uppercase text-slate-400">INTEGER</span></li><li class="flex items-center justify-between gap-2 text-xs"><span class="truncate font-mono text-slate-700">name</span><span class="font-mono text-[10px] uppercase text-slate-400">TEXT</span></li><li class="flex items-center justify-between gap-2 text-xs"><span class="truncate font-mono text-slate-700">region</span><span class="font-mono text-[10px] uppercase text-slate-400">TEXT</span></li><li class="flex items-center justify-between gap-2 text-xs"><span class="truncate font-mono text-slate-700">requests_per_sec</span><span class="font-mono text-[10px] uppercase text-slate-400">INTEGER</span></li><li class="flex items-center justify-between gap-2 text-xs"><span class="truncate font-mono text-slate-700">p95_ms</span><span class="font-mono text-[10px] uppercase text-slate-400">REAL</span></li><li class="flex items-center justify-between gap-2 text-xs"><span class="truncate font-mono text-slate-700">error_rate_pct</span><span class="font-mono text-[10px] uppercase text-slate-400">REAL</span></li><li class="flex items-center justify-between gap-2 text-xs"><span class="truncate font-mono text-slate-700">status</span><span class="font-mono text-[10px] uppercase text-slate-400">TEXT</span></li></ul></div><div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3"><div class="mb-2 flex items-center justify-between gap-2"><button type="button" phx-click="inspect-table" phx-value-table="deployments" class="border-0 bg-transparent p-0 font-mono text-xs font-bold text-brand-dark shadow-none hover:bg-transparent hover:underline">deployments</button><span class="rounded-full bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-slate-600 ring-1 ring-slate-200">6 rows</span></div><ul class="m-0 list-none space-y-1 p-0"><li class="flex items-center justify-between gap-2 text-xs"><span class="truncate font-mono text-slate-700"><span class="mr-1 text-[10px] font-bold text-brand-dark">PK</span>id</span><span class="font-mono text-[10px] uppercase text-slate-400">INTEGER</span></li><li class="flex items-center justify-between gap-2 text-xs"><span class="truncate font-mono text-slate-700">service</span><span class="font-mono text-[10px] uppercase text-slate-400">TEXT</span></li><li class="flex items-center justify-between gap-2 text-xs"><span class="truncate font-mono text-slate-700">version</span><span class="font-mono text-[10px] uppercase text-slate-400">TEXT</span></li><li class="flex items-center justify-between gap-2 text-xs"><span class="truncate font-mono text-slate-700">region</span><span class="font-mono text-[10px] uppercase text-slate-400">TEXT</span></li><li class="flex items-center justify-between gap-2 text-xs"><span class="truncate font-mono text-slate-700">author</span><span class="font-mono text-[10px] uppercase text-slate-400">TEXT</span></li><li class="flex items-center justify-between gap-2 text-xs"><span class="truncate font-mono text-slate-700">duration_sec</span><span class="font-mono text-[10px] uppercase text-slate-400">INTEGER</span></li><li class="flex items-center justify-between gap-2 text-xs"><span class="truncate font-mono text-slate-700">status</span><span class="font-mono text-[10px] uppercase text-slate-400">TEXT</span></li><li class="flex items-center justify-between gap-2 text-xs"><span class="truncate font-mono text-slate-700">deployed_at</span><span class="font-mono text-[10px] uppercase text-slate-400">TEXT</span></li></ul></div><div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3"><div class="mb-2 flex items-center justify-between gap-2"><button type="button" phx-click="inspect-table" phx-value-table="incidents" class="border-0 bg-transparent p-0 font-mono text-xs font-bold text-brand-dark shadow-none hover:bg-transparent hover:underline">incidents</button><span class="rounded-full bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-slate-600 ring-1 ring-slate-200">6 rows</span></div><ul class="m-0 list-none space-y-1 p-0"><li class="flex items-center justify-between gap-2 text-xs"><span class="truncate font-mono text-slate-700"><span class="mr-1 text-[10px] font-bold text-brand-dark">PK</span>id</span><span class="font-mono text-[10px] uppercase text-slate-400">INTEGER</span></li><li class="flex items-center justify-between gap-2 text-xs"><span class="truncate font-mono text-slate-700">service</span><span class="font-mono text-[10px] uppercase text-slate-400">TEXT</span></li><li class="flex items-center justify-between gap-2 text-xs"><span class="truncate font-mono text-slate-700">region</span><span class="font-mono text-[10px] uppercase text-slate-400">TEXT</span></li><li class="flex items-center justify-between gap-2 text-xs"><span class="truncate font-mono text-slate-700">severity</span><span class="font-mono text-[10px] uppercase text-slate-400">TEXT</span></li><li class="flex items-center justify-between gap-2 text-xs"><span class="truncate font-mono text-slate-700">summary</span><span class="font-mono text-[10px] uppercase text-slate-400">TEXT</span></li><li class="flex items-center justify-between gap-2 text-xs"><span class="truncate font-mono text-slate-700">mttr_min</span><span class="font-mono text-[10px] uppercase text-slate-400">INTEGER</span></li><li class="flex items-center justify-between gap-2 text-xs"><span class="truncate font-mono text-slate-700">status</span><span class="font-mono text-[10px] uppercase text-slate-400">TEXT</span></li><li class="flex items-center justify-between gap-2 text-xs"><span class="truncate font-mono text-slate-700">opened_at</span><span class="font-mono text-[10px] uppercase text-slate-400">TEXT</span></li></ul></div></div></aside><div class="min-w-0 space-y-4"><section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs"><div class="mb-3 flex flex-wrap items-center gap-1.5"><span class="mr-1 text-xs font-semibold text-slate-500">Presets:</span><button id="preset-top-throughput" type="button" phx-click="run-preset" phx-value-id="top-throughput" title="Highest requests/sec services with p95 latency and health status." class="rounded-full border-brand bg-teal-50 px-3 py-1 text-xs font-semibold text-brand-dark">Top services by throughput</button><button id="preset-recent-incidents" type="button" phx-click="run-preset" phx-value-id="recent-incidents" title="Latest production incidents ordered by open timestamp." class="rounded-full border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700 hover:border-brand/50 hover:bg-teal-50/40">Recent incidents</button><button id="preset-slow-endpoints" type="button" phx-click="run-preset" phx-value-id="slow-endpoints" title="Services exceeding the 100ms p95 latency SLO." class="rounded-full border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700 hover:border-brand/50 hover:bg-teal-50/40">Slow endpoints &gt; 100ms</button><button id="preset-error-rate-region" type="button" phx-click="run-preset" phx-value-id="error-rate-region" title="Regional service count, average error rate %, and p95 latency." class="rounded-full border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700 hover:border-brand/50 hover:bg-teal-50/40">Error rate by region</button></div><form id="sql-editor-form" phx-change="validate-sql" phx-submit="run-sql" class="space-y-3"><input type="hidden" name="_csrf_token" value="C84EzAd6_qy-U4EegWOI0"><div><label for="sql-editor-textarea" class="sr-only">SQL Query</label><textarea id="sql-editor-textarea" name="query[sql]" rows="4" placeholder="SELECT * FROM services ORDER BY requests_per_sec DESC" class="block w-full rounded-xl border border-slate-300 bg-slate-950 p-3.5 font-mono text-[13px] leading-relaxed text-teal-100 shadow-inner placeholder:text-slate-500 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30">SELECT id, name, region, requests_per_sec, p95_ms, status FROM services ORDER BY requests_per_sec DESC LIMIT 8</textarea></div><div class="flex flex-wrap items-center justify-between gap-2"><span class="font-mono text-xs text-slate-500">Supports SELECT, WHERE, GROUP BY, COUNT/SUM/AVG, ORDER BY, LIMIT, INSERT, UPDATE, DELETE</span><button id="run-sql-btn" type="submit">Run Query ▸</button></div></form></section><section id="sql-svg-chart" class="rounded-xl border border-slate-200 bg-white p-4 shadow-xs"><div class="mb-3 flex flex-wrap items-center justify-between gap-3"><div><h3 class="m-0 text-sm font-semibold text-slate-900">Zero-JS SVG Visualization <span class="font-mono text-xs font-medium text-brand-dark">(requests_per_sec by name)</span></h3><p class="m-0 text-xs text-slate-500">Rendered server-side as pure SVG with zero client chart libraries.</p></div><div class="flex flex-wrap items-center gap-3"><div class="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1"><svg width="128" height="28" viewBox="0 0 128 28" role="img" aria-label="Sparkline for requests_per_sec"><polyline fill="none" stroke="#0cafba" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" points="4.0,4.0 21.1,8.0 38.3,10.8 55.4,13.0 72.6,15.1 89.7,15.8 106.9,18.1 124.0,20.3"></polyline><circle cx="124.0" cy="20.3" r="3" fill="#09909a"></circle></svg><div class="flex gap-2 font-mono text-[11px] text-slate-600"><span>min 890</span><span class="text-brand-dark font-semibold">avg 2617.5</span><span>max 4,820</span></div></div><div class="flex flex-wrap items-center gap-1"><button type="button" phx-click="select-chart-metric" phx-value-metric="requests_per_sec" class="rounded-full border-brand bg-teal-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-brand-dark">requests_per_sec</button><button type="button" phx-click="select-chart-metric" phx-value-metric="p95_ms" class="rounded-full border-slate-200 bg-white px-2.5 py-0.5 font-mono text-[11px] text-slate-600 hover:border-brand/50">p95_ms</button></div></div></div><div class="overflow-x-auto"><svg width="100%" viewBox="0 0 620 234" role="img" aria-label="Bar chart of requests_per_sec by name" class="block max-h-72 w-full"><line x1="238.5" y1="8" x2="238.5" y2="220" stroke="#e2e8f0" strokeWidth="1"></line><line x1="345" y1="8" x2="345" y2="220" stroke="#e2e8f0" strokeWidth="1"></line><line x1="451.5" y1="8" x2="451.5" y2="220" stroke="#e2e8f0" strokeWidth="1"></line><line x1="558" y1="8" x2="558" y2="220" stroke="#e2e8f0" strokeWidth="1"></line><g><text x="124" y="27" class="fill-slate-700 font-mono text-[11px]" style="text-anchor: end;">edge-gateway</text><rect x="132" y="15" width="426" height="16" rx="4" fill="#f1f5f9"></rect><rect x="132" y="15" width="426" height="16" rx="4" fill="#09909a" opacity="1"></rect><text x="564" y="27" class="fill-slate-800 font-mono text-[11px] font-semibold">4,820</text></g><g><text x="124" y="53" class="fill-slate-700 font-mono text-[11px]" style="text-anchor: end;">realtime-hub</text><rect x="132" y="41" width="426" height="16" rx="4" fill="#f1f5f9"></rect><rect x="132" y="41" width="340.26970954356847" height="16" rx="4" fill="#0cafba" opacity="0.88"></rect><text x="478.26970954356847" y="53" class="fill-slate-800 font-mono text-[11px] font-semibold">3,850</text></g><g><text x="124" y="79" class="fill-slate-700 font-mono text-[11px]" style="text-anchor: end;">auth-service</text><rect x="132" y="67" width="426" height="16" rx="4" fill="#f1f5f9"></rect><rect x="132" y="67" width="281.9377593360996" height="16" rx="4" fill="#0cafba" opacity="0.88"></rect><text x="419.9377593360996" y="79" class="fill-slate-800 font-mono text-[11px] font-semibold">3,190</text></g><g><text x="124" y="105" class="fill-slate-700 font-mono text-[11px]" style="text-anchor: end;">checkout-api</text><rect x="132" y="93" width="426" height="16" rx="4" fill="#f1f5f9"></rect><rect x="132" y="93" width="233.32780082987554" height="16" rx="4" fill="#0cafba" opacity="0.88"></rect><text x="371.3278008298755" y="105" class="fill-slate-800 font-mono text-[11px] font-semibold">2,640</text></g><g><text x="124" y="131" class="fill-slate-700 font-mono text-[11px]" style="text-anchor: end;">notify-dispatch</text><rect x="132" y="119" width="426" height="16" rx="4" fill="#f1f5f9"></rect><rect x="132" y="119" width="190.02074688796682" height="16" rx="4" fill="#0cafba" opacity="0.88"></rect><text x="328.0207468879668" y="131" class="fill-slate-800 font-mono text-[11px] font-semibold">2,150</text></g><g><text x="124" y="157" class="fill-slate-700 font-mono text-[11px]" style="text-anchor: end;">search-indexer</text><rect x="132" y="145" width="426" height="16" rx="4" fill="#f1f5f9"></rect><rect x="132" y="145" width="174.99585062240664" height="16" rx="4" fill="#0cafba" opacity="0.88"></rect><text x="312.99585062240664" y="157" class="fill-slate-800 font-mono text-[11px] font-semibold">1,980</text></g><g><text x="124" y="183" class="fill-slate-700 font-mono text-[11px]" style="text-anchor: end;">billing-worker</text><rect x="132" y="171" width="426" height="16" rx="4" fill="#f1f5f9"></rect><rect x="132" y="171" width="125.50207468879668" height="16" rx="4" fill="#0cafba" opacity="0.88"></rect><text x="263.5020746887967" y="183" class="fill-slate-800 font-mono text-[11px] font-semibold">1,420</text></g><g><text x="124" y="209" class="fill-slate-700 font-mono text-[11px]" style="text-anchor: end;">media-transcoder</text><rect x="132" y="197" width="426" height="16" rx="4" fill="#f1f5f9"></rect><rect x="132" y="197" width="78.6597510373444" height="16" rx="4" fill="#0cafba" opacity="0.88"></rect><text x="216.6597510373444" y="209" class="fill-slate-800 font-mono text-[11px] font-semibold">890</text></g></svg></div></section><section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs"><div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3"><div class="flex items-center gap-2"><h2 class="m-0 text-sm font-semibold text-slate-900">Query Results</h2><span id="sql-row-count" class="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700">8 rows</span><span class="font-mono text-[11px] text-slate-400">0.78 ms</span></div><div class="flex items-center gap-2 text-xs text-slate-500"><span class="text-[11px] text-slate-400">Click any column header to sort (keyed moves)</span></div></div><div class="overflow-x-auto"><table id="sql-results-table" class="w-full border-collapse text-left text-xs"><thead class="border-b border-slate-200 bg-slate-50"><tr><th class="px-3.5 py-2.5 font-mono font-semibold text-slate-700"><button type="button" phx-click="sort-column" phx-value-col="id" class="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-mono text-xs font-semibold text-slate-700 shadow-none hover:bg-transparent hover:text-brand-dark"><span>id</span><span class="text-slate-300">↕</span></button></th><th class="px-3.5 py-2.5 font-mono font-semibold text-slate-700"><button type="button" phx-click="sort-column" phx-value-col="name" class="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-mono text-xs font-semibold text-slate-700 shadow-none hover:bg-transparent hover:text-brand-dark"><span>name</span><span class="text-slate-300">↕</span></button></th><th class="px-3.5 py-2.5 font-mono font-semibold text-slate-700"><button type="button" phx-click="sort-column" phx-value-col="region" class="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-mono text-xs font-semibold text-slate-700 shadow-none hover:bg-transparent hover:text-brand-dark"><span>region</span><span class="text-slate-300">↕</span></button></th><th class="px-3.5 py-2.5 font-mono font-semibold text-slate-700"><button type="button" phx-click="sort-column" phx-value-col="requests_per_sec" class="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-mono text-xs font-semibold text-slate-700 shadow-none hover:bg-transparent hover:text-brand-dark"><span>requests_per_sec</span><span class="text-slate-300">↕</span></button></th><th class="px-3.5 py-2.5 font-mono font-semibold text-slate-700"><button type="button" phx-click="sort-column" phx-value-col="p95_ms" class="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-mono text-xs font-semibold text-slate-700 shadow-none hover:bg-transparent hover:text-brand-dark"><span>p95_ms</span><span class="text-slate-300">↕</span></button></th><th class="px-3.5 py-2.5 font-mono font-semibold text-slate-700"><button type="button" phx-click="sort-column" phx-value-col="status" class="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-mono text-xs font-semibold text-slate-700 shadow-none hover:bg-transparent hover:text-brand-dark"><span>status</span><span class="text-slate-300">↕</span></button></th><th class="px-3.5 py-2.5 text-right font-mono font-semibold text-slate-500">Action</th></tr></thead><tbody class="divide-y divide-slate-100"><tr data-row-key="services-1" class="transition hover:bg-slate-50/80"><td class="whitespace-nowrap px-3.5 py-2.5 font-mono text-slate-800">1</td><td class="px-3.5 py-2.5 text-slate-700">edge-gateway</td><td class="px-3.5 py-2.5 text-slate-700">us-east-1</td><td class="whitespace-nowrap px-3.5 py-2.5 font-mono text-slate-800">4,820</td><td class="whitespace-nowrap px-3.5 py-2.5 font-mono text-slate-800">42.5</td><td class="px-3.5 py-2.5 text-slate-700"><span class="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">healthy</span></td><td class="whitespace-nowrap px-3.5 py-2 text-right"><button type="button" phx-click="open-edit-row" phx-value-id="1" class="px-2.5 py-1 text-xs font-medium text-brand-dark hover:border-brand hover:bg-teal-50">Edit</button></td></tr><tr data-row-key="services-2" class="transition hover:bg-slate-50/80"><td class="whitespace-nowrap px-3.5 py-2.5 font-mono text-slate-800">2</td><td class="px-3.5 py-2.5 text-slate-700">realtime-hub</td><td class="px-3.5 py-2.5 text-slate-700">eu-west-1</td><td class="whitespace-nowrap px-3.5 py-2.5 font-mono text-slate-800">3,850</td><td class="whitespace-nowrap px-3.5 py-2.5 font-mono text-slate-800">31.2</td><td class="px-3.5 py-2.5 text-slate-700"><span class="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">healthy</span></td><td class="whitespace-nowrap px-3.5 py-2 text-right"><button type="button" phx-click="open-edit-row" phx-value-id="2" class="px-2.5 py-1 text-xs font-medium text-brand-dark hover:border-brand hover:bg-teal-50">Edit</button></td></tr><tr data-row-key="services-3" class="transition hover:bg-slate-50/80"><td class="whitespace-nowrap px-3.5 py-2.5 font-mono text-slate-800">3</td><td class="px-3.5 py-2.5 text-slate-700">auth-service</td><td class="px-3.5 py-2.5 text-slate-700">us-east-1</td><td class="whitespace-nowrap px-3.5 py-2.5 font-mono text-slate-800">3,190</td><td class="whitespace-nowrap px-3.5 py-2.5 font-mono text-slate-800">68</td><td class="px-3.5 py-2.5 text-slate-700"><span class="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">healthy</span></td><td class="whitespace-nowrap px-3.5 py-2 text-right"><button type="button" phx-click="open-edit-row" phx-value-id="3" class="px-2.5 py-1 text-xs font-medium text-brand-dark hover:border-brand hover:bg-teal-50">Edit</button></td></tr><tr data-row-key="services-4" class="transition hover:bg-slate-50/80"><td class="whitespace-nowrap px-3.5 py-2.5 font-mono text-slate-800">4</td><td class="px-3.5 py-2.5 text-slate-700">checkout-api</td><td class="px-3.5 py-2.5 text-slate-700">us-west-2</td><td class="whitespace-nowrap px-3.5 py-2.5 font-mono text-slate-800">2,640</td><td class="whitespace-nowrap px-3.5 py-2.5 font-mono text-slate-800">148.2</td><td class="px-3.5 py-2.5 text-slate-700"><span class="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-inset ring-amber-200">degraded</span></td><td class="whitespace-nowrap px-3.5 py-2 text-right"><button type="button" phx-click="open-edit-row" phx-value-id="4" class="px-2.5 py-1 text-xs font-medium text-brand-dark hover:border-brand hover:bg-teal-50">Edit</button></td></tr><tr data-row-key="services-5" class="transition hover:bg-slate-50/80"><td class="whitespace-nowrap px-3.5 py-2.5 font-mono text-slate-800">5</td><td class="px-3.5 py-2.5 text-slate-700">notify-dispatch</td><td class="px-3.5 py-2.5 text-slate-700">ap-south-1</td><td class="whitespace-nowrap px-3.5 py-2.5 font-mono text-slate-800">2,150</td><td class="whitespace-nowrap px-3.5 py-2.5 font-mono text-slate-800">54</td><td class="px-3.5 py-2.5 text-slate-700"><span class="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">healthy</span></td><td class="whitespace-nowrap px-3.5 py-2 text-right"><button type="button" phx-click="open-edit-row" phx-value-id="5" class="px-2.5 py-1 text-xs font-medium text-brand-dark hover:border-brand hover:bg-teal-50">Edit</button></td></tr><tr data-row-key="services-6" class="transition hover:bg-slate-50/80"><td class="whitespace-nowrap px-3.5 py-2.5 font-mono text-slate-800">6</td><td class="px-3.5 py-2.5 text-slate-700">search-indexer</td><td class="px-3.5 py-2.5 text-slate-700">eu-west-1</td><td class="whitespace-nowrap px-3.5 py-2.5 font-mono text-slate-800">1,980</td><td class="whitespace-nowrap px-3.5 py-2.5 font-mono text-slate-800">124.6</td><td class="px-3.5 py-2.5 text-slate-700"><span class="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-inset ring-amber-200">degraded</span></td><td class="whitespace-nowrap px-3.5 py-2 text-right"><button type="button" phx-click="open-edit-row" phx-value-id="6" class="px-2.5 py-1 text-xs font-medium text-brand-dark hover:border-brand hover:bg-teal-50">Edit</button></td></tr><tr data-row-key="services-7" class="transition hover:bg-slate-50/80"><td class="whitespace-nowrap px-3.5 py-2.5 font-mono text-slate-800">7</td><td class="px-3.5 py-2.5 text-slate-700">billing-worker</td><td class="px-3.5 py-2.5 text-slate-700">us-west-2</td><td class="whitespace-nowrap px-3.5 py-2.5 font-mono text-slate-800">1,420</td><td class="whitespace-nowrap px-3.5 py-2.5 font-mono text-slate-800">186.4</td><td class="px-3.5 py-2.5 text-slate-700"><span class="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-inset ring-amber-200">degraded</span></td><td class="whitespace-nowrap px-3.5 py-2 text-right"><button type="button" phx-click="open-edit-row" phx-value-id="7" class="px-2.5 py-1 text-xs font-medium text-brand-dark hover:border-brand hover:bg-teal-50">Edit</button></td></tr><tr data-row-key="services-8" class="transition hover:bg-slate-50/80"><td class="whitespace-nowrap px-3.5 py-2.5 font-mono text-slate-800">8</td><td class="px-3.5 py-2.5 text-slate-700">media-transcoder</td><td class="px-3.5 py-2.5 text-slate-700">ap-south-1</td><td class="whitespace-nowrap px-3.5 py-2.5 font-mono text-slate-800">890</td><td class="whitespace-nowrap px-3.5 py-2.5 font-mono text-slate-800">242.8</td><td class="px-3.5 py-2.5 text-slate-700"><span class="inline-flex items-center rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-700 ring-1 ring-inset ring-rose-200">incident</span></td><td class="whitespace-nowrap px-3.5 py-2 text-right"><button type="button" phx-click="open-edit-row" phx-value-id="8" class="px-2.5 py-1 text-xs font-medium text-brand-dark hover:border-brand hover:bg-teal-50">Edit</button></td></tr></tbody></table></div></section></div></div></main></div><div id="tsx-source-panel" phx-update="ignore" class="gallery-source-panel overflow-hidden rounded-2xl border border-slate-800 bg-[#0d1117] text-slate-100 shadow-sm"><div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-[#161b22] px-4 py-2.5"><div class="flex items-center gap-2.5"><span class="font-mono text-xs font-semibold text-brand">sqlite-studio&#x2F;index.tsx</span><span class="rounded-full border border-slate-700/80 bg-slate-800/80 px-2 py-0.5 font-mono text-[11px] text-slate-400">TSX LiveView</span></div><button id="copy-tsx-btn" type="button" data-raw-source="import { createLiveView } from &quot;liveviewjs&quot;;
+import { buildChartConfig, SqlSvgChart } from &quot;./charts&quot;;
+import {
+  CsvImportDrawer,
+  isEditableTableName,
+  pickEditFormForTable,
+  QueryResultsTable,
+  RowEditDrawer,
+  SchemaSidebar,
+  sqlEditorForm,
+  SqlEditorSection,
+  SqliteStudioHeader,
+  submitEditRowForTable,
+  validateEditRowForTable,
+} from &quot;./components&quot;;
+import { runCsvUploadImport } from &quot;./csv&quot;;
+import { SQL_PRESET_QUERIES } from &quot;./seed&quot;;
+import {
+  buildKeyedRows,
+  createMemorySqliteBackend,
+  escapeSqlIdentifier,
+  executeInitialQuery,
+  fetchFullRow,
+  sortKeyedRows,
+  updateBackendRow,
+} from &quot;./sqlEngine&quot;;
+import type { SqliteNotebookBackend, SqliteStudioContext, SqliteStudioEvents } from &quot;./types&quot;;
+
+export { SQL_PRESET_QUERIES, SQLITE_STUDIO_SEED_TABLES } from &quot;./seed&quot;;
+export { createMemorySqliteBackend } from &quot;./sqlEngine&quot;;
+export type {
+  KeyedSqlRow,
+  SqliteNotebookBackend,
+  SqliteStudioContext,
+  SqliteStudioEvents,
+  SqlPresetQuery,
+  SqlQueryResult,
+  SqlRow,
+  SqlTableColumnSchema,
+  SqlTableSchema,
+  SqlValue,
+} from &quot;./types&quot;;
+
+const CLEAR_EDIT_STATE: Partial&lt;SqliteStudioContext&gt; = {
+  editingTable: null,
+  editingRowId: null,
+  serviceForm: undefined,
+  deploymentForm: undefined,
+  incidentForm: undefined,
+};
+
+export function createSqliteStudioLiveView(
+  backend: SqliteNotebookBackend = createMemorySqliteBackend()
+) {
+  const defaultPreset = SQL_PRESET_QUERIES[0];
+
+  async function runQueryAndAssign(
+    sql: string,
+    presetId: string | null,
+    socket: {
+      context: SqliteStudioContext;
+      assign: (patch: Partial&lt;SqliteStudioContext&gt;) =&gt; void;
+    },
+    extraNotice?: string | null
+  ) {
+    try {
+      const result = await backend.execute(sql);
+      const tables = await backend.listTables();
+      socket.assign({
+        tables,
+        queryForm: sqlEditorForm.empty({ sql }),
+        activePresetId: presetId,
+        columns: result.columns,
+        rows: buildKeyedRows(result.rows, result.sourceTable),
+        sourceTable: result.sourceTable,
+        activeTable: result.sourceTable ?? socket.context.activeTable,
+        durationMs: result.durationMs,
+        sortColumn: null,
+        sortDir: &quot;asc&quot;,
+        chartMetric: undefined,
+        sqlError: null,
+        notice: extraNotice ?? result.message ?? null,
+        ...CLEAR_EDIT_STATE,
+      });
+    } catch (err) {
+      socket.assign({
+        queryForm: sqlEditorForm.empty({ sql }),
+        activePresetId: presetId,
+        sqlError: err instanceof Error ? err.message : String(err),
+        notice: null,
+      });
+    }
+  }
+
+  return createLiveView&lt;SqliteStudioContext, SqliteStudioEvents&gt;({
+    async mount(socket) {
+      socket.pageTitle(&quot;Live SQLite Query Notebook&quot;);
+      const [backendLabel, tables, initial] = await Promise.all([
+        backend.getBackendLabel(),
+        backend.listTables(),
+        executeInitialQuery(backend, defaultPreset.sql),
+      ]);
+
+      socket.assign({
+        backendLabel,
+        tables,
+        showSchema: true,
+        showCsvPanel: false,
+        activeTable: &quot;services&quot;,
+        queryForm: sqlEditorForm.empty({ sql: defaultPreset.sql }),
+        activePresetId: defaultPreset.id,
+        ...initial,
+        sortColumn: null,
+        sortDir: &quot;asc&quot;,
+        chartMetric: undefined,
+        notice: null,
+        csvErrors: [],
+        csvNotice: null,
+        editingTable: null,
+        editingRowId: null,
+      });
+
+      await socket.allowUpload(&quot;csv_import&quot;, {
+        accept: [&quot;.csv&quot;],
+        max_entries: 1,
+        max_file_size: 1024 * 1024,
+        auto_upload: true,
+      });
+    },
+
+    async handleEvent(event, socket) {
+      switch (event.type) {
+        case &quot;validate-sql&quot;:
+          socket.assign({ queryForm: sqlEditorForm.validate(event) });
+          return;
+
+        case &quot;run-sql&quot;: {
+          const form = sqlEditorForm.submit(event);
+          if (!form.result) {
+            socket.assign({ queryForm: form, sqlError: form.errors.sql ?? &quot;Invalid SQL input.&quot; });
+            return;
+          }
+          await runQueryAndAssign(form.result.sql, null, socket);
+          return;
+        }
+
+        case &quot;run-preset&quot;: {
+          const preset = SQL_PRESET_QUERIES.find((p) =&gt; p.id === event.id);
+          if (preset) await runQueryAndAssign(preset.sql, preset.id, socket);
+          return;
+        }
+
+        case &quot;inspect-table&quot;: {
+          const safeTable = escapeSqlIdentifier(event.table);
+          socket.assign({ activeTable: safeTable });
+          await runQueryAndAssign(
+            `SELECT * FROM ${safeTable} ORDER BY id ASC LIMIT 50`,
+            null,
+            socket
+          );
+          return;
+        }
+
+        case &quot;toggle-schema&quot;:
+          socket.assign({ showSchema: !socket.context.showSchema });
+          return;
+
+        case &quot;toggle-csv&quot;:
+          socket.assign({
+            showCsvPanel: !socket.context.showCsvPanel,
+            csvErrors: [],
+            csvNotice: null,
+          });
+          return;
+
+        case &quot;select-csv-table&quot;:
+          socket.assign({ activeTable: event.table, csvErrors: [], csvNotice: null });
+          return;
+
+        case &quot;validate-csv&quot;:
+          return;
+
+        case &quot;cancel-csv&quot;:
+          await socket.cancelUpload(&quot;csv_import&quot;, event.ref);
+          return;
+
+        case &quot;import-csv&quot;: {
+          const outcome = await runCsvUploadImport(backend, socket.context.activeTable, (fn) =&gt;
+            socket.consumeUploadedEntries(&quot;csv_import&quot;, fn)
+          );
+          if (!outcome.ok) {
+            socket.assign({ csvErrors: outcome.errors, csvNotice: null });
+            return;
+          }
+          socket.assign({ csvErrors: [], csvNotice: outcome.csvNotice });
+          await runQueryAndAssign(
+            `SELECT * FROM ${outcome.table} ORDER BY id DESC LIMIT 20`,
+            null,
+            socket,
+            outcome.queryNotice
+          );
+          return;
+        }
+
+        case &quot;sort-column&quot;: {
+          const nextDir: &quot;asc&quot; | &quot;desc&quot; =
+            socket.context.sortColumn === event.col &amp;&amp; socket.context.sortDir === &quot;asc&quot;
+              ? &quot;desc&quot;
+              : &quot;asc&quot;;
+          socket.assign({
+            sortColumn: event.col,
+            sortDir: nextDir,
+            rows: sortKeyedRows(socket.context.rows, event.col, nextDir),
+          });
+          return;
+        }
+
+        case &quot;select-chart-metric&quot;:
+          socket.assign({ chartMetric: event.metric });
+          return;
+
+        case &quot;open-edit-row&quot;: {
+          const table = socket.context.sourceTable;
+          if (!isEditableTableName(table)) return;
+          const found = socket.context.rows.find((r) =&gt; String(r.data.id) === String(event.id));
+          if (!found) return;
+          const fullRow = await fetchFullRow(backend, table, event.id, found.data);
+          const rawId = found.data.id;
+          socket.assign({
+            editingTable: table,
+            editingRowId: typeof rawId === &quot;number&quot; || typeof rawId === &quot;string&quot; ? rawId : event.id,
+            ...pickEditFormForTable(table, fullRow),
+          });
+          return;
+        }
+
+        case &quot;cancel-edit-row&quot;:
+          socket.assign(CLEAR_EDIT_STATE);
+          return;
+
+        case &quot;validate-edit-row&quot;:
+          if (socket.context.editingTable) {
+            socket.assign(validateEditRowForTable(socket.context.editingTable, event));
+          }
+          return;
+
+        case &quot;save-edit-row&quot;: {
+          const { editingTable: table, editingRowId: rowId } = socket.context;
+          if (!table || rowId === null) return;
+          const submitted = submitEditRowForTable(table, event);
+          if (!submitted.ok) {
+            socket.assign(submitted.formPatch);
+            return;
+          }
+          try {
+            await updateBackendRow(backend, table, rowId, submitted.patch);
+            const currentSql = socket.context.queryForm.data.sql || defaultPreset.sql;
+            await runQueryAndAssign(
+              currentSql,
+              socket.context.activePresetId,
+              socket,
+              `Updated ${table} #${rowId}.`
+            );
+          } catch (err) {
+            socket.assign({ sqlError: err instanceof Error ? err.message : String(err) });
+          }
+          return;
+        }
+
+        case &quot;reset-db&quot;:
+          await backend.reset();
+          await runQueryAndAssign(
+            defaultPreset.sql,
+            defaultPreset.id,
+            socket,
+            &quot;Reset database to initial observability seed.&quot;
+          );
+          return;
+      }
+    },
+
+    render(ctx, meta) {
+      const csvUpload = meta.uploads?.csv_import;
+      const chart = buildChartConfig(ctx.columns, ctx.rows, ctx.chartMetric);
+      const canEditRows =
+        isEditableTableName(ctx.sourceTable) &amp;&amp; ctx.columns.some((c) =&gt; c.toLowerCase() === &quot;id&quot;);
+
+      return (
+        &lt;main id=&quot;showcase-sqlite-studio&quot; class=&quot;space-y-5&quot;&gt;
+          &lt;SqliteStudioHeader ctx={ctx} /&gt;
+
+          {ctx.showCsvPanel &amp;&amp; csvUpload ? (
+            &lt;CsvImportDrawer ctx={ctx} csvUpload={csvUpload} /&gt;
+          ) : null}
+
+          &lt;div
+            class={
+              ctx.showSchema
+                ? &quot;grid grid-cols-1 gap-5 lg:grid-cols-[260px_minmax(0,1fr)]&quot;
+                : &quot;grid grid-cols-1 gap-5&quot;
+            }&gt;
+            {ctx.showSchema ? &lt;SchemaSidebar ctx={ctx} /&gt; : null}
+
+            &lt;div class=&quot;min-w-0 space-y-4&quot;&gt;
+              &lt;SqlEditorSection ctx={ctx} csrfToken={meta.csrfToken} /&gt;
+
+              {ctx.editingTable &amp;&amp; ctx.editingRowId !== null ? (
+                &lt;RowEditDrawer ctx={ctx} csrfToken={meta.csrfToken} /&gt;
+              ) : null}
+
+              {chart ? &lt;SqlSvgChart chart={chart} /&gt; : null}
+
+              &lt;QueryResultsTable ctx={ctx} canEditRows={canEditRows} /&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/main&gt;
+      );
+    },
+  });
+}
+
+export const sqliteStudioLiveView = createSqliteStudioLiveView();
+" aria-label="Copy sqlite-studio/index.tsx source"><span data-copy-label="true">Copy TSX</span></button></div><pre class="shiki github-dark-default" style="background-color:#0d1117;color:#f0f6fc" tabindex="0"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> { createLiveView } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "liveviewjs"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> { buildChartConfig, SqlSvgChart } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./charts"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">  CsvImportDrawer,</span></span>
+<span class="line"><span style="color:#F0F6FC">  isEditableTableName,</span></span>
+<span class="line"><span style="color:#F0F6FC">  pickEditFormForTable,</span></span>
+<span class="line"><span style="color:#F0F6FC">  QueryResultsTable,</span></span>
+<span class="line"><span style="color:#F0F6FC">  RowEditDrawer,</span></span>
+<span class="line"><span style="color:#F0F6FC">  SchemaSidebar,</span></span>
+<span class="line"><span style="color:#F0F6FC">  sqlEditorForm,</span></span>
+<span class="line"><span style="color:#F0F6FC">  SqlEditorSection,</span></span>
+<span class="line"><span style="color:#F0F6FC">  SqliteStudioHeader,</span></span>
+<span class="line"><span style="color:#F0F6FC">  submitEditRowForTable,</span></span>
+<span class="line"><span style="color:#F0F6FC">  validateEditRowForTable,</span></span>
+<span class="line"><span style="color:#F0F6FC">} </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./components"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> { runCsvUploadImport } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./csv"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> { SQL_PRESET_QUERIES } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./seed"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">  buildKeyedRows,</span></span>
+<span class="line"><span style="color:#F0F6FC">  createMemorySqliteBackend,</span></span>
+<span class="line"><span style="color:#F0F6FC">  escapeSqlIdentifier,</span></span>
+<span class="line"><span style="color:#F0F6FC">  executeInitialQuery,</span></span>
+<span class="line"><span style="color:#F0F6FC">  fetchFullRow,</span></span>
+<span class="line"><span style="color:#F0F6FC">  sortKeyedRows,</span></span>
+<span class="line"><span style="color:#F0F6FC">  updateBackendRow,</span></span>
+<span class="line"><span style="color:#F0F6FC">} </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./sqlEngine"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#FF7B72"> type</span><span style="color:#F0F6FC"> { SqliteNotebookBackend, SqliteStudioContext, SqliteStudioEvents } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./types"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#F0F6FC"> { SQL_PRESET_QUERIES, SQLITE_STUDIO_SEED_TABLES } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./seed"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#F0F6FC"> { createMemorySqliteBackend } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./sqlEngine"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> type</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">  KeyedSqlRow,</span></span>
+<span class="line"><span style="color:#F0F6FC">  SqliteNotebookBackend,</span></span>
+<span class="line"><span style="color:#F0F6FC">  SqliteStudioContext,</span></span>
+<span class="line"><span style="color:#F0F6FC">  SqliteStudioEvents,</span></span>
+<span class="line"><span style="color:#F0F6FC">  SqlPresetQuery,</span></span>
+<span class="line"><span style="color:#F0F6FC">  SqlQueryResult,</span></span>
+<span class="line"><span style="color:#F0F6FC">  SqlRow,</span></span>
+<span class="line"><span style="color:#F0F6FC">  SqlTableColumnSchema,</span></span>
+<span class="line"><span style="color:#F0F6FC">  SqlTableSchema,</span></span>
+<span class="line"><span style="color:#F0F6FC">  SqlValue,</span></span>
+<span class="line"><span style="color:#F0F6FC">} </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./types"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> CLEAR_EDIT_STATE</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Partial</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">SqliteStudioContext</span><span style="color:#F0F6FC">> </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">  editingTable: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">  editingRowId: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">  serviceForm: </span><span style="color:#79C0FF">undefined</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">  deploymentForm: </span><span style="color:#79C0FF">undefined</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">  incidentForm: </span><span style="color:#79C0FF">undefined</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> createSqliteStudioLiveView</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#FFA657">  backend</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> SqliteNotebookBackend</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> createMemorySqliteBackend</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> defaultPreset</span><span style="color:#FF7B72"> =</span><span style="color:#79C0FF"> SQL_PRESET_QUERIES</span><span style="color:#F0F6FC">[</span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">  async</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> runQueryAndAssign</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#FFA657">    sql</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#FFA657">    presetId</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#FF7B72"> |</span><span style="color:#79C0FF"> null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#FFA657">    socket</span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FFA657">      context</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> SqliteStudioContext</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#D2A8FF">      assign</span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> (</span><span style="color:#FFA657">patch</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Partial</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">SqliteStudioContext</span><span style="color:#F0F6FC">>) </span><span style="color:#FF7B72">=></span><span style="color:#79C0FF"> void</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"><span style="color:#FFA657">    extraNotice</span><span style="color:#FF7B72">?:</span><span style="color:#79C0FF"> string</span><span style="color:#FF7B72"> |</span><span style="color:#79C0FF"> null</span></span>
+<span class="line"><span style="color:#F0F6FC">  ) {</span></span>
+<span class="line"><span style="color:#FF7B72">    try</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> result</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> await</span><span style="color:#F0F6FC"> backend.</span><span style="color:#D2A8FF">execute</span><span style="color:#F0F6FC">(sql);</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> tables</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> await</span><span style="color:#F0F6FC"> backend.</span><span style="color:#D2A8FF">listTables</span><span style="color:#F0F6FC">();</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">        tables,</span></span>
+<span class="line"><span style="color:#F0F6FC">        queryForm: sqlEditorForm.</span><span style="color:#D2A8FF">empty</span><span style="color:#F0F6FC">({ sql }),</span></span>
+<span class="line"><span style="color:#F0F6FC">        activePresetId: presetId,</span></span>
+<span class="line"><span style="color:#F0F6FC">        columns: result.columns,</span></span>
+<span class="line"><span style="color:#F0F6FC">        rows: </span><span style="color:#D2A8FF">buildKeyedRows</span><span style="color:#F0F6FC">(result.rows, result.sourceTable),</span></span>
+<span class="line"><span style="color:#F0F6FC">        sourceTable: result.sourceTable,</span></span>
+<span class="line"><span style="color:#F0F6FC">        activeTable: result.sourceTable </span><span style="color:#FF7B72">??</span><span style="color:#F0F6FC"> socket.context.activeTable,</span></span>
+<span class="line"><span style="color:#F0F6FC">        durationMs: result.durationMs,</span></span>
+<span class="line"><span style="color:#F0F6FC">        sortColumn: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        sortDir: </span><span style="color:#A5D6FF">"asc"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        chartMetric: </span><span style="color:#79C0FF">undefined</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        sqlError: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        notice: extraNotice </span><span style="color:#FF7B72">??</span><span style="color:#F0F6FC"> result.message </span><span style="color:#FF7B72">??</span><span style="color:#79C0FF"> null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#FF7B72">        ...</span><span style="color:#79C0FF">CLEAR_EDIT_STATE</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      });</span></span>
+<span class="line"><span style="color:#F0F6FC">    } </span><span style="color:#FF7B72">catch</span><span style="color:#F0F6FC"> (err) {</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">        queryForm: sqlEditorForm.</span><span style="color:#D2A8FF">empty</span><span style="color:#F0F6FC">({ sql }),</span></span>
+<span class="line"><span style="color:#F0F6FC">        activePresetId: presetId,</span></span>
+<span class="line"><span style="color:#F0F6FC">        sqlError: err </span><span style="color:#FF7B72">instanceof</span><span style="color:#FFA657"> Error</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> err.message </span><span style="color:#FF7B72">:</span><span style="color:#D2A8FF"> String</span><span style="color:#F0F6FC">(err),</span></span>
+<span class="line"><span style="color:#F0F6FC">        notice: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      });</span></span>
+<span class="line"><span style="color:#F0F6FC">    }</span></span>
+<span class="line"><span style="color:#F0F6FC">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#D2A8FF"> createLiveView</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">SqliteStudioContext</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">SqliteStudioEvents</span><span style="color:#F0F6FC">>({</span></span>
+<span class="line"><span style="color:#FF7B72">    async</span><span style="color:#D2A8FF"> mount</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">pageTitle</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"Live SQLite Query Notebook"</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#F0F6FC"> [</span><span style="color:#79C0FF">backendLabel</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">tables</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">initial</span><span style="color:#F0F6FC">] </span><span style="color:#FF7B72">=</span><span style="color:#FF7B72"> await</span><span style="color:#79C0FF"> Promise</span><span style="color:#F0F6FC">.</span><span style="color:#D2A8FF">all</span><span style="color:#F0F6FC">([</span></span>
+<span class="line"><span style="color:#F0F6FC">        backend.</span><span style="color:#D2A8FF">getBackendLabel</span><span style="color:#F0F6FC">(),</span></span>
+<span class="line"><span style="color:#F0F6FC">        backend.</span><span style="color:#D2A8FF">listTables</span><span style="color:#F0F6FC">(),</span></span>
+<span class="line"><span style="color:#D2A8FF">        executeInitialQuery</span><span style="color:#F0F6FC">(backend, defaultPreset.sql),</span></span>
+<span class="line"><span style="color:#F0F6FC">      ]);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">        backendLabel,</span></span>
+<span class="line"><span style="color:#F0F6FC">        tables,</span></span>
+<span class="line"><span style="color:#F0F6FC">        showSchema: </span><span style="color:#79C0FF">true</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        showCsvPanel: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        activeTable: </span><span style="color:#A5D6FF">"services"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        queryForm: sqlEditorForm.</span><span style="color:#D2A8FF">empty</span><span style="color:#F0F6FC">({ sql: defaultPreset.sql }),</span></span>
+<span class="line"><span style="color:#F0F6FC">        activePresetId: defaultPreset.id,</span></span>
+<span class="line"><span style="color:#FF7B72">        ...</span><span style="color:#F0F6FC">initial,</span></span>
+<span class="line"><span style="color:#F0F6FC">        sortColumn: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        sortDir: </span><span style="color:#A5D6FF">"asc"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        chartMetric: </span><span style="color:#79C0FF">undefined</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        notice: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        csvErrors: [],</span></span>
+<span class="line"><span style="color:#F0F6FC">        csvNotice: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        editingTable: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        editingRowId: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      await</span><span style="color:#F0F6FC"> socket.</span><span style="color:#D2A8FF">allowUpload</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"csv_import"</span><span style="color:#F0F6FC">, {</span></span>
+<span class="line"><span style="color:#F0F6FC">        accept: [</span><span style="color:#A5D6FF">".csv"</span><span style="color:#F0F6FC">],</span></span>
+<span class="line"><span style="color:#F0F6FC">        max_entries: </span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        max_file_size: </span><span style="color:#79C0FF">1024</span><span style="color:#FF7B72"> *</span><span style="color:#79C0FF"> 1024</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        auto_upload: </span><span style="color:#79C0FF">true</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      });</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">    async</span><span style="color:#D2A8FF"> handleEvent</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">event</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">      switch</span><span style="color:#F0F6FC"> (event.type) {</span></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "validate-sql"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ queryForm: sqlEditorForm.</span><span style="color:#D2A8FF">validate</span><span style="color:#F0F6FC">(event) });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "run-sql"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> form</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> sqlEditorForm.</span><span style="color:#D2A8FF">submit</span><span style="color:#F0F6FC">(event);</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">form.result) {</span></span>
+<span class="line"><span style="color:#F0F6FC">            socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ queryForm: form, sqlError: form.errors.sql </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> "Invalid SQL input."</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#FF7B72">            return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">          }</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#D2A8FF"> runQueryAndAssign</span><span style="color:#F0F6FC">(form.result.sql, </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">, socket);</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "run-preset"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> preset</span><span style="color:#FF7B72"> =</span><span style="color:#79C0FF"> SQL_PRESET_QUERIES</span><span style="color:#F0F6FC">.</span><span style="color:#D2A8FF">find</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">p</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> p.id </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> event.id);</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (preset) </span><span style="color:#FF7B72">await</span><span style="color:#D2A8FF"> runQueryAndAssign</span><span style="color:#F0F6FC">(preset.sql, preset.id, socket);</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "inspect-table"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> safeTable</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> escapeSqlIdentifier</span><span style="color:#F0F6FC">(event.table);</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ activeTable: safeTable });</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#D2A8FF"> runQueryAndAssign</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#A5D6FF">            `SELECT * FROM ${</span><span style="color:#F0F6FC">safeTable</span><span style="color:#A5D6FF">} ORDER BY id ASC LIMIT 50`</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#79C0FF">            null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            socket</span></span>
+<span class="line"><span style="color:#F0F6FC">          );</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "toggle-schema"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ showSchema: </span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">socket.context.showSchema });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "toggle-csv"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">            showCsvPanel: </span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">socket.context.showCsvPanel,</span></span>
+<span class="line"><span style="color:#F0F6FC">            csvErrors: [],</span></span>
+<span class="line"><span style="color:#F0F6FC">            csvNotice: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "select-csv-table"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ activeTable: event.table, csvErrors: [], csvNotice: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "validate-csv"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "cancel-csv"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#F0F6FC"> socket.</span><span style="color:#D2A8FF">cancelUpload</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"csv_import"</span><span style="color:#F0F6FC">, event.ref);</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "import-csv"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> outcome</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> await</span><span style="color:#D2A8FF"> runCsvUploadImport</span><span style="color:#F0F6FC">(backend, socket.context.activeTable, (</span><span style="color:#FFA657">fn</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span></span>
+<span class="line"><span style="color:#F0F6FC">            socket.</span><span style="color:#D2A8FF">consumeUploadedEntries</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"csv_import"</span><span style="color:#F0F6FC">, fn)</span></span>
+<span class="line"><span style="color:#F0F6FC">          );</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">outcome.ok) {</span></span>
+<span class="line"><span style="color:#F0F6FC">            socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ csvErrors: outcome.errors, csvNotice: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#FF7B72">            return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">          }</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ csvErrors: [], csvNotice: outcome.csvNotice });</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#D2A8FF"> runQueryAndAssign</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#A5D6FF">            `SELECT * FROM ${</span><span style="color:#F0F6FC">outcome</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">table</span><span style="color:#A5D6FF">} ORDER BY id DESC LIMIT 20`</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#79C0FF">            null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            socket,</span></span>
+<span class="line"><span style="color:#F0F6FC">            outcome.queryNotice</span></span>
+<span class="line"><span style="color:#F0F6FC">          );</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "sort-column"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> nextDir</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "asc"</span><span style="color:#FF7B72"> |</span><span style="color:#A5D6FF"> "desc"</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#F0F6FC">            socket.context.sortColumn </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> event.col </span><span style="color:#FF7B72">&#x26;&#x26;</span><span style="color:#F0F6FC"> socket.context.sortDir </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "asc"</span></span>
+<span class="line"><span style="color:#FF7B72">              ?</span><span style="color:#A5D6FF"> "desc"</span></span>
+<span class="line"><span style="color:#FF7B72">              :</span><span style="color:#A5D6FF"> "asc"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">            sortColumn: event.col,</span></span>
+<span class="line"><span style="color:#F0F6FC">            sortDir: nextDir,</span></span>
+<span class="line"><span style="color:#F0F6FC">            rows: </span><span style="color:#D2A8FF">sortKeyedRows</span><span style="color:#F0F6FC">(socket.context.rows, event.col, nextDir),</span></span>
+<span class="line"><span style="color:#F0F6FC">          });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "select-chart-metric"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ chartMetric: event.metric });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "open-edit-row"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> table</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> socket.context.sourceTable;</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#D2A8FF">isEditableTableName</span><span style="color:#F0F6FC">(table)) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> found</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> socket.context.rows.</span><span style="color:#D2A8FF">find</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">r</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#D2A8FF"> String</span><span style="color:#F0F6FC">(r.data.id) </span><span style="color:#FF7B72">===</span><span style="color:#D2A8FF"> String</span><span style="color:#F0F6FC">(event.id));</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">found) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> fullRow</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> await</span><span style="color:#D2A8FF"> fetchFullRow</span><span style="color:#F0F6FC">(backend, table, event.id, found.data);</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> rawId</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> found.data.id;</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">            editingTable: table,</span></span>
+<span class="line"><span style="color:#F0F6FC">            editingRowId: </span><span style="color:#FF7B72">typeof</span><span style="color:#F0F6FC"> rawId </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "number"</span><span style="color:#FF7B72"> ||</span><span style="color:#FF7B72"> typeof</span><span style="color:#F0F6FC"> rawId </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "string"</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> rawId </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> event.id,</span></span>
+<span class="line"><span style="color:#FF7B72">            ...</span><span style="color:#D2A8FF">pickEditFormForTable</span><span style="color:#F0F6FC">(table, fullRow),</span></span>
+<span class="line"><span style="color:#F0F6FC">          });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "cancel-edit-row"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">CLEAR_EDIT_STATE</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "validate-edit-row"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (socket.context.editingTable) {</span></span>
+<span class="line"><span style="color:#F0F6FC">            socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">validateEditRowForTable</span><span style="color:#F0F6FC">(socket.context.editingTable, event));</span></span>
+<span class="line"><span style="color:#F0F6FC">          }</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "save-edit-row"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">editingTable</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">table</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">editingRowId</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">rowId</span><span style="color:#F0F6FC"> } </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> socket.context;</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">table </span><span style="color:#FF7B72">||</span><span style="color:#F0F6FC"> rowId </span><span style="color:#FF7B72">===</span><span style="color:#79C0FF"> null</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> submitted</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> submitEditRowForTable</span><span style="color:#F0F6FC">(table, event);</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">submitted.ok) {</span></span>
+<span class="line"><span style="color:#F0F6FC">            socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">(submitted.formPatch);</span></span>
+<span class="line"><span style="color:#FF7B72">            return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">          }</span></span>
+<span class="line"><span style="color:#FF7B72">          try</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">            await</span><span style="color:#D2A8FF"> updateBackendRow</span><span style="color:#F0F6FC">(backend, table, rowId, submitted.patch);</span></span>
+<span class="line"><span style="color:#FF7B72">            const</span><span style="color:#79C0FF"> currentSql</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> socket.context.queryForm.data.sql </span><span style="color:#FF7B72">||</span><span style="color:#F0F6FC"> defaultPreset.sql;</span></span>
+<span class="line"><span style="color:#FF7B72">            await</span><span style="color:#D2A8FF"> runQueryAndAssign</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#F0F6FC">              currentSql,</span></span>
+<span class="line"><span style="color:#F0F6FC">              socket.context.activePresetId,</span></span>
+<span class="line"><span style="color:#F0F6FC">              socket,</span></span>
+<span class="line"><span style="color:#A5D6FF">              `Updated ${</span><span style="color:#F0F6FC">table</span><span style="color:#A5D6FF">} #${</span><span style="color:#F0F6FC">rowId</span><span style="color:#A5D6FF">}.`</span></span>
+<span class="line"><span style="color:#F0F6FC">            );</span></span>
+<span class="line"><span style="color:#F0F6FC">          } </span><span style="color:#FF7B72">catch</span><span style="color:#F0F6FC"> (err) {</span></span>
+<span class="line"><span style="color:#F0F6FC">            socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ sqlError: err </span><span style="color:#FF7B72">instanceof</span><span style="color:#FFA657"> Error</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> err.message </span><span style="color:#FF7B72">:</span><span style="color:#D2A8FF"> String</span><span style="color:#F0F6FC">(err) });</span></span>
+<span class="line"><span style="color:#F0F6FC">          }</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "reset-db"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#F0F6FC"> backend.</span><span style="color:#D2A8FF">reset</span><span style="color:#F0F6FC">();</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#D2A8FF"> runQueryAndAssign</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#F0F6FC">            defaultPreset.sql,</span></span>
+<span class="line"><span style="color:#F0F6FC">            defaultPreset.id,</span></span>
+<span class="line"><span style="color:#F0F6FC">            socket,</span></span>
+<span class="line"><span style="color:#A5D6FF">            "Reset database to initial observability seed."</span></span>
+<span class="line"><span style="color:#F0F6FC">          );</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D2A8FF">    render</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">ctx</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">meta</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> csvUpload</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> meta.uploads?.csv_import;</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> chart</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> buildChartConfig</span><span style="color:#F0F6FC">(ctx.columns, ctx.rows, ctx.chartMetric);</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> canEditRows</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#D2A8FF">        isEditableTableName</span><span style="color:#F0F6FC">(ctx.sourceTable) </span><span style="color:#FF7B72">&#x26;&#x26;</span><span style="color:#F0F6FC"> ctx.columns.</span><span style="color:#D2A8FF">some</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">c</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> c.</span><span style="color:#D2A8FF">toLowerCase</span><span style="color:#F0F6FC">() </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "id"</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      return</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;</span><span style="color:#7EE787">main</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"showcase-sqlite-studio"</span><span style="color:#79C0FF"> class</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"space-y-5"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">SqliteStudioHeader</span><span style="color:#79C0FF"> ctx</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> /></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">          {</span><span style="color:#F0F6FC">ctx.showCsvPanel </span><span style="color:#FF7B72">&#x26;&#x26;</span><span style="color:#F0F6FC"> csvUpload </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">CsvImportDrawer</span><span style="color:#79C0FF"> ctx</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx</span><span style="color:#FF7B72">}</span><span style="color:#79C0FF"> csvUpload</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">csvUpload</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> /></span></span>
+<span class="line"><span style="color:#F0F6FC">          ) </span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> null</span><span style="color:#FF7B72">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">div</span></span>
+<span class="line"><span style="color:#79C0FF">            class</span><span style="color:#FF7B72">={</span></span>
+<span class="line"><span style="color:#F0F6FC">              ctx.showSchema</span></span>
+<span class="line"><span style="color:#FF7B72">                ?</span><span style="color:#A5D6FF"> "grid grid-cols-1 gap-5 lg:grid-cols-[260px_minmax(0,1fr)]"</span></span>
+<span class="line"><span style="color:#FF7B72">                :</span><span style="color:#A5D6FF"> "grid grid-cols-1 gap-5"</span></span>
+<span class="line"><span style="color:#FF7B72">            }</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">            {</span><span style="color:#F0F6FC">ctx.showSchema </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> &#x3C;</span><span style="color:#7EE787">SchemaSidebar</span><span style="color:#79C0FF"> ctx</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> /> </span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> null</span><span style="color:#FF7B72">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> class</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"min-w-0 space-y-4"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">SqlEditorSection</span><span style="color:#79C0FF"> ctx</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx</span><span style="color:#FF7B72">}</span><span style="color:#79C0FF"> csrfToken</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">meta.csrfToken</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> /></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">              {</span><span style="color:#F0F6FC">ctx.editingTable </span><span style="color:#FF7B72">&#x26;&#x26;</span><span style="color:#F0F6FC"> ctx.editingRowId </span><span style="color:#FF7B72">!==</span><span style="color:#79C0FF"> null</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">RowEditDrawer</span><span style="color:#79C0FF"> ctx</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx</span><span style="color:#FF7B72">}</span><span style="color:#79C0FF"> csrfToken</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">meta.csrfToken</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> /></span></span>
+<span class="line"><span style="color:#F0F6FC">              ) </span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> null</span><span style="color:#FF7B72">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">              {</span><span style="color:#F0F6FC">chart </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> &#x3C;</span><span style="color:#7EE787">SqlSvgChart</span><span style="color:#79C0FF"> chart</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">chart</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> /> </span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> null</span><span style="color:#FF7B72">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">QueryResultsTable</span><span style="color:#79C0FF"> ctx</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx</span><span style="color:#FF7B72">}</span><span style="color:#79C0FF"> canEditRows</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">canEditRows</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> /></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;/</span><span style="color:#7EE787">main</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">      );</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"><span style="color:#F0F6FC">  });</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> const</span><span style="color:#79C0FF"> sqliteStudioLiveView</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> createSqliteStudioLiveView</span><span style="color:#F0F6FC">();</span></span></code></pre></div></div></div>
+    </div>
+  
+      </body>
+    </html>

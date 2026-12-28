@@ -167,6 +167,10 @@ For the most part, you shouldn't need to change the client-side JS especially at
 might run into a need to do some more client-side DOM manipulation or handle events pushed from the server. In these
 cases, you may need to add what is called a "Hook". We'll cover Hooks in the next section.
 
-:::caution LiveView "Hooks" are a completely different concept from "Hooks" in React. LiveView Hooks are a way to add
+:::caution
+
+LiveView "Hooks" are a completely different concept from "Hooks" in React. LiveView Hooks are a way to add
 custom client-side logic to your LiveView. Unfortunately, sometimes naming conflicts like this happen. Just remember
-that LiveView Hooks are not the same as React Hooks. :::
+that LiveView Hooks are not the same as React Hooks.
+
+:::

@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="csrf-token" content="kyyPJEky2BnmFS5iL2pNY" />
+        <meta name="liveviewjs-base-path" content="&#x2F;examples" />
+        <title data-default="AI Agent Chat Studio" data-suffix=" · LiveViewJS">
+          AI Agent Chat Studio · LiveViewJS
+        </title>
+        <style>
+          @font-face {
+            font-family: "LibreFranklin";
+            src: url("/examples/assets/fonts/LibreFranklin-VariableFont_wght.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: normal;
+            font-display: swap;
+          }
+          @font-face {
+            font-family: "LibreFranklin";
+            src: url("/examples/assets/fonts/LibreFranklin-Italic-VariableFont_wght.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: italic;
+            font-display: swap;
+          }
+        </style>
+        <script>
+          if (new URLSearchParams(window.location.search).get("embed") === "1")
+            document.documentElement.classList.add("is-embed");
+        </script>
+        <script src="&#x2F;examples&#x2F;assets&#x2F;tailwind.js"></script>
+        <style type="text/tailwindcss">
+          @theme {
+            --color-brand: #0cafba;
+            --color-brand-dark: #09909a;
+            --color-brand-light: rgba(12, 175, 186, 0.12);
+            --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+          }
+          @layer base {
+            :root {
+              --color-brand: #0cafba;
+              --color-brand-dark: #09909a;
+              --color-brand-light: rgba(12, 175, 186, 0.12);
+              --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+            }
+            body {
+              @apply bg-slate-50 text-slate-900 antialiased;
+            }
+            h1 {
+              @apply font-display text-2xl font-bold tracking-tight text-slate-900 mb-3;
+            }
+            h2 {
+              @apply font-display text-lg font-semibold tracking-tight text-slate-900 mb-1.5;
+            }
+            h3 {
+              @apply font-display text-base font-semibold text-slate-900 mb-1;
+            }
+            button {
+              @apply inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-800 shadow-xs transition hover:border-slate-400 hover:bg-slate-50 active:bg-slate-100 cursor-pointer;
+            }
+            button[type="submit"] {
+              @apply border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark;
+            }
+            input[type="text"],
+            input[type="email"] {
+              @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25;
+            }
+            label {
+              @apply block text-sm font-medium text-slate-700 mb-1;
+            }
+          }
+          .badge {
+            @apply inline-flex items-center rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-700;
+          }
+          .badge-idle {
+            @apply bg-slate-200 text-slate-700;
+          }
+          .badge-synced {
+            @apply bg-teal-50 text-brand-dark ring-1 ring-inset ring-brand/25;
+          }
+          .history-entry {
+            @apply inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs text-slate-700;
+          }
+          #tsx-counter output#count {
+            @apply my-3 block font-mono text-5xl font-extrabold tracking-tight text-slate-900;
+          }
+          #tsx-checklist li label {
+            @apply mb-0 flex cursor-pointer items-center gap-2.5;
+          }
+          #events > li {
+            @apply flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm;
+          }
+          .invalid-feedback,
+          .entry-error,
+          [data-phx-error-for] {
+            @apply mt-1 block text-xs font-medium text-rose-600;
+          }
+          .drawer.is-saved {
+            @apply border-brand bg-teal-50/70;
+          }
+          [phx-drop-target].phx-drop-target-active {
+            @apply border-brand bg-teal-50/70;
+          }
+          #nprogress {
+            pointer-events: none;
+          }
+          #nprogress .bar {
+            @apply fixed top-0 left-0 z-50 h-0.5 w-full bg-brand;
+          }
+          html.is-embed .gallery-header {
+            display: none !important;
+          }
+          html.is-embed .gallery-content {
+            margin: 12px auto !important;
+            padding: 0 12px !important;
+          }
+          .embed-only-link {
+            display: none;
+          }
+          html.is-embed .embed-only-link {
+            display: inline-flex;
+          }
+          .gallery-source-panel {
+            display: none;
+          }
+          html.gallery-mode-source .gallery-live-panel {
+            display: none !important;
+          }
+          html.gallery-mode-source .gallery-source-panel {
+            display: block !important;
+          }
+          .gallery-tab {
+            transition: none;
+          }
+          .gallery-tab:hover {
+            @apply bg-transparent text-slate-900;
+          }
+          .gallery-tab.is-active,
+          .gallery-tab.is-active:hover {
+            @apply bg-white text-slate-900 shadow-xs ring-1 ring-slate-200/80;
+          }
+          #copy-tsx-btn {
+            @apply inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800/90 px-2.5 py-1 text-xs font-medium text-slate-200 shadow-none transition hover:border-brand hover:bg-slate-800 hover:text-white;
+          }
+          #copy-tsx-btn.is-copied {
+            @apply border-brand bg-brand/20 text-brand;
+          }
+          #tsx-source-panel pre.shiki {
+            margin: 0;
+            max-height: 68vh;
+            overflow: auto;
+            padding: 0.875rem 0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+              "Courier New", monospace;
+            font-size: 13px;
+            line-height: 1.65;
+            background-color: #0d1117 !important;
+          }
+          #tsx-source-panel pre.shiki code {
+            display: block;
+            min-width: max-content;
+            counter-reset: shiki-line;
+          }
+          #tsx-source-panel pre.shiki .line {
+            display: inline-block;
+            width: 100%;
+            padding-right: 1.25rem;
+            min-height: 1.65em;
+          }
+          #tsx-source-panel pre.shiki .line:hover {
+            background-color: rgba(12, 175, 186, 0.08);
+          }
+          #tsx-source-panel pre.shiki .line::before {
+            counter-increment: shiki-line;
+            content: counter(shiki-line);
+            display: inline-block;
+            width: 3rem;
+            margin-right: 1rem;
+            padding-right: 0.75rem;
+            text-align: right;
+            color: #6e7681;
+            border-right: 1px solid rgba(148, 163, 184, 0.16);
+            user-select: none;
+            -webkit-user-select: none;
+          }
+        </style>
+        <script defer phx-track-static type="module" src="&#x2F;examples&#x2F;assets&#x2F;client-wasm.js"></script>
+      </head>
+      <body>
+        
+    <div
+      data-phx-main="true"
+      data-phx-session="eyJhbGciOiJIUzI1NiJ9.eyJfY3NyZl90b2tlbiI6Imt5eVBKRWt5MkJubUZTNWlMMnBOWSJ9.tIH9_y41NWZ-nsBzJasA20mh3WMpQqHAu0mCj5xlm_o"
+      data-phx-static="eyJhbGciOiJIUzI1NiJ9.eyJ2IjoiMS4yLjE4IiwiaWQiOiJwaHgtLWtweUJ4b0NaTVhSdkNBNkIwVWFvIn0.SjRsDN5TTd13ZasyeJnFta8c8IA68RrNq2FgVULgnD4"
+      id="phx--kpyBxoCZMXRvCA6B0Uao">
+      <div id="examples-gallery-shell" class="min-h-screen"><header class="gallery-header sticky top-0 z-20 border-b border-slate-800/90 bg-slate-950/95 px-6 py-3 text-white backdrop-blur"><div class="mx-auto flex max-w-5xl items-center justify-between gap-4"><a href="/examples/" data-phx-link="redirect" data-phx-link-state="push" id="gallery-home-link" class="flex items-center gap-3 text-white no-underline transition hover:opacity-90"><span class="font-display text-xl tracking-wide text-brand"><span class="font-semibold">LiveView</span><span class="font-thin">JS</span></span><span class="hidden border-l border-slate-700 pl-3 text-xs font-medium tracking-wide text-slate-300 sm:inline">TSX Examples Gallery</span></a><span class="rounded-full border border-slate-800 bg-slate-900 px-3 py-0.5 font-mono text-xs text-slate-300">&#x2F;examples&#x2F;showcase&#x2F;agent-chat</span></div></header><div class="gallery-content mx-auto my-7 max-w-5xl px-6"><div id="gallery-view-tabs" phx-update="ignore" class="mb-4 flex flex-wrap items-center justify-between gap-3"><div role="tablist" aria-label="Demo view mode" class="inline-flex rounded-lg border border-slate-200 bg-slate-200/70 p-1"><button id="tab-live-demo" type="button" role="tab" aria-selected="true" data-gallery-tab="live" class="gallery-tab is-active rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">Live Demo</button><button id="tab-tsx-source" type="button" role="tab" aria-selected="false" data-gallery-tab="source" class="gallery-tab rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">TSX Source (agent-chat&#x2F;index.tsx)</button></div><a id="gallery-standalone-link" href="/examples/showcase/agent-chat" target="_blank" rel="noopener noreferrer" class="embed-only-link items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-brand-dark no-underline transition hover:border-brand hover:bg-teal-50/50">Open standalone ↗</a></div><div class="gallery-live-panel"><section id="agent-chat-studio" phx-hook="AgentByokHook" class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm"><header class="border-b border-slate-200 bg-slate-950 px-5 py-4 text-white"><div class="flex flex-wrap items-center justify-between gap-3"><div><div class="flex items-center gap-2"><span class="inline-block h-2.5 w-2.5 rounded-full bg-brand"></span><h1 class="mb-0 font-display text-lg font-bold tracking-tight text-white">AI Agent Chat &amp; Tool-Use Studio</h1></div><p class="mt-0.5 mb-0 text-xs text-slate-300">O(1) LiveView streams · <code class="text-brand">JS.toggle</code> traces · Human-in-the-loop tool gates · <code class="text-brand">AbortSignal</code> stop</p></div><div class="flex flex-wrap items-center gap-2"><div id="agent-mode-switcher" role="tablist" aria-label="Agent backend mode" class="inline-flex rounded-lg border border-slate-700 bg-slate-900 p-1"><button id="mode-btn-demo" type="button" role="tab" aria-selected="true" phx-click="set-mode" phx-value-mode="demo" class="rounded-md border-0 bg-brand px-3 py-1 text-xs font-semibold text-white shadow-xs hover:bg-brand-dark">Instant Demo (0ms)</button><button id="mode-btn-openrouter" type="button" role="tab" aria-selected="false" phx-click="set-mode" phx-value-mode="openrouter" class="rounded-md border-0 bg-transparent px-3 py-1 text-xs font-medium text-slate-300 shadow-none hover:bg-slate-800 hover:text-white">OpenRouter (free)</button><button id="mode-btn-webgpu" type="button" role="tab" aria-selected="false" phx-click="set-mode" phx-value-mode="webgpu" class="rounded-md border-0 bg-transparent px-3 py-1 text-xs font-medium text-slate-300 shadow-none hover:bg-slate-800 hover:text-white">Local WebGPU</button></div><button id="agent-clear-btn" type="button" phx-click="clear-chat" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-300 shadow-none hover:border-slate-500 hover:bg-slate-800 hover:text-white">Reset</button></div></div></header><div id="agent-messages-scroll" phx-hook="AgentAutoScrollHook" class="max-h-[520px] min-h-[300px] overflow-y-auto bg-slate-50/60 px-5 py-5"><div id="agent-messages" phx-update="stream" class="flex flex-col gap-4"><article id="messages-msg-welcome" class="mr-auto w-full max-w-[92%] rounded-2xl rounded-tl-sm border border-slate-200 bg-white px-4 py-3.5 text-sm text-slate-800 shadow-xs"><div class="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]"><div class="flex items-center gap-2"><span class="font-display font-semibold text-slate-900">LiveViewJS Agent</span><span class="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[10px] text-slate-600">demo</span></div><span class="font-mono text-[10px] text-slate-400">04:36:28</span></div><div class="mb-2.5"><button type="button" phx-click="[[&quot;toggle&quot;,{&quot;to&quot;:&quot;#thinking-msg-welcome&quot;}]]" class="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600 shadow-none hover:border-brand/40 hover:bg-teal-50/40 hover:text-brand-dark"><span>Thinking trace</span><span class="rounded bg-slate-200/80 px-1.5 py-0.5 font-mono text-[10px] text-slate-700">3</span></button><div id="thinking-msg-welcome" style="display: none;" class="mt-2 rounded-xl border border-slate-200/90 bg-slate-900 px-3.5 py-2.5 font-mono text-xs text-slate-200"><ol class="m-0 list-decimal space-y-1 pl-4"><li class="leading-relaxed text-slate-300">Initialized O(1) LiveView stream &#x60;messages&#x60; for zero-retention message rendering.</li><li class="leading-relaxed text-slate-300">Configured &#x60;&lt;LiveFileInput&gt;&#x60; for optional UTF-8 context attachments and PubSub activity notices.</li><li class="leading-relaxed text-slate-300">Ready for Instant Demo, OpenRouter SSE streaming, or on-demand WebGPU inference.</li></ol></div></div><div class="whitespace-pre-wrap leading-relaxed">Welcome to the LiveViewJS Agent Chat Studio. Try Instant Demo (0ms) for a deterministic multi-step reasoning trace, SQLite tool-call approval gate, and AbortSignal mid-stream Stop — or switch to OpenRouter (BYOK) or Local WebGPU.</div></article></div></div><footer class="border-t border-slate-200 bg-white px-5 py-4"><div class="mb-3 flex flex-wrap items-center gap-1.5"><span class="text-[11px] font-semibold text-slate-500">Try:</span><button type="button" phx-click="quick-prompt" phx-value-prompt="Analyze Q4 revenue anomalies by region" class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-700 shadow-none hover:border-brand/50 hover:bg-teal-50/60 hover:text-brand-dark disabled:opacity-50">Analyze Q4 revenue anomalies by region</button><button type="button" phx-click="quick-prompt" phx-value-prompt="Audit slowest SQLite queries and indexes" class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-700 shadow-none hover:border-brand/50 hover:bg-teal-50/60 hover:text-brand-dark disabled:opacity-50">Audit slowest SQLite queries and indexes</button><button type="button" phx-click="quick-prompt" phx-value-prompt="Summarize attached context &amp; recommend next steps" class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-700 shadow-none hover:border-brand/50 hover:bg-teal-50/60 hover:text-brand-dark disabled:opacity-50">Summarize attached context &amp; recommend next steps</button></div><form id="agent-upload-form" phx-change="validate-upload" phx-submit="attach-files" class="mb-3 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 px-3.5 py-2.5"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-2 text-xs text-slate-600"><span class="font-semibold text-slate-700">Context file (.txt/.md/.json/.csv):</span><input id="phx-0jTF24wpmREq7_3o_LzgY" type="file" name="context_files" accept=".txt,.md,.json,.csv,.sql,.ts" data-phx-hook="Phoenix.LiveFileUpload" data-phx-upload-ref="phx-0jTF24wpmREq7_3o_LzgY" data-phx-active-refs="" data-phx-done-refs="" data-phx-preflighted-refs="" data-phx-auto-upload class="text-xs text-slate-600 file:mr-2 file:rounded-md file:border-0 file:bg-slate-200 file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-slate-800 hover:file:bg-slate-300" multiple></div></div></form><form id="agent-prompt-form" phx-change="draft-change" phx-submit="send-prompt" class="flex flex-wrap items-center gap-2"><input id="agent-openrouter-key-hidden" type="hidden" name="api_key" value=""><input id="agent-prompt-input" type="text" name="prompt" value="" placeholder="Ask the LiveViewJS Agent (Instant Demo with SQLite tool gate)..." class="min-w-[220px] flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25"><button id="agent-send-btn" type="submit" class="rounded-xl border border-brand bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:border-brand-dark hover:bg-brand-dark">Send</button></form></footer></section></div><div id="tsx-source-panel" phx-update="ignore" class="gallery-source-panel overflow-hidden rounded-2xl border border-slate-800 bg-[#0d1117] text-slate-100 shadow-sm"><div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-[#161b22] px-4 py-2.5"><div class="flex items-center gap-2.5"><span class="font-mono text-xs font-semibold text-brand">agent-chat&#x2F;index.tsx</span><span class="rounded-full border border-slate-700/80 bg-slate-800/80 px-2 py-0.5 font-mono text-[11px] text-slate-400">TSX LiveView</span></div><button id="copy-tsx-btn" type="button" data-raw-source="import { createLiveView, SingleProcessPubSub, type PubSub } from &quot;liveviewjs&quot;;
+import { AgentHeader, AgentMessageBubble, AgentModeStrips, PromptComposer } from &quot;./components&quot;;
+import {
+  createInitialAgentContext,
+  createResetMessage,
+  createStoppedMessage,
+  createUserMessage,
+  createWebGpuDraftMessage,
+  createWebGpuNotReadyMessage,
+  createWelcomeMessage,
+  makeShortId,
+  nowTimeLabel,
+  prepareDemoTurn,
+  prepareToolResolutionTurn,
+} from &quot;./demoAgent&quot;;
+import {
+  buildOpenRouterSystemPrompt,
+  createOpenRouterMissingKeyMessage,
+  OPENROUTER_UNAVAILABLE_ERROR,
+  prepareOpenRouterTurn,
+} from &quot;./openRouter&quot;;
+import type {
+  ActiveTurnMemory,
+  AgentChatContext,
+  AgentChatEvents,
+  AgentChatInfos,
+  AgentMessage,
+  AgentMode,
+  AttachedContextFile,
+  StreamPatchEmitter,
+} from &quot;./types&quot;;
+
+export type {
+  AgentActivityNotice,
+  AgentChatContext,
+  AgentChatEvents,
+  AgentChatInfos,
+  AgentMessage,
+  AgentMode,
+  AgentToolCall,
+  AttachedContextFile,
+  PendingApprovalPlan,
+  SimulatedQueryResult,
+  ToolCallStatus,
+  WebGpuStatus,
+} from &quot;./types&quot;;
+
+const AGENT_ACTIVITY_TOPIC = &quot;showcase:agent-chat:activity&quot;;
+const defaultAgentPubSub = new SingleProcessPubSub({ isolated: true });
+
+export function createAgentChatLiveView(pubSub: PubSub = defaultAgentPubSub) {
+  // Per-socket ephemeral turn state (cleared on terminate; completed messages live only in DOM streams)
+  const turnStateBySocket = new Map&lt;string, ActiveTurnMemory&gt;();
+
+  function getTurnMemory(socketId: string): ActiveTurnMemory {
+    let mem = turnStateBySocket.get(socketId);
+    if (!mem) {
+      mem = { nextMsgSeq: 2 };
+      turnStateBySocket.set(socketId, mem);
+    }
+    return mem;
+  }
+
+  async function publishActivity(actor: string, summary: string, mode: AgentMode): Promise&lt;void&gt; {
+    await pubSub.broadcast&lt;AgentChatInfos&gt;(AGENT_ACTIVITY_TOPIC, {
+      type: &quot;agent_activity&quot;,
+      id: makeShortId(&quot;act&quot;),
+      actor,
+      summary,
+      mode,
+      at: nowTimeLabel(),
+    });
+  }
+
+  return createLiveView&lt;AgentChatContext, AgentChatEvents, AgentChatInfos&gt;({
+    async mount(socket) {
+      socket.pageTitle(&quot;AI Agent Chat Studio&quot;);
+      socket.assign(createInitialAgentContext(socket.id));
+      socket.stream&lt;AgentMessage&gt;(&quot;messages&quot;, [createWelcomeMessage()]);
+      await socket.allowUpload(&quot;context_files&quot;, {
+        accept: [&quot;.txt&quot;, &quot;.md&quot;, &quot;.json&quot;, &quot;.csv&quot;, &quot;.sql&quot;, &quot;.ts&quot;],
+        max_entries: 2,
+        max_file_size: 256 * 1024,
+        auto_upload: true,
+      });
+      if (socket.connected) await socket.subscribe(AGENT_ACTIVITY_TOPIC);
+    },
+
+    async handleEvent(event, socket) {
+      const mem = getTurnMemory(socket.id);
+      const emitPatch: StreamPatchEmitter = (patch) =&gt;
+        socket.sendInfo({ type: &quot;stream_patch&quot;, ...patch });
+      const insertActive = (msg: AgentMessage) =&gt; {
+        mem.activeMessage = msg;
+        socket.streamInsert&lt;AgentMessage&gt;(&quot;messages&quot;, msg, { at: -1 });
+      };
+
+      switch (event.type) {
+        case &quot;set-mode&quot;: {
+          const nextMode: AgentMode =
+            event.mode === &quot;openrouter&quot; || event.mode === &quot;webgpu&quot; ? event.mode : &quot;demo&quot;;
+          socket.cancelAsync(&quot;agent_turn&quot;);
+          if (socket.context.mode === &quot;webgpu&quot; &amp;&amp; socket.context.isStreaming) {
+            socket.pushEvent({ type: &quot;webgpu-abort&quot; });
+          }
+          mem.pendingPlan = undefined;
+          socket.assign({
+            mode: nextMode,
+            isStreaming: false,
+            awaitingApproval: false,
+            openRouterError: null,
+          });
+          return;
+        }
+        case &quot;draft-change&quot;:
+          socket.assign({ promptDraft: event.prompt ?? &quot;&quot; });
+          return;
+        case &quot;validate-upload&quot;:
+          return;
+        case &quot;cancel-upload&quot;:
+          await socket.cancelUpload(&quot;context_files&quot;, event.ref);
+          return;
+        case &quot;attach-files&quot;: {
+          const newlyAttached = await socket.consumeUploadedEntries(
+            &quot;context_files&quot;,
+            async (meta, entry): Promise&lt;AttachedContextFile&gt; =&gt; {
+              const rawText = await meta.readText();
+              return {
+                id: makeShortId(&quot;file&quot;),
+                name: entry.name,
+                size: entry.size,
+                charCount: rawText.length,
+                excerpt: rawText.trim().slice(0, 2000),
+              };
+            }
+          );
+          if (newlyAttached.length &gt; 0) {
+            socket.assign({
+              attachedFiles: [...socket.context.attachedFiles, ...newlyAttached].slice(-3),
+            });
+            await publishActivity(
+              socket.context.actorLabel,
+              `attached ${newlyAttached.map((f) =&gt; f.name).join(&quot;, &quot;)}`,
+              socket.context.mode
+            );
+          }
+          return;
+        }
+        case &quot;remove-context-file&quot;:
+          socket.assign({
+            attachedFiles: socket.context.attachedFiles.filter((f) =&gt; f.id !== event.id),
+          });
+          return;
+        case &quot;clear-chat&quot;: {
+          socket.cancelAsync(&quot;agent_turn&quot;);
+          if (socket.context.mode === &quot;webgpu&quot; &amp;&amp; socket.context.isStreaming) {
+            socket.pushEvent({ type: &quot;webgpu-abort&quot; });
+          }
+          mem.activeMessage = undefined;
+          mem.pendingPlan = undefined;
+          const resetMsg = createResetMessage(`msg-reset-${mem.nextMsgSeq++}`, socket.context.mode);
+          socket.stream&lt;AgentMessage&gt;(&quot;messages&quot;, [resetMsg], { reset: true });
+          socket.assign({
+            isStreaming: false,
+            awaitingApproval: false,
+            openRouterError: null,
+            turnCount: 0,
+          });
+          return;
+        }
+        case &quot;stop-stream&quot;: {
+          socket.cancelAsync(&quot;agent_turn&quot;);
+          if (socket.context.mode === &quot;webgpu&quot;) socket.pushEvent({ type: &quot;webgpu-abort&quot; });
+          if (mem.activeMessage?.status === &quot;streaming&quot;) {
+            insertActive(createStoppedMessage(mem.activeMessage));
+          }
+          socket.assign({ isStreaming: false, awaitingApproval: false });
+          await publishActivity(
+            socket.context.actorLabel,
+            &quot;stopped active generation mid-stream&quot;,
+            socket.context.mode
+          );
+          return;
+        }
+        case &quot;webgpu-status&quot;:
+          socket.assign({
+            webGpuStatus: event.status,
+            webGpuProgress:
+              typeof event.progress === &quot;number&quot; ? event.progress : socket.context.webGpuProgress,
+            webGpuMessage: event.message ?? socket.context.webGpuMessage,
+          });
+          return;
+        case &quot;webgpu-chunk&quot;:
+          if (mem.activeMessage?.id === event.messageId) {
+            insertActive({
+              ...mem.activeMessage,
+              content: mem.activeMessage.content + event.delta,
+              status: &quot;streaming&quot;,
+            });
+          }
+          return;
+        case &quot;webgpu-done&quot;:
+          if (mem.activeMessage?.id === event.messageId) {
+            insertActive({ ...mem.activeMessage, status: event.stopped ? &quot;stopped&quot; : &quot;complete&quot; });
+          }
+          socket.assign({ isStreaming: false });
+          return;
+        case &quot;webgpu-error&quot;:
+          if (mem.activeMessage?.id === event.messageId) {
+            insertActive({ ...mem.activeMessage, content: event.error, status: &quot;error&quot; });
+          }
+          socket.assign({ isStreaming: false, webGpuStatus: &quot;error&quot;, webGpuMessage: event.error });
+          return;
+        case &quot;approve-tool&quot;:
+        case &quot;deny-tool&quot;: {
+          const plan = mem.pendingPlan;
+          const activeMsg = mem.activeMessage;
+          if (!plan || !activeMsg || activeMsg.id !== plan.messageId) return;
+          const approved = event.type === &quot;approve-tool&quot;;
+          mem.pendingPlan = undefined;
+          const turn = prepareToolResolutionTurn(activeMsg, plan, approved, mem, emitPatch);
+          insertActive(turn.streamingMessage);
+          socket.assign({ isStreaming: true, awaitingApproval: false });
+          await publishActivity(
+            socket.context.actorLabel,
+            approved ? `approved tool ${plan.toolCall.name}` : `denied tool ${plan.toolCall.name}`,
+            &quot;demo&quot;
+          );
+          socket.startAsync(&quot;agent_turn&quot;, turn.run);
+          return;
+        }
+        case &quot;send-prompt&quot;:
+        case &quot;quick-prompt&quot;:
+        case &quot;retry-last&quot;: {
+          const promptText =
+            event.type === &quot;retry-last&quot;
+              ? (socket.context.lastPrompt ?? &quot;&quot;).trim()
+              : (event.prompt ?? socket.context.promptDraft ?? &quot;&quot;).trim();
+          if (!promptText) return;
+
+          const mode = socket.context.mode;
+          const apiKey =
+            event.type === &quot;send-prompt&quot; || event.type === &quot;retry-last&quot;
+              ? (event.api_key ?? &quot;&quot;).trim()
+              : &quot;&quot;;
+
+          socket.cancelAsync(&quot;agent_turn&quot;);
+          mem.pendingPlan = undefined;
+          if (event.type !== &quot;retry-last&quot;) {
+            socket.streamInsert&lt;AgentMessage&gt;(
+              &quot;messages&quot;,
+              createUserMessage(`msg-${mem.nextMsgSeq++}`, mode, promptText),
+              { at: -1 }
+            );
+          }
+
+          const assistantId = `msg-${mem.nextMsgSeq++}`;
+          const attachedFiles = socket.context.attachedFiles;
+          socket.assign({
+            promptDraft: &quot;&quot;,
+            lastPrompt: promptText,
+            openRouterError: null,
+            awaitingApproval: false,
+            turnCount: socket.context.turnCount + 1,
+          });
+          await publishActivity(
+            socket.context.actorLabel,
+            `prompted &quot;${promptText.slice(0, 42)}${promptText.length &gt; 42 ? &quot;...&quot; : &quot;&quot;}&quot;`,
+            mode
+          );
+
+          if (mode === &quot;demo&quot;) {
+            const turn = prepareDemoTurn(assistantId, promptText, attachedFiles, mem, emitPatch);
+            insertActive(turn.initialMessage);
+            socket.assign({ isStreaming: true });
+            socket.startAsync(&quot;agent_turn&quot;, turn.run);
+            return;
+          }
+          if (mode === &quot;openrouter&quot;) {
+            if (!apiKey) {
+              insertActive(createOpenRouterMissingKeyMessage(assistantId));
+              socket.assign({ isStreaming: false, openRouterError: OPENROUTER_UNAVAILABLE_ERROR });
+              return;
+            }
+            const turn = prepareOpenRouterTurn(
+              assistantId,
+              apiKey,
+              promptText,
+              attachedFiles,
+              mem,
+              emitPatch
+            );
+            insertActive(turn.initialMessage);
+            socket.assign({ isStreaming: true, openRouterError: null });
+            socket.startAsync(&quot;agent_turn&quot;, turn.run);
+            return;
+          }
+          if (socket.context.webGpuStatus !== &quot;ready&quot;) {
+            insertActive(createWebGpuNotReadyMessage(assistantId, socket.context.webGpuStatus));
+            socket.assign({ isStreaming: false });
+            return;
+          }
+          insertActive(createWebGpuDraftMessage(assistantId));
+          socket.assign({ isStreaming: true });
+          socket.pushEvent({
+            type: &quot;webgpu-generate&quot;,
+            messageId: assistantId,
+            prompt: promptText,
+            systemPrompt: buildOpenRouterSystemPrompt(attachedFiles),
+          });
+        }
+      }
+    },
+
+    handleInfo(info, socket) {
+      if (info.type === &quot;stream_patch&quot;) {
+        socket.streamInsert&lt;AgentMessage&gt;(&quot;messages&quot;, info.message, { at: -1 });
+        socket.assign({
+          isStreaming: info.isStreaming,
+          awaitingApproval: info.awaitingApproval,
+          ...(info.openRouterError !== undefined ? { openRouterError: info.openRouterError } : {}),
+        });
+      } else if (info.type === &quot;agent_activity&quot;) {
+        socket.assign({
+          activityNotices: [
+            { id: info.id, actor: info.actor, summary: info.summary, mode: info.mode, at: info.at },
+            ...socket.context.activityNotices,
+          ].slice(0, 4),
+        });
+      }
+    },
+
+    handleAsync(_name, outcome, socket) {
+      if (!outcome.ok &amp;&amp; socket.context.isStreaming) socket.assign({ isStreaming: false });
+    },
+
+    terminate(id) {
+      turnStateBySocket.delete(id);
+    },
+
+    render(ctx, meta) {
+      return (
+        &lt;section
+          id=&quot;agent-chat-studio&quot;
+          phx-hook=&quot;AgentByokHook&quot;
+          class=&quot;overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm&quot;&gt;
+          &lt;AgentHeader mode={ctx.mode} /&gt;
+          &lt;AgentModeStrips ctx={ctx} /&gt;
+          &lt;div
+            id=&quot;agent-messages-scroll&quot;
+            phx-hook=&quot;AgentAutoScrollHook&quot;
+            class=&quot;max-h-[520px] min-h-[300px] overflow-y-auto bg-slate-50/60 px-5 py-5&quot;&gt;
+            &lt;div id=&quot;agent-messages&quot; phx-update=&quot;stream&quot; class=&quot;flex flex-col gap-4&quot;&gt;
+              {meta.streams.messages.map(([domId, msg]: [string, AgentMessage]) =&gt; (
+                &lt;AgentMessageBubble domId={domId} msg={msg} /&gt;
+              ))}
+            &lt;/div&gt;
+          &lt;/div&gt;
+          &lt;PromptComposer ctx={ctx} upload={meta.uploads.context_files} /&gt;
+        &lt;/section&gt;
+      );
+    },
+  });
+}
+
+export const agentChatLiveView = createAgentChatLiveView();
+" aria-label="Copy agent-chat/index.tsx source"><span data-copy-label="true">Copy TSX</span></button></div><pre class="shiki github-dark-default" style="background-color:#0d1117;color:#f0f6fc" tabindex="0"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> { createLiveView, SingleProcessPubSub, </span><span style="color:#FF7B72">type</span><span style="color:#F0F6FC"> PubSub } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "liveviewjs"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> { AgentHeader, AgentMessageBubble, AgentModeStrips, PromptComposer } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./components"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">  createInitialAgentContext,</span></span>
+<span class="line"><span style="color:#F0F6FC">  createResetMessage,</span></span>
+<span class="line"><span style="color:#F0F6FC">  createStoppedMessage,</span></span>
+<span class="line"><span style="color:#F0F6FC">  createUserMessage,</span></span>
+<span class="line"><span style="color:#F0F6FC">  createWebGpuDraftMessage,</span></span>
+<span class="line"><span style="color:#F0F6FC">  createWebGpuNotReadyMessage,</span></span>
+<span class="line"><span style="color:#F0F6FC">  createWelcomeMessage,</span></span>
+<span class="line"><span style="color:#F0F6FC">  makeShortId,</span></span>
+<span class="line"><span style="color:#F0F6FC">  nowTimeLabel,</span></span>
+<span class="line"><span style="color:#F0F6FC">  prepareDemoTurn,</span></span>
+<span class="line"><span style="color:#F0F6FC">  prepareToolResolutionTurn,</span></span>
+<span class="line"><span style="color:#F0F6FC">} </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./demoAgent"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">  buildOpenRouterSystemPrompt,</span></span>
+<span class="line"><span style="color:#F0F6FC">  createOpenRouterMissingKeyMessage,</span></span>
+<span class="line"><span style="color:#F0F6FC">  OPENROUTER_UNAVAILABLE_ERROR,</span></span>
+<span class="line"><span style="color:#F0F6FC">  prepareOpenRouterTurn,</span></span>
+<span class="line"><span style="color:#F0F6FC">} </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./openRouter"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#FF7B72"> type</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">  ActiveTurnMemory,</span></span>
+<span class="line"><span style="color:#F0F6FC">  AgentChatContext,</span></span>
+<span class="line"><span style="color:#F0F6FC">  AgentChatEvents,</span></span>
+<span class="line"><span style="color:#F0F6FC">  AgentChatInfos,</span></span>
+<span class="line"><span style="color:#F0F6FC">  AgentMessage,</span></span>
+<span class="line"><span style="color:#F0F6FC">  AgentMode,</span></span>
+<span class="line"><span style="color:#F0F6FC">  AttachedContextFile,</span></span>
+<span class="line"><span style="color:#F0F6FC">  StreamPatchEmitter,</span></span>
+<span class="line"><span style="color:#F0F6FC">} </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./types"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> type</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">  AgentActivityNotice,</span></span>
+<span class="line"><span style="color:#F0F6FC">  AgentChatContext,</span></span>
+<span class="line"><span style="color:#F0F6FC">  AgentChatEvents,</span></span>
+<span class="line"><span style="color:#F0F6FC">  AgentChatInfos,</span></span>
+<span class="line"><span style="color:#F0F6FC">  AgentMessage,</span></span>
+<span class="line"><span style="color:#F0F6FC">  AgentMode,</span></span>
+<span class="line"><span style="color:#F0F6FC">  AgentToolCall,</span></span>
+<span class="line"><span style="color:#F0F6FC">  AttachedContextFile,</span></span>
+<span class="line"><span style="color:#F0F6FC">  PendingApprovalPlan,</span></span>
+<span class="line"><span style="color:#F0F6FC">  SimulatedQueryResult,</span></span>
+<span class="line"><span style="color:#F0F6FC">  ToolCallStatus,</span></span>
+<span class="line"><span style="color:#F0F6FC">  WebGpuStatus,</span></span>
+<span class="line"><span style="color:#F0F6FC">} </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./types"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> AGENT_ACTIVITY_TOPIC</span><span style="color:#FF7B72"> =</span><span style="color:#A5D6FF"> "showcase:agent-chat:activity"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> defaultAgentPubSub</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> new</span><span style="color:#D2A8FF"> SingleProcessPubSub</span><span style="color:#F0F6FC">({ isolated: </span><span style="color:#79C0FF">true</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> createAgentChatLiveView</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">pubSub</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> PubSub</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> defaultAgentPubSub) {</span></span>
+<span class="line"><span style="color:#9198A1">  // Per-socket ephemeral turn state (cleared on terminate; completed messages live only in DOM streams)</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> turnStateBySocket</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> new</span><span style="color:#D2A8FF"> Map</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#79C0FF">string</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">ActiveTurnMemory</span><span style="color:#F0F6FC">>();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">  function</span><span style="color:#D2A8FF"> getTurnMemory</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">socketId</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> ActiveTurnMemory</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">    let</span><span style="color:#F0F6FC"> mem </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> turnStateBySocket.</span><span style="color:#D2A8FF">get</span><span style="color:#F0F6FC">(socketId);</span></span>
+<span class="line"><span style="color:#FF7B72">    if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">mem) {</span></span>
+<span class="line"><span style="color:#F0F6FC">      mem </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> { nextMsgSeq: </span><span style="color:#79C0FF">2</span><span style="color:#F0F6FC"> };</span></span>
+<span class="line"><span style="color:#F0F6FC">      turnStateBySocket.</span><span style="color:#D2A8FF">set</span><span style="color:#F0F6FC">(socketId, mem);</span></span>
+<span class="line"><span style="color:#F0F6FC">    }</span></span>
+<span class="line"><span style="color:#FF7B72">    return</span><span style="color:#F0F6FC"> mem;</span></span>
+<span class="line"><span style="color:#F0F6FC">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">  async</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> publishActivity</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">actor</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">summary</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">mode</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> AgentMode</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Promise</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#79C0FF">void</span><span style="color:#F0F6FC">> {</span></span>
+<span class="line"><span style="color:#FF7B72">    await</span><span style="color:#F0F6FC"> pubSub.</span><span style="color:#D2A8FF">broadcast</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">AgentChatInfos</span><span style="color:#F0F6FC">>(</span><span style="color:#79C0FF">AGENT_ACTIVITY_TOPIC</span><span style="color:#F0F6FC">, {</span></span>
+<span class="line"><span style="color:#F0F6FC">      type: </span><span style="color:#A5D6FF">"agent_activity"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      id: </span><span style="color:#D2A8FF">makeShortId</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"act"</span><span style="color:#F0F6FC">),</span></span>
+<span class="line"><span style="color:#F0F6FC">      actor,</span></span>
+<span class="line"><span style="color:#F0F6FC">      summary,</span></span>
+<span class="line"><span style="color:#F0F6FC">      mode,</span></span>
+<span class="line"><span style="color:#F0F6FC">      at: </span><span style="color:#D2A8FF">nowTimeLabel</span><span style="color:#F0F6FC">(),</span></span>
+<span class="line"><span style="color:#F0F6FC">    });</span></span>
+<span class="line"><span style="color:#F0F6FC">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#D2A8FF"> createLiveView</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">AgentChatContext</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">AgentChatEvents</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">AgentChatInfos</span><span style="color:#F0F6FC">>({</span></span>
+<span class="line"><span style="color:#FF7B72">    async</span><span style="color:#D2A8FF"> mount</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">pageTitle</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"AI Agent Chat Studio"</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">createInitialAgentContext</span><span style="color:#F0F6FC">(socket.id));</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">stream</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">AgentMessage</span><span style="color:#F0F6FC">>(</span><span style="color:#A5D6FF">"messages"</span><span style="color:#F0F6FC">, [</span><span style="color:#D2A8FF">createWelcomeMessage</span><span style="color:#F0F6FC">()]);</span></span>
+<span class="line"><span style="color:#FF7B72">      await</span><span style="color:#F0F6FC"> socket.</span><span style="color:#D2A8FF">allowUpload</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"context_files"</span><span style="color:#F0F6FC">, {</span></span>
+<span class="line"><span style="color:#F0F6FC">        accept: [</span><span style="color:#A5D6FF">".txt"</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">".md"</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">".json"</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">".csv"</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">".sql"</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">".ts"</span><span style="color:#F0F6FC">],</span></span>
+<span class="line"><span style="color:#F0F6FC">        max_entries: </span><span style="color:#79C0FF">2</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        max_file_size: </span><span style="color:#79C0FF">256</span><span style="color:#FF7B72"> *</span><span style="color:#79C0FF"> 1024</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        auto_upload: </span><span style="color:#79C0FF">true</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      });</span></span>
+<span class="line"><span style="color:#FF7B72">      if</span><span style="color:#F0F6FC"> (socket.connected) </span><span style="color:#FF7B72">await</span><span style="color:#F0F6FC"> socket.</span><span style="color:#D2A8FF">subscribe</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">AGENT_ACTIVITY_TOPIC</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">    async</span><span style="color:#D2A8FF"> handleEvent</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">event</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> mem</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> getTurnMemory</span><span style="color:#F0F6FC">(socket.id);</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#D2A8FF"> emitPatch</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> StreamPatchEmitter</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> (</span><span style="color:#FFA657">patch</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">sendInfo</span><span style="color:#F0F6FC">({ type: </span><span style="color:#A5D6FF">"stream_patch"</span><span style="color:#F0F6FC">, </span><span style="color:#FF7B72">...</span><span style="color:#F0F6FC">patch });</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#D2A8FF"> insertActive</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> (</span><span style="color:#FFA657">msg</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> AgentMessage</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">        mem.activeMessage </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> msg;</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">streamInsert</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">AgentMessage</span><span style="color:#F0F6FC">>(</span><span style="color:#A5D6FF">"messages"</span><span style="color:#F0F6FC">, msg, { at: </span><span style="color:#FF7B72">-</span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#F0F6FC">      };</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      switch</span><span style="color:#F0F6FC"> (event.type) {</span></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "set-mode"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> nextMode</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> AgentMode</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#F0F6FC">            event.mode </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "openrouter"</span><span style="color:#FF7B72"> ||</span><span style="color:#F0F6FC"> event.mode </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "webgpu"</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> event.mode </span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "demo"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">cancelAsync</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"agent_turn"</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (socket.context.mode </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "webgpu"</span><span style="color:#FF7B72"> &#x26;&#x26;</span><span style="color:#F0F6FC"> socket.context.isStreaming) {</span></span>
+<span class="line"><span style="color:#F0F6FC">            socket.</span><span style="color:#D2A8FF">pushEvent</span><span style="color:#F0F6FC">({ type: </span><span style="color:#A5D6FF">"webgpu-abort"</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#F0F6FC">          }</span></span>
+<span class="line"><span style="color:#F0F6FC">          mem.pendingPlan </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> undefined</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">            mode: nextMode,</span></span>
+<span class="line"><span style="color:#F0F6FC">            isStreaming: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            awaitingApproval: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            openRouterError: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "draft-change"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ promptDraft: event.prompt </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> ""</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "validate-upload"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "cancel-upload"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#F0F6FC"> socket.</span><span style="color:#D2A8FF">cancelUpload</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"context_files"</span><span style="color:#F0F6FC">, event.ref);</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "attach-files"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> newlyAttached</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> await</span><span style="color:#F0F6FC"> socket.</span><span style="color:#D2A8FF">consumeUploadedEntries</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#A5D6FF">            "context_files"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#FF7B72">            async</span><span style="color:#F0F6FC"> (</span><span style="color:#FFA657">meta</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">entry</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Promise</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">AttachedContextFile</span><span style="color:#F0F6FC">> </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">              const</span><span style="color:#79C0FF"> rawText</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> await</span><span style="color:#F0F6FC"> meta.</span><span style="color:#D2A8FF">readText</span><span style="color:#F0F6FC">();</span></span>
+<span class="line"><span style="color:#FF7B72">              return</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">                id: </span><span style="color:#D2A8FF">makeShortId</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"file"</span><span style="color:#F0F6FC">),</span></span>
+<span class="line"><span style="color:#F0F6FC">                name: entry.name,</span></span>
+<span class="line"><span style="color:#F0F6FC">                size: entry.size,</span></span>
+<span class="line"><span style="color:#F0F6FC">                charCount: rawText.</span><span style="color:#79C0FF">length</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">                excerpt: rawText.</span><span style="color:#D2A8FF">trim</span><span style="color:#F0F6FC">().</span><span style="color:#D2A8FF">slice</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">2000</span><span style="color:#F0F6FC">),</span></span>
+<span class="line"><span style="color:#F0F6FC">              };</span></span>
+<span class="line"><span style="color:#F0F6FC">            }</span></span>
+<span class="line"><span style="color:#F0F6FC">          );</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (newlyAttached.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> ></span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">            socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">              attachedFiles: [</span><span style="color:#FF7B72">...</span><span style="color:#F0F6FC">socket.context.attachedFiles, </span><span style="color:#FF7B72">...</span><span style="color:#F0F6FC">newlyAttached].</span><span style="color:#D2A8FF">slice</span><span style="color:#F0F6FC">(</span><span style="color:#FF7B72">-</span><span style="color:#79C0FF">3</span><span style="color:#F0F6FC">),</span></span>
+<span class="line"><span style="color:#F0F6FC">            });</span></span>
+<span class="line"><span style="color:#FF7B72">            await</span><span style="color:#D2A8FF"> publishActivity</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#F0F6FC">              socket.context.actorLabel,</span></span>
+<span class="line"><span style="color:#A5D6FF">              `attached ${</span><span style="color:#F0F6FC">newlyAttached</span><span style="color:#A5D6FF">.</span><span style="color:#D2A8FF">map</span><span style="color:#A5D6FF">((</span><span style="color:#79C0FF">f</span><span style="color:#A5D6FF">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> f</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">name</span><span style="color:#A5D6FF">).</span><span style="color:#D2A8FF">join</span><span style="color:#A5D6FF">(</span><span style="color:#A5D6FF">", "</span><span style="color:#A5D6FF">)</span><span style="color:#A5D6FF">}`</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">              socket.context.mode</span></span>
+<span class="line"><span style="color:#F0F6FC">            );</span></span>
+<span class="line"><span style="color:#F0F6FC">          }</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "remove-context-file"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">            attachedFiles: socket.context.attachedFiles.</span><span style="color:#D2A8FF">filter</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">f</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> f.id </span><span style="color:#FF7B72">!==</span><span style="color:#F0F6FC"> event.id),</span></span>
+<span class="line"><span style="color:#F0F6FC">          });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "clear-chat"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">cancelAsync</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"agent_turn"</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (socket.context.mode </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "webgpu"</span><span style="color:#FF7B72"> &#x26;&#x26;</span><span style="color:#F0F6FC"> socket.context.isStreaming) {</span></span>
+<span class="line"><span style="color:#F0F6FC">            socket.</span><span style="color:#D2A8FF">pushEvent</span><span style="color:#F0F6FC">({ type: </span><span style="color:#A5D6FF">"webgpu-abort"</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#F0F6FC">          }</span></span>
+<span class="line"><span style="color:#F0F6FC">          mem.activeMessage </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> undefined</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">          mem.pendingPlan </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> undefined</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> resetMsg</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> createResetMessage</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">`msg-reset-${</span><span style="color:#F0F6FC">mem</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">nextMsgSeq</span><span style="color:#FF7B72">++</span><span style="color:#A5D6FF">}`</span><span style="color:#F0F6FC">, socket.context.mode);</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">stream</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">AgentMessage</span><span style="color:#F0F6FC">>(</span><span style="color:#A5D6FF">"messages"</span><span style="color:#F0F6FC">, [resetMsg], { reset: </span><span style="color:#79C0FF">true</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">            isStreaming: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            awaitingApproval: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            openRouterError: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            turnCount: </span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "stop-stream"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">cancelAsync</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"agent_turn"</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (socket.context.mode </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "webgpu"</span><span style="color:#F0F6FC">) socket.</span><span style="color:#D2A8FF">pushEvent</span><span style="color:#F0F6FC">({ type: </span><span style="color:#A5D6FF">"webgpu-abort"</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (mem.activeMessage?.status </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "streaming"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#D2A8FF">            insertActive</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">createStoppedMessage</span><span style="color:#F0F6FC">(mem.activeMessage));</span></span>
+<span class="line"><span style="color:#F0F6FC">          }</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ isStreaming: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">, awaitingApproval: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#D2A8FF"> publishActivity</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#F0F6FC">            socket.context.actorLabel,</span></span>
+<span class="line"><span style="color:#A5D6FF">            "stopped active generation mid-stream"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            socket.context.mode</span></span>
+<span class="line"><span style="color:#F0F6FC">          );</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "webgpu-status"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">            webGpuStatus: event.status,</span></span>
+<span class="line"><span style="color:#F0F6FC">            webGpuProgress:</span></span>
+<span class="line"><span style="color:#FF7B72">              typeof</span><span style="color:#F0F6FC"> event.progress </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "number"</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> event.progress </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> socket.context.webGpuProgress,</span></span>
+<span class="line"><span style="color:#F0F6FC">            webGpuMessage: event.message </span><span style="color:#FF7B72">??</span><span style="color:#F0F6FC"> socket.context.webGpuMessage,</span></span>
+<span class="line"><span style="color:#F0F6FC">          });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "webgpu-chunk"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (mem.activeMessage?.id </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> event.messageId) {</span></span>
+<span class="line"><span style="color:#D2A8FF">            insertActive</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#FF7B72">              ...</span><span style="color:#F0F6FC">mem.activeMessage,</span></span>
+<span class="line"><span style="color:#F0F6FC">              content: mem.activeMessage.content </span><span style="color:#FF7B72">+</span><span style="color:#F0F6FC"> event.delta,</span></span>
+<span class="line"><span style="color:#F0F6FC">              status: </span><span style="color:#A5D6FF">"streaming"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            });</span></span>
+<span class="line"><span style="color:#F0F6FC">          }</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "webgpu-done"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (mem.activeMessage?.id </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> event.messageId) {</span></span>
+<span class="line"><span style="color:#D2A8FF">            insertActive</span><span style="color:#F0F6FC">({ </span><span style="color:#FF7B72">...</span><span style="color:#F0F6FC">mem.activeMessage, status: event.stopped </span><span style="color:#FF7B72">?</span><span style="color:#A5D6FF"> "stopped"</span><span style="color:#FF7B72"> :</span><span style="color:#A5D6FF"> "complete"</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#F0F6FC">          }</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ isStreaming: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "webgpu-error"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (mem.activeMessage?.id </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> event.messageId) {</span></span>
+<span class="line"><span style="color:#D2A8FF">            insertActive</span><span style="color:#F0F6FC">({ </span><span style="color:#FF7B72">...</span><span style="color:#F0F6FC">mem.activeMessage, content: event.error, status: </span><span style="color:#A5D6FF">"error"</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#F0F6FC">          }</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ isStreaming: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">, webGpuStatus: </span><span style="color:#A5D6FF">"error"</span><span style="color:#F0F6FC">, webGpuMessage: event.error });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "approve-tool"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "deny-tool"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> plan</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> mem.pendingPlan;</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> activeMsg</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> mem.activeMessage;</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">plan </span><span style="color:#FF7B72">||</span><span style="color:#FF7B72"> !</span><span style="color:#F0F6FC">activeMsg </span><span style="color:#FF7B72">||</span><span style="color:#F0F6FC"> activeMsg.id </span><span style="color:#FF7B72">!==</span><span style="color:#F0F6FC"> plan.messageId) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> approved</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "approve-tool"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">          mem.pendingPlan </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> undefined</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> turn</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> prepareToolResolutionTurn</span><span style="color:#F0F6FC">(activeMsg, plan, approved, mem, emitPatch);</span></span>
+<span class="line"><span style="color:#D2A8FF">          insertActive</span><span style="color:#F0F6FC">(turn.streamingMessage);</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ isStreaming: </span><span style="color:#79C0FF">true</span><span style="color:#F0F6FC">, awaitingApproval: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#D2A8FF"> publishActivity</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#F0F6FC">            socket.context.actorLabel,</span></span>
+<span class="line"><span style="color:#F0F6FC">            approved </span><span style="color:#FF7B72">?</span><span style="color:#A5D6FF"> `approved tool ${</span><span style="color:#F0F6FC">plan</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">toolCall</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">name</span><span style="color:#A5D6FF">}`</span><span style="color:#FF7B72"> :</span><span style="color:#A5D6FF"> `denied tool ${</span><span style="color:#F0F6FC">plan</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">toolCall</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">name</span><span style="color:#A5D6FF">}`</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#A5D6FF">            "demo"</span></span>
+<span class="line"><span style="color:#F0F6FC">          );</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">startAsync</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"agent_turn"</span><span style="color:#F0F6FC">, turn.run);</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "send-prompt"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "quick-prompt"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "retry-last"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> promptText</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#F0F6FC">            event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "retry-last"</span></span>
+<span class="line"><span style="color:#FF7B72">              ?</span><span style="color:#F0F6FC"> (socket.context.lastPrompt </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> ""</span><span style="color:#F0F6FC">).</span><span style="color:#D2A8FF">trim</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"><span style="color:#FF7B72">              :</span><span style="color:#F0F6FC"> (event.prompt </span><span style="color:#FF7B72">??</span><span style="color:#F0F6FC"> socket.context.promptDraft </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> ""</span><span style="color:#F0F6FC">).</span><span style="color:#D2A8FF">trim</span><span style="color:#F0F6FC">();</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">promptText) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> mode</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> socket.context.mode;</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> apiKey</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#F0F6FC">            event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "send-prompt"</span><span style="color:#FF7B72"> ||</span><span style="color:#F0F6FC"> event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "retry-last"</span></span>
+<span class="line"><span style="color:#FF7B72">              ?</span><span style="color:#F0F6FC"> (event.api_key </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> ""</span><span style="color:#F0F6FC">).</span><span style="color:#D2A8FF">trim</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"><span style="color:#FF7B72">              :</span><span style="color:#A5D6FF"> ""</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">cancelAsync</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"agent_turn"</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#F0F6FC">          mem.pendingPlan </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> undefined</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">!==</span><span style="color:#A5D6FF"> "retry-last"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">            socket.</span><span style="color:#D2A8FF">streamInsert</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">AgentMessage</span><span style="color:#F0F6FC">>(</span></span>
+<span class="line"><span style="color:#A5D6FF">              "messages"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#D2A8FF">              createUserMessage</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">`msg-${</span><span style="color:#F0F6FC">mem</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">nextMsgSeq</span><span style="color:#FF7B72">++</span><span style="color:#A5D6FF">}`</span><span style="color:#F0F6FC">, mode, promptText),</span></span>
+<span class="line"><span style="color:#F0F6FC">              { at: </span><span style="color:#FF7B72">-</span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#F0F6FC">            );</span></span>
+<span class="line"><span style="color:#F0F6FC">          }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> assistantId</span><span style="color:#FF7B72"> =</span><span style="color:#A5D6FF"> `msg-${</span><span style="color:#F0F6FC">mem</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">nextMsgSeq</span><span style="color:#FF7B72">++</span><span style="color:#A5D6FF">}`</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> attachedFiles</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> socket.context.attachedFiles;</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">            promptDraft: </span><span style="color:#A5D6FF">""</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            lastPrompt: promptText,</span></span>
+<span class="line"><span style="color:#F0F6FC">            openRouterError: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            awaitingApproval: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            turnCount: socket.context.turnCount </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          });</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#D2A8FF"> publishActivity</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#F0F6FC">            socket.context.actorLabel,</span></span>
+<span class="line"><span style="color:#A5D6FF">            `prompted "${</span><span style="color:#F0F6FC">promptText</span><span style="color:#A5D6FF">.</span><span style="color:#D2A8FF">slice</span><span style="color:#A5D6FF">(</span><span style="color:#79C0FF">0</span><span style="color:#A5D6FF">, </span><span style="color:#79C0FF">42</span><span style="color:#A5D6FF">)</span><span style="color:#A5D6FF">}${</span><span style="color:#F0F6FC">promptText</span><span style="color:#A5D6FF">.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> ></span><span style="color:#79C0FF"> 42</span><span style="color:#FF7B72"> ?</span><span style="color:#A5D6FF"> "..."</span><span style="color:#FF7B72"> :</span><span style="color:#A5D6FF"> ""}"`</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            mode</span></span>
+<span class="line"><span style="color:#F0F6FC">          );</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (mode </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "demo"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">            const</span><span style="color:#79C0FF"> turn</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> prepareDemoTurn</span><span style="color:#F0F6FC">(assistantId, promptText, attachedFiles, mem, emitPatch);</span></span>
+<span class="line"><span style="color:#D2A8FF">            insertActive</span><span style="color:#F0F6FC">(turn.initialMessage);</span></span>
+<span class="line"><span style="color:#F0F6FC">            socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ isStreaming: </span><span style="color:#79C0FF">true</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#F0F6FC">            socket.</span><span style="color:#D2A8FF">startAsync</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"agent_turn"</span><span style="color:#F0F6FC">, turn.run);</span></span>
+<span class="line"><span style="color:#FF7B72">            return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">          }</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (mode </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "openrouter"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">            if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">apiKey) {</span></span>
+<span class="line"><span style="color:#D2A8FF">              insertActive</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">createOpenRouterMissingKeyMessage</span><span style="color:#F0F6FC">(assistantId));</span></span>
+<span class="line"><span style="color:#F0F6FC">              socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ isStreaming: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">, openRouterError: </span><span style="color:#79C0FF">OPENROUTER_UNAVAILABLE_ERROR</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#FF7B72">              return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">            }</span></span>
+<span class="line"><span style="color:#FF7B72">            const</span><span style="color:#79C0FF"> turn</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> prepareOpenRouterTurn</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#F0F6FC">              assistantId,</span></span>
+<span class="line"><span style="color:#F0F6FC">              apiKey,</span></span>
+<span class="line"><span style="color:#F0F6FC">              promptText,</span></span>
+<span class="line"><span style="color:#F0F6FC">              attachedFiles,</span></span>
+<span class="line"><span style="color:#F0F6FC">              mem,</span></span>
+<span class="line"><span style="color:#F0F6FC">              emitPatch</span></span>
+<span class="line"><span style="color:#F0F6FC">            );</span></span>
+<span class="line"><span style="color:#D2A8FF">            insertActive</span><span style="color:#F0F6FC">(turn.initialMessage);</span></span>
+<span class="line"><span style="color:#F0F6FC">            socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ isStreaming: </span><span style="color:#79C0FF">true</span><span style="color:#F0F6FC">, openRouterError: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#F0F6FC">            socket.</span><span style="color:#D2A8FF">startAsync</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"agent_turn"</span><span style="color:#F0F6FC">, turn.run);</span></span>
+<span class="line"><span style="color:#FF7B72">            return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">          }</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (socket.context.webGpuStatus </span><span style="color:#FF7B72">!==</span><span style="color:#A5D6FF"> "ready"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#D2A8FF">            insertActive</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">createWebGpuNotReadyMessage</span><span style="color:#F0F6FC">(assistantId, socket.context.webGpuStatus));</span></span>
+<span class="line"><span style="color:#F0F6FC">            socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ isStreaming: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#FF7B72">            return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">          }</span></span>
+<span class="line"><span style="color:#D2A8FF">          insertActive</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">createWebGpuDraftMessage</span><span style="color:#F0F6FC">(assistantId));</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ isStreaming: </span><span style="color:#79C0FF">true</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">pushEvent</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">            type: </span><span style="color:#A5D6FF">"webgpu-generate"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            messageId: assistantId,</span></span>
+<span class="line"><span style="color:#F0F6FC">            prompt: promptText,</span></span>
+<span class="line"><span style="color:#F0F6FC">            systemPrompt: </span><span style="color:#D2A8FF">buildOpenRouterSystemPrompt</span><span style="color:#F0F6FC">(attachedFiles),</span></span>
+<span class="line"><span style="color:#F0F6FC">          });</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D2A8FF">    handleInfo</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">info</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">      if</span><span style="color:#F0F6FC"> (info.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "stream_patch"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">streamInsert</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">AgentMessage</span><span style="color:#F0F6FC">>(</span><span style="color:#A5D6FF">"messages"</span><span style="color:#F0F6FC">, info.message, { at: </span><span style="color:#FF7B72">-</span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          isStreaming: info.isStreaming,</span></span>
+<span class="line"><span style="color:#F0F6FC">          awaitingApproval: info.awaitingApproval,</span></span>
+<span class="line"><span style="color:#FF7B72">          ...</span><span style="color:#F0F6FC">(info.openRouterError </span><span style="color:#FF7B72">!==</span><span style="color:#79C0FF"> undefined</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> { openRouterError: info.openRouterError } </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> {}),</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#F0F6FC">      } </span><span style="color:#FF7B72">else</span><span style="color:#FF7B72"> if</span><span style="color:#F0F6FC"> (info.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "agent_activity"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          activityNotices: [</span></span>
+<span class="line"><span style="color:#F0F6FC">            { id: info.id, actor: info.actor, summary: info.summary, mode: info.mode, at: info.at },</span></span>
+<span class="line"><span style="color:#FF7B72">            ...</span><span style="color:#F0F6FC">socket.context.activityNotices,</span></span>
+<span class="line"><span style="color:#F0F6FC">          ].</span><span style="color:#D2A8FF">slice</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">4</span><span style="color:#F0F6FC">),</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D2A8FF">    handleAsync</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">_name</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">outcome</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">      if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">outcome.ok </span><span style="color:#FF7B72">&#x26;&#x26;</span><span style="color:#F0F6FC"> socket.context.isStreaming) socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ isStreaming: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D2A8FF">    terminate</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">id</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">      turnStateBySocket.</span><span style="color:#D2A8FF">delete</span><span style="color:#F0F6FC">(id);</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D2A8FF">    render</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">ctx</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">meta</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">      return</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;</span><span style="color:#7EE787">section</span></span>
+<span class="line"><span style="color:#79C0FF">          id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"agent-chat-studio"</span></span>
+<span class="line"><span style="color:#79C0FF">          phx-hook</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"AgentByokHook"</span></span>
+<span class="line"><span style="color:#79C0FF">          class</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">AgentHeader</span><span style="color:#79C0FF"> mode</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.mode</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> /></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">AgentModeStrips</span><span style="color:#79C0FF"> ctx</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> /></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">div</span></span>
+<span class="line"><span style="color:#79C0FF">            id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"agent-messages-scroll"</span></span>
+<span class="line"><span style="color:#79C0FF">            phx-hook</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"AgentAutoScrollHook"</span></span>
+<span class="line"><span style="color:#79C0FF">            class</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"max-h-[520px] min-h-[300px] overflow-y-auto bg-slate-50/60 px-5 py-5"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"agent-messages"</span><span style="color:#79C0FF"> phx-update</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"stream"</span><span style="color:#79C0FF"> class</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex flex-col gap-4"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">              {</span><span style="color:#F0F6FC">meta.streams.messages.</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">(([</span><span style="color:#FFA657">domId</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">msg</span><span style="color:#F0F6FC">]</span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> [</span><span style="color:#79C0FF">string</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">AgentMessage</span><span style="color:#F0F6FC">]) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">AgentMessageBubble</span><span style="color:#79C0FF"> domId</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">domId</span><span style="color:#FF7B72">}</span><span style="color:#79C0FF"> msg</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">msg</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> /></span></span>
+<span class="line"><span style="color:#F0F6FC">              ))</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">PromptComposer</span><span style="color:#79C0FF"> ctx</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx</span><span style="color:#FF7B72">}</span><span style="color:#79C0FF"> upload</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">meta.uploads.context_files</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> /></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;/</span><span style="color:#7EE787">section</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">      );</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"><span style="color:#F0F6FC">  });</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> const</span><span style="color:#79C0FF"> agentChatLiveView</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> createAgentChatLiveView</span><span style="color:#F0F6FC">();</span></span></code></pre></div></div></div>
+    </div>
+  
+      </body>
+    </html>

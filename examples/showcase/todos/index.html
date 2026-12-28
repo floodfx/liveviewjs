@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="csrf-token" content="15o8Jn5D4fpGpbx-XyX7l" />
+        <meta name="liveviewjs-base-path" content="&#x2F;examples" />
+        <title data-default="TodoMVC" data-suffix=" · LiveViewJS">
+          TodoMVC · LiveViewJS
+        </title>
+        <style>
+          @font-face {
+            font-family: "LibreFranklin";
+            src: url("/examples/assets/fonts/LibreFranklin-VariableFont_wght.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: normal;
+            font-display: swap;
+          }
+          @font-face {
+            font-family: "LibreFranklin";
+            src: url("/examples/assets/fonts/LibreFranklin-Italic-VariableFont_wght.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: italic;
+            font-display: swap;
+          }
+        </style>
+        <script>
+          if (new URLSearchParams(window.location.search).get("embed") === "1")
+            document.documentElement.classList.add("is-embed");
+        </script>
+        <script src="&#x2F;examples&#x2F;assets&#x2F;tailwind.js"></script>
+        <style type="text/tailwindcss">
+          @theme {
+            --color-brand: #0cafba;
+            --color-brand-dark: #09909a;
+            --color-brand-light: rgba(12, 175, 186, 0.12);
+            --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+          }
+          @layer base {
+            :root {
+              --color-brand: #0cafba;
+              --color-brand-dark: #09909a;
+              --color-brand-light: rgba(12, 175, 186, 0.12);
+              --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+            }
+            body {
+              @apply bg-slate-50 text-slate-900 antialiased;
+            }
+            h1 {
+              @apply font-display text-2xl font-bold tracking-tight text-slate-900 mb-3;
+            }
+            h2 {
+              @apply font-display text-lg font-semibold tracking-tight text-slate-900 mb-1.5;
+            }
+            h3 {
+              @apply font-display text-base font-semibold text-slate-900 mb-1;
+            }
+            button {
+              @apply inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-800 shadow-xs transition hover:border-slate-400 hover:bg-slate-50 active:bg-slate-100 cursor-pointer;
+            }
+            button[type="submit"] {
+              @apply border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark;
+            }
+            input[type="text"],
+            input[type="email"] {
+              @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25;
+            }
+            label {
+              @apply block text-sm font-medium text-slate-700 mb-1;
+            }
+          }
+          .badge {
+            @apply inline-flex items-center rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-700;
+          }
+          .badge-idle {
+            @apply bg-slate-200 text-slate-700;
+          }
+          .badge-synced {
+            @apply bg-teal-50 text-brand-dark ring-1 ring-inset ring-brand/25;
+          }
+          .history-entry {
+            @apply inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs text-slate-700;
+          }
+          #tsx-counter output#count {
+            @apply my-3 block font-mono text-5xl font-extrabold tracking-tight text-slate-900;
+          }
+          #tsx-checklist li label {
+            @apply mb-0 flex cursor-pointer items-center gap-2.5;
+          }
+          #events > li {
+            @apply flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm;
+          }
+          .invalid-feedback,
+          .entry-error,
+          [data-phx-error-for] {
+            @apply mt-1 block text-xs font-medium text-rose-600;
+          }
+          .drawer.is-saved {
+            @apply border-brand bg-teal-50/70;
+          }
+          [phx-drop-target].phx-drop-target-active {
+            @apply border-brand bg-teal-50/70;
+          }
+          #nprogress {
+            pointer-events: none;
+          }
+          #nprogress .bar {
+            @apply fixed top-0 left-0 z-50 h-0.5 w-full bg-brand;
+          }
+          html.is-embed .gallery-header {
+            display: none !important;
+          }
+          html.is-embed .gallery-content {
+            margin: 12px auto !important;
+            padding: 0 12px !important;
+          }
+          .embed-only-link {
+            display: none;
+          }
+          html.is-embed .embed-only-link {
+            display: inline-flex;
+          }
+          .gallery-source-panel {
+            display: none;
+          }
+          html.gallery-mode-source .gallery-live-panel {
+            display: none !important;
+          }
+          html.gallery-mode-source .gallery-source-panel {
+            display: block !important;
+          }
+          .gallery-tab {
+            transition: none;
+          }
+          .gallery-tab:hover {
+            @apply bg-transparent text-slate-900;
+          }
+          .gallery-tab.is-active,
+          .gallery-tab.is-active:hover {
+            @apply bg-white text-slate-900 shadow-xs ring-1 ring-slate-200/80;
+          }
+          #copy-tsx-btn {
+            @apply inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800/90 px-2.5 py-1 text-xs font-medium text-slate-200 shadow-none transition hover:border-brand hover:bg-slate-800 hover:text-white;
+          }
+          #copy-tsx-btn.is-copied {
+            @apply border-brand bg-brand/20 text-brand;
+          }
+          #tsx-source-panel pre.shiki {
+            margin: 0;
+            max-height: 68vh;
+            overflow: auto;
+            padding: 0.875rem 0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+              "Courier New", monospace;
+            font-size: 13px;
+            line-height: 1.65;
+            background-color: #0d1117 !important;
+          }
+          #tsx-source-panel pre.shiki code {
+            display: block;
+            min-width: max-content;
+            counter-reset: shiki-line;
+          }
+          #tsx-source-panel pre.shiki .line {
+            display: inline-block;
+            width: 100%;
+            padding-right: 1.25rem;
+            min-height: 1.65em;
+          }
+          #tsx-source-panel pre.shiki .line:hover {
+            background-color: rgba(12, 175, 186, 0.08);
+          }
+          #tsx-source-panel pre.shiki .line::before {
+            counter-increment: shiki-line;
+            content: counter(shiki-line);
+            display: inline-block;
+            width: 3rem;
+            margin-right: 1rem;
+            padding-right: 0.75rem;
+            text-align: right;
+            color: #6e7681;
+            border-right: 1px solid rgba(148, 163, 184, 0.16);
+            user-select: none;
+            -webkit-user-select: none;
+          }
+        </style>
+        <script defer phx-track-static type="module" src="&#x2F;examples&#x2F;assets&#x2F;client-wasm.js"></script>
+      </head>
+      <body>
+        
+    <div
+      data-phx-main="true"
+      data-phx-session="eyJhbGciOiJIUzI1NiJ9.eyJfY3NyZl90b2tlbiI6IjE1bzhKbjVENGZwR3BieC1YeVg3bCJ9.0yxC7YvvX0imXaG7YYz3gTwI4YzhWCg9M77D4hdLaDM"
+      data-phx-static="eyJhbGciOiJIUzI1NiJ9.eyJ2IjoiMS4yLjE4IiwiaWQiOiJwaHgtVkZob1RsVTR6bTI1dWExbUhGVWI5In0.mw4FcZ37uG-7U5KOw4jSNNcFmfo7lUZRaB1AQYacTew"
+      id="phx-VFhoTlU4zm25ua1mHFUb9">
+      <div id="examples-gallery-shell" class="min-h-screen"><header class="gallery-header sticky top-0 z-20 border-b border-slate-800/90 bg-slate-950/95 px-6 py-3 text-white backdrop-blur"><div class="mx-auto flex max-w-5xl items-center justify-between gap-4"><a href="/examples/" data-phx-link="redirect" data-phx-link-state="push" id="gallery-home-link" class="flex items-center gap-3 text-white no-underline transition hover:opacity-90"><span class="font-display text-xl tracking-wide text-brand"><span class="font-semibold">LiveView</span><span class="font-thin">JS</span></span><span class="hidden border-l border-slate-700 pl-3 text-xs font-medium tracking-wide text-slate-300 sm:inline">TSX Examples Gallery</span></a><span class="rounded-full border border-slate-800 bg-slate-900 px-3 py-0.5 font-mono text-xs text-slate-300">&#x2F;examples&#x2F;showcase&#x2F;todos</span></div></header><div class="gallery-content mx-auto my-7 max-w-5xl px-6"><div id="gallery-view-tabs" phx-update="ignore" class="mb-4 flex flex-wrap items-center justify-between gap-3"><div role="tablist" aria-label="Demo view mode" class="inline-flex rounded-lg border border-slate-200 bg-slate-200/70 p-1"><button id="tab-live-demo" type="button" role="tab" aria-selected="true" data-gallery-tab="live" class="gallery-tab is-active rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">Live Demo</button><button id="tab-tsx-source" type="button" role="tab" aria-selected="false" data-gallery-tab="source" class="gallery-tab rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">TSX Source (todos&#x2F;index.tsx)</button></div><a id="gallery-standalone-link" href="/examples/showcase/todos" target="_blank" rel="noopener noreferrer" class="embed-only-link items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-brand-dark no-underline transition hover:border-brand hover:bg-teal-50/50">Open standalone ↗</a></div><div class="gallery-live-panel"><main id="showcase-todos" class="mx-auto max-w-3xl space-y-5"><section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"><div class="flex flex-wrap items-start justify-between gap-3"><div><div class="mb-1 flex flex-wrap items-center gap-2"><span class="rounded-full bg-teal-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-brand-dark ring-1 ring-inset ring-brand/25">TodoMVC</span><span id="todos-backend-label" class="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-[11px] font-medium text-slate-600">Memory (Node)</span></div><h1 class="mb-1 text-2xl font-bold tracking-tight text-slate-900">Classic TodoMVC</h1><p class="m-0 text-sm text-slate-600">Zod-validated task creation &amp; inline editing, URL-synced filters via <code>pushPatch</code>/<code>handleParams</code>, and keyed <code>key=&#123;todo.id&#125;</code> reordering.</p></div><button id="reset-todos-btn" type="button" phx-click="reset-todos" class="text-xs text-slate-600">Reset Tasks</button></div><form id="new-todo-form" phx-change="validate-new" phx-submit="add-todo" class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-start"><input type="hidden" name="_csrf_token" value="15o8Jn5D4fpGpbx-XyX7l"><div class="flex items-center pt-2"><label for="toggle-all" title="Mark all completed" class="mb-0 inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-500"><input id="toggle-all" type="checkbox" phx-click="toggle-all" aria-label="Toggle all todos completed" class="h-4 w-4 rounded border-slate-300 accent-brand focus:ring-brand"><span class="sr-only">Toggle all</span></label></div><div class="min-w-0 flex-1"><div><input id="new-todo-input" type="text" name="todo[title]" value="" placeholder="What needs to be done?" autocomplete="off"></div></div><div class="w-full sm:w-32"><div><select id="new-todo-priority" name="todo[priority]" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25"><option value="high">High</option><option value="normal" selected>Normal</option><option value="low">Low</option></select></div></div><button id="add-todo-btn" type="submit" class="shrink-0 py-2">Add Task</button></form></section><section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs"><div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/70 px-5 py-2.5"><div class="flex items-center gap-1.5"><span class="text-xs font-semibold text-slate-500">Sort:</span><button id="sort-manual" type="button" phx-click="set-sort" phx-value-sort="manual" class="rounded-full border-brand bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-brand-dark">Manual</button><button id="sort-priority" type="button" phx-click="set-sort" phx-value-sort="priority" class="rounded-full border-slate-200 bg-white px-2.5 py-0.5 text-xs text-slate-600 hover:border-brand/50">Priority</button><button id="sort-alpha" type="button" phx-click="set-sort" phx-value-sort="alpha" class="rounded-full border-slate-200 bg-white px-2.5 py-0.5 text-xs text-slate-600 hover:border-brand/50">A–Z</button><button id="sort-newest" type="button" phx-click="set-sort" phx-value-sort="newest" class="rounded-full border-slate-200 bg-white px-2.5 py-0.5 text-xs text-slate-600 hover:border-brand/50">Newest</button></div><span class="font-mono text-[11px] text-slate-400">Keyed list (km diffs on sort/reorder)</span></div><ul id="todo-list" class="m-0 list-none divide-y divide-slate-100 p-0"><li id="todo-item-todo-1" data-todo-id="todo-1" class="bg-slate-50/60 px-5 py-3.5 transition"><div class="flex flex-wrap items-center justify-between gap-3"><div class="flex min-w-0 flex-1 items-center gap-3"><input id="toggle-todo-1" type="checkbox" checked phx-click="toggle-todo" phx-value-id="todo-1" aria-label="Toggle &quot;Ship Phoenix LiveView 1.2.18 wire-protocol parity&quot;" class="h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 accent-brand focus:ring-brand"><button type="button" phx-click="start-edit" phx-value-id="todo-1" title="Click to edit task" class="truncate border-0 bg-transparent p-0 text-left text-sm font-normal text-slate-400 line-through shadow-none hover:bg-transparent hover:text-slate-600">Ship Phoenix LiveView 1.2.18 wire-protocol parity</button></div><div class="flex shrink-0 items-center gap-1.5"><button type="button" phx-click="cycle-priority" phx-value-id="todo-1" title="Click to cycle priority" class="inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-rose-700 hover:bg-rose-100">high</button><div class="inline-flex items-center gap-0.5"><button type="button" phx-click="move-todo" phx-value-id="todo-1" phx-value-dir="up" disabled aria-label="Move &quot;Ship Phoenix LiveView 1.2.18 wire-protocol parity&quot; up" class="px-1.5 py-1 font-mono text-[11px] text-slate-500 disabled:opacity-35">↑</button><button type="button" phx-click="move-todo" phx-value-id="todo-1" phx-value-dir="down" aria-label="Move &quot;Ship Phoenix LiveView 1.2.18 wire-protocol parity&quot; down" class="px-1.5 py-1 font-mono text-[11px] text-slate-500 disabled:opacity-35">↓</button></div><button id="edit-btn-todo-1" type="button" phx-click="start-edit" phx-value-id="todo-1" class="px-2.5 py-1 text-xs text-slate-700 hover:border-brand hover:text-brand-dark">Edit</button><button id="delete-btn-todo-1" type="button" phx-click="delete-todo" phx-value-id="todo-1" aria-label="Delete &quot;Ship Phoenix LiveView 1.2.18 wire-protocol parity&quot;" class="px-2.5 py-1 text-xs text-rose-600 hover:border-rose-300 hover:bg-rose-50">Delete</button></div></div></li><li id="todo-item-todo-2" data-todo-id="todo-2" class="bg-white px-5 py-3.5 transition hover:bg-slate-50/50"><div class="flex flex-wrap items-center justify-between gap-3"><div class="flex min-w-0 flex-1 items-center gap-3"><input id="toggle-todo-2" type="checkbox" phx-click="toggle-todo" phx-value-id="todo-2" aria-label="Toggle &quot;Verify keyed km diffing when sorting TodoMVC by priority&quot;" class="h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 accent-brand focus:ring-brand"><button type="button" phx-click="start-edit" phx-value-id="todo-2" title="Click to edit task" class="truncate border-0 bg-transparent p-0 text-left text-sm font-medium text-slate-800 shadow-none hover:bg-transparent hover:text-brand-dark">Verify keyed km diffing when sorting TodoMVC by priority</button></div><div class="flex shrink-0 items-center gap-1.5"><button type="button" phx-click="cycle-priority" phx-value-id="todo-2" title="Click to cycle priority" class="inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-rose-700 hover:bg-rose-100">high</button><div class="inline-flex items-center gap-0.5"><button type="button" phx-click="move-todo" phx-value-id="todo-2" phx-value-dir="up" aria-label="Move &quot;Verify keyed km diffing when sorting TodoMVC by priority&quot; up" class="px-1.5 py-1 font-mono text-[11px] text-slate-500 disabled:opacity-35">↑</button><button type="button" phx-click="move-todo" phx-value-id="todo-2" phx-value-dir="down" aria-label="Move &quot;Verify keyed km diffing when sorting TodoMVC by priority&quot; down" class="px-1.5 py-1 font-mono text-[11px] text-slate-500 disabled:opacity-35">↓</button></div><button id="edit-btn-todo-2" type="button" phx-click="start-edit" phx-value-id="todo-2" class="px-2.5 py-1 text-xs text-slate-700 hover:border-brand hover:text-brand-dark">Edit</button><button id="delete-btn-todo-2" type="button" phx-click="delete-todo" phx-value-id="todo-2" aria-label="Delete &quot;Verify keyed km diffing when sorting TodoMVC by priority&quot;" class="px-2.5 py-1 text-xs text-rose-600 hover:border-rose-300 hover:bg-rose-50">Delete</button></div></div></li><li id="todo-item-todo-3" data-todo-id="todo-3" class="bg-white px-5 py-3.5 transition hover:bg-slate-50/50"><div class="flex flex-wrap items-center justify-between gap-3"><div class="flex min-w-0 flex-1 items-center gap-3"><input id="toggle-todo-3" type="checkbox" phx-click="toggle-todo" phx-value-id="todo-3" aria-label="Toggle &quot;Sync All / Active / Completed tabs with pushPatch &amp; handleParams&quot;" class="h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 accent-brand focus:ring-brand"><button type="button" phx-click="start-edit" phx-value-id="todo-3" title="Click to edit task" class="truncate border-0 bg-transparent p-0 text-left text-sm font-medium text-slate-800 shadow-none hover:bg-transparent hover:text-brand-dark">Sync All &#x2F; Active &#x2F; Completed tabs with pushPatch &amp; handleParams</button></div><div class="flex shrink-0 items-center gap-1.5"><button type="button" phx-click="cycle-priority" phx-value-id="todo-3" title="Click to cycle priority" class="inline-flex items-center rounded-full border border-brand/30 bg-teal-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-brand-dark hover:bg-teal-100">normal</button><div class="inline-flex items-center gap-0.5"><button type="button" phx-click="move-todo" phx-value-id="todo-3" phx-value-dir="up" aria-label="Move &quot;Sync All / Active / Completed tabs with pushPatch &amp; handleParams&quot; up" class="px-1.5 py-1 font-mono text-[11px] text-slate-500 disabled:opacity-35">↑</button><button type="button" phx-click="move-todo" phx-value-id="todo-3" phx-value-dir="down" aria-label="Move &quot;Sync All / Active / Completed tabs with pushPatch &amp; handleParams&quot; down" class="px-1.5 py-1 font-mono text-[11px] text-slate-500 disabled:opacity-35">↓</button></div><button id="edit-btn-todo-3" type="button" phx-click="start-edit" phx-value-id="todo-3" class="px-2.5 py-1 text-xs text-slate-700 hover:border-brand hover:text-brand-dark">Edit</button><button id="delete-btn-todo-3" type="button" phx-click="delete-todo" phx-value-id="todo-3" aria-label="Delete &quot;Sync All / Active / Completed tabs with pushPatch &amp; handleParams&quot;" class="px-2.5 py-1 text-xs text-rose-600 hover:border-rose-300 hover:bg-rose-50">Delete</button></div></div></li><li id="todo-item-todo-4" data-todo-id="todo-4" class="bg-white px-5 py-3.5 transition hover:bg-slate-50/50"><div class="flex flex-wrap items-center justify-between gap-3"><div class="flex min-w-0 flex-1 items-center gap-3"><input id="toggle-todo-4" type="checkbox" phx-click="toggle-todo" phx-value-id="todo-4" aria-label="Toggle &quot;Back TodoMVC with SQLite WASM persistence in browser worker&quot;" class="h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 accent-brand focus:ring-brand"><button type="button" phx-click="start-edit" phx-value-id="todo-4" title="Click to edit task" class="truncate border-0 bg-transparent p-0 text-left text-sm font-medium text-slate-800 shadow-none hover:bg-transparent hover:text-brand-dark">Back TodoMVC with SQLite WASM persistence in browser worker</button></div><div class="flex shrink-0 items-center gap-1.5"><button type="button" phx-click="cycle-priority" phx-value-id="todo-4" title="Click to cycle priority" class="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-600 hover:bg-slate-200">low</button><div class="inline-flex items-center gap-0.5"><button type="button" phx-click="move-todo" phx-value-id="todo-4" phx-value-dir="up" aria-label="Move &quot;Back TodoMVC with SQLite WASM persistence in browser worker&quot; up" class="px-1.5 py-1 font-mono text-[11px] text-slate-500 disabled:opacity-35">↑</button><button type="button" phx-click="move-todo" phx-value-id="todo-4" phx-value-dir="down" disabled aria-label="Move &quot;Back TodoMVC with SQLite WASM persistence in browser worker&quot; down" class="px-1.5 py-1 font-mono text-[11px] text-slate-500 disabled:opacity-35">↓</button></div><button id="edit-btn-todo-4" type="button" phx-click="start-edit" phx-value-id="todo-4" class="px-2.5 py-1 text-xs text-slate-700 hover:border-brand hover:text-brand-dark">Edit</button><button id="delete-btn-todo-4" type="button" phx-click="delete-todo" phx-value-id="todo-4" aria-label="Delete &quot;Back TodoMVC with SQLite WASM persistence in browser worker&quot;" class="px-2.5 py-1 text-xs text-rose-600 hover:border-rose-300 hover:bg-rose-50">Delete</button></div></div></li></ul><footer class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-5 py-3"><span id="todos-remaining-count" class="font-mono text-xs font-semibold text-slate-700">3 items left</span><nav aria-label="Todo filters" class="inline-flex items-center gap-1 rounded-lg bg-slate-200/70 p-1"><button id="filter-tab-all" type="button" phx-click="set-filter" phx-value-filter="all" aria-pressed="true" class="rounded-md border-0 bg-white px-3 py-1 text-xs font-semibold text-brand-dark shadow-xs">All <span class="ml-0.5 font-mono text-[10px] opacity-75">(4)</span></button><button id="filter-tab-active" type="button" phx-click="set-filter" phx-value-filter="active" aria-pressed="false" class="rounded-md border-0 bg-transparent px-3 py-1 text-xs font-medium text-slate-600 shadow-none hover:bg-white/60 hover:text-slate-900">Active <span class="ml-0.5 font-mono text-[10px] opacity-75">(3)</span></button><button id="filter-tab-completed" type="button" phx-click="set-filter" phx-value-filter="completed" aria-pressed="false" class="rounded-md border-0 bg-transparent px-3 py-1 text-xs font-medium text-slate-600 shadow-none hover:bg-white/60 hover:text-slate-900">Completed <span class="ml-0.5 font-mono text-[10px] opacity-75">(1)</span></button></nav><div class="min-w-[120px] text-right"><button id="clear-completed-btn" type="button" phx-click="clear-completed" class="border-rose-200 bg-white px-2.5 py-1 text-xs font-medium text-rose-700 hover:border-rose-300 hover:bg-rose-50">Clear completed (1)</button></div></footer></section></main></div><div id="tsx-source-panel" phx-update="ignore" class="gallery-source-panel overflow-hidden rounded-2xl border border-slate-800 bg-[#0d1117] text-slate-100 shadow-sm"><div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-[#161b22] px-4 py-2.5"><div class="flex items-center gap-2.5"><span class="font-mono text-xs font-semibold text-brand">todos&#x2F;index.tsx</span><span class="rounded-full border border-slate-700/80 bg-slate-800/80 px-2 py-0.5 font-mono text-[11px] text-slate-400">TSX LiveView</span></div><button id="copy-tsx-btn" type="button" data-raw-source="import { createFormFactory, createLiveView } from &quot;liveviewjs&quot;;
+import { z } from &quot;zod&quot;;
+import { TodoList, TodosFooter, TodosHeader, TodosSortToolbar } from &quot;./components&quot;;
+import {
+  buildPatchParams,
+  createMemoryTodosStore,
+  moveTodoInStore,
+  nextPriority,
+  parseFilterParam,
+  parseSortParam,
+  sortTodos,
+} from &quot;./store&quot;;
+import type { TodosContext, TodosEvents, TodosStore } from &quot;./types&quot;;
+
+export { createMemoryTodosStore, DEFAULT_SEED_TODOS } from &quot;./store&quot;;
+export type {
+  CreateTodoInput,
+  TodoFilter,
+  TodoItem,
+  TodoPriority,
+  TodosContext,
+  TodosEvents,
+  TodoSortMode,
+  TodosStore,
+  UpdateTodoPatch,
+} from &quot;./types&quot;;
+
+const priorityEnum = z.enum([&quot;low&quot;, &quot;normal&quot;, &quot;high&quot;]);
+
+const newTodoForm = createFormFactory(
+  z.object({
+    title: z
+      .string()
+      .trim()
+      .min(1, &quot;Please enter a task title&quot;)
+      .max(140, &quot;Task title must be 140 characters or fewer&quot;),
+    priority: priorityEnum.default(&quot;normal&quot;),
+  }),
+  { as: &quot;todo&quot;, defaults: { title: &quot;&quot;, priority: &quot;normal&quot; } }
+);
+
+const editTodoForm = createFormFactory(
+  z.object({
+    title: z
+      .string()
+      .trim()
+      .min(1, &quot;Task title cannot be blank&quot;)
+      .max(140, &quot;Task title must be 140 characters or fewer&quot;),
+    priority: priorityEnum.default(&quot;normal&quot;),
+  }),
+  { as: &quot;edit&quot;, defaults: { title: &quot;&quot;, priority: &quot;normal&quot; } }
+);
+
+export function createTodosLiveView(store: TodosStore = createMemoryTodosStore()) {
+  return createLiveView&lt;TodosContext, TodosEvents&gt;({
+    async mount(socket) {
+      socket.pageTitle(&quot;Classic TodoMVC&quot;);
+      const [backendLabel, todos] = await Promise.all([store.getBackendLabel(), store.list()]);
+      socket.assign({
+        backendLabel,
+        todos,
+        filter: &quot;all&quot;,
+        sort: &quot;manual&quot;,
+        currentPath: &quot;/showcase/todos&quot;,
+        embed: false,
+        addForm: newTodoForm.empty(),
+        editingId: null,
+        editForm: editTodoForm.empty(),
+      });
+    },
+
+    handleParams(url, socket) {
+      const filter = parseFilterParam(url.searchParams.get(&quot;filter&quot;));
+      const sort = parseSortParam(url.searchParams.get(&quot;sort&quot;));
+      const embed = url.searchParams.get(&quot;embed&quot;) === &quot;1&quot;;
+      socket.assign({
+        filter,
+        sort,
+        currentPath: url.pathname || socket.context.currentPath,
+        embed,
+      });
+      socket.pageTitle(
+        filter === &quot;all&quot; ? &quot;TodoMVC&quot; : `TodoMVC (${filter[0].toUpperCase()}${filter.slice(1)})`
+      );
+    },
+
+    async handleEvent(event, socket) {
+      switch (event.type) {
+        case &quot;validate-new&quot;:
+          socket.assign({ addForm: newTodoForm.validate(event) });
+          return;
+
+        case &quot;add-todo&quot;: {
+          const form = newTodoForm.submit(event);
+          if (!form.result) {
+            socket.assign({ addForm: form });
+            return;
+          }
+          await store.create({ title: form.result.title, priority: form.result.priority });
+          socket.assign({
+            todos: await store.list(),
+            addForm: newTodoForm.empty({ title: &quot;&quot;, priority: form.result.priority }),
+          });
+          return;
+        }
+
+        case &quot;toggle-all&quot;: {
+          const allCompleted =
+            socket.context.todos.length &gt; 0 &amp;&amp; socket.context.todos.every((t) =&gt; t.completed);
+          socket.assign({ todos: await store.toggleAll(!allCompleted) });
+          return;
+        }
+
+        case &quot;toggle-todo&quot;: {
+          const existing = socket.context.todos.find((t) =&gt; t.id === event.id);
+          if (!existing) return;
+          await store.update(event.id, { completed: !existing.completed });
+          socket.assign({ todos: await store.list() });
+          return;
+        }
+
+        case &quot;delete-todo&quot;:
+          await store.remove(event.id);
+          socket.assign({
+            todos: await store.list(),
+            editingId: socket.context.editingId === event.id ? null : socket.context.editingId,
+          });
+          return;
+
+        case &quot;start-edit&quot;: {
+          const target = socket.context.todos.find((t) =&gt; t.id === event.id);
+          if (!target) return;
+          socket.assign({
+            editingId: target.id,
+            editForm: editTodoForm.empty({ title: target.title, priority: target.priority }),
+          });
+          return;
+        }
+
+        case &quot;validate-edit&quot;:
+          socket.assign({ editForm: editTodoForm.validate(event) });
+          return;
+
+        case &quot;save-edit&quot;: {
+          const editingId = socket.context.editingId;
+          if (!editingId) return;
+          const form = editTodoForm.submit(event);
+          if (!form.result) {
+            socket.assign({ editForm: form });
+            return;
+          }
+          await store.update(editingId, {
+            title: form.result.title,
+            priority: form.result.priority,
+          });
+          socket.assign({
+            todos: await store.list(),
+            editingId: null,
+            editForm: editTodoForm.empty(),
+          });
+          return;
+        }
+
+        case &quot;cancel-edit&quot;:
+          socket.assign({ editingId: null, editForm: editTodoForm.empty() });
+          return;
+
+        case &quot;cycle-priority&quot;: {
+          const target = socket.context.todos.find((t) =&gt; t.id === event.id);
+          if (!target) return;
+          await store.update(event.id, { priority: nextPriority(target.priority) });
+          socket.assign({ todos: await store.list() });
+          return;
+        }
+
+        case &quot;move-todo&quot;: {
+          const todos = await moveTodoInStore(store, socket.context.todos, event.id, event.dir);
+          if (todos) socket.assign({ todos });
+          return;
+        }
+
+        case &quot;set-filter&quot;: {
+          const nextFilter = parseFilterParam(event.filter);
+          const params = buildPatchParams(nextFilter, socket.context.sort, socket.context.embed);
+          socket.assign({ filter: nextFilter });
+          await socket.pushPatch(socket.context.currentPath, params);
+          return;
+        }
+
+        case &quot;set-sort&quot;: {
+          const nextSort = parseSortParam(event.sort);
+          const params = buildPatchParams(socket.context.filter, nextSort, socket.context.embed);
+          socket.assign({ sort: nextSort });
+          await socket.pushPatch(socket.context.currentPath, params);
+          return;
+        }
+
+        case &quot;clear-completed&quot;:
+          socket.assign({ todos: await store.clearCompleted(), editingId: null });
+          return;
+
+        case &quot;reset-todos&quot;:
+          socket.assign({
+            todos: await store.reset(),
+            editingId: null,
+            addForm: newTodoForm.empty(),
+            editForm: editTodoForm.empty(),
+          });
+          return;
+      }
+    },
+
+    render(ctx, meta) {
+      const remainingCount = ctx.todos.filter((t) =&gt; !t.completed).length;
+      const completedCount = ctx.todos.length - remainingCount;
+      const allCompleted = ctx.todos.length &gt; 0 &amp;&amp; remainingCount === 0;
+      const visibleTodos = sortTodos(ctx.todos, ctx.sort).filter((todo) =&gt;
+        ctx.filter === &quot;active&quot;
+          ? !todo.completed
+          : ctx.filter === &quot;completed&quot;
+          ? todo.completed
+          : true
+      );
+
+      return (
+        &lt;main id=&quot;showcase-todos&quot; class=&quot;mx-auto max-w-3xl space-y-5&quot;&gt;
+          &lt;TodosHeader ctx={ctx} allCompleted={allCompleted} csrfToken={meta.csrfToken} /&gt;
+
+          &lt;section class=&quot;overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs&quot;&gt;
+            &lt;TodosSortToolbar sort={ctx.sort} /&gt;
+            &lt;TodoList ctx={ctx} visibleTodos={visibleTodos} csrfToken={meta.csrfToken} /&gt;
+            &lt;TodosFooter
+              totalCount={ctx.todos.length}
+              remainingCount={remainingCount}
+              completedCount={completedCount}
+              filter={ctx.filter}
+            /&gt;
+          &lt;/section&gt;
+        &lt;/main&gt;
+      );
+    },
+  });
+}
+
+export const todosLiveView = createTodosLiveView();
+" aria-label="Copy todos/index.tsx source"><span data-copy-label="true">Copy TSX</span></button></div><pre class="shiki github-dark-default" style="background-color:#0d1117;color:#f0f6fc" tabindex="0"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> { createFormFactory, createLiveView } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "liveviewjs"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> { z } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "zod"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> { TodoList, TodosFooter, TodosHeader, TodosSortToolbar } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./components"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">  buildPatchParams,</span></span>
+<span class="line"><span style="color:#F0F6FC">  createMemoryTodosStore,</span></span>
+<span class="line"><span style="color:#F0F6FC">  moveTodoInStore,</span></span>
+<span class="line"><span style="color:#F0F6FC">  nextPriority,</span></span>
+<span class="line"><span style="color:#F0F6FC">  parseFilterParam,</span></span>
+<span class="line"><span style="color:#F0F6FC">  parseSortParam,</span></span>
+<span class="line"><span style="color:#F0F6FC">  sortTodos,</span></span>
+<span class="line"><span style="color:#F0F6FC">} </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./store"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#FF7B72"> type</span><span style="color:#F0F6FC"> { TodosContext, TodosEvents, TodosStore } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./types"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#F0F6FC"> { createMemoryTodosStore, DEFAULT_SEED_TODOS } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./store"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> type</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">  CreateTodoInput,</span></span>
+<span class="line"><span style="color:#F0F6FC">  TodoFilter,</span></span>
+<span class="line"><span style="color:#F0F6FC">  TodoItem,</span></span>
+<span class="line"><span style="color:#F0F6FC">  TodoPriority,</span></span>
+<span class="line"><span style="color:#F0F6FC">  TodosContext,</span></span>
+<span class="line"><span style="color:#F0F6FC">  TodosEvents,</span></span>
+<span class="line"><span style="color:#F0F6FC">  TodoSortMode,</span></span>
+<span class="line"><span style="color:#F0F6FC">  TodosStore,</span></span>
+<span class="line"><span style="color:#F0F6FC">  UpdateTodoPatch,</span></span>
+<span class="line"><span style="color:#F0F6FC">} </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./types"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> priorityEnum</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> z.</span><span style="color:#D2A8FF">enum</span><span style="color:#F0F6FC">([</span><span style="color:#A5D6FF">"low"</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"normal"</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"high"</span><span style="color:#F0F6FC">]);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> newTodoForm</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> createFormFactory</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#F0F6FC">  z.</span><span style="color:#D2A8FF">object</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">    title: z</span></span>
+<span class="line"><span style="color:#F0F6FC">      .</span><span style="color:#D2A8FF">string</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"><span style="color:#F0F6FC">      .</span><span style="color:#D2A8FF">trim</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"><span style="color:#F0F6FC">      .</span><span style="color:#D2A8FF">min</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"Please enter a task title"</span><span style="color:#F0F6FC">)</span></span>
+<span class="line"><span style="color:#F0F6FC">      .</span><span style="color:#D2A8FF">max</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">140</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"Task title must be 140 characters or fewer"</span><span style="color:#F0F6FC">),</span></span>
+<span class="line"><span style="color:#F0F6FC">    priority: priorityEnum.</span><span style="color:#D2A8FF">default</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"normal"</span><span style="color:#F0F6FC">),</span></span>
+<span class="line"><span style="color:#F0F6FC">  }),</span></span>
+<span class="line"><span style="color:#F0F6FC">  { as: </span><span style="color:#A5D6FF">"todo"</span><span style="color:#F0F6FC">, defaults: { title: </span><span style="color:#A5D6FF">""</span><span style="color:#F0F6FC">, priority: </span><span style="color:#A5D6FF">"normal"</span><span style="color:#F0F6FC"> } }</span></span>
+<span class="line"><span style="color:#F0F6FC">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> editTodoForm</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> createFormFactory</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#F0F6FC">  z.</span><span style="color:#D2A8FF">object</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">    title: z</span></span>
+<span class="line"><span style="color:#F0F6FC">      .</span><span style="color:#D2A8FF">string</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"><span style="color:#F0F6FC">      .</span><span style="color:#D2A8FF">trim</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"><span style="color:#F0F6FC">      .</span><span style="color:#D2A8FF">min</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"Task title cannot be blank"</span><span style="color:#F0F6FC">)</span></span>
+<span class="line"><span style="color:#F0F6FC">      .</span><span style="color:#D2A8FF">max</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">140</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"Task title must be 140 characters or fewer"</span><span style="color:#F0F6FC">),</span></span>
+<span class="line"><span style="color:#F0F6FC">    priority: priorityEnum.</span><span style="color:#D2A8FF">default</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"normal"</span><span style="color:#F0F6FC">),</span></span>
+<span class="line"><span style="color:#F0F6FC">  }),</span></span>
+<span class="line"><span style="color:#F0F6FC">  { as: </span><span style="color:#A5D6FF">"edit"</span><span style="color:#F0F6FC">, defaults: { title: </span><span style="color:#A5D6FF">""</span><span style="color:#F0F6FC">, priority: </span><span style="color:#A5D6FF">"normal"</span><span style="color:#F0F6FC"> } }</span></span>
+<span class="line"><span style="color:#F0F6FC">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> createTodosLiveView</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">store</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> TodosStore</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> createMemoryTodosStore</span><span style="color:#F0F6FC">()) {</span></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#D2A8FF"> createLiveView</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">TodosContext</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">TodosEvents</span><span style="color:#F0F6FC">>({</span></span>
+<span class="line"><span style="color:#FF7B72">    async</span><span style="color:#D2A8FF"> mount</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">pageTitle</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"Classic TodoMVC"</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#F0F6FC"> [</span><span style="color:#79C0FF">backendLabel</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">todos</span><span style="color:#F0F6FC">] </span><span style="color:#FF7B72">=</span><span style="color:#FF7B72"> await</span><span style="color:#79C0FF"> Promise</span><span style="color:#F0F6FC">.</span><span style="color:#D2A8FF">all</span><span style="color:#F0F6FC">([store.</span><span style="color:#D2A8FF">getBackendLabel</span><span style="color:#F0F6FC">(), store.</span><span style="color:#D2A8FF">list</span><span style="color:#F0F6FC">()]);</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">        backendLabel,</span></span>
+<span class="line"><span style="color:#F0F6FC">        todos,</span></span>
+<span class="line"><span style="color:#F0F6FC">        filter: </span><span style="color:#A5D6FF">"all"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        sort: </span><span style="color:#A5D6FF">"manual"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        currentPath: </span><span style="color:#A5D6FF">"/showcase/todos"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        embed: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        addForm: newTodoForm.</span><span style="color:#D2A8FF">empty</span><span style="color:#F0F6FC">(),</span></span>
+<span class="line"><span style="color:#F0F6FC">        editingId: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        editForm: editTodoForm.</span><span style="color:#D2A8FF">empty</span><span style="color:#F0F6FC">(),</span></span>
+<span class="line"><span style="color:#F0F6FC">      });</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D2A8FF">    handleParams</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">url</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> filter</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> parseFilterParam</span><span style="color:#F0F6FC">(url.searchParams.</span><span style="color:#D2A8FF">get</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"filter"</span><span style="color:#F0F6FC">));</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> sort</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> parseSortParam</span><span style="color:#F0F6FC">(url.searchParams.</span><span style="color:#D2A8FF">get</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"sort"</span><span style="color:#F0F6FC">));</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> embed</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> url.searchParams.</span><span style="color:#D2A8FF">get</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"embed"</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "1"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">        filter,</span></span>
+<span class="line"><span style="color:#F0F6FC">        sort,</span></span>
+<span class="line"><span style="color:#F0F6FC">        currentPath: url.pathname </span><span style="color:#FF7B72">||</span><span style="color:#F0F6FC"> socket.context.currentPath,</span></span>
+<span class="line"><span style="color:#F0F6FC">        embed,</span></span>
+<span class="line"><span style="color:#F0F6FC">      });</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">pageTitle</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#F0F6FC">        filter </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "all"</span><span style="color:#FF7B72"> ?</span><span style="color:#A5D6FF"> "TodoMVC"</span><span style="color:#FF7B72"> :</span><span style="color:#A5D6FF"> `TodoMVC (${</span><span style="color:#F0F6FC">filter</span><span style="color:#A5D6FF">[</span><span style="color:#79C0FF">0</span><span style="color:#A5D6FF">].</span><span style="color:#D2A8FF">toUpperCase</span><span style="color:#A5D6FF">()</span><span style="color:#A5D6FF">}${</span><span style="color:#F0F6FC">filter</span><span style="color:#A5D6FF">.</span><span style="color:#D2A8FF">slice</span><span style="color:#A5D6FF">(</span><span style="color:#79C0FF">1</span><span style="color:#A5D6FF">)</span><span style="color:#A5D6FF">})`</span></span>
+<span class="line"><span style="color:#F0F6FC">      );</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">    async</span><span style="color:#D2A8FF"> handleEvent</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">event</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">      switch</span><span style="color:#F0F6FC"> (event.type) {</span></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "validate-new"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ addForm: newTodoForm.</span><span style="color:#D2A8FF">validate</span><span style="color:#F0F6FC">(event) });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "add-todo"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> form</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> newTodoForm.</span><span style="color:#D2A8FF">submit</span><span style="color:#F0F6FC">(event);</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">form.result) {</span></span>
+<span class="line"><span style="color:#F0F6FC">            socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ addForm: form });</span></span>
+<span class="line"><span style="color:#FF7B72">            return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">          }</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#F0F6FC"> store.</span><span style="color:#D2A8FF">create</span><span style="color:#F0F6FC">({ title: form.result.title, priority: form.result.priority });</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">            todos: </span><span style="color:#FF7B72">await</span><span style="color:#F0F6FC"> store.</span><span style="color:#D2A8FF">list</span><span style="color:#F0F6FC">(),</span></span>
+<span class="line"><span style="color:#F0F6FC">            addForm: newTodoForm.</span><span style="color:#D2A8FF">empty</span><span style="color:#F0F6FC">({ title: </span><span style="color:#A5D6FF">""</span><span style="color:#F0F6FC">, priority: form.result.priority }),</span></span>
+<span class="line"><span style="color:#F0F6FC">          });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "toggle-all"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> allCompleted</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#F0F6FC">            socket.context.todos.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> ></span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> &#x26;&#x26;</span><span style="color:#F0F6FC"> socket.context.todos.</span><span style="color:#D2A8FF">every</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">t</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> t.completed);</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ todos: </span><span style="color:#FF7B72">await</span><span style="color:#F0F6FC"> store.</span><span style="color:#D2A8FF">toggleAll</span><span style="color:#F0F6FC">(</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">allCompleted) });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "toggle-todo"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> existing</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> socket.context.todos.</span><span style="color:#D2A8FF">find</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">t</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> t.id </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> event.id);</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">existing) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#F0F6FC"> store.</span><span style="color:#D2A8FF">update</span><span style="color:#F0F6FC">(event.id, { completed: </span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">existing.completed });</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ todos: </span><span style="color:#FF7B72">await</span><span style="color:#F0F6FC"> store.</span><span style="color:#D2A8FF">list</span><span style="color:#F0F6FC">() });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "delete-todo"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#F0F6FC"> store.</span><span style="color:#D2A8FF">remove</span><span style="color:#F0F6FC">(event.id);</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">            todos: </span><span style="color:#FF7B72">await</span><span style="color:#F0F6FC"> store.</span><span style="color:#D2A8FF">list</span><span style="color:#F0F6FC">(),</span></span>
+<span class="line"><span style="color:#F0F6FC">            editingId: socket.context.editingId </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> event.id </span><span style="color:#FF7B72">?</span><span style="color:#79C0FF"> null</span><span style="color:#FF7B72"> :</span><span style="color:#F0F6FC"> socket.context.editingId,</span></span>
+<span class="line"><span style="color:#F0F6FC">          });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "start-edit"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> target</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> socket.context.todos.</span><span style="color:#D2A8FF">find</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">t</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> t.id </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> event.id);</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">target) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">            editingId: target.id,</span></span>
+<span class="line"><span style="color:#F0F6FC">            editForm: editTodoForm.</span><span style="color:#D2A8FF">empty</span><span style="color:#F0F6FC">({ title: target.title, priority: target.priority }),</span></span>
+<span class="line"><span style="color:#F0F6FC">          });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "validate-edit"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ editForm: editTodoForm.</span><span style="color:#D2A8FF">validate</span><span style="color:#F0F6FC">(event) });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "save-edit"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> editingId</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> socket.context.editingId;</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">editingId) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> form</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> editTodoForm.</span><span style="color:#D2A8FF">submit</span><span style="color:#F0F6FC">(event);</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">form.result) {</span></span>
+<span class="line"><span style="color:#F0F6FC">            socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ editForm: form });</span></span>
+<span class="line"><span style="color:#FF7B72">            return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">          }</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#F0F6FC"> store.</span><span style="color:#D2A8FF">update</span><span style="color:#F0F6FC">(editingId, {</span></span>
+<span class="line"><span style="color:#F0F6FC">            title: form.result.title,</span></span>
+<span class="line"><span style="color:#F0F6FC">            priority: form.result.priority,</span></span>
+<span class="line"><span style="color:#F0F6FC">          });</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">            todos: </span><span style="color:#FF7B72">await</span><span style="color:#F0F6FC"> store.</span><span style="color:#D2A8FF">list</span><span style="color:#F0F6FC">(),</span></span>
+<span class="line"><span style="color:#F0F6FC">            editingId: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            editForm: editTodoForm.</span><span style="color:#D2A8FF">empty</span><span style="color:#F0F6FC">(),</span></span>
+<span class="line"><span style="color:#F0F6FC">          });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "cancel-edit"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ editingId: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">, editForm: editTodoForm.</span><span style="color:#D2A8FF">empty</span><span style="color:#F0F6FC">() });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "cycle-priority"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> target</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> socket.context.todos.</span><span style="color:#D2A8FF">find</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">t</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> t.id </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> event.id);</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">target) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#F0F6FC"> store.</span><span style="color:#D2A8FF">update</span><span style="color:#F0F6FC">(event.id, { priority: </span><span style="color:#D2A8FF">nextPriority</span><span style="color:#F0F6FC">(target.priority) });</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ todos: </span><span style="color:#FF7B72">await</span><span style="color:#F0F6FC"> store.</span><span style="color:#D2A8FF">list</span><span style="color:#F0F6FC">() });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "move-todo"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> todos</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> await</span><span style="color:#D2A8FF"> moveTodoInStore</span><span style="color:#F0F6FC">(store, socket.context.todos, event.id, event.dir);</span></span>
+<span class="line"><span style="color:#FF7B72">          if</span><span style="color:#F0F6FC"> (todos) socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ todos });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "set-filter"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> nextFilter</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> parseFilterParam</span><span style="color:#F0F6FC">(event.filter);</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> params</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> buildPatchParams</span><span style="color:#F0F6FC">(nextFilter, socket.context.sort, socket.context.embed);</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ filter: nextFilter });</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#F0F6FC"> socket.</span><span style="color:#D2A8FF">pushPatch</span><span style="color:#F0F6FC">(socket.context.currentPath, params);</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "set-sort"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> nextSort</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> parseSortParam</span><span style="color:#F0F6FC">(event.sort);</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> params</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> buildPatchParams</span><span style="color:#F0F6FC">(socket.context.filter, nextSort, socket.context.embed);</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ sort: nextSort });</span></span>
+<span class="line"><span style="color:#FF7B72">          await</span><span style="color:#F0F6FC"> socket.</span><span style="color:#D2A8FF">pushPatch</span><span style="color:#F0F6FC">(socket.context.currentPath, params);</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "clear-completed"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ todos: </span><span style="color:#FF7B72">await</span><span style="color:#F0F6FC"> store.</span><span style="color:#D2A8FF">clearCompleted</span><span style="color:#F0F6FC">(), editingId: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        case</span><span style="color:#A5D6FF"> "reset-todos"</span><span style="color:#F0F6FC">:</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">            todos: </span><span style="color:#FF7B72">await</span><span style="color:#F0F6FC"> store.</span><span style="color:#D2A8FF">reset</span><span style="color:#F0F6FC">(),</span></span>
+<span class="line"><span style="color:#F0F6FC">            editingId: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            addForm: newTodoForm.</span><span style="color:#D2A8FF">empty</span><span style="color:#F0F6FC">(),</span></span>
+<span class="line"><span style="color:#F0F6FC">            editForm: editTodoForm.</span><span style="color:#D2A8FF">empty</span><span style="color:#F0F6FC">(),</span></span>
+<span class="line"><span style="color:#F0F6FC">          });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D2A8FF">    render</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">ctx</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">meta</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> remainingCount</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.todos.</span><span style="color:#D2A8FF">filter</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">t</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#FF7B72"> !</span><span style="color:#F0F6FC">t.completed).</span><span style="color:#79C0FF">length</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> completedCount</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.todos.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> -</span><span style="color:#F0F6FC"> remainingCount;</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> allCompleted</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.todos.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> ></span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> &#x26;&#x26;</span><span style="color:#F0F6FC"> remainingCount </span><span style="color:#FF7B72">===</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> visibleTodos</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> sortTodos</span><span style="color:#F0F6FC">(ctx.todos, ctx.sort).</span><span style="color:#D2A8FF">filter</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">todo</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span></span>
+<span class="line"><span style="color:#F0F6FC">        ctx.filter </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "active"</span></span>
+<span class="line"><span style="color:#FF7B72">          ?</span><span style="color:#FF7B72"> !</span><span style="color:#F0F6FC">todo.completed</span></span>
+<span class="line"><span style="color:#FF7B72">          :</span><span style="color:#F0F6FC"> ctx.filter </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "completed"</span></span>
+<span class="line"><span style="color:#FF7B72">          ?</span><span style="color:#F0F6FC"> todo.completed</span></span>
+<span class="line"><span style="color:#FF7B72">          :</span><span style="color:#79C0FF"> true</span></span>
+<span class="line"><span style="color:#F0F6FC">      );</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      return</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;</span><span style="color:#7EE787">main</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"showcase-todos"</span><span style="color:#79C0FF"> class</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mx-auto max-w-3xl space-y-5"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">TodosHeader</span><span style="color:#79C0FF"> ctx</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx</span><span style="color:#FF7B72">}</span><span style="color:#79C0FF"> allCompleted</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">allCompleted</span><span style="color:#FF7B72">}</span><span style="color:#79C0FF"> csrfToken</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">meta.csrfToken</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> /></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">section</span><span style="color:#79C0FF"> class</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">TodosSortToolbar</span><span style="color:#79C0FF"> sort</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.sort</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> /></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">TodoList</span><span style="color:#79C0FF"> ctx</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx</span><span style="color:#FF7B72">}</span><span style="color:#79C0FF"> visibleTodos</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">visibleTodos</span><span style="color:#FF7B72">}</span><span style="color:#79C0FF"> csrfToken</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">meta.csrfToken</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> /></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">TodosFooter</span></span>
+<span class="line"><span style="color:#79C0FF">              totalCount</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.todos.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">              remainingCount</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">remainingCount</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">              completedCount</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">completedCount</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">              filter</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.filter</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">            /></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">section</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;/</span><span style="color:#7EE787">main</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">      );</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"><span style="color:#F0F6FC">  });</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> const</span><span style="color:#79C0FF"> todosLiveView</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> createTodosLiveView</span><span style="color:#F0F6FC">();</span></span></code></pre></div></div></div>
+    </div>
+  
+      </body>
+    </html>

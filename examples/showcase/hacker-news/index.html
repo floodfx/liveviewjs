@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="csrf-token" content="PtP3jqD-xTzv70Wy2MuuT" />
+        <meta name="liveviewjs-base-path" content="&#x2F;examples" />
+        <title data-default="HackerNews Live · Top" data-suffix=" · LiveViewJS">
+          HackerNews Live · Top · LiveViewJS
+        </title>
+        <style>
+          @font-face {
+            font-family: "LibreFranklin";
+            src: url("/examples/assets/fonts/LibreFranklin-VariableFont_wght.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: normal;
+            font-display: swap;
+          }
+          @font-face {
+            font-family: "LibreFranklin";
+            src: url("/examples/assets/fonts/LibreFranklin-Italic-VariableFont_wght.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: italic;
+            font-display: swap;
+          }
+        </style>
+        <script>
+          if (new URLSearchParams(window.location.search).get("embed") === "1")
+            document.documentElement.classList.add("is-embed");
+        </script>
+        <script src="&#x2F;examples&#x2F;assets&#x2F;tailwind.js"></script>
+        <style type="text/tailwindcss">
+          @theme {
+            --color-brand: #0cafba;
+            --color-brand-dark: #09909a;
+            --color-brand-light: rgba(12, 175, 186, 0.12);
+            --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+          }
+          @layer base {
+            :root {
+              --color-brand: #0cafba;
+              --color-brand-dark: #09909a;
+              --color-brand-light: rgba(12, 175, 186, 0.12);
+              --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+            }
+            body {
+              @apply bg-slate-50 text-slate-900 antialiased;
+            }
+            h1 {
+              @apply font-display text-2xl font-bold tracking-tight text-slate-900 mb-3;
+            }
+            h2 {
+              @apply font-display text-lg font-semibold tracking-tight text-slate-900 mb-1.5;
+            }
+            h3 {
+              @apply font-display text-base font-semibold text-slate-900 mb-1;
+            }
+            button {
+              @apply inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-800 shadow-xs transition hover:border-slate-400 hover:bg-slate-50 active:bg-slate-100 cursor-pointer;
+            }
+            button[type="submit"] {
+              @apply border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark;
+            }
+            input[type="text"],
+            input[type="email"] {
+              @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25;
+            }
+            label {
+              @apply block text-sm font-medium text-slate-700 mb-1;
+            }
+          }
+          .badge {
+            @apply inline-flex items-center rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-700;
+          }
+          .badge-idle {
+            @apply bg-slate-200 text-slate-700;
+          }
+          .badge-synced {
+            @apply bg-teal-50 text-brand-dark ring-1 ring-inset ring-brand/25;
+          }
+          .history-entry {
+            @apply inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs text-slate-700;
+          }
+          #tsx-counter output#count {
+            @apply my-3 block font-mono text-5xl font-extrabold tracking-tight text-slate-900;
+          }
+          #tsx-checklist li label {
+            @apply mb-0 flex cursor-pointer items-center gap-2.5;
+          }
+          #events > li {
+            @apply flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm;
+          }
+          .invalid-feedback,
+          .entry-error,
+          [data-phx-error-for] {
+            @apply mt-1 block text-xs font-medium text-rose-600;
+          }
+          .drawer.is-saved {
+            @apply border-brand bg-teal-50/70;
+          }
+          [phx-drop-target].phx-drop-target-active {
+            @apply border-brand bg-teal-50/70;
+          }
+          #nprogress {
+            pointer-events: none;
+          }
+          #nprogress .bar {
+            @apply fixed top-0 left-0 z-50 h-0.5 w-full bg-brand;
+          }
+          html.is-embed .gallery-header {
+            display: none !important;
+          }
+          html.is-embed .gallery-content {
+            margin: 12px auto !important;
+            padding: 0 12px !important;
+          }
+          .embed-only-link {
+            display: none;
+          }
+          html.is-embed .embed-only-link {
+            display: inline-flex;
+          }
+          .gallery-source-panel {
+            display: none;
+          }
+          html.gallery-mode-source .gallery-live-panel {
+            display: none !important;
+          }
+          html.gallery-mode-source .gallery-source-panel {
+            display: block !important;
+          }
+          .gallery-tab {
+            transition: none;
+          }
+          .gallery-tab:hover {
+            @apply bg-transparent text-slate-900;
+          }
+          .gallery-tab.is-active,
+          .gallery-tab.is-active:hover {
+            @apply bg-white text-slate-900 shadow-xs ring-1 ring-slate-200/80;
+          }
+          #copy-tsx-btn {
+            @apply inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800/90 px-2.5 py-1 text-xs font-medium text-slate-200 shadow-none transition hover:border-brand hover:bg-slate-800 hover:text-white;
+          }
+          #copy-tsx-btn.is-copied {
+            @apply border-brand bg-brand/20 text-brand;
+          }
+          #tsx-source-panel pre.shiki {
+            margin: 0;
+            max-height: 68vh;
+            overflow: auto;
+            padding: 0.875rem 0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+              "Courier New", monospace;
+            font-size: 13px;
+            line-height: 1.65;
+            background-color: #0d1117 !important;
+          }
+          #tsx-source-panel pre.shiki code {
+            display: block;
+            min-width: max-content;
+            counter-reset: shiki-line;
+          }
+          #tsx-source-panel pre.shiki .line {
+            display: inline-block;
+            width: 100%;
+            padding-right: 1.25rem;
+            min-height: 1.65em;
+          }
+          #tsx-source-panel pre.shiki .line:hover {
+            background-color: rgba(12, 175, 186, 0.08);
+          }
+          #tsx-source-panel pre.shiki .line::before {
+            counter-increment: shiki-line;
+            content: counter(shiki-line);
+            display: inline-block;
+            width: 3rem;
+            margin-right: 1rem;
+            padding-right: 0.75rem;
+            text-align: right;
+            color: #6e7681;
+            border-right: 1px solid rgba(148, 163, 184, 0.16);
+            user-select: none;
+            -webkit-user-select: none;
+          }
+        </style>
+        <script defer phx-track-static type="module" src="&#x2F;examples&#x2F;assets&#x2F;client-wasm.js"></script>
+      </head>
+      <body>
+        
+    <div
+      data-phx-main="true"
+      data-phx-session="eyJhbGciOiJIUzI1NiJ9.eyJfY3NyZl90b2tlbiI6IlB0UDNqcUQteFR6djcwV3kyTXV1VCJ9.THDNIVa82tYRE7QP6B9-Ye7KwjK2f3KvG34ATF1HbNw"
+      data-phx-static="eyJhbGciOiJIUzI1NiJ9.eyJ2IjoiMS4yLjE4IiwiaWQiOiJwaHgtbnpmdTNMWVBRalpvUlFRUXo4czZwIn0.l2wEfaKeQyJF8x0xVoTeMimT-EpVUdp2dxRblHPzm8s"
+      id="phx-nzfu3LYPQjZoRQQQz8s6p">
+      <div id="examples-gallery-shell" class="min-h-screen"><header class="gallery-header sticky top-0 z-20 border-b border-slate-800/90 bg-slate-950/95 px-6 py-3 text-white backdrop-blur"><div class="mx-auto flex max-w-5xl items-center justify-between gap-4"><a href="/examples/" data-phx-link="redirect" data-phx-link-state="push" id="gallery-home-link" class="flex items-center gap-3 text-white no-underline transition hover:opacity-90"><span class="font-display text-xl tracking-wide text-brand"><span class="font-semibold">LiveView</span><span class="font-thin">JS</span></span><span class="hidden border-l border-slate-700 pl-3 text-xs font-medium tracking-wide text-slate-300 sm:inline">TSX Examples Gallery</span></a><span class="rounded-full border border-slate-800 bg-slate-900 px-3 py-0.5 font-mono text-xs text-slate-300">&#x2F;examples&#x2F;showcase&#x2F;hacker-news</span></div></header><div class="gallery-content mx-auto my-7 max-w-5xl px-6"><div id="gallery-view-tabs" phx-update="ignore" class="mb-4 flex flex-wrap items-center justify-between gap-3"><div role="tablist" aria-label="Demo view mode" class="inline-flex rounded-lg border border-slate-200 bg-slate-200/70 p-1"><button id="tab-live-demo" type="button" role="tab" aria-selected="true" data-gallery-tab="live" class="gallery-tab is-active rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">Live Demo</button><button id="tab-tsx-source" type="button" role="tab" aria-selected="false" data-gallery-tab="source" class="gallery-tab rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">TSX Source (hacker-news&#x2F;index.tsx)</button></div><a id="gallery-standalone-link" href="/examples/showcase/hacker-news" target="_blank" rel="noopener noreferrer" class="embed-only-link items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-brand-dark no-underline transition hover:border-brand hover:bg-teal-50/50">Open standalone ↗</a></div><div class="gallery-live-panel"><main id="showcase-hacker-news" class="space-y-5"><section class="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs"><div class="flex flex-wrap items-start justify-between gap-4"><div class="space-y-1"><div class="flex flex-wrap items-center gap-2.5"><h1 class="m-0 font-display text-2xl font-bold tracking-tight text-slate-900">HackerNews <span class="text-brand">Live</span></h1><span id="hn-connection-badge" class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-xs font-semibold border-slate-200 bg-slate-100 text-slate-600"><span class="h-2 w-2 rounded-full bg-slate-400 animate-pulse"></span>Connecting</span></div><p class="m-0 text-sm text-slate-600">Real-time Firebase feed with Phoenix 1.2.18 <code class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-brand-dark">km</code> keyed-move rank reordering, delta badges, and async threaded comment drawer.</p></div><div class="flex flex-wrap items-center gap-2"><button id="hn-toggle-pause" type="button" phx-click="toggle-pause" class="">Pause Live</button><button id="hn-refresh-btn" type="button" phx-click="[[&quot;push&quot;,{&quot;event&quot;:&quot;refresh-now&quot;}],[&quot;transition&quot;,{&quot;time&quot;:300,&quot;transition&quot;:[[&quot;transition-transform&quot;,&quot;duration-300&quot;],[&quot;scale-95&quot;,&quot;opacity-80&quot;],[&quot;scale-100&quot;,&quot;opacity-100&quot;]]}]]" disabled>Refresh</button></div></div><div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 pt-4"><nav id="hn-feed-tabs" aria-label="Hacker News feeds" class="inline-flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-slate-100/80 p-1"><button id="hn-tab-top" type="button" phx-click="select-feed" phx-value-feed="top" aria-pressed class="rounded-lg border-0 bg-white px-3.5 py-1.5 text-xs font-semibold text-brand-dark shadow-xs ring-1 ring-brand/25">Top</button><button id="hn-tab-new" type="button" phx-click="select-feed" phx-value-feed="new" class="rounded-lg border-0 bg-transparent px-3.5 py-1.5 text-xs font-semibold text-slate-600 shadow-none hover:bg-white/60 hover:text-slate-900">New</button><button id="hn-tab-best" type="button" phx-click="select-feed" phx-value-feed="best" class="rounded-lg border-0 bg-transparent px-3.5 py-1.5 text-xs font-semibold text-slate-600 shadow-none hover:bg-white/60 hover:text-slate-900">Best</button><button id="hn-tab-ask" type="button" phx-click="select-feed" phx-value-feed="ask" class="rounded-lg border-0 bg-transparent px-3.5 py-1.5 text-xs font-semibold text-slate-600 shadow-none hover:bg-white/60 hover:text-slate-900">Ask</button><button id="hn-tab-show" type="button" phx-click="select-feed" phx-value-feed="show" class="rounded-lg border-0 bg-transparent px-3.5 py-1.5 text-xs font-semibold text-slate-600 shadow-none hover:bg-white/60 hover:text-slate-900">Show</button></nav><form id="hn-search-form" phx-change="search" phx-submit="search" class="flex min-w-[240px] flex-1 items-center gap-2 sm:max-w-sm"><input id="hn-search-input" type="text" name="q" value="" phx-debounce="180" placeholder="Filter by title, domain, or author..." aria-label="Filter Hacker News stories"></form></div><div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500"><div class="flex flex-wrap items-center gap-3"><span>Showing <strong class="text-slate-800">0</strong> of <strong class="text-slate-800">0</strong> stories</span><span>·</span><span>Keyed rank moves: <strong id="hn-rank-moves" class="font-mono text-brand-dark">0</strong></span></div><span class="font-mono text-[11px] text-slate-500">Last sync: —</span></div></section><section class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs"><div id="hn-loading-state" class="divide-y divide-slate-100"><div class="flex items-center gap-4 px-5 py-4"><div class="h-6 w-8 rounded bg-slate-100"></div><div class="flex-1 space-y-2"><div class="h-4 w-3/4 rounded bg-slate-100"></div><div class="h-3 w-1/3 rounded bg-slate-100"></div></div></div><div class="flex items-center gap-4 px-5 py-4"><div class="h-6 w-8 rounded bg-slate-100"></div><div class="flex-1 space-y-2"><div class="h-4 w-3/4 rounded bg-slate-100"></div><div class="h-3 w-1/3 rounded bg-slate-100"></div></div></div><div class="flex items-center gap-4 px-5 py-4"><div class="h-6 w-8 rounded bg-slate-100"></div><div class="flex-1 space-y-2"><div class="h-4 w-3/4 rounded bg-slate-100"></div><div class="h-3 w-1/3 rounded bg-slate-100"></div></div></div><div class="flex items-center gap-4 px-5 py-4"><div class="h-6 w-8 rounded bg-slate-100"></div><div class="flex-1 space-y-2"><div class="h-4 w-3/4 rounded bg-slate-100"></div><div class="h-3 w-1/3 rounded bg-slate-100"></div></div></div><div class="flex items-center gap-4 px-5 py-4"><div class="h-6 w-8 rounded bg-slate-100"></div><div class="flex-1 space-y-2"><div class="h-4 w-3/4 rounded bg-slate-100"></div><div class="h-3 w-1/3 rounded bg-slate-100"></div></div></div><div class="flex items-center gap-4 px-5 py-4"><div class="h-6 w-8 rounded bg-slate-100"></div><div class="flex-1 space-y-2"><div class="h-4 w-3/4 rounded bg-slate-100"></div><div class="h-3 w-1/3 rounded bg-slate-100"></div></div></div></div></section></main></div><div id="tsx-source-panel" phx-update="ignore" class="gallery-source-panel overflow-hidden rounded-2xl border border-slate-800 bg-[#0d1117] text-slate-100 shadow-sm"><div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-[#161b22] px-4 py-2.5"><div class="flex items-center gap-2.5"><span class="font-mono text-xs font-semibold text-brand">hacker-news&#x2F;index.tsx</span><span class="rounded-full border border-slate-700/80 bg-slate-800/80 px-2 py-0.5 font-mono text-[11px] text-slate-400">TSX LiveView</span></div><button id="copy-tsx-btn" type="button" data-raw-source="import { AsyncResult, createLiveView, type LiveViewSocket } from &quot;liveviewjs&quot;;
+import { normalizeBasePath, withBasePath } from &quot;../../../galleryBasePath&quot;;
+import {
+  cleanupConnection,
+  fetchCommentTree,
+  fetchFeedSnapshot,
+  isValidFeed,
+  setConnectionPaused,
+  startLiveUpdates,
+} from &quot;./api&quot;;
+import {
+  HackerNewsCommentDrawer,
+  HackerNewsErrorBanner,
+  HackerNewsHeader,
+  HackerNewsStoryList,
+} from &quot;./components&quot;;
+import {
+  HN_FEED_TABS,
+  type HackerNewsContext,
+  type HackerNewsEvents,
+  type HackerNewsInfos,
+  type HnCommentThread,
+  type HnFeedKind,
+} from &quot;./types&quot;;
+
+export {
+  HN_FEED_TABS,
+  type HackerNewsContext,
+  type HackerNewsEvents,
+  type HackerNewsInfos,
+  type HnCommentNode,
+  type HnCommentThread,
+  type HnConnectionMode,
+  type HnFeedKind,
+  type HnFeedTab,
+  type HnStory,
+} from &quot;./types&quot;;
+
+export function createHackerNewsLiveView(basePath: string = &quot;&quot;) {
+  const normalizedBase = normalizeBasePath(basePath);
+  const routePath = withBasePath(normalizedBase, &quot;/showcase/hacker-news&quot;);
+
+  const startFeedFetch = (
+    socket: LiveViewSocket&lt;HackerNewsContext, HackerNewsInfos&gt;,
+    options: { reset?: boolean; changedIds?: number[] | null; feed?: HnFeedKind } = {}
+  ) =&gt; {
+    const feed = options.feed ?? socket.context.feed;
+    const prevStories = options.reset ? [] : socket.context.stories;
+    const nextTick = socket.context.updateTick + 1;
+
+    socket.assign({
+      loading: prevStories.length === 0,
+      refreshing: prevStories.length &gt; 0,
+    });
+
+    socket.startAsync(
+      &quot;fetch-feed&quot;,
+      async (signal) =&gt;
+        fetchFeedSnapshot(feed, prevStories, options.changedIds ?? null, nextTick, signal),
+      (outcome, liveSocket) =&gt; {
+        if (outcome.ok) {
+          const { stories, rankMoves } = outcome.result;
+          liveSocket.assign((ctx) =&gt; ({
+            stories,
+            loading: false,
+            refreshing: false,
+            apiError: null,
+            lastUpdatedAt: Date.now(),
+            updateTick: nextTick,
+            rankMovesTotal: options.reset ? 0 : ctx.rankMovesTotal + rankMoves,
+          }));
+        } else {
+          const errMessage =
+            typeof outcome.error === &quot;string&quot; &amp;&amp; outcome.error.length &gt; 0
+              ? outcome.error
+              : &quot;Unable to reach Hacker News Firebase API&quot;;
+          liveSocket.assign({
+            loading: false,
+            refreshing: false,
+            connectionMode: &quot;error&quot;,
+            apiError: errMessage,
+          });
+        }
+      }
+    );
+  };
+
+  return createLiveView&lt;HackerNewsContext, HackerNewsEvents, HackerNewsInfos&gt;({
+    mount(socket) {
+      socket.pageTitle(&quot;HackerNews Live&quot;);
+      socket.assign({
+        feed: &quot;top&quot;,
+        searchQuery: &quot;&quot;,
+        stories: [],
+        loading: true,
+        refreshing: false,
+        paused: false,
+        pendingUpdates: 0,
+        connectionMode: &quot;connecting&quot;,
+        apiError: null,
+        lastUpdatedAt: null,
+        updateTick: 0,
+        rankMovesTotal: 0,
+        activeStoryId: null,
+        comments: AsyncResult.idle&lt;HnCommentThread&gt;(),
+      });
+
+      if (socket.connected) {
+        const mode = startLiveUpdates(socket);
+        socket.assign({ connectionMode: mode });
+      }
+    },
+
+    handleParams(url, socket) {
+      const rawFeed = url.searchParams.get(&quot;feed&quot;);
+      const feed: HnFeedKind = isValidFeed(rawFeed) ? rawFeed : &quot;top&quot;;
+      const searchQuery = url.searchParams.get(&quot;q&quot;) ?? socket.context.searchQuery;
+      const feedChanged = feed !== socket.context.feed;
+      const tabLabel = HN_FEED_TABS.find((t) =&gt; t.id === feed)?.label ?? &quot;Top&quot;;
+
+      socket.pageTitle(`HackerNews Live · ${tabLabel}`);
+      socket.assign({ feed, searchQuery });
+
+      if (socket.connected &amp;&amp; (feedChanged || socket.context.stories.length === 0)) {
+        startFeedFetch(socket, { reset: feedChanged, feed });
+      }
+    },
+
+    async handleEvent(event, socket) {
+      const patchPath = normalizedBase ? routePath : socket.url.pathname || routePath;
+
+      if (event.type === &quot;select-feed&quot;) {
+        const nextFeed: HnFeedKind = isValidFeed(event.feed) ? event.feed : &quot;top&quot;;
+        const params = new URLSearchParams({ feed: nextFeed });
+        if (socket.context.searchQuery.trim().length &gt; 0) {
+          params.set(&quot;q&quot;, socket.context.searchQuery.trim());
+        }
+        await socket.pushPatch(patchPath, params);
+      } else if (event.type === &quot;search&quot;) {
+        const nextQuery = typeof event.q === &quot;string&quot; ? event.q : &quot;&quot;;
+        socket.assign({ searchQuery: nextQuery });
+      } else if (event.type === &quot;clear-search&quot;) {
+        socket.assign({ searchQuery: &quot;&quot; });
+      } else if (event.type === &quot;toggle-pause&quot;) {
+        const nextPaused = !socket.context.paused;
+        setConnectionPaused(socket.id, nextPaused);
+        socket.assign({
+          paused: nextPaused,
+          pendingUpdates: nextPaused ? socket.context.pendingUpdates : 0,
+        });
+        if (!nextPaused &amp;&amp; socket.connected) {
+          startFeedFetch(socket, { reset: false });
+        }
+      } else if (event.type === &quot;refresh-now&quot;) {
+        if (socket.connected) {
+          socket.assign({ pendingUpdates: 0 });
+          startFeedFetch(socket, { reset: false });
+        }
+      } else if (event.type === &quot;retry&quot;) {
+        socket.assign({ apiError: null, connectionMode: &quot;connecting&quot; });
+        if (socket.connected) {
+          const mode = startLiveUpdates(socket);
+          socket.assign({ connectionMode: mode });
+          startFeedFetch(socket, { reset: socket.context.stories.length === 0 });
+        }
+      } else if (event.type === &quot;open-comments&quot;) {
+        const storyId = Number(event.id);
+        const story = socket.context.stories.find((s) =&gt; s.id === storyId);
+        if (!story) return;
+        socket.assign({ activeStoryId: story.id });
+        socket.assignAsync(
+          &quot;comments&quot;,
+          async (signal) =&gt; ({
+            comments: await fetchCommentTree(story, signal),
+          }),
+          {
+            reset: true,
+          }
+        );
+      } else if (event.type === &quot;refresh-comments&quot;) {
+        const activeId = socket.context.activeStoryId;
+        const story = socket.context.stories.find((s) =&gt; s.id === activeId);
+        if (!story) return;
+        socket.assignAsync(&quot;comments&quot;, async (signal) =&gt; ({
+          comments: await fetchCommentTree(story, signal),
+        }));
+      } else if (event.type === &quot;close-comments&quot;) {
+        socket.cancelAsync(&quot;comments&quot;);
+        socket.assign({
+          activeStoryId: null,
+          comments: AsyncResult.idle&lt;HnCommentThread&gt;(),
+        });
+      }
+    },
+
+    handleInfo(info, socket) {
+      if (info.type === &quot;sse_connected&quot;) {
+        socket.assign({ connectionMode: &quot;sse&quot; });
+      } else if (info.type === &quot;sse_update&quot;) {
+        if (socket.context.paused) {
+          socket.assign((ctx) =&gt; ({ pendingUpdates: ctx.pendingUpdates + 1 }));
+          return;
+        }
+        startFeedFetch(socket, {
+          reset: false,
+          changedIds: info.changedIds.length &gt; 0 ? info.changedIds : null,
+        });
+      } else if (info.type === &quot;periodic_sync&quot;) {
+        if (!socket.context.paused) {
+          startFeedFetch(socket, { reset: false });
+        }
+      } else if (info.type === &quot;sse_error&quot;) {
+        socket.assign({
+          connectionMode: &quot;error&quot;,
+          apiError: info.message || &quot;Lost live connection to Hacker News Firebase API&quot;,
+        });
+      }
+    },
+
+    terminate(id) {
+      cleanupConnection(id);
+    },
+
+    render(ctx) {
+      const query = ctx.searchQuery.trim().toLowerCase();
+      const visibleStories =
+        query.length === 0
+          ? ctx.stories
+          : ctx.stories.filter(
+              (story) =&gt;
+                story.title.toLowerCase().includes(query) ||
+                story.by.toLowerCase().includes(query) ||
+                (story.domain?.toLowerCase().includes(query) ?? false)
+            );
+
+      const activeStory =
+        ctx.activeStoryId !== null
+          ? ctx.stories.find((s) =&gt; s.id === ctx.activeStoryId) ?? null
+          : null;
+
+      return (
+        &lt;main id=&quot;showcase-hacker-news&quot; class=&quot;space-y-5&quot;&gt;
+          &lt;HackerNewsHeader ctx={ctx} visibleCount={visibleStories.length} /&gt;
+          {ctx.apiError ? &lt;HackerNewsErrorBanner apiError={ctx.apiError} /&gt; : null}
+          &lt;HackerNewsStoryList
+            visibleStories={visibleStories}
+            totalStories={ctx.stories.length}
+            loading={ctx.loading}
+            apiError={ctx.apiError}
+            searchQuery={ctx.searchQuery}
+            updateTick={ctx.updateTick}
+          /&gt;
+          {activeStory ? (
+            &lt;HackerNewsCommentDrawer activeStory={activeStory} comments={ctx.comments} /&gt;
+          ) : null}
+        &lt;/main&gt;
+      );
+    },
+  });
+}
+
+export const hackerNewsLiveView = createHackerNewsLiveView();
+" aria-label="Copy hacker-news/index.tsx source"><span data-copy-label="true">Copy TSX</span></button></div><pre class="shiki github-dark-default" style="background-color:#0d1117;color:#f0f6fc" tabindex="0"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> { AsyncResult, createLiveView, </span><span style="color:#FF7B72">type</span><span style="color:#F0F6FC"> LiveViewSocket } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "liveviewjs"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> { normalizeBasePath, withBasePath } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "../../../galleryBasePath"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">  cleanupConnection,</span></span>
+<span class="line"><span style="color:#F0F6FC">  fetchCommentTree,</span></span>
+<span class="line"><span style="color:#F0F6FC">  fetchFeedSnapshot,</span></span>
+<span class="line"><span style="color:#F0F6FC">  isValidFeed,</span></span>
+<span class="line"><span style="color:#F0F6FC">  setConnectionPaused,</span></span>
+<span class="line"><span style="color:#F0F6FC">  startLiveUpdates,</span></span>
+<span class="line"><span style="color:#F0F6FC">} </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./api"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">  HackerNewsCommentDrawer,</span></span>
+<span class="line"><span style="color:#F0F6FC">  HackerNewsErrorBanner,</span></span>
+<span class="line"><span style="color:#F0F6FC">  HackerNewsHeader,</span></span>
+<span class="line"><span style="color:#F0F6FC">  HackerNewsStoryList,</span></span>
+<span class="line"><span style="color:#F0F6FC">} </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./components"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">  HN_FEED_TABS,</span></span>
+<span class="line"><span style="color:#FF7B72">  type</span><span style="color:#F0F6FC"> HackerNewsContext,</span></span>
+<span class="line"><span style="color:#FF7B72">  type</span><span style="color:#F0F6FC"> HackerNewsEvents,</span></span>
+<span class="line"><span style="color:#FF7B72">  type</span><span style="color:#F0F6FC"> HackerNewsInfos,</span></span>
+<span class="line"><span style="color:#FF7B72">  type</span><span style="color:#F0F6FC"> HnCommentThread,</span></span>
+<span class="line"><span style="color:#FF7B72">  type</span><span style="color:#F0F6FC"> HnFeedKind,</span></span>
+<span class="line"><span style="color:#F0F6FC">} </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./types"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">  HN_FEED_TABS,</span></span>
+<span class="line"><span style="color:#FF7B72">  type</span><span style="color:#F0F6FC"> HackerNewsContext,</span></span>
+<span class="line"><span style="color:#FF7B72">  type</span><span style="color:#F0F6FC"> HackerNewsEvents,</span></span>
+<span class="line"><span style="color:#FF7B72">  type</span><span style="color:#F0F6FC"> HackerNewsInfos,</span></span>
+<span class="line"><span style="color:#FF7B72">  type</span><span style="color:#F0F6FC"> HnCommentNode,</span></span>
+<span class="line"><span style="color:#FF7B72">  type</span><span style="color:#F0F6FC"> HnCommentThread,</span></span>
+<span class="line"><span style="color:#FF7B72">  type</span><span style="color:#F0F6FC"> HnConnectionMode,</span></span>
+<span class="line"><span style="color:#FF7B72">  type</span><span style="color:#F0F6FC"> HnFeedKind,</span></span>
+<span class="line"><span style="color:#FF7B72">  type</span><span style="color:#F0F6FC"> HnFeedTab,</span></span>
+<span class="line"><span style="color:#FF7B72">  type</span><span style="color:#F0F6FC"> HnStory,</span></span>
+<span class="line"><span style="color:#F0F6FC">} </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./types"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> createHackerNewsLiveView</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">basePath</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#FF7B72"> =</span><span style="color:#A5D6FF"> ""</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> normalizedBase</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> normalizeBasePath</span><span style="color:#F0F6FC">(basePath);</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> routePath</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> withBasePath</span><span style="color:#F0F6FC">(normalizedBase, </span><span style="color:#A5D6FF">"/showcase/hacker-news"</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#D2A8FF"> startFeedFetch</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#FFA657">    socket</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> LiveViewSocket</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">HackerNewsContext</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">HackerNewsInfos</span><span style="color:#F0F6FC">>,</span></span>
+<span class="line"><span style="color:#FFA657">    options</span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">reset</span><span style="color:#FF7B72">?:</span><span style="color:#79C0FF"> boolean</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">changedIds</span><span style="color:#FF7B72">?:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">[] </span><span style="color:#FF7B72">|</span><span style="color:#79C0FF"> null</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">feed</span><span style="color:#FF7B72">?:</span><span style="color:#FFA657"> HnFeedKind</span><span style="color:#F0F6FC"> } </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> {}</span></span>
+<span class="line"><span style="color:#F0F6FC">  ) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> feed</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> options.feed </span><span style="color:#FF7B72">??</span><span style="color:#F0F6FC"> socket.context.feed;</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> prevStories</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> options.reset </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> [] </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> socket.context.stories;</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> nextTick</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> socket.context.updateTick </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">    socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">      loading: prevStories.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> ===</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      refreshing: prevStories.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> ></span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">    });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">    socket.</span><span style="color:#D2A8FF">startAsync</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#A5D6FF">      "fetch-feed"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#FF7B72">      async</span><span style="color:#F0F6FC"> (</span><span style="color:#FFA657">signal</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span></span>
+<span class="line"><span style="color:#D2A8FF">        fetchFeedSnapshot</span><span style="color:#F0F6FC">(feed, prevStories, options.changedIds </span><span style="color:#FF7B72">??</span><span style="color:#79C0FF"> null</span><span style="color:#F0F6FC">, nextTick, signal),</span></span>
+<span class="line"><span style="color:#F0F6FC">      (</span><span style="color:#FFA657">outcome</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">liveSocket</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (outcome.ok) {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#F0F6FC"> { </span><span style="color:#79C0FF">stories</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">rankMoves</span><span style="color:#F0F6FC"> } </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> outcome.result;</span></span>
+<span class="line"><span style="color:#F0F6FC">          liveSocket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">ctx</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> ({</span></span>
+<span class="line"><span style="color:#F0F6FC">            stories,</span></span>
+<span class="line"><span style="color:#F0F6FC">            loading: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            refreshing: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            apiError: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            lastUpdatedAt: Date.</span><span style="color:#D2A8FF">now</span><span style="color:#F0F6FC">(),</span></span>
+<span class="line"><span style="color:#F0F6FC">            updateTick: nextTick,</span></span>
+<span class="line"><span style="color:#F0F6FC">            rankMovesTotal: options.reset </span><span style="color:#FF7B72">?</span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> :</span><span style="color:#F0F6FC"> ctx.rankMovesTotal </span><span style="color:#FF7B72">+</span><span style="color:#F0F6FC"> rankMoves,</span></span>
+<span class="line"><span style="color:#F0F6FC">          }));</span></span>
+<span class="line"><span style="color:#F0F6FC">        } </span><span style="color:#FF7B72">else</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> errMessage</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#FF7B72">            typeof</span><span style="color:#F0F6FC"> outcome.error </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "string"</span><span style="color:#FF7B72"> &#x26;&#x26;</span><span style="color:#F0F6FC"> outcome.error.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> ></span><span style="color:#79C0FF"> 0</span></span>
+<span class="line"><span style="color:#FF7B72">              ?</span><span style="color:#F0F6FC"> outcome.error</span></span>
+<span class="line"><span style="color:#FF7B72">              :</span><span style="color:#A5D6FF"> "Unable to reach Hacker News Firebase API"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">          liveSocket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">            loading: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            refreshing: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            connectionMode: </span><span style="color:#A5D6FF">"error"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            apiError: errMessage,</span></span>
+<span class="line"><span style="color:#F0F6FC">          });</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#F0F6FC">    );</span></span>
+<span class="line"><span style="color:#F0F6FC">  };</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#D2A8FF"> createLiveView</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">HackerNewsContext</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">HackerNewsEvents</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">HackerNewsInfos</span><span style="color:#F0F6FC">>({</span></span>
+<span class="line"><span style="color:#D2A8FF">    mount</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">pageTitle</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"HackerNews Live"</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">        feed: </span><span style="color:#A5D6FF">"top"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        searchQuery: </span><span style="color:#A5D6FF">""</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        stories: [],</span></span>
+<span class="line"><span style="color:#F0F6FC">        loading: </span><span style="color:#79C0FF">true</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        refreshing: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        paused: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        pendingUpdates: </span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        connectionMode: </span><span style="color:#A5D6FF">"connecting"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        apiError: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        lastUpdatedAt: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        updateTick: </span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        rankMovesTotal: </span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        activeStoryId: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        comments: AsyncResult.</span><span style="color:#D2A8FF">idle</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">HnCommentThread</span><span style="color:#F0F6FC">>(),</span></span>
+<span class="line"><span style="color:#F0F6FC">      });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      if</span><span style="color:#F0F6FC"> (socket.connected) {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> mode</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> startLiveUpdates</span><span style="color:#F0F6FC">(socket);</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ connectionMode: mode });</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D2A8FF">    handleParams</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">url</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> rawFeed</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> url.searchParams.</span><span style="color:#D2A8FF">get</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"feed"</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> feed</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> HnFeedKind</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> isValidFeed</span><span style="color:#F0F6FC">(rawFeed) </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> rawFeed </span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "top"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> searchQuery</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> url.searchParams.</span><span style="color:#D2A8FF">get</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"q"</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">??</span><span style="color:#F0F6FC"> socket.context.searchQuery;</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> feedChanged</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> feed </span><span style="color:#FF7B72">!==</span><span style="color:#F0F6FC"> socket.context.feed;</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> tabLabel</span><span style="color:#FF7B72"> =</span><span style="color:#79C0FF"> HN_FEED_TABS</span><span style="color:#F0F6FC">.</span><span style="color:#D2A8FF">find</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">t</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> t.id </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> feed)?.label </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> "Top"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">pageTitle</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">`HackerNews Live · ${</span><span style="color:#F0F6FC">tabLabel</span><span style="color:#A5D6FF">}`</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ feed, searchQuery });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      if</span><span style="color:#F0F6FC"> (socket.connected </span><span style="color:#FF7B72">&#x26;&#x26;</span><span style="color:#F0F6FC"> (feedChanged </span><span style="color:#FF7B72">||</span><span style="color:#F0F6FC"> socket.context.stories.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> ===</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">)) {</span></span>
+<span class="line"><span style="color:#D2A8FF">        startFeedFetch</span><span style="color:#F0F6FC">(socket, { reset: feedChanged, feed });</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">    async</span><span style="color:#D2A8FF"> handleEvent</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">event</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> patchPath</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> normalizedBase </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> routePath </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> socket.url.pathname </span><span style="color:#FF7B72">||</span><span style="color:#F0F6FC"> routePath;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "select-feed"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> nextFeed</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> HnFeedKind</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> isValidFeed</span><span style="color:#F0F6FC">(event.feed) </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> event.feed </span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "top"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> params</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> new</span><span style="color:#D2A8FF"> URLSearchParams</span><span style="color:#F0F6FC">({ feed: nextFeed });</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (socket.context.searchQuery.</span><span style="color:#D2A8FF">trim</span><span style="color:#F0F6FC">().</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> ></span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">          params.</span><span style="color:#D2A8FF">set</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"q"</span><span style="color:#F0F6FC">, socket.context.searchQuery.</span><span style="color:#D2A8FF">trim</span><span style="color:#F0F6FC">());</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#FF7B72">        await</span><span style="color:#F0F6FC"> socket.</span><span style="color:#D2A8FF">pushPatch</span><span style="color:#F0F6FC">(patchPath, params);</span></span>
+<span class="line"><span style="color:#F0F6FC">      } </span><span style="color:#FF7B72">else</span><span style="color:#FF7B72"> if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "search"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> nextQuery</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> typeof</span><span style="color:#F0F6FC"> event.q </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "string"</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> event.q </span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> ""</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ searchQuery: nextQuery });</span></span>
+<span class="line"><span style="color:#F0F6FC">      } </span><span style="color:#FF7B72">else</span><span style="color:#FF7B72"> if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "clear-search"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ searchQuery: </span><span style="color:#A5D6FF">""</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#F0F6FC">      } </span><span style="color:#FF7B72">else</span><span style="color:#FF7B72"> if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "toggle-pause"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> nextPaused</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> !</span><span style="color:#F0F6FC">socket.context.paused;</span></span>
+<span class="line"><span style="color:#D2A8FF">        setConnectionPaused</span><span style="color:#F0F6FC">(socket.id, nextPaused);</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          paused: nextPaused,</span></span>
+<span class="line"><span style="color:#F0F6FC">          pendingUpdates: nextPaused </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> socket.context.pendingUpdates </span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">nextPaused </span><span style="color:#FF7B72">&#x26;&#x26;</span><span style="color:#F0F6FC"> socket.connected) {</span></span>
+<span class="line"><span style="color:#D2A8FF">          startFeedFetch</span><span style="color:#F0F6FC">(socket, { reset: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#F0F6FC">      } </span><span style="color:#FF7B72">else</span><span style="color:#FF7B72"> if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "refresh-now"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (socket.connected) {</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ pendingUpdates: </span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#D2A8FF">          startFeedFetch</span><span style="color:#F0F6FC">(socket, { reset: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#F0F6FC">      } </span><span style="color:#FF7B72">else</span><span style="color:#FF7B72"> if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "retry"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ apiError: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">, connectionMode: </span><span style="color:#A5D6FF">"connecting"</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (socket.connected) {</span></span>
+<span class="line"><span style="color:#FF7B72">          const</span><span style="color:#79C0FF"> mode</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> startLiveUpdates</span><span style="color:#F0F6FC">(socket);</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ connectionMode: mode });</span></span>
+<span class="line"><span style="color:#D2A8FF">          startFeedFetch</span><span style="color:#F0F6FC">(socket, { reset: socket.context.stories.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> ===</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#F0F6FC">      } </span><span style="color:#FF7B72">else</span><span style="color:#FF7B72"> if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "open-comments"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> storyId</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> Number</span><span style="color:#F0F6FC">(event.id);</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> story</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> socket.context.stories.</span><span style="color:#D2A8FF">find</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">s</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> s.id </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> storyId);</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">story) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ activeStoryId: story.id });</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assignAsync</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#A5D6FF">          "comments"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#FF7B72">          async</span><span style="color:#F0F6FC"> (</span><span style="color:#FFA657">signal</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> ({</span></span>
+<span class="line"><span style="color:#F0F6FC">            comments: </span><span style="color:#FF7B72">await</span><span style="color:#D2A8FF"> fetchCommentTree</span><span style="color:#F0F6FC">(story, signal),</span></span>
+<span class="line"><span style="color:#F0F6FC">          }),</span></span>
+<span class="line"><span style="color:#F0F6FC">          {</span></span>
+<span class="line"><span style="color:#F0F6FC">            reset: </span><span style="color:#79C0FF">true</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          }</span></span>
+<span class="line"><span style="color:#F0F6FC">        );</span></span>
+<span class="line"><span style="color:#F0F6FC">      } </span><span style="color:#FF7B72">else</span><span style="color:#FF7B72"> if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "refresh-comments"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> activeId</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> socket.context.activeStoryId;</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> story</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> socket.context.stories.</span><span style="color:#D2A8FF">find</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">s</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> s.id </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> activeId);</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">story) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assignAsync</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"comments"</span><span style="color:#F0F6FC">, </span><span style="color:#FF7B72">async</span><span style="color:#F0F6FC"> (</span><span style="color:#FFA657">signal</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> ({</span></span>
+<span class="line"><span style="color:#F0F6FC">          comments: </span><span style="color:#FF7B72">await</span><span style="color:#D2A8FF"> fetchCommentTree</span><span style="color:#F0F6FC">(story, signal),</span></span>
+<span class="line"><span style="color:#F0F6FC">        }));</span></span>
+<span class="line"><span style="color:#F0F6FC">      } </span><span style="color:#FF7B72">else</span><span style="color:#FF7B72"> if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "close-comments"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">cancelAsync</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"comments"</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          activeStoryId: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          comments: AsyncResult.</span><span style="color:#D2A8FF">idle</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">HnCommentThread</span><span style="color:#F0F6FC">>(),</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D2A8FF">    handleInfo</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">info</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">      if</span><span style="color:#F0F6FC"> (info.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "sse_connected"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ connectionMode: </span><span style="color:#A5D6FF">"sse"</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#F0F6FC">      } </span><span style="color:#FF7B72">else</span><span style="color:#FF7B72"> if</span><span style="color:#F0F6FC"> (info.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "sse_update"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (socket.context.paused) {</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">ctx</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> ({ pendingUpdates: ctx.pendingUpdates </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC"> }));</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#D2A8FF">        startFeedFetch</span><span style="color:#F0F6FC">(socket, {</span></span>
+<span class="line"><span style="color:#F0F6FC">          reset: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          changedIds: info.changedIds.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> ></span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> info.changedIds </span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#F0F6FC">      } </span><span style="color:#FF7B72">else</span><span style="color:#FF7B72"> if</span><span style="color:#F0F6FC"> (info.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "periodic_sync"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">socket.context.paused) {</span></span>
+<span class="line"><span style="color:#D2A8FF">          startFeedFetch</span><span style="color:#F0F6FC">(socket, { reset: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#F0F6FC">      } </span><span style="color:#FF7B72">else</span><span style="color:#FF7B72"> if</span><span style="color:#F0F6FC"> (info.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "sse_error"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          connectionMode: </span><span style="color:#A5D6FF">"error"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          apiError: info.message </span><span style="color:#FF7B72">||</span><span style="color:#A5D6FF"> "Lost live connection to Hacker News Firebase API"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D2A8FF">    terminate</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">id</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#D2A8FF">      cleanupConnection</span><span style="color:#F0F6FC">(id);</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D2A8FF">    render</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">ctx</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> query</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.searchQuery.</span><span style="color:#D2A8FF">trim</span><span style="color:#F0F6FC">().</span><span style="color:#D2A8FF">toLowerCase</span><span style="color:#F0F6FC">();</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> visibleStories</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#F0F6FC">        query.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> ===</span><span style="color:#79C0FF"> 0</span></span>
+<span class="line"><span style="color:#FF7B72">          ?</span><span style="color:#F0F6FC"> ctx.stories</span></span>
+<span class="line"><span style="color:#FF7B72">          :</span><span style="color:#F0F6FC"> ctx.stories.</span><span style="color:#D2A8FF">filter</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#F0F6FC">              (</span><span style="color:#FFA657">story</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span></span>
+<span class="line"><span style="color:#F0F6FC">                story.title.</span><span style="color:#D2A8FF">toLowerCase</span><span style="color:#F0F6FC">().</span><span style="color:#D2A8FF">includes</span><span style="color:#F0F6FC">(query) </span><span style="color:#FF7B72">||</span></span>
+<span class="line"><span style="color:#F0F6FC">                story.by.</span><span style="color:#D2A8FF">toLowerCase</span><span style="color:#F0F6FC">().</span><span style="color:#D2A8FF">includes</span><span style="color:#F0F6FC">(query) </span><span style="color:#FF7B72">||</span></span>
+<span class="line"><span style="color:#F0F6FC">                (story.domain?.</span><span style="color:#D2A8FF">toLowerCase</span><span style="color:#F0F6FC">().</span><span style="color:#D2A8FF">includes</span><span style="color:#F0F6FC">(query) </span><span style="color:#FF7B72">??</span><span style="color:#79C0FF"> false</span><span style="color:#F0F6FC">)</span></span>
+<span class="line"><span style="color:#F0F6FC">            );</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> activeStory</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#F0F6FC">        ctx.activeStoryId </span><span style="color:#FF7B72">!==</span><span style="color:#79C0FF"> null</span></span>
+<span class="line"><span style="color:#FF7B72">          ?</span><span style="color:#F0F6FC"> ctx.stories.</span><span style="color:#D2A8FF">find</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">s</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> s.id </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> ctx.activeStoryId) </span><span style="color:#FF7B72">??</span><span style="color:#79C0FF"> null</span></span>
+<span class="line"><span style="color:#FF7B72">          :</span><span style="color:#79C0FF"> null</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      return</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;</span><span style="color:#7EE787">main</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"showcase-hacker-news"</span><span style="color:#79C0FF"> class</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"space-y-5"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">HackerNewsHeader</span><span style="color:#79C0FF"> ctx</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx</span><span style="color:#FF7B72">}</span><span style="color:#79C0FF"> visibleCount</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">visibleStories.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> /></span></span>
+<span class="line"><span style="color:#FF7B72">          {</span><span style="color:#F0F6FC">ctx.apiError </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> &#x3C;</span><span style="color:#7EE787">HackerNewsErrorBanner</span><span style="color:#79C0FF"> apiError</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.apiError</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> /> </span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> null</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">HackerNewsStoryList</span></span>
+<span class="line"><span style="color:#79C0FF">            visibleStories</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">visibleStories</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">            totalStories</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.stories.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">            loading</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.loading</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">            apiError</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.apiError</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">            searchQuery</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.searchQuery</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">            updateTick</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.updateTick</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">          /></span></span>
+<span class="line"><span style="color:#FF7B72">          {</span><span style="color:#F0F6FC">activeStory </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">HackerNewsCommentDrawer</span><span style="color:#79C0FF"> activeStory</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">activeStory</span><span style="color:#FF7B72">}</span><span style="color:#79C0FF"> comments</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.comments</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> /></span></span>
+<span class="line"><span style="color:#F0F6FC">          ) </span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> null</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;/</span><span style="color:#7EE787">main</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">      );</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"><span style="color:#F0F6FC">  });</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> const</span><span style="color:#79C0FF"> hackerNewsLiveView</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> createHackerNewsLiveView</span><span style="color:#F0F6FC">();</span></span></code></pre></div></div></div>
+    </div>
+  
+      </body>
+    </html>

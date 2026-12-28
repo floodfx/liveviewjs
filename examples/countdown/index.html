@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="csrf-token" content="9H6kIuaDe5TyeJk5ZwjX1" />
+        <meta name="liveviewjs-base-path" content="&#x2F;examples" />
+        <title data-default="LiveViewJS Examples" data-suffix=" · LiveViewJS">
+          LiveViewJS Examples · LiveViewJS
+        </title>
+        <style>
+          @font-face {
+            font-family: "LibreFranklin";
+            src: url("/examples/assets/fonts/LibreFranklin-VariableFont_wght.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: normal;
+            font-display: swap;
+          }
+          @font-face {
+            font-family: "LibreFranklin";
+            src: url("/examples/assets/fonts/LibreFranklin-Italic-VariableFont_wght.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: italic;
+            font-display: swap;
+          }
+        </style>
+        <script>
+          if (new URLSearchParams(window.location.search).get("embed") === "1")
+            document.documentElement.classList.add("is-embed");
+        </script>
+        <script src="&#x2F;examples&#x2F;assets&#x2F;tailwind.js"></script>
+        <style type="text/tailwindcss">
+          @theme {
+            --color-brand: #0cafba;
+            --color-brand-dark: #09909a;
+            --color-brand-light: rgba(12, 175, 186, 0.12);
+            --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+          }
+          @layer base {
+            :root {
+              --color-brand: #0cafba;
+              --color-brand-dark: #09909a;
+              --color-brand-light: rgba(12, 175, 186, 0.12);
+              --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+            }
+            body {
+              @apply bg-slate-50 text-slate-900 antialiased;
+            }
+            h1 {
+              @apply font-display text-2xl font-bold tracking-tight text-slate-900 mb-3;
+            }
+            h2 {
+              @apply font-display text-lg font-semibold tracking-tight text-slate-900 mb-1.5;
+            }
+            h3 {
+              @apply font-display text-base font-semibold text-slate-900 mb-1;
+            }
+            button {
+              @apply inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-800 shadow-xs transition hover:border-slate-400 hover:bg-slate-50 active:bg-slate-100 cursor-pointer;
+            }
+            button[type="submit"] {
+              @apply border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark;
+            }
+            input[type="text"],
+            input[type="email"] {
+              @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25;
+            }
+            label {
+              @apply block text-sm font-medium text-slate-700 mb-1;
+            }
+          }
+          .badge {
+            @apply inline-flex items-center rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-700;
+          }
+          .badge-idle {
+            @apply bg-slate-200 text-slate-700;
+          }
+          .badge-synced {
+            @apply bg-teal-50 text-brand-dark ring-1 ring-inset ring-brand/25;
+          }
+          .history-entry {
+            @apply inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs text-slate-700;
+          }
+          #tsx-counter output#count {
+            @apply my-3 block font-mono text-5xl font-extrabold tracking-tight text-slate-900;
+          }
+          #tsx-checklist li label {
+            @apply mb-0 flex cursor-pointer items-center gap-2.5;
+          }
+          #events > li {
+            @apply flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm;
+          }
+          .invalid-feedback,
+          .entry-error,
+          [data-phx-error-for] {
+            @apply mt-1 block text-xs font-medium text-rose-600;
+          }
+          .drawer.is-saved {
+            @apply border-brand bg-teal-50/70;
+          }
+          [phx-drop-target].phx-drop-target-active {
+            @apply border-brand bg-teal-50/70;
+          }
+          #nprogress {
+            pointer-events: none;
+          }
+          #nprogress .bar {
+            @apply fixed top-0 left-0 z-50 h-0.5 w-full bg-brand;
+          }
+          html.is-embed .gallery-header {
+            display: none !important;
+          }
+          html.is-embed .gallery-content {
+            margin: 12px auto !important;
+            padding: 0 12px !important;
+          }
+          .embed-only-link {
+            display: none;
+          }
+          html.is-embed .embed-only-link {
+            display: inline-flex;
+          }
+          .gallery-source-panel {
+            display: none;
+          }
+          html.gallery-mode-source .gallery-live-panel {
+            display: none !important;
+          }
+          html.gallery-mode-source .gallery-source-panel {
+            display: block !important;
+          }
+          .gallery-tab {
+            transition: none;
+          }
+          .gallery-tab:hover {
+            @apply bg-transparent text-slate-900;
+          }
+          .gallery-tab.is-active,
+          .gallery-tab.is-active:hover {
+            @apply bg-white text-slate-900 shadow-xs ring-1 ring-slate-200/80;
+          }
+          #copy-tsx-btn {
+            @apply inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800/90 px-2.5 py-1 text-xs font-medium text-slate-200 shadow-none transition hover:border-brand hover:bg-slate-800 hover:text-white;
+          }
+          #copy-tsx-btn.is-copied {
+            @apply border-brand bg-brand/20 text-brand;
+          }
+          #tsx-source-panel pre.shiki {
+            margin: 0;
+            max-height: 68vh;
+            overflow: auto;
+            padding: 0.875rem 0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+              "Courier New", monospace;
+            font-size: 13px;
+            line-height: 1.65;
+            background-color: #0d1117 !important;
+          }
+          #tsx-source-panel pre.shiki code {
+            display: block;
+            min-width: max-content;
+            counter-reset: shiki-line;
+          }
+          #tsx-source-panel pre.shiki .line {
+            display: inline-block;
+            width: 100%;
+            padding-right: 1.25rem;
+            min-height: 1.65em;
+          }
+          #tsx-source-panel pre.shiki .line:hover {
+            background-color: rgba(12, 175, 186, 0.08);
+          }
+          #tsx-source-panel pre.shiki .line::before {
+            counter-increment: shiki-line;
+            content: counter(shiki-line);
+            display: inline-block;
+            width: 3rem;
+            margin-right: 1rem;
+            padding-right: 0.75rem;
+            text-align: right;
+            color: #6e7681;
+            border-right: 1px solid rgba(148, 163, 184, 0.16);
+            user-select: none;
+            -webkit-user-select: none;
+          }
+        </style>
+        <script defer phx-track-static type="module" src="&#x2F;examples&#x2F;assets&#x2F;client-wasm.js"></script>
+      </head>
+      <body>
+        
+    <div
+      data-phx-main="true"
+      data-phx-session="eyJhbGciOiJIUzI1NiJ9.eyJfY3NyZl90b2tlbiI6IjlINmtJdWFEZTVUeWVKazVad2pYMSJ9.Q_NNbf6QT-ODnhnalEslTNep6CWJOfJTJIXEKoNVoVM"
+      data-phx-static="eyJhbGciOiJIUzI1NiJ9.eyJ2IjoiMS4yLjE4IiwiaWQiOiJwaHgtNm83U09Pb0FmTlFWaVQ5eVhhSTBnIn0.cGN1UxqFXAKsPAiqwaQV34ABvcHRXh_nZLIJw_YmA8I"
+      id="phx-6o7SOOoAfNQViT9yXaI0g">
+      <div id="examples-gallery-shell" class="min-h-screen"><header class="gallery-header sticky top-0 z-20 border-b border-slate-800/90 bg-slate-950/95 px-6 py-3 text-white backdrop-blur"><div class="mx-auto flex max-w-5xl items-center justify-between gap-4"><a href="/examples/" data-phx-link="redirect" data-phx-link-state="push" id="gallery-home-link" class="flex items-center gap-3 text-white no-underline transition hover:opacity-90"><span class="font-display text-xl tracking-wide text-brand"><span class="font-semibold">LiveView</span><span class="font-thin">JS</span></span><span class="hidden border-l border-slate-700 pl-3 text-xs font-medium tracking-wide text-slate-300 sm:inline">TSX Examples Gallery</span></a><span class="rounded-full border border-slate-800 bg-slate-900 px-3 py-0.5 font-mono text-xs text-slate-300">&#x2F;examples&#x2F;countdown</span></div></header><div class="gallery-content mx-auto my-7 max-w-5xl px-6"><div id="gallery-view-tabs" phx-update="ignore" class="mb-4 flex flex-wrap items-center justify-between gap-3"><div role="tablist" aria-label="Demo view mode" class="inline-flex rounded-lg border border-slate-200 bg-slate-200/70 p-1"><button id="tab-live-demo" type="button" role="tab" aria-selected="true" data-gallery-tab="live" class="gallery-tab is-active rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">Live Demo</button><button id="tab-tsx-source" type="button" role="tab" aria-selected="false" data-gallery-tab="source" class="gallery-tab rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">TSX Source (countdown.tsx)</button></div><a id="gallery-standalone-link" href="/examples/countdown" target="_blank" rel="noopener noreferrer" class="embed-only-link items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-brand-dark no-underline transition hover:border-brand hover:bg-teal-50/50">Open standalone ↗</a></div><div class="gallery-live-panel"><section id="tsx-countdown" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><div class="flex flex-wrap items-start justify-between gap-3"><div><h1 class="mb-1">Countdown Timer</h1><p class="m-0 text-sm text-slate-600">Server-ticking interval via <code class="text-xs">sendInfo</code>, zero-JS SVG progress ring, and automatic cleanup on <code class="text-xs">terminate()</code>.</p></div><span id="countdown-status" class="inline-flex items-center rounded-full border px-3 py-1 font-mono text-xs font-semibold border-slate-200 bg-slate-100 text-slate-600">Ready</span></div><div class="mt-6 grid grid-cols-1 items-center gap-6 md:grid-cols-2"><div class="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-6"><div class="relative flex items-center justify-center"><svg id="countdown-ring-svg" viewBox="0 0 220 220" width="210" height="210" role="img" aria-label="Remaining time 00:30" class="block"><circle cx="110" cy="110" r="88" fill="none" stroke="#e2e8f0" stroke-width="12"></circle><circle cx="110" cy="110" r="88" fill="none" stroke="#0cafba" stroke-width="12" stroke-linecap="round" transform="rotate(-90 110 110)" style="stroke-dasharray: 552.92; stroke-dashoffset: 0; transition: stroke-dashoffset 0.35s ease, stroke 0.25s ease;"></circle></svg><div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"><output id="countdown-display" class="font-mono text-4xl font-extrabold tracking-tight text-slate-900">00:30</output><span class="mt-1 font-mono text-xs text-slate-500">100% of 00:30</span></div></div></div><div class="space-y-5"><div><h2 class="text-sm font-semibold text-slate-800">Quick Presets</h2><div class="mt-2 flex flex-wrap gap-2"><button id="preset-10s" type="button" phx-click="select-preset" phx-value-seconds="10" class="rounded-full px-4 py-1.5 font-mono text-xs font-semibold">10s</button><button id="preset-30s" type="button" phx-click="select-preset" phx-value-seconds="30" class="rounded-full border-brand bg-teal-50 px-4 py-1.5 font-mono text-xs font-semibold text-brand-dark">30s</button><button id="preset-1m" type="button" phx-click="select-preset" phx-value-seconds="60" class="rounded-full px-4 py-1.5 font-mono text-xs font-semibold">1m</button><button id="preset-5m" type="button" phx-click="select-preset" phx-value-seconds="300" class="rounded-full px-4 py-1.5 font-mono text-xs font-semibold">5m</button></div></div><form id="countdown-custom-form" phx-submit="set-custom" phx-change="custom-change" class="space-y-2"><label for="countdown-custom-seconds">Custom duration (seconds)</label><div class="flex items-start gap-2"><div class="flex-1"><input id="countdown-custom-seconds" type="number" name="seconds" min="1" max="3600" value="45" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25"></div><button type="submit" class="shrink-0">Apply</button></div></form><div class="flex flex-wrap items-center gap-2 border-t border-slate-200 pt-4"><button id="countdown-start-btn" type="button" phx-click="start" class="border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark">Start</button><button id="countdown-reset-btn" type="button" phx-click="reset">Reset</button><button id="countdown-extend-btn" type="button" phx-click="extend" phx-value-seconds="15">+15s</button></div></div></div></section></div><div id="tsx-source-panel" phx-update="ignore" class="gallery-source-panel overflow-hidden rounded-2xl border border-slate-800 bg-[#0d1117] text-slate-100 shadow-sm"><div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-[#161b22] px-4 py-2.5"><div class="flex items-center gap-2.5"><span class="font-mono text-xs font-semibold text-brand">countdown.tsx</span><span class="rounded-full border border-slate-700/80 bg-slate-800/80 px-2 py-0.5 font-mono text-[11px] text-slate-400">TSX LiveView</span></div><button id="copy-tsx-btn" type="button" data-raw-source="import { createLiveView, type LiveViewSocket } from &quot;liveviewjs&quot;;
+
+export type CountdownStatus = &quot;idle&quot; | &quot;running&quot; | &quot;paused&quot; | &quot;completed&quot;;
+
+export interface CountdownContext {
+  totalSeconds: number;
+  remainingSeconds: number;
+  status: CountdownStatus;
+  customInput: string;
+  customError?: string;
+}
+
+export type CountdownEvents =
+  | { type: &quot;select-preset&quot;; seconds: string }
+  | { type: &quot;custom-change&quot;; seconds?: string }
+  | { type: &quot;set-custom&quot;; seconds?: string }
+  | { type: &quot;start&quot; }
+  | { type: &quot;pause&quot; }
+  | { type: &quot;reset&quot; }
+  | { type: &quot;extend&quot;; seconds: string };
+
+export type CountdownInfos = { type: &quot;tick&quot; };
+
+const PRESETS: ReadonlyArray&lt;{ label: string; seconds: number }&gt; = [
+  { label: &quot;10s&quot;, seconds: 10 },
+  { label: &quot;30s&quot;, seconds: 30 },
+  { label: &quot;1m&quot;, seconds: 60 },
+  { label: &quot;5m&quot;, seconds: 300 },
+];
+
+const RING_RADIUS = 88;
+const RING_CIRCUMFERENCE = Number((2 * Math.PI * RING_RADIUS).toFixed(2));
+
+const activeIntervals = new Map&lt;string, ReturnType&lt;typeof setInterval&gt;&gt;();
+
+function clearCountdownInterval(socketId: string): void {
+  const existing = activeIntervals.get(socketId);
+  if (existing !== undefined) {
+    clearInterval(existing);
+    activeIntervals.delete(socketId);
+  }
+}
+
+function startCountdownInterval(socket: LiveViewSocket&lt;CountdownContext, CountdownInfos&gt;): void {
+  clearCountdownInterval(socket.id);
+  if (!socket.connected) return;
+  const handle = setInterval(() =&gt; {
+    socket.sendInfo({ type: &quot;tick&quot; });
+  }, 1000);
+  activeIntervals.set(socket.id, handle);
+}
+
+function formatTime(seconds: number): string {
+  const safe = Math.max(0, Math.floor(seconds));
+  const mins = Math.floor(safe / 60);
+  const secs = safe % 60;
+  return `${String(mins).padStart(2, &quot;0&quot;)}:${String(secs).padStart(2, &quot;0&quot;)}`;
+}
+
+export const tsxCountdownLiveView = createLiveView&lt;
+  CountdownContext,
+  CountdownEvents,
+  CountdownInfos
+&gt;({
+  mount(socket) {
+    socket.assign({
+      totalSeconds: 30,
+      remainingSeconds: 30,
+      status: &quot;idle&quot;,
+      customInput: &quot;45&quot;,
+      customError: undefined,
+    });
+  },
+  handleEvent(event, socket) {
+    const ctx = socket.context;
+    switch (event.type) {
+      case &quot;select-preset&quot;: {
+        const secs = Number.parseInt(event.seconds, 10);
+        if (!Number.isFinite(secs) || secs &lt;= 0) return;
+        clearCountdownInterval(socket.id);
+        socket.assign({
+          totalSeconds: secs,
+          remainingSeconds: secs,
+          status: &quot;idle&quot;,
+          customError: undefined,
+        });
+        break;
+      }
+      case &quot;custom-change&quot;: {
+        socket.assign({
+          customInput: typeof event.seconds === &quot;string&quot; ? event.seconds : &quot;&quot;,
+          customError: undefined,
+        });
+        break;
+      }
+      case &quot;set-custom&quot;: {
+        const raw = typeof event.seconds === &quot;string&quot; ? event.seconds.trim() : ctx.customInput;
+        const parsed = Number.parseInt(raw, 10);
+        if (!Number.isFinite(parsed) || parsed &lt; 1 || parsed &gt; 3600) {
+          socket.assign({
+            customInput: raw,
+            customError: &quot;Enter a whole number between 1 and 3600 seconds.&quot;,
+          });
+          return;
+        }
+        clearCountdownInterval(socket.id);
+        socket.assign({
+          totalSeconds: parsed,
+          remainingSeconds: parsed,
+          status: &quot;idle&quot;,
+          customInput: String(parsed),
+          customError: undefined,
+        });
+        break;
+      }
+      case &quot;start&quot;: {
+        if (ctx.status === &quot;running&quot;) return;
+        const remaining = ctx.remainingSeconds &gt; 0 ? ctx.remainingSeconds : ctx.totalSeconds;
+        socket.assign({
+          remainingSeconds: remaining,
+          status: &quot;running&quot;,
+        });
+        startCountdownInterval(socket);
+        break;
+      }
+      case &quot;pause&quot;: {
+        if (ctx.status !== &quot;running&quot;) return;
+        clearCountdownInterval(socket.id);
+        socket.assign({ status: &quot;paused&quot; });
+        break;
+      }
+      case &quot;reset&quot;: {
+        clearCountdownInterval(socket.id);
+        socket.assign({
+          remainingSeconds: ctx.totalSeconds,
+          status: &quot;idle&quot;,
+        });
+        break;
+      }
+      case &quot;extend&quot;: {
+        const delta = Number.parseInt(event.seconds, 10);
+        if (!Number.isFinite(delta) || delta &lt;= 0) return;
+        const nextRemaining = Math.min(3600, ctx.remainingSeconds + delta);
+        const nextTotal = Math.max(ctx.totalSeconds, nextRemaining);
+        socket.assign({
+          totalSeconds: nextTotal,
+          remainingSeconds: nextRemaining,
+          status: ctx.status === &quot;completed&quot; ? &quot;paused&quot; : ctx.status,
+        });
+        break;
+      }
+    }
+  },
+  handleInfo(info, socket) {
+    if (info.type !== &quot;tick&quot;) return;
+    const ctx = socket.context;
+    if (ctx.status !== &quot;running&quot;) {
+      clearCountdownInterval(socket.id);
+      return;
+    }
+    const next = Math.max(0, ctx.remainingSeconds - 1);
+    if (next === 0) {
+      clearCountdownInterval(socket.id);
+      socket.assign({
+        remainingSeconds: 0,
+        status: &quot;completed&quot;,
+      });
+    } else {
+      socket.assign({ remainingSeconds: next });
+    }
+  },
+  terminate(id) {
+    clearCountdownInterval(id);
+  },
+  render(ctx) {
+    const progressRatio =
+      ctx.totalSeconds &gt; 0 ? Math.max(0, Math.min(1, ctx.remainingSeconds / ctx.totalSeconds)) : 0;
+    const dashOffset = Number((RING_CIRCUMFERENCE * (1 - progressRatio)).toFixed(2));
+    const percentRemaining = Math.round(progressRatio * 100);
+
+    const ringColor =
+      ctx.status === &quot;completed&quot;
+        ? &quot;#10b981&quot;
+        : ctx.remainingSeconds &lt;= 5 &amp;&amp; ctx.status === &quot;running&quot;
+        ? &quot;#f43f5e&quot;
+        : &quot;#0cafba&quot;;
+
+    const statusBadgeClass =
+      ctx.status === &quot;running&quot;
+        ? &quot;border-brand/30 bg-teal-50 text-brand-dark&quot;
+        : ctx.status === &quot;completed&quot;
+        ? &quot;border-emerald-200 bg-emerald-50 text-emerald-800&quot;
+        : ctx.status === &quot;paused&quot;
+        ? &quot;border-amber-200 bg-amber-50 text-amber-800&quot;
+        : &quot;border-slate-200 bg-slate-100 text-slate-600&quot;;
+
+    const statusLabel =
+      ctx.status === &quot;running&quot;
+        ? &quot;Running&quot;
+        : ctx.status === &quot;completed&quot;
+        ? &quot;Completed&quot;
+        : ctx.status === &quot;paused&quot;
+        ? &quot;Paused&quot;
+        : &quot;Ready&quot;;
+
+    return (
+      &lt;section
+        id=&quot;tsx-countdown&quot;
+        className=&quot;rounded-2xl border border-slate-200 bg-white p-6 shadow-sm&quot;&gt;
+        &lt;div className=&quot;flex flex-wrap items-start justify-between gap-3&quot;&gt;
+          &lt;div&gt;
+            &lt;h1 className=&quot;mb-1&quot;&gt;Countdown Timer&lt;/h1&gt;
+            &lt;p className=&quot;m-0 text-sm text-slate-600&quot;&gt;
+              Server-ticking interval via &lt;code className=&quot;text-xs&quot;&gt;sendInfo&lt;/code&gt;, zero-JS SVG
+              progress ring, and automatic cleanup on &lt;code className=&quot;text-xs&quot;&gt;terminate()&lt;/code&gt;.
+            &lt;/p&gt;
+          &lt;/div&gt;
+          &lt;span
+            id=&quot;countdown-status&quot;
+            className={`inline-flex items-center rounded-full border px-3 py-1 font-mono text-xs font-semibold ${statusBadgeClass}`}&gt;
+            {statusLabel}
+          &lt;/span&gt;
+        &lt;/div&gt;
+
+        &lt;div className=&quot;mt-6 grid grid-cols-1 items-center gap-6 md:grid-cols-2&quot;&gt;
+          &lt;div className=&quot;flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-6&quot;&gt;
+            &lt;div className=&quot;relative flex items-center justify-center&quot;&gt;
+              &lt;svg
+                id=&quot;countdown-ring-svg&quot;
+                viewBox=&quot;0 0 220 220&quot;
+                width=&quot;210&quot;
+                height=&quot;210&quot;
+                role=&quot;img&quot;
+                aria-label={`Remaining time ${formatTime(ctx.remainingSeconds)}`}
+                className=&quot;block&quot;&gt;
+                &lt;circle
+                  cx=&quot;110&quot;
+                  cy=&quot;110&quot;
+                  r={RING_RADIUS}
+                  fill=&quot;none&quot;
+                  stroke=&quot;#e2e8f0&quot;
+                  stroke-width=&quot;12&quot;
+                /&gt;
+                &lt;circle
+                  cx=&quot;110&quot;
+                  cy=&quot;110&quot;
+                  r={RING_RADIUS}
+                  fill=&quot;none&quot;
+                  stroke={ringColor}
+                  stroke-width=&quot;12&quot;
+                  stroke-linecap=&quot;round&quot;
+                  transform=&quot;rotate(-90 110 110)&quot;
+                  style={`stroke-dasharray: ${RING_CIRCUMFERENCE}; stroke-dashoffset: ${dashOffset}; transition: stroke-dashoffset 0.35s ease, stroke 0.25s ease;`}
+                /&gt;
+              &lt;/svg&gt;
+              &lt;div className=&quot;pointer-events-none absolute inset-0 flex flex-col items-center justify-center&quot;&gt;
+                &lt;output
+                  id=&quot;countdown-display&quot;
+                  className=&quot;font-mono text-4xl font-extrabold tracking-tight text-slate-900&quot;&gt;
+                  {formatTime(ctx.remainingSeconds)}
+                &lt;/output&gt;
+                &lt;span className=&quot;mt-1 font-mono text-xs text-slate-500&quot;&gt;
+                  {percentRemaining}% of {formatTime(ctx.totalSeconds)}
+                &lt;/span&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+
+            {ctx.status === &quot;completed&quot; &amp;&amp; (
+              &lt;p
+                id=&quot;countdown-finished-banner&quot;
+                role=&quot;status&quot;
+                className=&quot;mt-4 mb-0 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-800&quot;&gt;
+                Time is up! Press Start to replay or pick a new preset.
+              &lt;/p&gt;
+            )}
+          &lt;/div&gt;
+
+          &lt;div className=&quot;space-y-5&quot;&gt;
+            &lt;div&gt;
+              &lt;h2 className=&quot;text-sm font-semibold text-slate-800&quot;&gt;Quick Presets&lt;/h2&gt;
+              &lt;div className=&quot;mt-2 flex flex-wrap gap-2&quot;&gt;
+                {PRESETS.map((preset) =&gt; {
+                  const isActive = ctx.totalSeconds === preset.seconds &amp;&amp; ctx.status !== &quot;running&quot;;
+                  return (
+                    &lt;button
+                      key={preset.seconds}
+                      id={`preset-${preset.label}`}
+                      type=&quot;button&quot;
+                      phx-click=&quot;select-preset&quot;
+                      phx-value-seconds={preset.seconds}
+                      className={
+                        isActive
+                          ? &quot;rounded-full border-brand bg-teal-50 px-4 py-1.5 font-mono text-xs font-semibold text-brand-dark&quot;
+                          : &quot;rounded-full px-4 py-1.5 font-mono text-xs font-semibold&quot;
+                      }&gt;
+                      {preset.label}
+                    &lt;/button&gt;
+                  );
+                })}
+              &lt;/div&gt;
+            &lt;/div&gt;
+
+            &lt;form
+              id=&quot;countdown-custom-form&quot;
+              phx-submit=&quot;set-custom&quot;
+              phx-change=&quot;custom-change&quot;
+              className=&quot;space-y-2&quot;&gt;
+              &lt;label htmlFor=&quot;countdown-custom-seconds&quot;&gt;Custom duration (seconds)&lt;/label&gt;
+              &lt;div className=&quot;flex items-start gap-2&quot;&gt;
+                &lt;div className=&quot;flex-1&quot;&gt;
+                  &lt;input
+                    id=&quot;countdown-custom-seconds&quot;
+                    type=&quot;number&quot;
+                    name=&quot;seconds&quot;
+                    min={1}
+                    max={3600}
+                    value={ctx.customInput}
+                    className=&quot;block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25&quot;
+                  /&gt;
+                  {ctx.customError &amp;&amp; (
+                    &lt;span className=&quot;invalid-feedback&quot; role=&quot;alert&quot;&gt;
+                      {ctx.customError}
+                    &lt;/span&gt;
+                  )}
+                &lt;/div&gt;
+                &lt;button type=&quot;submit&quot; className=&quot;shrink-0&quot;&gt;
+                  Apply
+                &lt;/button&gt;
+              &lt;/div&gt;
+            &lt;/form&gt;
+
+            &lt;div className=&quot;flex flex-wrap items-center gap-2 border-t border-slate-200 pt-4&quot;&gt;
+              {ctx.status === &quot;running&quot; ? (
+                &lt;button
+                  id=&quot;countdown-pause-btn&quot;
+                  type=&quot;button&quot;
+                  phx-click=&quot;pause&quot;
+                  className=&quot;border-amber-400 bg-amber-500 text-white hover:border-amber-500 hover:bg-amber-600&quot;&gt;
+                  Pause
+                &lt;/button&gt;
+              ) : (
+                &lt;button
+                  id=&quot;countdown-start-btn&quot;
+                  type=&quot;button&quot;
+                  phx-click=&quot;start&quot;
+                  className=&quot;border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark&quot;&gt;
+                  {ctx.status === &quot;paused&quot; ? &quot;Resume&quot; : &quot;Start&quot;}
+                &lt;/button&gt;
+              )}
+              &lt;button id=&quot;countdown-reset-btn&quot; type=&quot;button&quot; phx-click=&quot;reset&quot;&gt;
+                Reset
+              &lt;/button&gt;
+              &lt;button
+                id=&quot;countdown-extend-btn&quot;
+                type=&quot;button&quot;
+                phx-click=&quot;extend&quot;
+                phx-value-seconds=&quot;15&quot;&gt;
+                +15s
+              &lt;/button&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+    );
+  },
+});
+" aria-label="Copy countdown.tsx source"><span data-copy-label="true">Copy TSX</span></button></div><pre class="shiki github-dark-default" style="background-color:#0d1117;color:#f0f6fc" tabindex="0"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> { createLiveView, </span><span style="color:#FF7B72">type</span><span style="color:#F0F6FC"> LiveViewSocket } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "liveviewjs"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> type</span><span style="color:#FFA657"> CountdownStatus</span><span style="color:#FF7B72"> =</span><span style="color:#A5D6FF"> "idle"</span><span style="color:#FF7B72"> |</span><span style="color:#A5D6FF"> "running"</span><span style="color:#FF7B72"> |</span><span style="color:#A5D6FF"> "paused"</span><span style="color:#FF7B72"> |</span><span style="color:#A5D6FF"> "completed"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> interface</span><span style="color:#FFA657"> CountdownContext</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FFA657">  totalSeconds</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  remainingSeconds</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  status</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> CountdownStatus</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  customInput</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  customError</span><span style="color:#FF7B72">?:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> type</span><span style="color:#FFA657"> CountdownEvents</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "select-preset"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">seconds</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "custom-change"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">seconds</span><span style="color:#FF7B72">?:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "set-custom"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">seconds</span><span style="color:#FF7B72">?:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "start"</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "pause"</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "reset"</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "extend"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">seconds</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> };</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> type</span><span style="color:#FFA657"> CountdownInfos</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "tick"</span><span style="color:#F0F6FC"> };</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> PRESETS</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> ReadonlyArray</span><span style="color:#F0F6FC">&#x3C;{ </span><span style="color:#FFA657">label</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">seconds</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC"> }> </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> [</span></span>
+<span class="line"><span style="color:#F0F6FC">  { label: </span><span style="color:#A5D6FF">"10s"</span><span style="color:#F0F6FC">, seconds: </span><span style="color:#79C0FF">10</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">  { label: </span><span style="color:#A5D6FF">"30s"</span><span style="color:#F0F6FC">, seconds: </span><span style="color:#79C0FF">30</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">  { label: </span><span style="color:#A5D6FF">"1m"</span><span style="color:#F0F6FC">, seconds: </span><span style="color:#79C0FF">60</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">  { label: </span><span style="color:#A5D6FF">"5m"</span><span style="color:#F0F6FC">, seconds: </span><span style="color:#79C0FF">300</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> RING_RADIUS</span><span style="color:#FF7B72"> =</span><span style="color:#79C0FF"> 88</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> RING_CIRCUMFERENCE</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> Number</span><span style="color:#F0F6FC">((</span><span style="color:#79C0FF">2</span><span style="color:#FF7B72"> *</span><span style="color:#F0F6FC"> Math.</span><span style="color:#79C0FF">PI</span><span style="color:#FF7B72"> *</span><span style="color:#79C0FF"> RING_RADIUS</span><span style="color:#F0F6FC">).</span><span style="color:#D2A8FF">toFixed</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">2</span><span style="color:#F0F6FC">));</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> activeIntervals</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> new</span><span style="color:#D2A8FF"> Map</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#79C0FF">string</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">ReturnType</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FF7B72">typeof</span><span style="color:#F0F6FC"> setInterval>>();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">function</span><span style="color:#D2A8FF"> clearCountdownInterval</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">socketId</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> void</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> existing</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> activeIntervals.</span><span style="color:#D2A8FF">get</span><span style="color:#F0F6FC">(socketId);</span></span>
+<span class="line"><span style="color:#FF7B72">  if</span><span style="color:#F0F6FC"> (existing </span><span style="color:#FF7B72">!==</span><span style="color:#79C0FF"> undefined</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#D2A8FF">    clearInterval</span><span style="color:#F0F6FC">(existing);</span></span>
+<span class="line"><span style="color:#F0F6FC">    activeIntervals.</span><span style="color:#D2A8FF">delete</span><span style="color:#F0F6FC">(socketId);</span></span>
+<span class="line"><span style="color:#F0F6FC">  }</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">function</span><span style="color:#D2A8FF"> startCountdownInterval</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">socket</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> LiveViewSocket</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">CountdownContext</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">CountdownInfos</span><span style="color:#F0F6FC">>)</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> void</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#D2A8FF">  clearCountdownInterval</span><span style="color:#F0F6FC">(socket.id);</span></span>
+<span class="line"><span style="color:#FF7B72">  if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">socket.connected) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> handle</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> setInterval</span><span style="color:#F0F6FC">(() </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">    socket.</span><span style="color:#D2A8FF">sendInfo</span><span style="color:#F0F6FC">({ type: </span><span style="color:#A5D6FF">"tick"</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#F0F6FC">  }, </span><span style="color:#79C0FF">1000</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#F0F6FC">  activeIntervals.</span><span style="color:#D2A8FF">set</span><span style="color:#F0F6FC">(socket.id, handle);</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">function</span><span style="color:#D2A8FF"> formatTime</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">seconds</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> safe</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Math.</span><span style="color:#D2A8FF">max</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">, Math.</span><span style="color:#D2A8FF">floor</span><span style="color:#F0F6FC">(seconds));</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> mins</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Math.</span><span style="color:#D2A8FF">floor</span><span style="color:#F0F6FC">(safe </span><span style="color:#FF7B72">/</span><span style="color:#79C0FF"> 60</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> secs</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> safe </span><span style="color:#FF7B72">%</span><span style="color:#79C0FF"> 60</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#A5D6FF"> `${</span><span style="color:#D2A8FF">String</span><span style="color:#A5D6FF">(</span><span style="color:#F0F6FC">mins</span><span style="color:#A5D6FF">).</span><span style="color:#D2A8FF">padStart</span><span style="color:#A5D6FF">(</span><span style="color:#79C0FF">2</span><span style="color:#A5D6FF">, </span><span style="color:#A5D6FF">"0"</span><span style="color:#A5D6FF">)</span><span style="color:#A5D6FF">}:${</span><span style="color:#D2A8FF">String</span><span style="color:#A5D6FF">(</span><span style="color:#F0F6FC">secs</span><span style="color:#A5D6FF">).</span><span style="color:#D2A8FF">padStart</span><span style="color:#A5D6FF">(</span><span style="color:#79C0FF">2</span><span style="color:#A5D6FF">, </span><span style="color:#A5D6FF">"0"</span><span style="color:#A5D6FF">)</span><span style="color:#A5D6FF">}`</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> const</span><span style="color:#79C0FF"> tsxCountdownLiveView</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> createLiveView</span><span style="color:#FF7B72">&#x3C;</span></span>
+<span class="line"><span style="color:#F0F6FC">  CountdownContext,</span></span>
+<span class="line"><span style="color:#F0F6FC">  CountdownEvents,</span></span>
+<span class="line"><span style="color:#F0F6FC">  CountdownInfos</span></span>
+<span class="line"><span style="color:#FF7B72">></span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#D2A8FF">  mount</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">    socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">      totalSeconds: </span><span style="color:#79C0FF">30</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      remainingSeconds: </span><span style="color:#79C0FF">30</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      status: </span><span style="color:#A5D6FF">"idle"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      customInput: </span><span style="color:#A5D6FF">"45"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      customError: </span><span style="color:#79C0FF">undefined</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">    });</span></span>
+<span class="line"><span style="color:#F0F6FC">  },</span></span>
+<span class="line"><span style="color:#D2A8FF">  handleEvent</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">event</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> ctx</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> socket.context;</span></span>
+<span class="line"><span style="color:#FF7B72">    switch</span><span style="color:#F0F6FC"> (event.type) {</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "select-preset"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> secs</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Number.</span><span style="color:#D2A8FF">parseInt</span><span style="color:#F0F6FC">(event.seconds, </span><span style="color:#79C0FF">10</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">Number.</span><span style="color:#D2A8FF">isFinite</span><span style="color:#F0F6FC">(secs) </span><span style="color:#FF7B72">||</span><span style="color:#F0F6FC"> secs </span><span style="color:#FF7B72">&#x3C;=</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#D2A8FF">        clearCountdownInterval</span><span style="color:#F0F6FC">(socket.id);</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          totalSeconds: secs,</span></span>
+<span class="line"><span style="color:#F0F6FC">          remainingSeconds: secs,</span></span>
+<span class="line"><span style="color:#F0F6FC">          status: </span><span style="color:#A5D6FF">"idle"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          customError: </span><span style="color:#79C0FF">undefined</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "custom-change"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          customInput: </span><span style="color:#FF7B72">typeof</span><span style="color:#F0F6FC"> event.seconds </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "string"</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> event.seconds </span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> ""</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          customError: </span><span style="color:#79C0FF">undefined</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "set-custom"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> raw</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> typeof</span><span style="color:#F0F6FC"> event.seconds </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "string"</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> event.seconds.</span><span style="color:#D2A8FF">trim</span><span style="color:#F0F6FC">() </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> ctx.customInput;</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> parsed</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Number.</span><span style="color:#D2A8FF">parseInt</span><span style="color:#F0F6FC">(raw, </span><span style="color:#79C0FF">10</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">Number.</span><span style="color:#D2A8FF">isFinite</span><span style="color:#F0F6FC">(parsed) </span><span style="color:#FF7B72">||</span><span style="color:#F0F6FC"> parsed </span><span style="color:#FF7B72">&#x3C;</span><span style="color:#79C0FF"> 1</span><span style="color:#FF7B72"> ||</span><span style="color:#F0F6FC"> parsed </span><span style="color:#FF7B72">></span><span style="color:#79C0FF"> 3600</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">            customInput: raw,</span></span>
+<span class="line"><span style="color:#F0F6FC">            customError: </span><span style="color:#A5D6FF">"Enter a whole number between 1 and 3600 seconds."</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#D2A8FF">        clearCountdownInterval</span><span style="color:#F0F6FC">(socket.id);</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          totalSeconds: parsed,</span></span>
+<span class="line"><span style="color:#F0F6FC">          remainingSeconds: parsed,</span></span>
+<span class="line"><span style="color:#F0F6FC">          status: </span><span style="color:#A5D6FF">"idle"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          customInput: </span><span style="color:#D2A8FF">String</span><span style="color:#F0F6FC">(parsed),</span></span>
+<span class="line"><span style="color:#F0F6FC">          customError: </span><span style="color:#79C0FF">undefined</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "start"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (ctx.status </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "running"</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> remaining</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.remainingSeconds </span><span style="color:#FF7B72">></span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> ctx.remainingSeconds </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> ctx.totalSeconds;</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          remainingSeconds: remaining,</span></span>
+<span class="line"><span style="color:#F0F6FC">          status: </span><span style="color:#A5D6FF">"running"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#D2A8FF">        startCountdownInterval</span><span style="color:#F0F6FC">(socket);</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "pause"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (ctx.status </span><span style="color:#FF7B72">!==</span><span style="color:#A5D6FF"> "running"</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#D2A8FF">        clearCountdownInterval</span><span style="color:#F0F6FC">(socket.id);</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ status: </span><span style="color:#A5D6FF">"paused"</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "reset"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#D2A8FF">        clearCountdownInterval</span><span style="color:#F0F6FC">(socket.id);</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          remainingSeconds: ctx.totalSeconds,</span></span>
+<span class="line"><span style="color:#F0F6FC">          status: </span><span style="color:#A5D6FF">"idle"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "extend"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> delta</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Number.</span><span style="color:#D2A8FF">parseInt</span><span style="color:#F0F6FC">(event.seconds, </span><span style="color:#79C0FF">10</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">Number.</span><span style="color:#D2A8FF">isFinite</span><span style="color:#F0F6FC">(delta) </span><span style="color:#FF7B72">||</span><span style="color:#F0F6FC"> delta </span><span style="color:#FF7B72">&#x3C;=</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> nextRemaining</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Math.</span><span style="color:#D2A8FF">min</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">3600</span><span style="color:#F0F6FC">, ctx.remainingSeconds </span><span style="color:#FF7B72">+</span><span style="color:#F0F6FC"> delta);</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> nextTotal</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Math.</span><span style="color:#D2A8FF">max</span><span style="color:#F0F6FC">(ctx.totalSeconds, nextRemaining);</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          totalSeconds: nextTotal,</span></span>
+<span class="line"><span style="color:#F0F6FC">          remainingSeconds: nextRemaining,</span></span>
+<span class="line"><span style="color:#F0F6FC">          status: ctx.status </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "completed"</span><span style="color:#FF7B72"> ?</span><span style="color:#A5D6FF"> "paused"</span><span style="color:#FF7B72"> :</span><span style="color:#F0F6FC"> ctx.status,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#F0F6FC">    }</span></span>
+<span class="line"><span style="color:#F0F6FC">  },</span></span>
+<span class="line"><span style="color:#D2A8FF">  handleInfo</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">info</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">    if</span><span style="color:#F0F6FC"> (info.type </span><span style="color:#FF7B72">!==</span><span style="color:#A5D6FF"> "tick"</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> ctx</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> socket.context;</span></span>
+<span class="line"><span style="color:#FF7B72">    if</span><span style="color:#F0F6FC"> (ctx.status </span><span style="color:#FF7B72">!==</span><span style="color:#A5D6FF"> "running"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#D2A8FF">      clearCountdownInterval</span><span style="color:#F0F6FC">(socket.id);</span></span>
+<span class="line"><span style="color:#FF7B72">      return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">    }</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> next</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Math.</span><span style="color:#D2A8FF">max</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">, ctx.remainingSeconds </span><span style="color:#FF7B72">-</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">    if</span><span style="color:#F0F6FC"> (next </span><span style="color:#FF7B72">===</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#D2A8FF">      clearCountdownInterval</span><span style="color:#F0F6FC">(socket.id);</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">        remainingSeconds: </span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        status: </span><span style="color:#A5D6FF">"completed"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      });</span></span>
+<span class="line"><span style="color:#F0F6FC">    } </span><span style="color:#FF7B72">else</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ remainingSeconds: next });</span></span>
+<span class="line"><span style="color:#F0F6FC">    }</span></span>
+<span class="line"><span style="color:#F0F6FC">  },</span></span>
+<span class="line"><span style="color:#D2A8FF">  terminate</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">id</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#D2A8FF">    clearCountdownInterval</span><span style="color:#F0F6FC">(id);</span></span>
+<span class="line"><span style="color:#F0F6FC">  },</span></span>
+<span class="line"><span style="color:#D2A8FF">  render</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">ctx</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> progressRatio</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#F0F6FC">      ctx.totalSeconds </span><span style="color:#FF7B72">></span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> Math.</span><span style="color:#D2A8FF">max</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">, Math.</span><span style="color:#D2A8FF">min</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">, ctx.remainingSeconds </span><span style="color:#FF7B72">/</span><span style="color:#F0F6FC"> ctx.totalSeconds)) </span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> dashOffset</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> Number</span><span style="color:#F0F6FC">((</span><span style="color:#79C0FF">RING_CIRCUMFERENCE</span><span style="color:#FF7B72"> *</span><span style="color:#F0F6FC"> (</span><span style="color:#79C0FF">1</span><span style="color:#FF7B72"> -</span><span style="color:#F0F6FC"> progressRatio)).</span><span style="color:#D2A8FF">toFixed</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">2</span><span style="color:#F0F6FC">));</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> percentRemaining</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Math.</span><span style="color:#D2A8FF">round</span><span style="color:#F0F6FC">(progressRatio </span><span style="color:#FF7B72">*</span><span style="color:#79C0FF"> 100</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> ringColor</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#F0F6FC">      ctx.status </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "completed"</span></span>
+<span class="line"><span style="color:#FF7B72">        ?</span><span style="color:#A5D6FF"> "#10b981"</span></span>
+<span class="line"><span style="color:#FF7B72">        :</span><span style="color:#F0F6FC"> ctx.remainingSeconds </span><span style="color:#FF7B72">&#x3C;=</span><span style="color:#79C0FF"> 5</span><span style="color:#FF7B72"> &#x26;&#x26;</span><span style="color:#F0F6FC"> ctx.status </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "running"</span></span>
+<span class="line"><span style="color:#FF7B72">        ?</span><span style="color:#A5D6FF"> "#f43f5e"</span></span>
+<span class="line"><span style="color:#FF7B72">        :</span><span style="color:#A5D6FF"> "#0cafba"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> statusBadgeClass</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#F0F6FC">      ctx.status </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "running"</span></span>
+<span class="line"><span style="color:#FF7B72">        ?</span><span style="color:#A5D6FF"> "border-brand/30 bg-teal-50 text-brand-dark"</span></span>
+<span class="line"><span style="color:#FF7B72">        :</span><span style="color:#F0F6FC"> ctx.status </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "completed"</span></span>
+<span class="line"><span style="color:#FF7B72">        ?</span><span style="color:#A5D6FF"> "border-emerald-200 bg-emerald-50 text-emerald-800"</span></span>
+<span class="line"><span style="color:#FF7B72">        :</span><span style="color:#F0F6FC"> ctx.status </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "paused"</span></span>
+<span class="line"><span style="color:#FF7B72">        ?</span><span style="color:#A5D6FF"> "border-amber-200 bg-amber-50 text-amber-800"</span></span>
+<span class="line"><span style="color:#FF7B72">        :</span><span style="color:#A5D6FF"> "border-slate-200 bg-slate-100 text-slate-600"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> statusLabel</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#F0F6FC">      ctx.status </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "running"</span></span>
+<span class="line"><span style="color:#FF7B72">        ?</span><span style="color:#A5D6FF"> "Running"</span></span>
+<span class="line"><span style="color:#FF7B72">        :</span><span style="color:#F0F6FC"> ctx.status </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "completed"</span></span>
+<span class="line"><span style="color:#FF7B72">        ?</span><span style="color:#A5D6FF"> "Completed"</span></span>
+<span class="line"><span style="color:#FF7B72">        :</span><span style="color:#F0F6FC"> ctx.status </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "paused"</span></span>
+<span class="line"><span style="color:#FF7B72">        ?</span><span style="color:#A5D6FF"> "Paused"</span></span>
+<span class="line"><span style="color:#FF7B72">        :</span><span style="color:#A5D6FF"> "Ready"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">    return</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">      &#x3C;</span><span style="color:#7EE787">section</span></span>
+<span class="line"><span style="color:#79C0FF">        id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"tsx-countdown"</span></span>
+<span class="line"><span style="color:#79C0FF">        className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex flex-wrap items-start justify-between gap-3"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">h1</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mb-1"</span><span style="color:#F0F6FC">>Countdown Timer&#x3C;/</span><span style="color:#7EE787">h1</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">p</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"m-0 text-sm text-slate-600"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              Server-ticking interval via &#x3C;</span><span style="color:#7EE787">code</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"text-xs"</span><span style="color:#F0F6FC">>sendInfo&#x3C;/</span><span style="color:#7EE787">code</span><span style="color:#F0F6FC">>, zero-JS SVG</span></span>
+<span class="line"><span style="color:#F0F6FC">              progress ring, and automatic cleanup on &#x3C;</span><span style="color:#7EE787">code</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"text-xs"</span><span style="color:#F0F6FC">>terminate()&#x3C;/</span><span style="color:#7EE787">code</span><span style="color:#F0F6FC">>.</span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">p</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">span</span></span>
+<span class="line"><span style="color:#79C0FF">            id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"countdown-status"</span></span>
+<span class="line"><span style="color:#79C0FF">            className</span><span style="color:#FF7B72">={</span><span style="color:#A5D6FF">`inline-flex items-center rounded-full border px-3 py-1 font-mono text-xs font-semibold ${</span><span style="color:#F0F6FC">statusBadgeClass</span><span style="color:#A5D6FF">}`</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">            {</span><span style="color:#F0F6FC">statusLabel</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mt-6 grid grid-cols-1 items-center gap-6 md:grid-cols-2"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-6"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"relative flex items-center justify-center"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">svg</span></span>
+<span class="line"><span style="color:#79C0FF">                id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"countdown-ring-svg"</span></span>
+<span class="line"><span style="color:#79C0FF">                viewBox</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"0 0 220 220"</span></span>
+<span class="line"><span style="color:#79C0FF">                width</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"210"</span></span>
+<span class="line"><span style="color:#79C0FF">                height</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"210"</span></span>
+<span class="line"><span style="color:#79C0FF">                role</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"img"</span></span>
+<span class="line"><span style="color:#79C0FF">                aria-label</span><span style="color:#FF7B72">={</span><span style="color:#A5D6FF">`Remaining time ${</span><span style="color:#D2A8FF">formatTime</span><span style="color:#A5D6FF">(</span><span style="color:#F0F6FC">ctx</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">remainingSeconds</span><span style="color:#A5D6FF">)</span><span style="color:#A5D6FF">}`</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"block"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">circle</span></span>
+<span class="line"><span style="color:#79C0FF">                  cx</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"110"</span></span>
+<span class="line"><span style="color:#79C0FF">                  cy</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"110"</span></span>
+<span class="line"><span style="color:#79C0FF">                  r</span><span style="color:#FF7B72">={</span><span style="color:#79C0FF">RING_RADIUS</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                  fill</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"none"</span></span>
+<span class="line"><span style="color:#79C0FF">                  stroke</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"#e2e8f0"</span></span>
+<span class="line"><span style="color:#79C0FF">                  stroke-width</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"12"</span></span>
+<span class="line"><span style="color:#F0F6FC">                /></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">circle</span></span>
+<span class="line"><span style="color:#79C0FF">                  cx</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"110"</span></span>
+<span class="line"><span style="color:#79C0FF">                  cy</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"110"</span></span>
+<span class="line"><span style="color:#79C0FF">                  r</span><span style="color:#FF7B72">={</span><span style="color:#79C0FF">RING_RADIUS</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                  fill</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"none"</span></span>
+<span class="line"><span style="color:#79C0FF">                  stroke</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ringColor</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                  stroke-width</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"12"</span></span>
+<span class="line"><span style="color:#79C0FF">                  stroke-linecap</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"round"</span></span>
+<span class="line"><span style="color:#79C0FF">                  transform</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"rotate(-90 110 110)"</span></span>
+<span class="line"><span style="color:#79C0FF">                  style</span><span style="color:#FF7B72">={</span><span style="color:#A5D6FF">`stroke-dasharray: ${</span><span style="color:#79C0FF">RING_CIRCUMFERENCE</span><span style="color:#A5D6FF">}; stroke-dashoffset: ${</span><span style="color:#F0F6FC">dashOffset</span><span style="color:#A5D6FF">}; transition: stroke-dashoffset 0.35s ease, stroke 0.25s ease;`</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                /></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">svg</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"pointer-events-none absolute inset-0 flex flex-col items-center justify-center"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">output</span></span>
+<span class="line"><span style="color:#79C0FF">                  id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"countdown-display"</span></span>
+<span class="line"><span style="color:#79C0FF">                  className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"font-mono text-4xl font-extrabold tracking-tight text-slate-900"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                  {</span><span style="color:#D2A8FF">formatTime</span><span style="color:#F0F6FC">(ctx.remainingSeconds)</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;/</span><span style="color:#7EE787">output</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mt-1 font-mono text-xs text-slate-500"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                  {</span><span style="color:#F0F6FC">percentRemaining</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">% of </span><span style="color:#FF7B72">{</span><span style="color:#D2A8FF">formatTime</span><span style="color:#F0F6FC">(ctx.totalSeconds)</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">            {</span><span style="color:#F0F6FC">ctx.status </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "completed"</span><span style="color:#FF7B72"> &#x26;&#x26;</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">p</span></span>
+<span class="line"><span style="color:#79C0FF">                id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"countdown-finished-banner"</span></span>
+<span class="line"><span style="color:#79C0FF">                role</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"status"</span></span>
+<span class="line"><span style="color:#79C0FF">                className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mt-4 mb-0 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-800"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                Time is up! Press Start to replay or pick a new preset.</span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">p</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            )</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"space-y-5"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">h2</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"text-sm font-semibold text-slate-800"</span><span style="color:#F0F6FC">>Quick Presets&#x3C;/</span><span style="color:#7EE787">h2</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mt-2 flex flex-wrap gap-2"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                {</span><span style="color:#79C0FF">PRESETS</span><span style="color:#F0F6FC">.</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">preset</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">                  const</span><span style="color:#79C0FF"> isActive</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.totalSeconds </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> preset.seconds </span><span style="color:#FF7B72">&#x26;&#x26;</span><span style="color:#F0F6FC"> ctx.status </span><span style="color:#FF7B72">!==</span><span style="color:#A5D6FF"> "running"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">                  return</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;</span><span style="color:#7EE787">button</span></span>
+<span class="line"><span style="color:#79C0FF">                      key</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">preset.seconds</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                      id</span><span style="color:#FF7B72">={</span><span style="color:#A5D6FF">`preset-${</span><span style="color:#F0F6FC">preset</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">label</span><span style="color:#A5D6FF">}`</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                      type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span></span>
+<span class="line"><span style="color:#79C0FF">                      phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"select-preset"</span></span>
+<span class="line"><span style="color:#79C0FF">                      phx-value-seconds</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">preset.seconds</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                      className</span><span style="color:#FF7B72">={</span></span>
+<span class="line"><span style="color:#F0F6FC">                        isActive</span></span>
+<span class="line"><span style="color:#FF7B72">                          ?</span><span style="color:#A5D6FF"> "rounded-full border-brand bg-teal-50 px-4 py-1.5 font-mono text-xs font-semibold text-brand-dark"</span></span>
+<span class="line"><span style="color:#FF7B72">                          :</span><span style="color:#A5D6FF"> "rounded-full px-4 py-1.5 font-mono text-xs font-semibold"</span></span>
+<span class="line"><span style="color:#FF7B72">                      }</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                      {</span><span style="color:#F0F6FC">preset.label</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                  );</span></span>
+<span class="line"><span style="color:#F0F6FC">                })</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">form</span></span>
+<span class="line"><span style="color:#79C0FF">              id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"countdown-custom-form"</span></span>
+<span class="line"><span style="color:#79C0FF">              phx-submit</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"set-custom"</span></span>
+<span class="line"><span style="color:#79C0FF">              phx-change</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"custom-change"</span></span>
+<span class="line"><span style="color:#79C0FF">              className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"space-y-2"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">label</span><span style="color:#79C0FF"> htmlFor</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"countdown-custom-seconds"</span><span style="color:#F0F6FC">>Custom duration (seconds)&#x3C;/</span><span style="color:#7EE787">label</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex items-start gap-2"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex-1"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                  &#x3C;</span><span style="color:#7EE787">input</span></span>
+<span class="line"><span style="color:#79C0FF">                    id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"countdown-custom-seconds"</span></span>
+<span class="line"><span style="color:#79C0FF">                    type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"number"</span></span>
+<span class="line"><span style="color:#79C0FF">                    name</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"seconds"</span></span>
+<span class="line"><span style="color:#79C0FF">                    min</span><span style="color:#FF7B72">={</span><span style="color:#79C0FF">1</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                    max</span><span style="color:#FF7B72">={</span><span style="color:#79C0FF">3600</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                    value</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.customInput</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                    className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25"</span></span>
+<span class="line"><span style="color:#F0F6FC">                  /></span></span>
+<span class="line"><span style="color:#FF7B72">                  {</span><span style="color:#F0F6FC">ctx.customError </span><span style="color:#FF7B72">&#x26;&#x26;</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"invalid-feedback"</span><span style="color:#79C0FF"> role</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"alert"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                      {</span><span style="color:#F0F6FC">ctx.customError</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                  )</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">button</span><span style="color:#79C0FF"> type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"submit"</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"shrink-0"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                  Apply</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">form</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex flex-wrap items-center gap-2 border-t border-slate-200 pt-4"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">              {</span><span style="color:#F0F6FC">ctx.status </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "running"</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">button</span></span>
+<span class="line"><span style="color:#79C0FF">                  id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"countdown-pause-btn"</span></span>
+<span class="line"><span style="color:#79C0FF">                  type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span></span>
+<span class="line"><span style="color:#79C0FF">                  phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"pause"</span></span>
+<span class="line"><span style="color:#79C0FF">                  className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"border-amber-400 bg-amber-500 text-white hover:border-amber-500 hover:bg-amber-600"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                  Pause</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              ) </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">button</span></span>
+<span class="line"><span style="color:#79C0FF">                  id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"countdown-start-btn"</span></span>
+<span class="line"><span style="color:#79C0FF">                  type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span></span>
+<span class="line"><span style="color:#79C0FF">                  phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"start"</span></span>
+<span class="line"><span style="color:#79C0FF">                  className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                  {</span><span style="color:#F0F6FC">ctx.status </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "paused"</span><span style="color:#FF7B72"> ?</span><span style="color:#A5D6FF"> "Resume"</span><span style="color:#FF7B72"> :</span><span style="color:#A5D6FF"> "Start"</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              )</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">button</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"countdown-reset-btn"</span><span style="color:#79C0FF"> type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span><span style="color:#79C0FF"> phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"reset"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                Reset</span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">button</span></span>
+<span class="line"><span style="color:#79C0FF">                id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"countdown-extend-btn"</span></span>
+<span class="line"><span style="color:#79C0FF">                type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span></span>
+<span class="line"><span style="color:#79C0FF">                phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"extend"</span></span>
+<span class="line"><span style="color:#79C0FF">                phx-value-seconds</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"15"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                +15s</span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">      &#x3C;/</span><span style="color:#7EE787">section</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">    );</span></span>
+<span class="line"><span style="color:#F0F6FC">  },</span></span>
+<span class="line"><span style="color:#F0F6FC">});</span></span></code></pre></div></div></div>
+    </div>
+  
+      </body>
+    </html>

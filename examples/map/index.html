@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="csrf-token" content="MakkNoMwlzjEEmRWU62w3" />
+        <meta name="liveviewjs-base-path" content="&#x2F;examples" />
+        <title data-default="LiveViewJS Examples" data-suffix=" · LiveViewJS">
+          LiveViewJS Examples · LiveViewJS
+        </title>
+        <style>
+          @font-face {
+            font-family: "LibreFranklin";
+            src: url("/examples/assets/fonts/LibreFranklin-VariableFont_wght.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: normal;
+            font-display: swap;
+          }
+          @font-face {
+            font-family: "LibreFranklin";
+            src: url("/examples/assets/fonts/LibreFranklin-Italic-VariableFont_wght.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: italic;
+            font-display: swap;
+          }
+        </style>
+        <script>
+          if (new URLSearchParams(window.location.search).get("embed") === "1")
+            document.documentElement.classList.add("is-embed");
+        </script>
+        <script src="&#x2F;examples&#x2F;assets&#x2F;tailwind.js"></script>
+        <style type="text/tailwindcss">
+          @theme {
+            --color-brand: #0cafba;
+            --color-brand-dark: #09909a;
+            --color-brand-light: rgba(12, 175, 186, 0.12);
+            --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+          }
+          @layer base {
+            :root {
+              --color-brand: #0cafba;
+              --color-brand-dark: #09909a;
+              --color-brand-light: rgba(12, 175, 186, 0.12);
+              --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+            }
+            body {
+              @apply bg-slate-50 text-slate-900 antialiased;
+            }
+            h1 {
+              @apply font-display text-2xl font-bold tracking-tight text-slate-900 mb-3;
+            }
+            h2 {
+              @apply font-display text-lg font-semibold tracking-tight text-slate-900 mb-1.5;
+            }
+            h3 {
+              @apply font-display text-base font-semibold text-slate-900 mb-1;
+            }
+            button {
+              @apply inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-800 shadow-xs transition hover:border-slate-400 hover:bg-slate-50 active:bg-slate-100 cursor-pointer;
+            }
+            button[type="submit"] {
+              @apply border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark;
+            }
+            input[type="text"],
+            input[type="email"] {
+              @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25;
+            }
+            label {
+              @apply block text-sm font-medium text-slate-700 mb-1;
+            }
+          }
+          .badge {
+            @apply inline-flex items-center rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-700;
+          }
+          .badge-idle {
+            @apply bg-slate-200 text-slate-700;
+          }
+          .badge-synced {
+            @apply bg-teal-50 text-brand-dark ring-1 ring-inset ring-brand/25;
+          }
+          .history-entry {
+            @apply inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs text-slate-700;
+          }
+          #tsx-counter output#count {
+            @apply my-3 block font-mono text-5xl font-extrabold tracking-tight text-slate-900;
+          }
+          #tsx-checklist li label {
+            @apply mb-0 flex cursor-pointer items-center gap-2.5;
+          }
+          #events > li {
+            @apply flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm;
+          }
+          .invalid-feedback,
+          .entry-error,
+          [data-phx-error-for] {
+            @apply mt-1 block text-xs font-medium text-rose-600;
+          }
+          .drawer.is-saved {
+            @apply border-brand bg-teal-50/70;
+          }
+          [phx-drop-target].phx-drop-target-active {
+            @apply border-brand bg-teal-50/70;
+          }
+          #nprogress {
+            pointer-events: none;
+          }
+          #nprogress .bar {
+            @apply fixed top-0 left-0 z-50 h-0.5 w-full bg-brand;
+          }
+          html.is-embed .gallery-header {
+            display: none !important;
+          }
+          html.is-embed .gallery-content {
+            margin: 12px auto !important;
+            padding: 0 12px !important;
+          }
+          .embed-only-link {
+            display: none;
+          }
+          html.is-embed .embed-only-link {
+            display: inline-flex;
+          }
+          .gallery-source-panel {
+            display: none;
+          }
+          html.gallery-mode-source .gallery-live-panel {
+            display: none !important;
+          }
+          html.gallery-mode-source .gallery-source-panel {
+            display: block !important;
+          }
+          .gallery-tab {
+            transition: none;
+          }
+          .gallery-tab:hover {
+            @apply bg-transparent text-slate-900;
+          }
+          .gallery-tab.is-active,
+          .gallery-tab.is-active:hover {
+            @apply bg-white text-slate-900 shadow-xs ring-1 ring-slate-200/80;
+          }
+          #copy-tsx-btn {
+            @apply inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800/90 px-2.5 py-1 text-xs font-medium text-slate-200 shadow-none transition hover:border-brand hover:bg-slate-800 hover:text-white;
+          }
+          #copy-tsx-btn.is-copied {
+            @apply border-brand bg-brand/20 text-brand;
+          }
+          #tsx-source-panel pre.shiki {
+            margin: 0;
+            max-height: 68vh;
+            overflow: auto;
+            padding: 0.875rem 0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+              "Courier New", monospace;
+            font-size: 13px;
+            line-height: 1.65;
+            background-color: #0d1117 !important;
+          }
+          #tsx-source-panel pre.shiki code {
+            display: block;
+            min-width: max-content;
+            counter-reset: shiki-line;
+          }
+          #tsx-source-panel pre.shiki .line {
+            display: inline-block;
+            width: 100%;
+            padding-right: 1.25rem;
+            min-height: 1.65em;
+          }
+          #tsx-source-panel pre.shiki .line:hover {
+            background-color: rgba(12, 175, 186, 0.08);
+          }
+          #tsx-source-panel pre.shiki .line::before {
+            counter-increment: shiki-line;
+            content: counter(shiki-line);
+            display: inline-block;
+            width: 3rem;
+            margin-right: 1rem;
+            padding-right: 0.75rem;
+            text-align: right;
+            color: #6e7681;
+            border-right: 1px solid rgba(148, 163, 184, 0.16);
+            user-select: none;
+            -webkit-user-select: none;
+          }
+        </style>
+        <script defer phx-track-static type="module" src="&#x2F;examples&#x2F;assets&#x2F;client-wasm.js"></script>
+      </head>
+      <body>
+        
+    <div
+      data-phx-main="true"
+      data-phx-session="eyJhbGciOiJIUzI1NiJ9.eyJfY3NyZl90b2tlbiI6Ik1ha2tOb013bHpqRUVtUldVNjJ3MyJ9.g4kpH50Wdqmc0cEvJdIJA566fC0Y6oHgce-hDEk5KuA"
+      data-phx-static="eyJhbGciOiJIUzI1NiJ9.eyJ2IjoiMS4yLjE4IiwiaWQiOiJwaHgtaklxN0JvZU8xTndiZUNlZjZzZ2YtIn0.yTZ-Ug4gRejNM0IPsoJsbpOcxfIih40_Y22nbK9KoaI"
+      id="phx-jIq7BoeO1NwbeCef6sgf-">
+      <div id="examples-gallery-shell" class="min-h-screen"><header class="gallery-header sticky top-0 z-20 border-b border-slate-800/90 bg-slate-950/95 px-6 py-3 text-white backdrop-blur"><div class="mx-auto flex max-w-5xl items-center justify-between gap-4"><a href="/examples/" data-phx-link="redirect" data-phx-link-state="push" id="gallery-home-link" class="flex items-center gap-3 text-white no-underline transition hover:opacity-90"><span class="font-display text-xl tracking-wide text-brand"><span class="font-semibold">LiveView</span><span class="font-thin">JS</span></span><span class="hidden border-l border-slate-700 pl-3 text-xs font-medium tracking-wide text-slate-300 sm:inline">TSX Examples Gallery</span></a><span class="rounded-full border border-slate-800 bg-slate-900 px-3 py-0.5 font-mono text-xs text-slate-300">&#x2F;examples&#x2F;map</span></div></header><div class="gallery-content mx-auto my-7 max-w-5xl px-6"><div id="gallery-view-tabs" phx-update="ignore" class="mb-4 flex flex-wrap items-center justify-between gap-3"><div role="tablist" aria-label="Demo view mode" class="inline-flex rounded-lg border border-slate-200 bg-slate-200/70 p-1"><button id="tab-live-demo" type="button" role="tab" aria-selected="true" data-gallery-tab="live" class="gallery-tab is-active rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">Live Demo</button><button id="tab-tsx-source" type="button" role="tab" aria-selected="false" data-gallery-tab="source" class="gallery-tab rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">TSX Source (mapHook.tsx)</button></div><a id="gallery-standalone-link" href="/examples/map" target="_blank" rel="noopener noreferrer" class="embed-only-link items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-brand-dark no-underline transition hover:border-brand hover:bg-teal-50/50">Open standalone ↗</a></div><div class="gallery-live-panel"><section id="tsx-map-hook" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><div class="flex flex-wrap items-start justify-between gap-3"><div><h1 class="mb-1">Interactive Coordinate Map Hook</h1><p class="m-0 text-sm text-slate-600">Zero-CDN Canvas map driven by <code class="text-xs">defineHooks()</code> with bidirectional <code class="text-xs">this.pushEvent</code> ↔ <code class="text-xs">socket.pushEvent</code> interop.</p></div><span class="inline-flex items-center rounded-full border border-brand/25 bg-teal-50 px-3 py-1 font-mono text-xs font-semibold text-brand-dark">4 pins · 1.0x</span></div><div class="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12"><div class="space-y-3 lg:col-span-8"><div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5"><div class="flex flex-wrap items-center gap-1.5"><span class="text-xs font-semibold text-slate-600">Drop pin as:</span><button type="button" phx-click="set-category" phx-value-category="HQ" class="rounded-full px-2.5 py-0.5 text-xs text-slate-600">HQ</button><button type="button" phx-click="set-category" phx-value-category="Edge POP" class="rounded-full px-2.5 py-0.5 text-xs text-slate-600">Edge POP</button><button type="button" phx-click="set-category" phx-value-category="Region" class="rounded-full px-2.5 py-0.5 text-xs text-slate-600">Region</button><button type="button" phx-click="set-category" phx-value-category="Waypoint" class="rounded-full border-brand bg-brand px-2.5 py-0.5 text-xs font-semibold text-white hover:border-brand-dark hover:bg-brand-dark">Waypoint</button></div><div class="flex items-center gap-1.5"><button id="map-zoom-out" type="button" phx-click="zoom" phx-value-delta="-0.5" class="px-2.5 py-1 font-mono text-xs">-</button><button id="map-zoom-in" type="button" phx-click="zoom" phx-value-delta="0.5" class="px-2.5 py-1 font-mono text-xs">+</button><button id="map-reset-btn" type="button" phx-click="reset-map" class="px-2.5 py-1 text-xs">Reset</button></div></div><div id="coordinate-map-surface" phx-hook="CoordinateMapHook" phx-update="ignore" data-pins="[{&quot;id&quot;:&quot;pin-1&quot;,&quot;label&quot;:&quot;San Francisco&quot;,&quot;category&quot;:&quot;HQ&quot;,&quot;lat&quot;:37.77,&quot;lng&quot;:-122.42},{&quot;id&quot;:&quot;pin-2&quot;,&quot;label&quot;:&quot;New York&quot;,&quot;category&quot;:&quot;Edge POP&quot;,&quot;lat&quot;:40.71,&quot;lng&quot;:-74.01},{&quot;id&quot;:&quot;pin-3&quot;,&quot;label&quot;:&quot;London&quot;,&quot;category&quot;:&quot;Region&quot;,&quot;lat&quot;:51.51,&quot;lng&quot;:-0.13},{&quot;id&quot;:&quot;pin-4&quot;,&quot;label&quot;:&quot;Tokyo&quot;,&quot;category&quot;:&quot;Edge POP&quot;,&quot;lat&quot;:35.68,&quot;lng&quot;:139.69}]" data-selected-id="pin-1" data-center-lat="24" data-center-lng="0" data-zoom="1" class="overflow-hidden rounded-xl border border-slate-800 bg-slate-950 shadow-inner"><canvas id="coordinate-map-canvas" aria-label="Interactive world coordinate map" class="block h-[360px] w-full"></canvas><div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 bg-slate-900 px-3.5 py-2 font-mono text-[11px] text-slate-300"><span id="map-hook-status">Hook mounted — click to drop pins or drag to pan</span><span class="text-slate-500">Scroll to zoom · Offline Canvas</span></div></div><div class="grid grid-cols-3 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs"><div><span class="block text-slate-500">Viewport Center</span><span id="map-viewport-coords" class="font-mono font-semibold text-slate-900">24.00°, 0.00°</span></div><div><span class="block text-slate-500">Selected Pin</span><span id="map-selected-label" class="font-semibold text-brand-dark">San Francisco</span></div><div><span class="block text-slate-500">Last Event</span><span id="map-last-event" class="block truncate font-medium text-slate-700" title="Click anywhere on the map to drop a pin, or drag to pan.">Click anywhere on the map to drop a pin, or drag to pan.</span></div></div></div><aside class="flex flex-col rounded-xl border border-slate-200 bg-slate-50 p-4 lg:col-span-4"><div class="mb-3 flex items-center justify-between"><h2 class="m-0 text-sm font-semibold text-slate-900">Pinned Locations (4)</h2><span class="font-mono text-[11px] text-slate-500">Click to focus</span></div><ul id="map-pin-list" class="m-0 flex list-none flex-col gap-2 p-0"><li id="sidebar-pin-1" class="flex items-center justify-between gap-2 rounded-lg border border-brand bg-teal-50/70 px-3 py-2.5"><button type="button" phx-click="focus-pin" phx-value-id="pin-1" class="flex min-w-0 flex-1 flex-col items-start border-0 bg-transparent p-0 text-left shadow-none hover:bg-transparent"><div class="flex w-full min-w-0 items-center gap-1.5"><span class="truncate text-sm font-semibold text-slate-900">San Francisco</span><span class="shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-semibold border-brand/30 bg-teal-50 text-brand-dark">HQ</span></div><div class="mt-0.5 font-mono text-[11px] text-slate-500">37.77°, -122.42°</div></button><button type="button" phx-click="delete-pin" phx-value-id="pin-1" aria-label="Delete San Francisco" class="shrink-0 border-rose-200 px-2 py-1 text-xs text-rose-600 hover:bg-rose-50">×</button></li><li id="sidebar-pin-2" class="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5"><button type="button" phx-click="focus-pin" phx-value-id="pin-2" class="flex min-w-0 flex-1 flex-col items-start border-0 bg-transparent p-0 text-left shadow-none hover:bg-transparent"><div class="flex w-full min-w-0 items-center gap-1.5"><span class="truncate text-sm font-semibold text-slate-900">New York</span><span class="shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-semibold border-sky-200 bg-sky-50 text-sky-800">Edge POP</span></div><div class="mt-0.5 font-mono text-[11px] text-slate-500">40.71°, -74.01°</div></button><button type="button" phx-click="delete-pin" phx-value-id="pin-2" aria-label="Delete New York" class="shrink-0 border-rose-200 px-2 py-1 text-xs text-rose-600 hover:bg-rose-50">×</button></li><li id="sidebar-pin-3" class="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5"><button type="button" phx-click="focus-pin" phx-value-id="pin-3" class="flex min-w-0 flex-1 flex-col items-start border-0 bg-transparent p-0 text-left shadow-none hover:bg-transparent"><div class="flex w-full min-w-0 items-center gap-1.5"><span class="truncate text-sm font-semibold text-slate-900">London</span><span class="shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-semibold border-violet-200 bg-violet-50 text-violet-800">Region</span></div><div class="mt-0.5 font-mono text-[11px] text-slate-500">51.51°, -0.13°</div></button><button type="button" phx-click="delete-pin" phx-value-id="pin-3" aria-label="Delete London" class="shrink-0 border-rose-200 px-2 py-1 text-xs text-rose-600 hover:bg-rose-50">×</button></li><li id="sidebar-pin-4" class="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5"><button type="button" phx-click="focus-pin" phx-value-id="pin-4" class="flex min-w-0 flex-1 flex-col items-start border-0 bg-transparent p-0 text-left shadow-none hover:bg-transparent"><div class="flex w-full min-w-0 items-center gap-1.5"><span class="truncate text-sm font-semibold text-slate-900">Tokyo</span><span class="shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-semibold border-sky-200 bg-sky-50 text-sky-800">Edge POP</span></div><div class="mt-0.5 font-mono text-[11px] text-slate-500">35.68°, 139.69°</div></button><button type="button" phx-click="delete-pin" phx-value-id="pin-4" aria-label="Delete Tokyo" class="shrink-0 border-rose-200 px-2 py-1 text-xs text-rose-600 hover:bg-rose-50">×</button></li></ul></aside></div></section></div><div id="tsx-source-panel" phx-update="ignore" class="gallery-source-panel overflow-hidden rounded-2xl border border-slate-800 bg-[#0d1117] text-slate-100 shadow-sm"><div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-[#161b22] px-4 py-2.5"><div class="flex items-center gap-2.5"><span class="font-mono text-xs font-semibold text-brand">mapHook.tsx</span><span class="rounded-full border border-slate-700/80 bg-slate-800/80 px-2 py-0.5 font-mono text-[11px] text-slate-400">TSX LiveView</span></div><button id="copy-tsx-btn" type="button" data-raw-source="import { createLiveView } from &quot;liveviewjs&quot;;
+import { mapDemoHooks, type MapHookPinPayload } from &quot;./mapHookHooks&quot;;
+
+export { mapDemoHooks };
+
+export type MapPinCategory = &quot;HQ&quot; | &quot;Edge POP&quot; | &quot;Region&quot; | &quot;Waypoint&quot;;
+
+export interface MapPin extends MapHookPinPayload {
+  category: MapPinCategory;
+}
+
+export interface MapHookContext {
+  pins: MapPin[];
+  selectedId: string | null;
+  activeCategory: MapPinCategory;
+  centerLat: number;
+  centerLng: number;
+  zoom: number;
+  nextPinId: number;
+  lastEventSummary: string;
+}
+
+export type MapHookEvents =
+  | { type: &quot;drop-pin&quot;; lat: number; lng: number; label?: string }
+  | { type: &quot;select-pin&quot;; id: string }
+  | { type: &quot;focus-pin&quot;; id: string }
+  | { type: &quot;delete-pin&quot;; id: string }
+  | { type: &quot;pan-viewport&quot;; centerLat: number; centerLng: number; zoom?: number }
+  | { type: &quot;set-category&quot;; category: MapPinCategory }
+  | { type: &quot;zoom&quot;; delta: string }
+  | { type: &quot;reset-map&quot; };
+
+const CATEGORIES: readonly MapPinCategory[] = [&quot;HQ&quot;, &quot;Edge POP&quot;, &quot;Region&quot;, &quot;Waypoint&quot;];
+
+const CATEGORY_BADGE_CLASSES: Record&lt;MapPinCategory, string&gt; = {
+  HQ: &quot;border-brand/30 bg-teal-50 text-brand-dark&quot;,
+  &quot;Edge POP&quot;: &quot;border-sky-200 bg-sky-50 text-sky-800&quot;,
+  Region: &quot;border-violet-200 bg-violet-50 text-violet-800&quot;,
+  Waypoint: &quot;border-amber-200 bg-amber-50 text-amber-800&quot;,
+};
+
+function createSeedPins(): MapPin[] {
+  return [
+    { id: &quot;pin-1&quot;, label: &quot;San Francisco&quot;, category: &quot;HQ&quot;, lat: 37.77, lng: -122.42 },
+    { id: &quot;pin-2&quot;, label: &quot;New York&quot;, category: &quot;Edge POP&quot;, lat: 40.71, lng: -74.01 },
+    { id: &quot;pin-3&quot;, label: &quot;London&quot;, category: &quot;Region&quot;, lat: 51.51, lng: -0.13 },
+    { id: &quot;pin-4&quot;, label: &quot;Tokyo&quot;, category: &quot;Edge POP&quot;, lat: 35.68, lng: 139.69 },
+  ];
+}
+
+function clamp(val: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, val));
+}
+
+function roundCoord(val: number): number {
+  return Math.round(val * 100) / 100;
+}
+
+export const tsxMapHookLiveView = createLiveView&lt;MapHookContext, MapHookEvents&gt;({
+  mount(socket) {
+    socket.assign({
+      pins: createSeedPins(),
+      selectedId: &quot;pin-1&quot;,
+      activeCategory: &quot;Waypoint&quot;,
+      centerLat: 24,
+      centerLng: 0,
+      zoom: 1,
+      nextPinId: 5,
+      lastEventSummary: &quot;Click anywhere on the map to drop a pin, or drag to pan.&quot;,
+    });
+  },
+  handleEvent(event, socket) {
+    const ctx = socket.context;
+    switch (event.type) {
+      case &quot;drop-pin&quot;: {
+        const lat = roundCoord(clamp(Number(event.lat) || 0, -80, 80));
+        const lng = roundCoord(clamp(Number(event.lng) || 0, -180, 180));
+        const id = `pin-${ctx.nextPinId}`;
+        const label =
+          typeof event.label === &quot;string&quot; &amp;&amp; event.label.trim().length &gt; 0
+            ? event.label.trim()
+            : `${ctx.activeCategory} #${ctx.nextPinId}`;
+        const pin: MapPin = { id, label, category: ctx.activeCategory, lat, lng };
+        const pins = [...ctx.pins, pin];
+        socket.assign({
+          pins,
+          selectedId: id,
+          nextPinId: ctx.nextPinId + 1,
+          lastEventSummary: `Hook dropped &quot;${label}&quot; at (${lat}°, ${lng}°)`,
+        });
+        socket.pushEvent({ type: &quot;map:sync&quot;, pins, selectedId: id });
+        socket.reply({ ack: `Saved ${label} (${lat}°, ${lng}°)` });
+        break;
+      }
+      case &quot;select-pin&quot;: {
+        const pin = ctx.pins.find((p) =&gt; p.id === event.id);
+        if (!pin) return;
+        socket.assign({
+          selectedId: pin.id,
+          lastEventSummary: `Hook clicked pin &quot;${pin.label}&quot;`,
+        });
+        socket.reply({ ack: `Selected ${pin.label}` });
+        break;
+      }
+      case &quot;focus-pin&quot;: {
+        const pin = ctx.pins.find((p) =&gt; p.id === event.id);
+        if (!pin) return;
+        const zoom = Math.max(ctx.zoom, 1.8);
+        socket.assign({
+          selectedId: pin.id,
+          centerLat: pin.lat,
+          centerLng: pin.lng,
+          zoom,
+          lastEventSummary: `Server focused &quot;${pin.label}&quot; via socket.pushEvent(&quot;map:focus&quot;)`,
+        });
+        socket.pushEvent({
+          type: &quot;map:focus&quot;,
+          id: pin.id,
+          label: pin.label,
+          lat: pin.lat,
+          lng: pin.lng,
+          zoom,
+        });
+        break;
+      }
+      case &quot;delete-pin&quot;: {
+        const removed = ctx.pins.find((p) =&gt; p.id === event.id);
+        const pins = ctx.pins.filter((p) =&gt; p.id !== event.id);
+        const selectedId = ctx.selectedId === event.id ? pins[0]?.id ?? null : ctx.selectedId;
+        socket.assign({
+          pins,
+          selectedId,
+          lastEventSummary: removed ? `Removed &quot;${removed.label}&quot;` : ctx.lastEventSummary,
+        });
+        socket.pushEvent({ type: &quot;map:sync&quot;, pins, selectedId });
+        break;
+      }
+      case &quot;pan-viewport&quot;: {
+        const centerLat = roundCoord(clamp(Number(event.centerLat) || 0, -75, 75));
+        const centerLng = roundCoord(clamp(Number(event.centerLng) || 0, -180, 180));
+        const zoom =
+          typeof event.zoom === &quot;number&quot; &amp;&amp; Number.isFinite(event.zoom)
+            ? Math.round(clamp(event.zoom, 1, 4) * 10) / 10
+            : ctx.zoom;
+        socket.assign({
+          centerLat,
+          centerLng,
+          zoom,
+          lastEventSummary: `Live pan (${centerLat}°, ${centerLng}°) at ${zoom.toFixed(1)}x`,
+        });
+        break;
+      }
+      case &quot;set-category&quot;: {
+        if (CATEGORIES.includes(event.category)) {
+          socket.assign({
+            activeCategory: event.category,
+            lastEventSummary: `Next dropped pin category: ${event.category}`,
+          });
+        }
+        break;
+      }
+      case &quot;zoom&quot;: {
+        const delta = Number.parseFloat(event.delta);
+        if (!Number.isFinite(delta)) return;
+        const zoom = Math.round(clamp(ctx.zoom + delta, 1, 4) * 10) / 10;
+        socket.assign({
+          zoom,
+          lastEventSummary: `Server set zoom to ${zoom.toFixed(1)}x`,
+        });
+        socket.pushEvent({
+          type: &quot;map:viewport&quot;,
+          centerLat: ctx.centerLat,
+          centerLng: ctx.centerLng,
+          zoom,
+        });
+        break;
+      }
+      case &quot;reset-map&quot;: {
+        const pins = createSeedPins();
+        socket.assign({
+          pins,
+          selectedId: &quot;pin-1&quot;,
+          centerLat: 24,
+          centerLng: 0,
+          zoom: 1,
+          nextPinId: 5,
+          lastEventSummary: &quot;Reset map viewport and seeded pins&quot;,
+        });
+        socket.pushEvent({ type: &quot;map:sync&quot;, pins, selectedId: &quot;pin-1&quot; });
+        socket.pushEvent({ type: &quot;map:viewport&quot;, centerLat: 24, centerLng: 0, zoom: 1 });
+        break;
+      }
+    }
+  },
+  render(ctx) {
+    const selectedPin = ctx.pins.find((p) =&gt; p.id === ctx.selectedId) ?? null;
+
+    return (
+      &lt;section
+        id=&quot;tsx-map-hook&quot;
+        className=&quot;rounded-2xl border border-slate-200 bg-white p-6 shadow-sm&quot;&gt;
+        &lt;div className=&quot;flex flex-wrap items-start justify-between gap-3&quot;&gt;
+          &lt;div&gt;
+            &lt;h1 className=&quot;mb-1&quot;&gt;Interactive Coordinate Map Hook&lt;/h1&gt;
+            &lt;p className=&quot;m-0 text-sm text-slate-600&quot;&gt;
+              Zero-CDN Canvas map driven by &lt;code className=&quot;text-xs&quot;&gt;defineHooks()&lt;/code&gt; with
+              bidirectional &lt;code className=&quot;text-xs&quot;&gt;this.pushEvent&lt;/code&gt; ↔{&quot; &quot;}
+              &lt;code className=&quot;text-xs&quot;&gt;socket.pushEvent&lt;/code&gt; interop.
+            &lt;/p&gt;
+          &lt;/div&gt;
+          &lt;span className=&quot;inline-flex items-center rounded-full border border-brand/25 bg-teal-50 px-3 py-1 font-mono text-xs font-semibold text-brand-dark&quot;&gt;
+            {ctx.pins.length} pins · {ctx.zoom.toFixed(1)}x
+          &lt;/span&gt;
+        &lt;/div&gt;
+
+        &lt;div className=&quot;mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12&quot;&gt;
+          &lt;div className=&quot;space-y-3 lg:col-span-8&quot;&gt;
+            &lt;div className=&quot;flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5&quot;&gt;
+              &lt;div className=&quot;flex flex-wrap items-center gap-1.5&quot;&gt;
+                &lt;span className=&quot;text-xs font-semibold text-slate-600&quot;&gt;Drop pin as:&lt;/span&gt;
+                {CATEGORIES.map((category) =&gt; {
+                  const active = ctx.activeCategory === category;
+                  return (
+                    &lt;button
+                      key={category}
+                      type=&quot;button&quot;
+                      phx-click=&quot;set-category&quot;
+                      phx-value-category={category}
+                      className={
+                        active
+                          ? &quot;rounded-full border-brand bg-brand px-2.5 py-0.5 text-xs font-semibold text-white hover:border-brand-dark hover:bg-brand-dark&quot;
+                          : &quot;rounded-full px-2.5 py-0.5 text-xs text-slate-600&quot;
+                      }&gt;
+                      {category}
+                    &lt;/button&gt;
+                  );
+                })}
+              &lt;/div&gt;
+              &lt;div className=&quot;flex items-center gap-1.5&quot;&gt;
+                &lt;button
+                  id=&quot;map-zoom-out&quot;
+                  type=&quot;button&quot;
+                  phx-click=&quot;zoom&quot;
+                  phx-value-delta=&quot;-0.5&quot;
+                  className=&quot;px-2.5 py-1 font-mono text-xs&quot;&gt;
+                  -
+                &lt;/button&gt;
+                &lt;button
+                  id=&quot;map-zoom-in&quot;
+                  type=&quot;button&quot;
+                  phx-click=&quot;zoom&quot;
+                  phx-value-delta=&quot;0.5&quot;
+                  className=&quot;px-2.5 py-1 font-mono text-xs&quot;&gt;
+                  +
+                &lt;/button&gt;
+                &lt;button
+                  id=&quot;map-reset-btn&quot;
+                  type=&quot;button&quot;
+                  phx-click=&quot;reset-map&quot;
+                  className=&quot;px-2.5 py-1 text-xs&quot;&gt;
+                  Reset
+                &lt;/button&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+
+            &lt;div
+              id=&quot;coordinate-map-surface&quot;
+              phx-hook=&quot;CoordinateMapHook&quot;
+              phx-update=&quot;ignore&quot;
+              data-pins={JSON.stringify(ctx.pins)}
+              data-selected-id={ctx.selectedId ?? &quot;&quot;}
+              data-center-lat={ctx.centerLat}
+              data-center-lng={ctx.centerLng}
+              data-zoom={ctx.zoom}
+              className=&quot;overflow-hidden rounded-xl border border-slate-800 bg-slate-950 shadow-inner&quot;&gt;
+              &lt;canvas
+                id=&quot;coordinate-map-canvas&quot;
+                aria-label=&quot;Interactive world coordinate map&quot;
+                className=&quot;block h-[360px] w-full&quot;
+              /&gt;
+              &lt;div className=&quot;flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 bg-slate-900 px-3.5 py-2 font-mono text-[11px] text-slate-300&quot;&gt;
+                &lt;span id=&quot;map-hook-status&quot;&gt;Hook mounted — click to drop pins or drag to pan&lt;/span&gt;
+                &lt;span className=&quot;text-slate-500&quot;&gt;Scroll to zoom · Offline Canvas&lt;/span&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+
+            &lt;div className=&quot;grid grid-cols-3 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs&quot;&gt;
+              &lt;div&gt;
+                &lt;span className=&quot;block text-slate-500&quot;&gt;Viewport Center&lt;/span&gt;
+                &lt;span id=&quot;map-viewport-coords&quot; className=&quot;font-mono font-semibold text-slate-900&quot;&gt;
+                  {ctx.centerLat.toFixed(2)}°, {ctx.centerLng.toFixed(2)}°
+                &lt;/span&gt;
+              &lt;/div&gt;
+              &lt;div&gt;
+                &lt;span className=&quot;block text-slate-500&quot;&gt;Selected Pin&lt;/span&gt;
+                &lt;span id=&quot;map-selected-label&quot; className=&quot;font-semibold text-brand-dark&quot;&gt;
+                  {selectedPin ? selectedPin.label : &quot;None&quot;}
+                &lt;/span&gt;
+              &lt;/div&gt;
+              &lt;div&gt;
+                &lt;span className=&quot;block text-slate-500&quot;&gt;Last Event&lt;/span&gt;
+                &lt;span
+                  id=&quot;map-last-event&quot;
+                  className=&quot;block truncate font-medium text-slate-700&quot;
+                  title={ctx.lastEventSummary}&gt;
+                  {ctx.lastEventSummary}
+                &lt;/span&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+
+          &lt;aside className=&quot;flex flex-col rounded-xl border border-slate-200 bg-slate-50 p-4 lg:col-span-4&quot;&gt;
+            &lt;div className=&quot;mb-3 flex items-center justify-between&quot;&gt;
+              &lt;h2 className=&quot;m-0 text-sm font-semibold text-slate-900&quot;&gt;
+                Pinned Locations ({ctx.pins.length})
+              &lt;/h2&gt;
+              &lt;span className=&quot;font-mono text-[11px] text-slate-500&quot;&gt;Click to focus&lt;/span&gt;
+            &lt;/div&gt;
+
+            &lt;ul id=&quot;map-pin-list&quot; className=&quot;m-0 flex list-none flex-col gap-2 p-0&quot;&gt;
+              {ctx.pins.length === 0 ? (
+                &lt;li className=&quot;rounded-lg border border-dashed border-slate-300 bg-white px-3 py-5 text-center text-xs text-slate-500&quot;&gt;
+                  No pins yet. Click anywhere on the map to add one!
+                &lt;/li&gt;
+              ) : (
+                ctx.pins.map((pin) =&gt; {
+                  const isSelected = pin.id === ctx.selectedId;
+                  return (
+                    &lt;li
+                      key={pin.id}
+                      id={`sidebar-${pin.id}`}
+                      className={
+                        isSelected
+                          ? &quot;flex items-center justify-between gap-2 rounded-lg border border-brand bg-teal-50/70 px-3 py-2.5&quot;
+                          : &quot;flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5&quot;
+                      }&gt;
+                      &lt;button
+                        type=&quot;button&quot;
+                        phx-click=&quot;focus-pin&quot;
+                        phx-value-id={pin.id}
+                        className=&quot;flex min-w-0 flex-1 flex-col items-start border-0 bg-transparent p-0 text-left shadow-none hover:bg-transparent&quot;&gt;
+                        &lt;div className=&quot;flex w-full min-w-0 items-center gap-1.5&quot;&gt;
+                          &lt;span className=&quot;truncate text-sm font-semibold text-slate-900&quot;&gt;
+                            {pin.label}
+                          &lt;/span&gt;
+                          &lt;span
+                            className={`shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                              CATEGORY_BADGE_CLASSES[pin.category]
+                            }`}&gt;
+                            {pin.category}
+                          &lt;/span&gt;
+                        &lt;/div&gt;
+                        &lt;div className=&quot;mt-0.5 font-mono text-[11px] text-slate-500&quot;&gt;
+                          {pin.lat.toFixed(2)}°, {pin.lng.toFixed(2)}°
+                        &lt;/div&gt;
+                      &lt;/button&gt;
+                      &lt;button
+                        type=&quot;button&quot;
+                        phx-click=&quot;delete-pin&quot;
+                        phx-value-id={pin.id}
+                        aria-label={`Delete ${pin.label}`}
+                        className=&quot;shrink-0 border-rose-200 px-2 py-1 text-xs text-rose-600 hover:bg-rose-50&quot;&gt;
+                        ×
+                      &lt;/button&gt;
+                    &lt;/li&gt;
+                  );
+                })
+              )}
+            &lt;/ul&gt;
+          &lt;/aside&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+    );
+  },
+});
+" aria-label="Copy mapHook.tsx source"><span data-copy-label="true">Copy TSX</span></button></div><pre class="shiki github-dark-default" style="background-color:#0d1117;color:#f0f6fc" tabindex="0"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> { createLiveView } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "liveviewjs"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> { mapDemoHooks, </span><span style="color:#FF7B72">type</span><span style="color:#F0F6FC"> MapHookPinPayload } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./mapHookHooks"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#F0F6FC"> { mapDemoHooks };</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> type</span><span style="color:#FFA657"> MapPinCategory</span><span style="color:#FF7B72"> =</span><span style="color:#A5D6FF"> "HQ"</span><span style="color:#FF7B72"> |</span><span style="color:#A5D6FF"> "Edge POP"</span><span style="color:#FF7B72"> |</span><span style="color:#A5D6FF"> "Region"</span><span style="color:#FF7B72"> |</span><span style="color:#A5D6FF"> "Waypoint"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> interface</span><span style="color:#FFA657"> MapPin</span><span style="color:#FF7B72"> extends</span><span style="color:#79C0FF"> MapHookPinPayload</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FFA657">  category</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> MapPinCategory</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> interface</span><span style="color:#FFA657"> MapHookContext</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FFA657">  pins</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> MapPin</span><span style="color:#F0F6FC">[];</span></span>
+<span class="line"><span style="color:#FFA657">  selectedId</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#FF7B72"> |</span><span style="color:#79C0FF"> null</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  activeCategory</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> MapPinCategory</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  centerLat</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  centerLng</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  zoom</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  nextPinId</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  lastEventSummary</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> type</span><span style="color:#FFA657"> MapHookEvents</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "drop-pin"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">lat</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">lng</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">label</span><span style="color:#FF7B72">?:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "select-pin"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">id</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "focus-pin"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">id</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "delete-pin"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">id</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "pan-viewport"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">centerLat</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">centerLng</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">zoom</span><span style="color:#FF7B72">?:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "set-category"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">category</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> MapPinCategory</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "zoom"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">delta</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "reset-map"</span><span style="color:#F0F6FC"> };</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> CATEGORIES</span><span style="color:#FF7B72">:</span><span style="color:#FF7B72"> readonly</span><span style="color:#FFA657"> MapPinCategory</span><span style="color:#F0F6FC">[] </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> [</span><span style="color:#A5D6FF">"HQ"</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"Edge POP"</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"Region"</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"Waypoint"</span><span style="color:#F0F6FC">];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> CATEGORY_BADGE_CLASSES</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Record</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">MapPinCategory</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">string</span><span style="color:#F0F6FC">> </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">  HQ: </span><span style="color:#A5D6FF">"border-brand/30 bg-teal-50 text-brand-dark"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#A5D6FF">  "Edge POP"</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"border-sky-200 bg-sky-50 text-sky-800"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">  Region: </span><span style="color:#A5D6FF">"border-violet-200 bg-violet-50 text-violet-800"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">  Waypoint: </span><span style="color:#A5D6FF">"border-amber-200 bg-amber-50 text-amber-800"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">function</span><span style="color:#D2A8FF"> createSeedPins</span><span style="color:#F0F6FC">()</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> MapPin</span><span style="color:#F0F6FC">[] {</span></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#F0F6FC"> [</span></span>
+<span class="line"><span style="color:#F0F6FC">    { id: </span><span style="color:#A5D6FF">"pin-1"</span><span style="color:#F0F6FC">, label: </span><span style="color:#A5D6FF">"San Francisco"</span><span style="color:#F0F6FC">, category: </span><span style="color:#A5D6FF">"HQ"</span><span style="color:#F0F6FC">, lat: </span><span style="color:#79C0FF">37.77</span><span style="color:#F0F6FC">, lng: </span><span style="color:#FF7B72">-</span><span style="color:#79C0FF">122.42</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">    { id: </span><span style="color:#A5D6FF">"pin-2"</span><span style="color:#F0F6FC">, label: </span><span style="color:#A5D6FF">"New York"</span><span style="color:#F0F6FC">, category: </span><span style="color:#A5D6FF">"Edge POP"</span><span style="color:#F0F6FC">, lat: </span><span style="color:#79C0FF">40.71</span><span style="color:#F0F6FC">, lng: </span><span style="color:#FF7B72">-</span><span style="color:#79C0FF">74.01</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">    { id: </span><span style="color:#A5D6FF">"pin-3"</span><span style="color:#F0F6FC">, label: </span><span style="color:#A5D6FF">"London"</span><span style="color:#F0F6FC">, category: </span><span style="color:#A5D6FF">"Region"</span><span style="color:#F0F6FC">, lat: </span><span style="color:#79C0FF">51.51</span><span style="color:#F0F6FC">, lng: </span><span style="color:#FF7B72">-</span><span style="color:#79C0FF">0.13</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">    { id: </span><span style="color:#A5D6FF">"pin-4"</span><span style="color:#F0F6FC">, label: </span><span style="color:#A5D6FF">"Tokyo"</span><span style="color:#F0F6FC">, category: </span><span style="color:#A5D6FF">"Edge POP"</span><span style="color:#F0F6FC">, lat: </span><span style="color:#79C0FF">35.68</span><span style="color:#F0F6FC">, lng: </span><span style="color:#79C0FF">139.69</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">  ];</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">function</span><span style="color:#D2A8FF"> clamp</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">val</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">min</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">max</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#F0F6FC"> Math.</span><span style="color:#D2A8FF">max</span><span style="color:#F0F6FC">(min, Math.</span><span style="color:#D2A8FF">min</span><span style="color:#F0F6FC">(max, val));</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">function</span><span style="color:#D2A8FF"> roundCoord</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">val</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#F0F6FC"> Math.</span><span style="color:#D2A8FF">round</span><span style="color:#F0F6FC">(val </span><span style="color:#FF7B72">*</span><span style="color:#79C0FF"> 100</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">/</span><span style="color:#79C0FF"> 100</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> const</span><span style="color:#79C0FF"> tsxMapHookLiveView</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> createLiveView</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">MapHookContext</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">MapHookEvents</span><span style="color:#F0F6FC">>({</span></span>
+<span class="line"><span style="color:#D2A8FF">  mount</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">    socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">      pins: </span><span style="color:#D2A8FF">createSeedPins</span><span style="color:#F0F6FC">(),</span></span>
+<span class="line"><span style="color:#F0F6FC">      selectedId: </span><span style="color:#A5D6FF">"pin-1"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      activeCategory: </span><span style="color:#A5D6FF">"Waypoint"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      centerLat: </span><span style="color:#79C0FF">24</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      centerLng: </span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      zoom: </span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      nextPinId: </span><span style="color:#79C0FF">5</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      lastEventSummary: </span><span style="color:#A5D6FF">"Click anywhere on the map to drop a pin, or drag to pan."</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">    });</span></span>
+<span class="line"><span style="color:#F0F6FC">  },</span></span>
+<span class="line"><span style="color:#D2A8FF">  handleEvent</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">event</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> ctx</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> socket.context;</span></span>
+<span class="line"><span style="color:#FF7B72">    switch</span><span style="color:#F0F6FC"> (event.type) {</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "drop-pin"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> lat</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> roundCoord</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">clamp</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">Number</span><span style="color:#F0F6FC">(event.lat) </span><span style="color:#FF7B72">||</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">, </span><span style="color:#FF7B72">-</span><span style="color:#79C0FF">80</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">80</span><span style="color:#F0F6FC">));</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> lng</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> roundCoord</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">clamp</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">Number</span><span style="color:#F0F6FC">(event.lng) </span><span style="color:#FF7B72">||</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">, </span><span style="color:#FF7B72">-</span><span style="color:#79C0FF">180</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">180</span><span style="color:#F0F6FC">));</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72"> =</span><span style="color:#A5D6FF"> `pin-${</span><span style="color:#F0F6FC">ctx</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">nextPinId</span><span style="color:#A5D6FF">}`</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> label</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#FF7B72">          typeof</span><span style="color:#F0F6FC"> event.label </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "string"</span><span style="color:#FF7B72"> &#x26;&#x26;</span><span style="color:#F0F6FC"> event.label.</span><span style="color:#D2A8FF">trim</span><span style="color:#F0F6FC">().</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> ></span><span style="color:#79C0FF"> 0</span></span>
+<span class="line"><span style="color:#FF7B72">            ?</span><span style="color:#F0F6FC"> event.label.</span><span style="color:#D2A8FF">trim</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"><span style="color:#FF7B72">            :</span><span style="color:#A5D6FF"> `${</span><span style="color:#F0F6FC">ctx</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">activeCategory</span><span style="color:#A5D6FF">} #${</span><span style="color:#F0F6FC">ctx</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">nextPinId</span><span style="color:#A5D6FF">}`</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> pin</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> MapPin</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> { id, label, category: ctx.activeCategory, lat, lng };</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> pins</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> [</span><span style="color:#FF7B72">...</span><span style="color:#F0F6FC">ctx.pins, pin];</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          pins,</span></span>
+<span class="line"><span style="color:#F0F6FC">          selectedId: id,</span></span>
+<span class="line"><span style="color:#F0F6FC">          nextPinId: ctx.nextPinId </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          lastEventSummary: </span><span style="color:#A5D6FF">`Hook dropped "${</span><span style="color:#F0F6FC">label</span><span style="color:#A5D6FF">}" at (${</span><span style="color:#F0F6FC">lat</span><span style="color:#A5D6FF">}°, ${</span><span style="color:#F0F6FC">lng</span><span style="color:#A5D6FF">}°)`</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">pushEvent</span><span style="color:#F0F6FC">({ type: </span><span style="color:#A5D6FF">"map:sync"</span><span style="color:#F0F6FC">, pins, selectedId: id });</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">reply</span><span style="color:#F0F6FC">({ ack: </span><span style="color:#A5D6FF">`Saved ${</span><span style="color:#F0F6FC">label</span><span style="color:#A5D6FF">} (${</span><span style="color:#F0F6FC">lat</span><span style="color:#A5D6FF">}°, ${</span><span style="color:#F0F6FC">lng</span><span style="color:#A5D6FF">}°)`</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "select-pin"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> pin</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.pins.</span><span style="color:#D2A8FF">find</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">p</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> p.id </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> event.id);</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">pin) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          selectedId: pin.id,</span></span>
+<span class="line"><span style="color:#F0F6FC">          lastEventSummary: </span><span style="color:#A5D6FF">`Hook clicked pin "${</span><span style="color:#F0F6FC">pin</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">label</span><span style="color:#A5D6FF">}"`</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">reply</span><span style="color:#F0F6FC">({ ack: </span><span style="color:#A5D6FF">`Selected ${</span><span style="color:#F0F6FC">pin</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">label</span><span style="color:#A5D6FF">}`</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "focus-pin"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> pin</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.pins.</span><span style="color:#D2A8FF">find</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">p</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> p.id </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> event.id);</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">pin) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> zoom</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Math.</span><span style="color:#D2A8FF">max</span><span style="color:#F0F6FC">(ctx.zoom, </span><span style="color:#79C0FF">1.8</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          selectedId: pin.id,</span></span>
+<span class="line"><span style="color:#F0F6FC">          centerLat: pin.lat,</span></span>
+<span class="line"><span style="color:#F0F6FC">          centerLng: pin.lng,</span></span>
+<span class="line"><span style="color:#F0F6FC">          zoom,</span></span>
+<span class="line"><span style="color:#F0F6FC">          lastEventSummary: </span><span style="color:#A5D6FF">`Server focused "${</span><span style="color:#F0F6FC">pin</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">label</span><span style="color:#A5D6FF">}" via socket.pushEvent("map:focus")`</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">pushEvent</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          type: </span><span style="color:#A5D6FF">"map:focus"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          id: pin.id,</span></span>
+<span class="line"><span style="color:#F0F6FC">          label: pin.label,</span></span>
+<span class="line"><span style="color:#F0F6FC">          lat: pin.lat,</span></span>
+<span class="line"><span style="color:#F0F6FC">          lng: pin.lng,</span></span>
+<span class="line"><span style="color:#F0F6FC">          zoom,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "delete-pin"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> removed</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.pins.</span><span style="color:#D2A8FF">find</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">p</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> p.id </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> event.id);</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> pins</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.pins.</span><span style="color:#D2A8FF">filter</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">p</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> p.id </span><span style="color:#FF7B72">!==</span><span style="color:#F0F6FC"> event.id);</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> selectedId</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.selectedId </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> event.id </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> pins[</span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">]?.id </span><span style="color:#FF7B72">??</span><span style="color:#79C0FF"> null</span><span style="color:#FF7B72"> :</span><span style="color:#F0F6FC"> ctx.selectedId;</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          pins,</span></span>
+<span class="line"><span style="color:#F0F6FC">          selectedId,</span></span>
+<span class="line"><span style="color:#F0F6FC">          lastEventSummary: removed </span><span style="color:#FF7B72">?</span><span style="color:#A5D6FF"> `Removed "${</span><span style="color:#F0F6FC">removed</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">label</span><span style="color:#A5D6FF">}"`</span><span style="color:#FF7B72"> :</span><span style="color:#F0F6FC"> ctx.lastEventSummary,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">pushEvent</span><span style="color:#F0F6FC">({ type: </span><span style="color:#A5D6FF">"map:sync"</span><span style="color:#F0F6FC">, pins, selectedId });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "pan-viewport"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> centerLat</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> roundCoord</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">clamp</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">Number</span><span style="color:#F0F6FC">(event.centerLat) </span><span style="color:#FF7B72">||</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">, </span><span style="color:#FF7B72">-</span><span style="color:#79C0FF">75</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">75</span><span style="color:#F0F6FC">));</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> centerLng</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> roundCoord</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">clamp</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">Number</span><span style="color:#F0F6FC">(event.centerLng) </span><span style="color:#FF7B72">||</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">, </span><span style="color:#FF7B72">-</span><span style="color:#79C0FF">180</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">180</span><span style="color:#F0F6FC">));</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> zoom</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#FF7B72">          typeof</span><span style="color:#F0F6FC"> event.zoom </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "number"</span><span style="color:#FF7B72"> &#x26;&#x26;</span><span style="color:#F0F6FC"> Number.</span><span style="color:#D2A8FF">isFinite</span><span style="color:#F0F6FC">(event.zoom)</span></span>
+<span class="line"><span style="color:#FF7B72">            ?</span><span style="color:#F0F6FC"> Math.</span><span style="color:#D2A8FF">round</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">clamp</span><span style="color:#F0F6FC">(event.zoom, </span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">4</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">*</span><span style="color:#79C0FF"> 10</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">/</span><span style="color:#79C0FF"> 10</span></span>
+<span class="line"><span style="color:#FF7B72">            :</span><span style="color:#F0F6FC"> ctx.zoom;</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          centerLat,</span></span>
+<span class="line"><span style="color:#F0F6FC">          centerLng,</span></span>
+<span class="line"><span style="color:#F0F6FC">          zoom,</span></span>
+<span class="line"><span style="color:#F0F6FC">          lastEventSummary: </span><span style="color:#A5D6FF">`Live pan (${</span><span style="color:#F0F6FC">centerLat</span><span style="color:#A5D6FF">}°, ${</span><span style="color:#F0F6FC">centerLng</span><span style="color:#A5D6FF">}°) at ${</span><span style="color:#F0F6FC">zoom</span><span style="color:#A5D6FF">.</span><span style="color:#D2A8FF">toFixed</span><span style="color:#A5D6FF">(</span><span style="color:#79C0FF">1</span><span style="color:#A5D6FF">)</span><span style="color:#A5D6FF">}x`</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "set-category"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (</span><span style="color:#79C0FF">CATEGORIES</span><span style="color:#F0F6FC">.</span><span style="color:#D2A8FF">includes</span><span style="color:#F0F6FC">(event.category)) {</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">            activeCategory: event.category,</span></span>
+<span class="line"><span style="color:#F0F6FC">            lastEventSummary: </span><span style="color:#A5D6FF">`Next dropped pin category: ${</span><span style="color:#F0F6FC">event</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">category</span><span style="color:#A5D6FF">}`</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          });</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "zoom"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> delta</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Number.</span><span style="color:#D2A8FF">parseFloat</span><span style="color:#F0F6FC">(event.delta);</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">Number.</span><span style="color:#D2A8FF">isFinite</span><span style="color:#F0F6FC">(delta)) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> zoom</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Math.</span><span style="color:#D2A8FF">round</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">clamp</span><span style="color:#F0F6FC">(ctx.zoom </span><span style="color:#FF7B72">+</span><span style="color:#F0F6FC"> delta, </span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">4</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">*</span><span style="color:#79C0FF"> 10</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">/</span><span style="color:#79C0FF"> 10</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          zoom,</span></span>
+<span class="line"><span style="color:#F0F6FC">          lastEventSummary: </span><span style="color:#A5D6FF">`Server set zoom to ${</span><span style="color:#F0F6FC">zoom</span><span style="color:#A5D6FF">.</span><span style="color:#D2A8FF">toFixed</span><span style="color:#A5D6FF">(</span><span style="color:#79C0FF">1</span><span style="color:#A5D6FF">)</span><span style="color:#A5D6FF">}x`</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">pushEvent</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          type: </span><span style="color:#A5D6FF">"map:viewport"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          centerLat: ctx.centerLat,</span></span>
+<span class="line"><span style="color:#F0F6FC">          centerLng: ctx.centerLng,</span></span>
+<span class="line"><span style="color:#F0F6FC">          zoom,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "reset-map"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> pins</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> createSeedPins</span><span style="color:#F0F6FC">();</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          pins,</span></span>
+<span class="line"><span style="color:#F0F6FC">          selectedId: </span><span style="color:#A5D6FF">"pin-1"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          centerLat: </span><span style="color:#79C0FF">24</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          centerLng: </span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          zoom: </span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          nextPinId: </span><span style="color:#79C0FF">5</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          lastEventSummary: </span><span style="color:#A5D6FF">"Reset map viewport and seeded pins"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">pushEvent</span><span style="color:#F0F6FC">({ type: </span><span style="color:#A5D6FF">"map:sync"</span><span style="color:#F0F6FC">, pins, selectedId: </span><span style="color:#A5D6FF">"pin-1"</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">pushEvent</span><span style="color:#F0F6FC">({ type: </span><span style="color:#A5D6FF">"map:viewport"</span><span style="color:#F0F6FC">, centerLat: </span><span style="color:#79C0FF">24</span><span style="color:#F0F6FC">, centerLng: </span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">, zoom: </span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#F0F6FC">    }</span></span>
+<span class="line"><span style="color:#F0F6FC">  },</span></span>
+<span class="line"><span style="color:#D2A8FF">  render</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">ctx</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> selectedPin</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.pins.</span><span style="color:#D2A8FF">find</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">p</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> p.id </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> ctx.selectedId) </span><span style="color:#FF7B72">??</span><span style="color:#79C0FF"> null</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">    return</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">      &#x3C;</span><span style="color:#7EE787">section</span></span>
+<span class="line"><span style="color:#79C0FF">        id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"tsx-map-hook"</span></span>
+<span class="line"><span style="color:#79C0FF">        className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex flex-wrap items-start justify-between gap-3"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">h1</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mb-1"</span><span style="color:#F0F6FC">>Interactive Coordinate Map Hook&#x3C;/</span><span style="color:#7EE787">h1</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">p</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"m-0 text-sm text-slate-600"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              Zero-CDN Canvas map driven by &#x3C;</span><span style="color:#7EE787">code</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"text-xs"</span><span style="color:#F0F6FC">>defineHooks()&#x3C;/</span><span style="color:#7EE787">code</span><span style="color:#F0F6FC">> with</span></span>
+<span class="line"><span style="color:#F0F6FC">              bidirectional &#x3C;</span><span style="color:#7EE787">code</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"text-xs"</span><span style="color:#F0F6FC">>this.pushEvent&#x3C;/</span><span style="color:#7EE787">code</span><span style="color:#F0F6FC">> ↔</span><span style="color:#FF7B72">{</span><span style="color:#A5D6FF">" "</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">code</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"text-xs"</span><span style="color:#F0F6FC">>socket.pushEvent&#x3C;/</span><span style="color:#7EE787">code</span><span style="color:#F0F6FC">> interop.</span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">p</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"inline-flex items-center rounded-full border border-brand/25 bg-teal-50 px-3 py-1 font-mono text-xs font-semibold text-brand-dark"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">            {</span><span style="color:#F0F6FC">ctx.pins.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> pins · </span><span style="color:#FF7B72">{</span><span style="color:#F0F6FC">ctx.zoom.</span><span style="color:#D2A8FF">toFixed</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">x</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"space-y-3 lg:col-span-8"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex flex-wrap items-center gap-1.5"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"text-xs font-semibold text-slate-600"</span><span style="color:#F0F6FC">>Drop pin as:&#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                {</span><span style="color:#79C0FF">CATEGORIES</span><span style="color:#F0F6FC">.</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">category</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">                  const</span><span style="color:#79C0FF"> active</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.activeCategory </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> category;</span></span>
+<span class="line"><span style="color:#FF7B72">                  return</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;</span><span style="color:#7EE787">button</span></span>
+<span class="line"><span style="color:#79C0FF">                      key</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">category</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                      type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span></span>
+<span class="line"><span style="color:#79C0FF">                      phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"set-category"</span></span>
+<span class="line"><span style="color:#79C0FF">                      phx-value-category</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">category</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                      className</span><span style="color:#FF7B72">={</span></span>
+<span class="line"><span style="color:#F0F6FC">                        active</span></span>
+<span class="line"><span style="color:#FF7B72">                          ?</span><span style="color:#A5D6FF"> "rounded-full border-brand bg-brand px-2.5 py-0.5 text-xs font-semibold text-white hover:border-brand-dark hover:bg-brand-dark"</span></span>
+<span class="line"><span style="color:#FF7B72">                          :</span><span style="color:#A5D6FF"> "rounded-full px-2.5 py-0.5 text-xs text-slate-600"</span></span>
+<span class="line"><span style="color:#FF7B72">                      }</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                      {</span><span style="color:#F0F6FC">category</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                  );</span></span>
+<span class="line"><span style="color:#F0F6FC">                })</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex items-center gap-1.5"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">button</span></span>
+<span class="line"><span style="color:#79C0FF">                  id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"map-zoom-out"</span></span>
+<span class="line"><span style="color:#79C0FF">                  type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span></span>
+<span class="line"><span style="color:#79C0FF">                  phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"zoom"</span></span>
+<span class="line"><span style="color:#79C0FF">                  phx-value-delta</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"-0.5"</span></span>
+<span class="line"><span style="color:#79C0FF">                  className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"px-2.5 py-1 font-mono text-xs"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                  -</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">button</span></span>
+<span class="line"><span style="color:#79C0FF">                  id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"map-zoom-in"</span></span>
+<span class="line"><span style="color:#79C0FF">                  type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span></span>
+<span class="line"><span style="color:#79C0FF">                  phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"zoom"</span></span>
+<span class="line"><span style="color:#79C0FF">                  phx-value-delta</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"0.5"</span></span>
+<span class="line"><span style="color:#79C0FF">                  className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"px-2.5 py-1 font-mono text-xs"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                  +</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">button</span></span>
+<span class="line"><span style="color:#79C0FF">                  id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"map-reset-btn"</span></span>
+<span class="line"><span style="color:#79C0FF">                  type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span></span>
+<span class="line"><span style="color:#79C0FF">                  phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"reset-map"</span></span>
+<span class="line"><span style="color:#79C0FF">                  className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"px-2.5 py-1 text-xs"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                  Reset</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">div</span></span>
+<span class="line"><span style="color:#79C0FF">              id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"coordinate-map-surface"</span></span>
+<span class="line"><span style="color:#79C0FF">              phx-hook</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"CoordinateMapHook"</span></span>
+<span class="line"><span style="color:#79C0FF">              phx-update</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"ignore"</span></span>
+<span class="line"><span style="color:#79C0FF">              data-pins</span><span style="color:#FF7B72">={</span><span style="color:#79C0FF">JSON</span><span style="color:#F0F6FC">.</span><span style="color:#D2A8FF">stringify</span><span style="color:#F0F6FC">(ctx.pins)</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">              data-selected-id</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.selectedId </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> ""</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">              data-center-lat</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.centerLat</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">              data-center-lng</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.centerLng</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">              data-zoom</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.zoom</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">              className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"overflow-hidden rounded-xl border border-slate-800 bg-slate-950 shadow-inner"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">canvas</span></span>
+<span class="line"><span style="color:#79C0FF">                id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"coordinate-map-canvas"</span></span>
+<span class="line"><span style="color:#79C0FF">                aria-label</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"Interactive world coordinate map"</span></span>
+<span class="line"><span style="color:#79C0FF">                className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"block h-[360px] w-full"</span></span>
+<span class="line"><span style="color:#F0F6FC">              /></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 bg-slate-900 px-3.5 py-2 font-mono text-[11px] text-slate-300"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"map-hook-status"</span><span style="color:#F0F6FC">>Hook mounted — click to drop pins or drag to pan&#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"text-slate-500"</span><span style="color:#F0F6FC">>Scroll to zoom · Offline Canvas&#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"grid grid-cols-3 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"block text-slate-500"</span><span style="color:#F0F6FC">>Viewport Center&#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"map-viewport-coords"</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"font-mono font-semibold text-slate-900"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                  {</span><span style="color:#F0F6FC">ctx.centerLat.</span><span style="color:#D2A8FF">toFixed</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">2</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">°, </span><span style="color:#FF7B72">{</span><span style="color:#F0F6FC">ctx.centerLng.</span><span style="color:#D2A8FF">toFixed</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">2</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">°</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"block text-slate-500"</span><span style="color:#F0F6FC">>Selected Pin&#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"map-selected-label"</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"font-semibold text-brand-dark"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                  {</span><span style="color:#F0F6FC">selectedPin </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> selectedPin.label </span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "None"</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"block text-slate-500"</span><span style="color:#F0F6FC">>Last Event&#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">span</span></span>
+<span class="line"><span style="color:#79C0FF">                  id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"map-last-event"</span></span>
+<span class="line"><span style="color:#79C0FF">                  className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"block truncate font-medium text-slate-700"</span></span>
+<span class="line"><span style="color:#79C0FF">                  title</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.lastEventSummary</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                  {</span><span style="color:#F0F6FC">ctx.lastEventSummary</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">aside</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex flex-col rounded-xl border border-slate-200 bg-slate-50 p-4 lg:col-span-4"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mb-3 flex items-center justify-between"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">h2</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"m-0 text-sm font-semibold text-slate-900"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                Pinned Locations (</span><span style="color:#FF7B72">{</span><span style="color:#F0F6FC">ctx.pins.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">)</span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">h2</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"font-mono text-[11px] text-slate-500"</span><span style="color:#F0F6FC">>Click to focus&#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">ul</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"map-pin-list"</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"m-0 flex list-none flex-col gap-2 p-0"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">              {</span><span style="color:#F0F6FC">ctx.pins.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> ===</span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">li</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"rounded-lg border border-dashed border-slate-300 bg-white px-3 py-5 text-center text-xs text-slate-500"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                  No pins yet. Click anywhere on the map to add one!</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;/</span><span style="color:#7EE787">li</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              ) </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                ctx.pins.</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">pin</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">                  const</span><span style="color:#79C0FF"> isSelected</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> pin.id </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> ctx.selectedId;</span></span>
+<span class="line"><span style="color:#FF7B72">                  return</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;</span><span style="color:#7EE787">li</span></span>
+<span class="line"><span style="color:#79C0FF">                      key</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">pin.id</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                      id</span><span style="color:#FF7B72">={</span><span style="color:#A5D6FF">`sidebar-${</span><span style="color:#F0F6FC">pin</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">id</span><span style="color:#A5D6FF">}`</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                      className</span><span style="color:#FF7B72">={</span></span>
+<span class="line"><span style="color:#F0F6FC">                        isSelected</span></span>
+<span class="line"><span style="color:#FF7B72">                          ?</span><span style="color:#A5D6FF"> "flex items-center justify-between gap-2 rounded-lg border border-brand bg-teal-50/70 px-3 py-2.5"</span></span>
+<span class="line"><span style="color:#FF7B72">                          :</span><span style="color:#A5D6FF"> "flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5"</span></span>
+<span class="line"><span style="color:#FF7B72">                      }</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;</span><span style="color:#7EE787">button</span></span>
+<span class="line"><span style="color:#79C0FF">                        type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span></span>
+<span class="line"><span style="color:#79C0FF">                        phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"focus-pin"</span></span>
+<span class="line"><span style="color:#79C0FF">                        phx-value-id</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">pin.id</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                        className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex min-w-0 flex-1 flex-col items-start border-0 bg-transparent p-0 text-left shadow-none hover:bg-transparent"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                        &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex w-full min-w-0 items-center gap-1.5"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                          &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"truncate text-sm font-semibold text-slate-900"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                            {</span><span style="color:#F0F6FC">pin.label</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                          &#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                          &#x3C;</span><span style="color:#7EE787">span</span></span>
+<span class="line"><span style="color:#79C0FF">                            className</span><span style="color:#FF7B72">={</span><span style="color:#A5D6FF">`shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-semibold ${</span></span>
+<span class="line"><span style="color:#79C0FF">                              CATEGORY_BADGE_CLASSES</span><span style="color:#A5D6FF">[</span><span style="color:#F0F6FC">pin</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">category</span><span style="color:#A5D6FF">]</span></span>
+<span class="line"><span style="color:#A5D6FF">                            }`</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                            {</span><span style="color:#F0F6FC">pin.category</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                          &#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                        &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                        &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mt-0.5 font-mono text-[11px] text-slate-500"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                          {</span><span style="color:#F0F6FC">pin.lat.</span><span style="color:#D2A8FF">toFixed</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">2</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">°, </span><span style="color:#FF7B72">{</span><span style="color:#F0F6FC">pin.lng.</span><span style="color:#D2A8FF">toFixed</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">2</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">°</span></span>
+<span class="line"><span style="color:#F0F6FC">                        &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;</span><span style="color:#7EE787">button</span></span>
+<span class="line"><span style="color:#79C0FF">                        type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span></span>
+<span class="line"><span style="color:#79C0FF">                        phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"delete-pin"</span></span>
+<span class="line"><span style="color:#79C0FF">                        phx-value-id</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">pin.id</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                        aria-label</span><span style="color:#FF7B72">={</span><span style="color:#A5D6FF">`Delete ${</span><span style="color:#F0F6FC">pin</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">label</span><span style="color:#A5D6FF">}`</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                        className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"shrink-0 border-rose-200 px-2 py-1 text-xs text-rose-600 hover:bg-rose-50"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                        ×</span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;/</span><span style="color:#7EE787">li</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                  );</span></span>
+<span class="line"><span style="color:#F0F6FC">                })</span></span>
+<span class="line"><span style="color:#F0F6FC">              )</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">ul</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">aside</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">      &#x3C;/</span><span style="color:#7EE787">section</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">    );</span></span>
+<span class="line"><span style="color:#F0F6FC">  },</span></span>
+<span class="line"><span style="color:#F0F6FC">});</span></span></code></pre></div></div></div>
+    </div>
+  
+      </body>
+    </html>

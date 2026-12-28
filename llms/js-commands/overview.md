@@ -56,4 +56,4 @@ Client-side mutations applied via `JS` commands (`show`, `addClass`, `setAttribu
 
 ## Example JS Commands LiveViews
 
-See `apps/examples/src/liveviews/tsx/jsCommandsTsx.tsx` (TSX drawer with focus stack & optimistic push) and `apps/examples/src/liveviews/jsCommands` for complete runnable examples.
+See `apps/examples/src/liveviews/tsx/jsCommands.tsx` (TSX drawer with focus stack & optimistic push) and `apps/examples/src/liveviews/jsCommands` for complete runnable examples.

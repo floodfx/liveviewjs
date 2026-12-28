@@ -63,7 +63,7 @@ var require_nprogress = __commonJS({
       NProgress2.status = null;
       NProgress2.set = function(n) {
         var started = NProgress2.isStarted();
-        n = clamp(n, Settings.minimum, 1);
+        n = clamp2(n, Settings.minimum, 1);
         NProgress2.status = n === 1 ? null : n;
         var progress = NProgress2.render(!started), bar = progress.querySelector(Settings.barSelector), speed = Settings.speed, ease = Settings.easing;
         progress.offsetWidth;
@@ -117,9 +117,9 @@ var require_nprogress = __commonJS({
           return NProgress2.start();
         } else {
           if (typeof amount !== "number") {
-            amount = (1 - n) * clamp(Math.random() * n, 0.1, 0.95);
+            amount = (1 - n) * clamp2(Math.random() * n, 0.1, 0.95);
           }
-          n = clamp(n + amount, 0, 0.994);
+          n = clamp2(n + amount, 0, 0.994);
           return NProgress2.set(n);
         }
       };
@@ -190,7 +190,7 @@ var require_nprogress = __commonJS({
           return "margin";
         }
       };
-      function clamp(n, min, max) {
+      function clamp2(n, min, max) {
         if (n < min) return min;
         if (n > max) return max;
         return n;
@@ -19395,52 +19395,6 @@ var TransitionSet = class {
 // ../../packages/liveviewjs/dist/index.mjs
 var import_mime_db = __toESM(require_mime_db(), 1);
 var DEFAULT_MAX_MEMORY_BYTES = 64 * 1024 * 1024;
-function sameStatics(a, b) {
-  if (a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i++) {
-    if (a[i] !== b[i]) return false;
-  }
-  return true;
-}
-function flattenChildren(input, out = []) {
-  for (const item of input) {
-    if (item === null || item === void 0 || item === false || item === true) {
-      continue;
-    }
-    if (Array.isArray(item)) {
-      flattenChildren(item, out);
-    } else {
-      out.push(item);
-    }
-  }
-  return out;
-}
-function __jsxChild(value) {
-  if (value === null || value === void 0 || value === false || value === true) {
-    return "";
-  }
-  if (value instanceof HtmlSafeString) {
-    return value;
-  }
-  if (Array.isArray(value)) {
-    const items = flattenChildren(value);
-    if (items.length === 0) {
-      return "";
-    }
-    const allSafe = items.every((item) => item instanceof HtmlSafeString);
-    if (allSafe) {
-      const first = items[0];
-      const allLiveComponents = items.every((item) => item.isLiveComponent);
-      const noneLiveComponents = items.every((item) => !item.isLiveComponent);
-      if (allLiveComponents || noneLiveComponents && items.every((item) => sameStatics(item.statics, first.statics))) {
-        return items;
-      }
-    }
-    const statics = Array(items.length + 1).fill("");
-    return new HtmlSafeString(statics, items);
-  }
-  return value;
-}
 var ENTITIES = {
   "&": "&amp;",
   "<": "&lt;",
@@ -19467,17 +19421,38 @@ function escapehtml(unsafe) {
   }
   return String(unsafe).replace(ENT_REGEX, (char) => ENTITIES[char]);
 }
+var COMPREHENSION_KEYS = Symbol.for("liveviewjs.comprehensionKeys");
+function setComprehensionKeys(node, keys) {
+  Object.defineProperty(node, COMPREHENSION_KEYS, {
+    value: keys,
+    enumerable: false,
+    configurable: true,
+    writable: true
+  });
+}
 var HtmlSafeString = class _HtmlSafeString {
   statics;
   dynamics;
   isLiveComponent = false;
   isRoot = false;
+  key;
   // readonly children: readonly HtmlSafeString[]
-  constructor(statics, dynamics, isLiveComponent = false, isRoot = false) {
+  constructor(statics, dynamics, isLiveComponent = false, isRoot = false, key) {
     this.statics = statics;
     this.dynamics = dynamics;
     this.isLiveComponent = isLiveComponent;
     this.isRoot = isRoot;
+    this.key = key;
+  }
+  /**
+   * Attaches a stable Phoenix LiveView 1.2.x comprehension key to this template
+   * entry without emitting a `key="..."` HTML attribute.
+   */
+  withKey(key) {
+    if (key === void 0 || key === null) {
+      return this;
+    }
+    return new _HtmlSafeString(this.statics, this.dynamics, this.isLiveComponent, this.isRoot, key);
   }
   partsTree(includeStatics = true) {
     if (this.dynamics.length === 0) {
@@ -19528,7 +19503,23 @@ var HtmlSafeString = class _HtmlSafeString {
             );
           } else if (cur[0] instanceof _HtmlSafeString) {
             let isLiveComponentArray = false;
+            let allKeyed = true;
+            const rawKeys = [];
+            const seenKeys = /* @__PURE__ */ new Set();
+            let uniqueKeys = true;
             d = cur.map((c) => {
+              if (allKeyed) {
+                if (c.key !== void 0) {
+                  if (seenKeys.has(c.key)) {
+                    uniqueKeys = false;
+                  } else {
+                    seenKeys.add(c.key);
+                    rawKeys.push(c.key);
+                  }
+                } else {
+                  allKeyed = false;
+                }
+              }
               if (c.isLiveComponent) {
                 isLiveComponentArray = true;
                 return [Number(c.statics[0])];
@@ -19536,16 +19527,13 @@ var HtmlSafeString = class _HtmlSafeString {
                 return Object.values(c.partsTree(false));
               }
             });
-            if (isLiveComponentArray) {
-              return {
-                ...acc,
-                [`${index}`]: { d }
-              };
+            const compPart = isLiveComponentArray ? { d } : { d, s: cur[0].statics };
+            if (allKeyed && uniqueKeys) {
+              setComprehensionKeys(compPart, rawKeys);
             }
-            s = cur.map((c) => c.statics)[0];
             return {
               ...acc,
-              [`${index}`]: { d, s }
+              [`${index}`]: compPart
             };
           } else {
             s = cur.map((c) => String(c));
@@ -19611,6 +19599,421 @@ var StreamHtmlSafeString = class extends HtmlSafeString {
     return { d, s, stream };
   }
 };
+var MODULE_ROUTER_SYMBOL = Symbol.for("liveviewjs.moduleRouter");
+var textEncoder = new TextEncoder();
+var textDecoder = new TextDecoder();
+var SIZES_HEADER_BYTES = 5;
+function toUint8Array(data) {
+  if (data instanceof ArrayBuffer) {
+    return new Uint8Array(data);
+  }
+  return new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+}
+var BinaryUploadSerDe = class {
+  /**
+   * Deserialize a binary upload message into a Phx.UploadMsg.
+   * Enforces strict header bounds validation before slicing.
+   * @param data Buffer, Uint8Array, or ArrayBuffer of binary data
+   * @returns the Phx.UploadMsg
+   */
+  deserialize(data) {
+    const bytes = toUint8Array(data);
+    if (bytes.byteLength < SIZES_HEADER_BYTES) {
+      throw new Error(
+        `Malformed binary upload frame: expected at least ${SIZES_HEADER_BYTES} bytes, got ${bytes.byteLength}`
+      );
+    }
+    const startSize = bytes[0];
+    if (startSize !== 0) {
+      throw new Error(`Unexpected startSize from uploadBinary: ${startSize}`);
+    }
+    const joinRefSize = bytes[1];
+    const messageRefSize = bytes[2];
+    const topicSize = bytes[3];
+    const eventSize = bytes[4];
+    const headerLength = joinRefSize + messageRefSize + topicSize + eventSize;
+    const dataStartIndex = SIZES_HEADER_BYTES + headerLength;
+    if (dataStartIndex > bytes.byteLength) {
+      throw new Error(
+        `Malformed binary upload frame: header requires ${dataStartIndex} bytes but frame only has ${bytes.byteLength} bytes`
+      );
+    }
+    let offset = SIZES_HEADER_BYTES;
+    const joinRef = textDecoder.decode(bytes.subarray(offset, offset + joinRefSize));
+    offset += joinRefSize;
+    const msgRef = textDecoder.decode(bytes.subarray(offset, offset + messageRefSize));
+    offset += messageRefSize;
+    const topic = textDecoder.decode(bytes.subarray(offset, offset + topicSize));
+    offset += topicSize;
+    const event = textDecoder.decode(bytes.subarray(offset, offset + eventSize));
+    const payload = bytes.subarray(dataStartIndex);
+    return {
+      joinRef,
+      msgRef,
+      topic,
+      event,
+      payload
+    };
+  }
+  /**
+   * Serialize a Phx.UploadMsg into a Uint8Array (Phoenix V2 binary push frame).
+   * @param value a Phx.UploadMsg
+   * @returns a Uint8Array of binary data
+   */
+  serialize(value) {
+    const joinRefBytes = textEncoder.encode(value.joinRef);
+    const msgRefBytes = textEncoder.encode(value.msgRef);
+    const topicBytes = textEncoder.encode(value.topic);
+    const eventBytes = textEncoder.encode(value.event);
+    if (joinRefBytes.byteLength > 255 || msgRefBytes.byteLength > 255 || topicBytes.byteLength > 255 || eventBytes.byteLength > 255) {
+      throw new Error("Malformed binary upload frame: header field exceeds maximum 255-byte length");
+    }
+    const payloadBytes = toUint8Array(value.payload);
+    const headerLength = joinRefBytes.byteLength + msgRefBytes.byteLength + topicBytes.byteLength + eventBytes.byteLength;
+    const out = new Uint8Array(SIZES_HEADER_BYTES + headerLength + payloadBytes.byteLength);
+    out[0] = 0;
+    out[1] = joinRefBytes.byteLength;
+    out[2] = msgRefBytes.byteLength;
+    out[3] = topicBytes.byteLength;
+    out[4] = eventBytes.byteLength;
+    let offset = SIZES_HEADER_BYTES;
+    out.set(joinRefBytes, offset);
+    offset += joinRefBytes.byteLength;
+    out.set(msgRefBytes, offset);
+    offset += msgRefBytes.byteLength;
+    out.set(topicBytes, offset);
+    offset += topicBytes.byteLength;
+    out.set(eventBytes, offset);
+    offset += eventBytes.byteLength;
+    out.set(payloadBytes, offset);
+    return out;
+  }
+};
+var Phx;
+((Phx2) => {
+  let MsgIdx;
+  ((MsgIdx2) => {
+    MsgIdx2[MsgIdx2["joinRef"] = 0] = "joinRef";
+    MsgIdx2[MsgIdx2["msgRef"] = 1] = "msgRef";
+    MsgIdx2[MsgIdx2["topic"] = 2] = "topic";
+    MsgIdx2[MsgIdx2["event"] = 3] = "event";
+    MsgIdx2[MsgIdx2["payload"] = 4] = "payload";
+  })(MsgIdx = Phx2.MsgIdx || (Phx2.MsgIdx = {}));
+  function parse(msg) {
+    const m = JSON.parse(msg);
+    if (!Array.isArray(m) && m.length < 5) {
+      throw new Error("invalid phx message");
+    }
+    return m;
+  }
+  Phx2.parse = parse;
+  function parseBinary(raw) {
+    const um = new BinaryUploadSerDe().deserialize(raw);
+    return [um.joinRef, um.msgRef, um.topic, um.event, um.payload];
+  }
+  Phx2.parseBinary = parseBinary;
+  function serialize(msg) {
+    return JSON.stringify(msg);
+  }
+  Phx2.serialize = serialize;
+})(Phx || (Phx = {}));
+var PhxReply;
+((PhxReply2) => {
+  function renderedReply(msg, parts, liveViewVersion, container) {
+    return [
+      msg[Phx.MsgIdx.joinRef],
+      msg[Phx.MsgIdx.msgRef],
+      msg[Phx.MsgIdx.topic],
+      "phx_reply",
+      {
+        status: "ok",
+        response: {
+          rendered: parts,
+          ...liveViewVersion ? { liveview_version: liveViewVersion } : {},
+          ...container ? { container } : {}
+        }
+      }
+    ];
+  }
+  PhxReply2.renderedReply = renderedReply;
+  function diff(joinRef, topic, diff2) {
+    return [joinRef, null, topic, "diff", diff2];
+  }
+  PhxReply2.diff = diff;
+  function diffReply(msg, diff2) {
+    return [
+      msg[Phx.MsgIdx.joinRef],
+      msg[Phx.MsgIdx.msgRef],
+      msg[Phx.MsgIdx.topic],
+      "phx_reply",
+      {
+        status: "ok",
+        response: {
+          diff: diff2
+        }
+      }
+    ];
+  }
+  PhxReply2.diffReply = diffReply;
+  function allowUploadReply(msg, diff2, ref, config, entries, errors = {}) {
+    return [
+      msg[Phx.MsgIdx.joinRef],
+      msg[Phx.MsgIdx.msgRef],
+      msg[Phx.MsgIdx.topic],
+      "phx_reply",
+      {
+        status: "ok",
+        response: {
+          ...Object.keys(diff2).length > 0 ? { diff: diff2 } : {},
+          config,
+          entries,
+          errors,
+          ref
+        }
+      }
+    ];
+  }
+  PhxReply2.allowUploadReply = allowUploadReply;
+  function allowUploadErrorReply(msg, diff2, ref, error) {
+    return [
+      msg[Phx.MsgIdx.joinRef],
+      msg[Phx.MsgIdx.msgRef],
+      msg[Phx.MsgIdx.topic],
+      "phx_reply",
+      {
+        status: "ok",
+        response: {
+          ...Object.keys(diff2).length > 0 ? { diff: diff2 } : {},
+          ref,
+          error
+        }
+      }
+    ];
+  }
+  PhxReply2.allowUploadErrorReply = allowUploadErrorReply;
+  function okReply(msg, response = {}) {
+    return [
+      msg[Phx.MsgIdx.joinRef],
+      msg[Phx.MsgIdx.msgRef],
+      msg[Phx.MsgIdx.topic],
+      "phx_reply",
+      {
+        status: "ok",
+        response
+      }
+    ];
+  }
+  PhxReply2.okReply = okReply;
+  function errorReply(msg, response = {}) {
+    return [
+      msg[Phx.MsgIdx.joinRef],
+      msg[Phx.MsgIdx.msgRef],
+      msg[Phx.MsgIdx.topic],
+      "phx_reply",
+      {
+        status: "error",
+        response
+      }
+    ];
+  }
+  PhxReply2.errorReply = errorReply;
+  function close(joinRef, msgRef, topic) {
+    return [joinRef, msgRef, topic, "phx_close", {}];
+  }
+  PhxReply2.close = close;
+  function livePatch(joinRef, topic, opts) {
+    return [joinRef, null, topic, "live_patch", opts];
+  }
+  PhxReply2.livePatch = livePatch;
+  function liveRedirect(joinRef, topic, opts) {
+    return [joinRef, null, topic, "live_redirect", opts];
+  }
+  PhxReply2.liveRedirect = liveRedirect;
+  function redirect(joinRef, topic, opts) {
+    return [joinRef, null, topic, "redirect", opts];
+  }
+  PhxReply2.redirect = redirect;
+  function heartbeat(msg) {
+    return [
+      null,
+      msg[Phx.MsgIdx.msgRef],
+      "phoenix",
+      "phx_reply",
+      {
+        status: "ok",
+        response: {}
+      }
+    ];
+  }
+  PhxReply2.heartbeat = heartbeat;
+  function serialize(msg) {
+    return JSON.stringify(msg);
+  }
+  PhxReply2.serialize = serialize;
+})(PhxReply || (PhxReply = {}));
+var BUILTIN_MIME_DB = {
+  "application/javascript": { source: "iana", extensions: ["js", "mjs"], compressible: true, charset: "UTF-8" },
+  "application/json": { source: "iana", extensions: ["json", "map"], compressible: true, charset: "UTF-8" },
+  "application/octet-stream": {
+    source: "iana",
+    extensions: [
+      "bin",
+      "dms",
+      "lrf",
+      "mar",
+      "so",
+      "dist",
+      "pkg",
+      "bpk",
+      "dump",
+      "elc",
+      "deploy",
+      "exe",
+      "dll",
+      "deb",
+      "dmg",
+      "iso",
+      "img",
+      "msi",
+      "msp",
+      "msm",
+      "buffer"
+    ],
+    compressible: false
+  },
+  "application/pdf": { source: "iana", extensions: ["pdf"], compressible: false },
+  "application/wasm": { source: "iana", extensions: ["wasm"], compressible: true },
+  "application/xml": { source: "iana", extensions: ["xml", "xsl", "xsd", "rng"], compressible: true, charset: "UTF-8" },
+  "application/zip": { source: "iana", extensions: ["zip"], compressible: false },
+  "audio/mpeg": { source: "iana", extensions: ["mpga", "mp2", "mp2a", "mp3", "m2a", "m3a"], compressible: false },
+  "audio/ogg": { source: "iana", extensions: ["oga", "ogg", "spx", "opus"], compressible: false },
+  "audio/wav": { source: "iana", extensions: ["wav"], compressible: false },
+  "audio/webm": { source: "iana", extensions: ["weba"], compressible: false },
+  "font/woff": { source: "iana", extensions: ["woff"], compressible: false },
+  "font/woff2": { source: "iana", extensions: ["woff2"], compressible: false },
+  "image/avif": { source: "iana", extensions: ["avif"], compressible: false },
+  "image/gif": { source: "iana", extensions: ["gif"], compressible: false },
+  "image/jpeg": { source: "iana", extensions: ["jpeg", "jpg", "jpe"], compressible: false },
+  "image/png": { source: "iana", extensions: ["png"], compressible: false },
+  "image/svg+xml": { source: "iana", extensions: ["svg", "svgz"], compressible: true },
+  "image/webp": { source: "iana", extensions: ["webp"], compressible: false },
+  "image/x-icon": { source: "iana", extensions: ["ico"], compressible: true },
+  "text/css": { source: "iana", extensions: ["css"], compressible: true, charset: "UTF-8" },
+  "text/csv": { source: "iana", extensions: ["csv"], compressible: true, charset: "UTF-8" },
+  "text/html": { source: "iana", extensions: ["html", "htm", "shtml"], compressible: true, charset: "UTF-8" },
+  "text/javascript": { source: "iana", extensions: ["js", "mjs"], compressible: true, charset: "UTF-8" },
+  "text/markdown": { source: "iana", extensions: ["md", "markdown"], compressible: true, charset: "UTF-8" },
+  "text/plain": {
+    source: "iana",
+    extensions: ["txt", "text", "conf", "def", "list", "log", "in", "ini"],
+    compressible: true,
+    charset: "UTF-8"
+  },
+  "video/mp4": { source: "iana", extensions: ["mp4", "mp4v", "mpg4"], compressible: false },
+  "video/ogg": { source: "iana", extensions: ["ogv"], compressible: false },
+  "video/webm": { source: "iana", extensions: ["webm"], compressible: false }
+};
+var Mime = class {
+  db;
+  extensions = {};
+  #loaded = true;
+  constructor() {
+    this.db = { ...BUILTIN_MIME_DB, ...import_mime_db.default };
+    this.#rebuildExtensions();
+    this.#loaded = true;
+  }
+  #rebuildExtensions() {
+    const next = {};
+    Object.keys(this.db).forEach((mimeType) => {
+      const exts = this.lookupExtensions(mimeType);
+      exts.forEach((ext) => {
+        if (!next[ext]) {
+          next[ext] = [];
+        }
+        if (!next[ext].includes(mimeType)) {
+          next[ext].push(mimeType);
+        }
+      });
+    });
+    this.extensions = next;
+  }
+  /**
+   * Given a mime type, return the string[] of extensions associated with it.
+   * @param mimeType the string mime type to lookup
+   * @returns the string[] of extensions associated with the mime type or an empty array if none are found.
+   */
+  lookupExtensions(mimeType) {
+    const exts = this.db[mimeType]?.extensions;
+    return exts ? [...exts] : [];
+  }
+  /**
+   * Given an extension (without the leading dot), return the string[] of mime types associated with it.
+   * @param ext the extension (without leading dot) to lookup
+   * @returns the string[] of mime types associated with the extension or an empty array if none are found.
+   */
+  lookupMimeType(ext) {
+    return this.extensions[ext] || [];
+  }
+  get loaded() {
+    return this.#loaded;
+  }
+  async load() {
+  }
+};
+var mime = new Mime();
+var consumeTextDecoder = new TextDecoder();
+function defineHooks(hooks) {
+  return hooks;
+}
+var DEFAULT_MAX_WS_MESSAGE_BYTES = 256 * 1024;
+var DEFAULT_MAX_WS_BINARY_MESSAGE_BYTES = 10 * 1024 * 1024;
+var wsTextDecoder = new TextDecoder();
+function sameStatics(a, b) {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) return false;
+  }
+  return true;
+}
+function flattenChildren(input, out = []) {
+  for (const item of input) {
+    if (item === null || item === void 0 || item === false || item === true) {
+      continue;
+    }
+    if (Array.isArray(item)) {
+      flattenChildren(item, out);
+    } else {
+      out.push(item);
+    }
+  }
+  return out;
+}
+function __jsxChild(value) {
+  if (value === null || value === void 0 || value === false || value === true) {
+    return "";
+  }
+  if (value instanceof HtmlSafeString) {
+    return value;
+  }
+  if (Array.isArray(value)) {
+    const items = flattenChildren(value);
+    if (items.length === 0) {
+      return "";
+    }
+    const allSafe = items.every((item) => item instanceof HtmlSafeString);
+    if (allSafe) {
+      const first = items[0];
+      const allLiveComponents = items.every((item) => item.isLiveComponent);
+      const noneLiveComponents = items.every((item) => !item.isLiveComponent);
+      if (allLiveComponents || noneLiveComponents && items.every((item) => sameStatics(item.statics, first.statics))) {
+        return items;
+      }
+    }
+    const statics = Array(items.length + 1).fill("");
+    return new HtmlSafeString(statics, items);
+  }
+  return value;
+}
 function formatAsyncError(reason) {
   if (typeof reason === "string") {
     return reason;
@@ -19814,374 +20217,7 @@ var AsyncResult = Object.assign(AsyncResultComponent, {
   cancel,
   isAsyncResult
 });
-var textEncoder = new TextEncoder();
-var MODULE_ROUTER_SYMBOL = Symbol.for("liveviewjs.moduleRouter");
 var textEncoder2 = new TextEncoder();
-var textDecoder = new TextDecoder();
-var SIZES_HEADER_BYTES = 5;
-function toUint8Array(data) {
-  if (data instanceof ArrayBuffer) {
-    return new Uint8Array(data);
-  }
-  return new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
-}
-var BinaryUploadSerDe = class {
-  /**
-   * Deserialize a binary upload message into a Phx.UploadMsg.
-   * Enforces strict header bounds validation before slicing.
-   * @param data Buffer, Uint8Array, or ArrayBuffer of binary data
-   * @returns the Phx.UploadMsg
-   */
-  deserialize(data) {
-    const bytes = toUint8Array(data);
-    if (bytes.byteLength < SIZES_HEADER_BYTES) {
-      throw new Error(
-        `Malformed binary upload frame: expected at least ${SIZES_HEADER_BYTES} bytes, got ${bytes.byteLength}`
-      );
-    }
-    const startSize = bytes[0];
-    if (startSize !== 0) {
-      throw new Error(`Unexpected startSize from uploadBinary: ${startSize}`);
-    }
-    const joinRefSize = bytes[1];
-    const messageRefSize = bytes[2];
-    const topicSize = bytes[3];
-    const eventSize = bytes[4];
-    const headerLength = joinRefSize + messageRefSize + topicSize + eventSize;
-    const dataStartIndex = SIZES_HEADER_BYTES + headerLength;
-    if (dataStartIndex > bytes.byteLength) {
-      throw new Error(
-        `Malformed binary upload frame: header requires ${dataStartIndex} bytes but frame only has ${bytes.byteLength} bytes`
-      );
-    }
-    let offset = SIZES_HEADER_BYTES;
-    const joinRef = textDecoder.decode(bytes.subarray(offset, offset + joinRefSize));
-    offset += joinRefSize;
-    const msgRef = textDecoder.decode(bytes.subarray(offset, offset + messageRefSize));
-    offset += messageRefSize;
-    const topic = textDecoder.decode(bytes.subarray(offset, offset + topicSize));
-    offset += topicSize;
-    const event = textDecoder.decode(bytes.subarray(offset, offset + eventSize));
-    const payload = bytes.subarray(dataStartIndex);
-    return {
-      joinRef,
-      msgRef,
-      topic,
-      event,
-      payload
-    };
-  }
-  /**
-   * Serialize a Phx.UploadMsg into a Uint8Array (Phoenix V2 binary push frame).
-   * @param value a Phx.UploadMsg
-   * @returns a Uint8Array of binary data
-   */
-  serialize(value) {
-    const joinRefBytes = textEncoder2.encode(value.joinRef);
-    const msgRefBytes = textEncoder2.encode(value.msgRef);
-    const topicBytes = textEncoder2.encode(value.topic);
-    const eventBytes = textEncoder2.encode(value.event);
-    if (joinRefBytes.byteLength > 255 || msgRefBytes.byteLength > 255 || topicBytes.byteLength > 255 || eventBytes.byteLength > 255) {
-      throw new Error("Malformed binary upload frame: header field exceeds maximum 255-byte length");
-    }
-    const payloadBytes = toUint8Array(value.payload);
-    const headerLength = joinRefBytes.byteLength + msgRefBytes.byteLength + topicBytes.byteLength + eventBytes.byteLength;
-    const out = new Uint8Array(SIZES_HEADER_BYTES + headerLength + payloadBytes.byteLength);
-    out[0] = 0;
-    out[1] = joinRefBytes.byteLength;
-    out[2] = msgRefBytes.byteLength;
-    out[3] = topicBytes.byteLength;
-    out[4] = eventBytes.byteLength;
-    let offset = SIZES_HEADER_BYTES;
-    out.set(joinRefBytes, offset);
-    offset += joinRefBytes.byteLength;
-    out.set(msgRefBytes, offset);
-    offset += msgRefBytes.byteLength;
-    out.set(topicBytes, offset);
-    offset += topicBytes.byteLength;
-    out.set(eventBytes, offset);
-    offset += eventBytes.byteLength;
-    out.set(payloadBytes, offset);
-    return out;
-  }
-};
-var Phx;
-((Phx2) => {
-  let MsgIdx;
-  ((MsgIdx2) => {
-    MsgIdx2[MsgIdx2["joinRef"] = 0] = "joinRef";
-    MsgIdx2[MsgIdx2["msgRef"] = 1] = "msgRef";
-    MsgIdx2[MsgIdx2["topic"] = 2] = "topic";
-    MsgIdx2[MsgIdx2["event"] = 3] = "event";
-    MsgIdx2[MsgIdx2["payload"] = 4] = "payload";
-  })(MsgIdx = Phx2.MsgIdx || (Phx2.MsgIdx = {}));
-  function parse(msg) {
-    const m = JSON.parse(msg);
-    if (!Array.isArray(m) && m.length < 5) {
-      throw new Error("invalid phx message");
-    }
-    return m;
-  }
-  Phx2.parse = parse;
-  function parseBinary(raw) {
-    const um = new BinaryUploadSerDe().deserialize(raw);
-    return [um.joinRef, um.msgRef, um.topic, um.event, um.payload];
-  }
-  Phx2.parseBinary = parseBinary;
-  function serialize(msg) {
-    return JSON.stringify(msg);
-  }
-  Phx2.serialize = serialize;
-})(Phx || (Phx = {}));
-var PhxReply;
-((PhxReply3) => {
-  function renderedReply(msg, parts, liveViewVersion, container) {
-    return [
-      msg[Phx.MsgIdx.joinRef],
-      msg[Phx.MsgIdx.msgRef],
-      msg[Phx.MsgIdx.topic],
-      "phx_reply",
-      {
-        status: "ok",
-        response: {
-          rendered: parts,
-          ...liveViewVersion ? { liveview_version: liveViewVersion } : {},
-          ...container ? { container } : {}
-        }
-      }
-    ];
-  }
-  PhxReply3.renderedReply = renderedReply;
-  function diff(joinRef, topic, diff2) {
-    return [joinRef, null, topic, "diff", diff2];
-  }
-  PhxReply3.diff = diff;
-  function diffReply(msg, diff2) {
-    return [
-      msg[Phx.MsgIdx.joinRef],
-      msg[Phx.MsgIdx.msgRef],
-      msg[Phx.MsgIdx.topic],
-      "phx_reply",
-      {
-        status: "ok",
-        response: {
-          diff: diff2
-        }
-      }
-    ];
-  }
-  PhxReply3.diffReply = diffReply;
-  function allowUploadReply(msg, diff2, ref, config, entries, errors = {}) {
-    return [
-      msg[Phx.MsgIdx.joinRef],
-      msg[Phx.MsgIdx.msgRef],
-      msg[Phx.MsgIdx.topic],
-      "phx_reply",
-      {
-        status: "ok",
-        response: {
-          ...Object.keys(diff2).length > 0 ? { diff: diff2 } : {},
-          config,
-          entries,
-          errors,
-          ref
-        }
-      }
-    ];
-  }
-  PhxReply3.allowUploadReply = allowUploadReply;
-  function allowUploadErrorReply(msg, diff2, ref, error) {
-    return [
-      msg[Phx.MsgIdx.joinRef],
-      msg[Phx.MsgIdx.msgRef],
-      msg[Phx.MsgIdx.topic],
-      "phx_reply",
-      {
-        status: "ok",
-        response: {
-          ...Object.keys(diff2).length > 0 ? { diff: diff2 } : {},
-          ref,
-          error
-        }
-      }
-    ];
-  }
-  PhxReply3.allowUploadErrorReply = allowUploadErrorReply;
-  function okReply(msg, response = {}) {
-    return [
-      msg[Phx.MsgIdx.joinRef],
-      msg[Phx.MsgIdx.msgRef],
-      msg[Phx.MsgIdx.topic],
-      "phx_reply",
-      {
-        status: "ok",
-        response
-      }
-    ];
-  }
-  PhxReply3.okReply = okReply;
-  function errorReply(msg, response = {}) {
-    return [
-      msg[Phx.MsgIdx.joinRef],
-      msg[Phx.MsgIdx.msgRef],
-      msg[Phx.MsgIdx.topic],
-      "phx_reply",
-      {
-        status: "error",
-        response
-      }
-    ];
-  }
-  PhxReply3.errorReply = errorReply;
-  function close(joinRef, msgRef, topic) {
-    return [joinRef, msgRef, topic, "phx_close", {}];
-  }
-  PhxReply3.close = close;
-  function livePatch(joinRef, topic, opts) {
-    return [joinRef, null, topic, "live_patch", opts];
-  }
-  PhxReply3.livePatch = livePatch;
-  function liveRedirect(joinRef, topic, opts) {
-    return [joinRef, null, topic, "live_redirect", opts];
-  }
-  PhxReply3.liveRedirect = liveRedirect;
-  function redirect(joinRef, topic, opts) {
-    return [joinRef, null, topic, "redirect", opts];
-  }
-  PhxReply3.redirect = redirect;
-  function heartbeat(msg) {
-    return [
-      null,
-      msg[Phx.MsgIdx.msgRef],
-      "phoenix",
-      "phx_reply",
-      {
-        status: "ok",
-        response: {}
-      }
-    ];
-  }
-  PhxReply3.heartbeat = heartbeat;
-  function serialize(msg) {
-    return JSON.stringify(msg);
-  }
-  PhxReply3.serialize = serialize;
-})(PhxReply || (PhxReply = {}));
-var BUILTIN_MIME_DB = {
-  "application/javascript": { source: "iana", extensions: ["js", "mjs"], compressible: true, charset: "UTF-8" },
-  "application/json": { source: "iana", extensions: ["json", "map"], compressible: true, charset: "UTF-8" },
-  "application/octet-stream": {
-    source: "iana",
-    extensions: [
-      "bin",
-      "dms",
-      "lrf",
-      "mar",
-      "so",
-      "dist",
-      "pkg",
-      "bpk",
-      "dump",
-      "elc",
-      "deploy",
-      "exe",
-      "dll",
-      "deb",
-      "dmg",
-      "iso",
-      "img",
-      "msi",
-      "msp",
-      "msm",
-      "buffer"
-    ],
-    compressible: false
-  },
-  "application/pdf": { source: "iana", extensions: ["pdf"], compressible: false },
-  "application/wasm": { source: "iana", extensions: ["wasm"], compressible: true },
-  "application/xml": { source: "iana", extensions: ["xml", "xsl", "xsd", "rng"], compressible: true, charset: "UTF-8" },
-  "application/zip": { source: "iana", extensions: ["zip"], compressible: false },
-  "audio/mpeg": { source: "iana", extensions: ["mpga", "mp2", "mp2a", "mp3", "m2a", "m3a"], compressible: false },
-  "audio/ogg": { source: "iana", extensions: ["oga", "ogg", "spx", "opus"], compressible: false },
-  "audio/wav": { source: "iana", extensions: ["wav"], compressible: false },
-  "audio/webm": { source: "iana", extensions: ["weba"], compressible: false },
-  "font/woff": { source: "iana", extensions: ["woff"], compressible: false },
-  "font/woff2": { source: "iana", extensions: ["woff2"], compressible: false },
-  "image/avif": { source: "iana", extensions: ["avif"], compressible: false },
-  "image/gif": { source: "iana", extensions: ["gif"], compressible: false },
-  "image/jpeg": { source: "iana", extensions: ["jpeg", "jpg", "jpe"], compressible: false },
-  "image/png": { source: "iana", extensions: ["png"], compressible: false },
-  "image/svg+xml": { source: "iana", extensions: ["svg", "svgz"], compressible: true },
-  "image/webp": { source: "iana", extensions: ["webp"], compressible: false },
-  "image/x-icon": { source: "iana", extensions: ["ico"], compressible: true },
-  "text/css": { source: "iana", extensions: ["css"], compressible: true, charset: "UTF-8" },
-  "text/csv": { source: "iana", extensions: ["csv"], compressible: true, charset: "UTF-8" },
-  "text/html": { source: "iana", extensions: ["html", "htm", "shtml"], compressible: true, charset: "UTF-8" },
-  "text/javascript": { source: "iana", extensions: ["js", "mjs"], compressible: true, charset: "UTF-8" },
-  "text/markdown": { source: "iana", extensions: ["md", "markdown"], compressible: true, charset: "UTF-8" },
-  "text/plain": {
-    source: "iana",
-    extensions: ["txt", "text", "conf", "def", "list", "log", "in", "ini"],
-    compressible: true,
-    charset: "UTF-8"
-  },
-  "video/mp4": { source: "iana", extensions: ["mp4", "mp4v", "mpg4"], compressible: false },
-  "video/ogg": { source: "iana", extensions: ["ogv"], compressible: false },
-  "video/webm": { source: "iana", extensions: ["webm"], compressible: false }
-};
-var Mime = class {
-  db;
-  extensions = {};
-  #loaded = true;
-  constructor() {
-    this.db = { ...BUILTIN_MIME_DB, ...import_mime_db.default };
-    this.#rebuildExtensions();
-    this.#loaded = true;
-  }
-  #rebuildExtensions() {
-    const next = {};
-    Object.keys(this.db).forEach((mimeType) => {
-      const exts = this.lookupExtensions(mimeType);
-      exts.forEach((ext) => {
-        if (!next[ext]) {
-          next[ext] = [];
-        }
-        if (!next[ext].includes(mimeType)) {
-          next[ext].push(mimeType);
-        }
-      });
-    });
-    this.extensions = next;
-  }
-  /**
-   * Given a mime type, return the string[] of extensions associated with it.
-   * @param mimeType the string mime type to lookup
-   * @returns the string[] of extensions associated with the mime type or an empty array if none are found.
-   */
-  lookupExtensions(mimeType) {
-    const exts = this.db[mimeType]?.extensions;
-    return exts ? [...exts] : [];
-  }
-  /**
-   * Given an extension (without the leading dot), return the string[] of mime types associated with it.
-   * @param ext the extension (without leading dot) to lookup
-   * @returns the string[] of mime types associated with the extension or an empty array if none are found.
-   */
-  lookupMimeType(ext) {
-    return this.extensions[ext] || [];
-  }
-  get loaded() {
-    return this.#loaded;
-  }
-  async load() {
-  }
-};
-var mime = new Mime();
-var consumeTextDecoder = new TextDecoder();
-var textEncoder3 = new TextEncoder();
-var DEFAULT_MAX_WS_MESSAGE_BYTES = 256 * 1024;
-var DEFAULT_MAX_WS_BINARY_MESSAGE_BYTES = 10 * 1024 * 1024;
-var wsTextDecoder = new TextDecoder();
 
 // ../../packages/liveviewjs/dist/web.mjs
 var import_mime_db2 = __toESM(require_mime_db(), 1);
@@ -20258,17 +20294,38 @@ function escapehtml2(unsafe) {
   }
   return String(unsafe).replace(ENT_REGEX2, (char) => ENTITIES2[char]);
 }
+var COMPREHENSION_KEYS2 = Symbol.for("liveviewjs.comprehensionKeys");
+function setComprehensionKeys2(node, keys) {
+  Object.defineProperty(node, COMPREHENSION_KEYS2, {
+    value: keys,
+    enumerable: false,
+    configurable: true,
+    writable: true
+  });
+}
 var HtmlSafeString2 = class _HtmlSafeString2 {
   statics;
   dynamics;
   isLiveComponent = false;
   isRoot = false;
+  key;
   // readonly children: readonly HtmlSafeString[]
-  constructor(statics, dynamics, isLiveComponent = false, isRoot = false) {
+  constructor(statics, dynamics, isLiveComponent = false, isRoot = false, key) {
     this.statics = statics;
     this.dynamics = dynamics;
     this.isLiveComponent = isLiveComponent;
     this.isRoot = isRoot;
+    this.key = key;
+  }
+  /**
+   * Attaches a stable Phoenix LiveView 1.2.x comprehension key to this template
+   * entry without emitting a `key="..."` HTML attribute.
+   */
+  withKey(key) {
+    if (key === void 0 || key === null) {
+      return this;
+    }
+    return new _HtmlSafeString2(this.statics, this.dynamics, this.isLiveComponent, this.isRoot, key);
   }
   partsTree(includeStatics = true) {
     if (this.dynamics.length === 0) {
@@ -20319,7 +20376,23 @@ var HtmlSafeString2 = class _HtmlSafeString2 {
             );
           } else if (cur[0] instanceof _HtmlSafeString2) {
             let isLiveComponentArray = false;
+            let allKeyed = true;
+            const rawKeys = [];
+            const seenKeys = /* @__PURE__ */ new Set();
+            let uniqueKeys = true;
             d = cur.map((c) => {
+              if (allKeyed) {
+                if (c.key !== void 0) {
+                  if (seenKeys.has(c.key)) {
+                    uniqueKeys = false;
+                  } else {
+                    seenKeys.add(c.key);
+                    rawKeys.push(c.key);
+                  }
+                } else {
+                  allKeyed = false;
+                }
+              }
               if (c.isLiveComponent) {
                 isLiveComponentArray = true;
                 return [Number(c.statics[0])];
@@ -20327,16 +20400,13 @@ var HtmlSafeString2 = class _HtmlSafeString2 {
                 return Object.values(c.partsTree(false));
               }
             });
-            if (isLiveComponentArray) {
-              return {
-                ...acc,
-                [`${index}`]: { d }
-              };
+            const compPart = isLiveComponentArray ? { d } : { d, s: cur[0].statics };
+            if (allKeyed && uniqueKeys) {
+              setComprehensionKeys2(compPart, rawKeys);
             }
-            s = cur.map((c) => c.statics)[0];
             return {
               ...acc,
-              [`${index}`]: { d, s }
+              [`${index}`]: compPart
             };
           } else {
             s = cur.map((c) => String(c));
@@ -20716,7 +20786,7 @@ var Mime2 = class {
 };
 var mime2 = new Mime2();
 var consumeTextDecoder2 = new TextDecoder();
-var textEncoder4 = new TextEncoder();
+var textEncoder3 = new TextEncoder();
 var textDecoder2 = new TextDecoder();
 function encodeBase64Url(bytes) {
   let binary = "";
@@ -20727,10 +20797,10 @@ function encodeBase64Url(bytes) {
   }
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
-var HS256_HEADER_B64 = encodeBase64Url(textEncoder4.encode(JSON.stringify({ alg: "HS256" })));
+var HS256_HEADER_B64 = encodeBase64Url(textEncoder3.encode(JSON.stringify({ alg: "HS256" })));
 
 // ../../packages/liveviewjs/dist/wasm.mjs
-var textEncoder5 = new TextEncoder();
+var textEncoder4 = new TextEncoder();
 var WASM_CONNECT_MSG = "liveviewjs:wasm-connect";
 var WASM_OPEN_MSG = "liveviewjs:wasm-open";
 var WASM_FRAME_MSG = "liveviewjs:wasm-frame";
@@ -20940,7 +21010,32 @@ function withBasePath(basePath2, routePath) {
 }
 
 // ../examples/src/galleryClientUi.ts
+async function copyTextToClipboard(text) {
+  if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+    }
+  }
+  try {
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    textarea.style.pointerEvents = "none";
+    document.body.appendChild(textarea);
+    textarea.select();
+    const ok3 = document.execCommand("copy");
+    document.body.removeChild(textarea);
+    return ok3;
+  } catch {
+    return false;
+  }
+}
 function initGalleryTabsUi() {
+  const copyTimers = /* @__PURE__ */ new WeakMap();
   const setMode = (mode) => {
     const isSource = mode === "source";
     document.documentElement.classList.toggle("gallery-mode-source", isSource);
@@ -20951,10 +21046,43 @@ function initGalleryTabsUi() {
     });
   };
   document.addEventListener("click", (event) => {
-    const target = event.target instanceof Element ? event.target.closest("[data-gallery-tab]") : null;
-    if (!target) return;
-    const mode = target.dataset.galleryTab === "source" ? "source" : "live";
-    setMode(mode);
+    if (!(event.target instanceof Element)) return;
+    const tabTarget = event.target.closest("[data-gallery-tab]");
+    if (tabTarget) {
+      const mode = tabTarget.dataset.galleryTab === "source" ? "source" : "live";
+      setMode(mode);
+      return;
+    }
+    const copyBtn = event.target.closest("#copy-tsx-btn");
+    if (copyBtn) {
+      const panel = copyBtn.closest("#tsx-source-panel");
+      const rawSource = copyBtn.dataset.rawSource ?? panel?.querySelector("code")?.textContent ?? "";
+      if (!rawSource) return;
+      void copyTextToClipboard(rawSource).then((copied) => {
+        if (!copied) return;
+        const label = copyBtn.querySelector("[data-copy-label]");
+        if (label) {
+          label.textContent = "Copied!";
+        } else {
+          copyBtn.textContent = "Copied!";
+        }
+        copyBtn.classList.add("is-copied");
+        const existingTimer = copyTimers.get(copyBtn);
+        if (existingTimer !== void 0) {
+          window.clearTimeout(existingTimer);
+        }
+        const timer = window.setTimeout(() => {
+          if (label) {
+            label.textContent = "Copy TSX";
+          } else {
+            copyBtn.textContent = "Copy TSX";
+          }
+          copyBtn.classList.remove("is-copied");
+          copyTimers.delete(copyBtn);
+        }, 2e3);
+        copyTimers.set(copyBtn, timer);
+      });
+    }
   });
   let lastPathname = window.location.pathname;
   window.addEventListener("phx:page-loading-stop", () => {
@@ -20964,6 +21092,342 @@ function initGalleryTabsUi() {
     }
   });
 }
+
+// ../examples/src/liveviews/showcase/agentPresenceHooks.ts
+var OPENROUTER_SESSION_KEY = "liveviewjs:showcase:openrouter_key";
+var WEBGPU_MODEL_ID = "SmolLM2-360M-Instruct-q4f16_1-MLC";
+var cachedWebGpuEngine = null;
+var webGpuLoadingPromise = null;
+function readSessionApiKey() {
+  try {
+    return window.sessionStorage.getItem(OPENROUTER_SESSION_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+function writeSessionApiKey(value) {
+  try {
+    if (value) {
+      window.sessionStorage.setItem(OPENROUTER_SESSION_KEY, value);
+    } else {
+      window.sessionStorage.removeItem(OPENROUTER_SESSION_KEY);
+    }
+  } catch {
+  }
+}
+function syncByokDom(root) {
+  const key = readSessionApiKey();
+  const hiddenInput = root.querySelector("#agent-openrouter-key-hidden");
+  if (hiddenInput) {
+    hiddenInput.value = key;
+  }
+  const visibleInput = root.querySelector("#openrouter-api-key-input");
+  if (visibleInput && document.activeElement !== visibleInput && visibleInput.value !== key) {
+    visibleInput.value = key;
+  }
+  const statusEl = root.querySelector("#openrouter-key-status");
+  if (statusEl) {
+    statusEl.textContent = key ? "Key saved in browser sessionStorage (never persisted server-side)" : "No API key saved yet \u2014 stays in browser sessionStorage only";
+  }
+}
+var showcaseDemoHooks = {
+  AgentByokHook: {
+    mounted() {
+      syncByokDom(this.el);
+      const onInput = (event) => {
+        const target = event.target;
+        if (target && target.id === "openrouter-api-key-input") {
+          const val = target.value.trim();
+          writeSessionApiKey(val);
+          syncByokDom(this.el);
+        }
+      };
+      const onClick = (event) => {
+        const target = event.target;
+        if (!target) return;
+        if (target.closest("[data-clear-openrouter-key]")) {
+          writeSessionApiKey("");
+          const visibleInput = this.el.querySelector(
+            "#openrouter-api-key-input"
+          );
+          if (visibleInput) {
+            visibleInput.value = "";
+          }
+          syncByokDom(this.el);
+          return;
+        }
+        if (target.closest("[data-openrouter-retry]")) {
+          event.preventDefault();
+          this.pushEvent("retry-last", { api_key: readSessionApiKey() });
+        }
+      };
+      const onSubmit = (event) => {
+        const target = event.target;
+        if (target && target.id === "agent-prompt-form") {
+          syncByokDom(this.el);
+        }
+      };
+      this._onInput = onInput;
+      this._onClick = onClick;
+      this._onSubmit = onSubmit;
+      this.el.addEventListener("input", onInput);
+      this.el.addEventListener("click", onClick);
+      this.el.addEventListener("submit", onSubmit, true);
+    },
+    updated() {
+      syncByokDom(this.el);
+    },
+    destroyed() {
+      if (this._onInput) {
+        this.el.removeEventListener("input", this._onInput);
+      }
+      if (this._onClick) {
+        this.el.removeEventListener("click", this._onClick);
+      }
+      if (this._onSubmit) {
+        this.el.removeEventListener("submit", this._onSubmit, true);
+      }
+      this._onInput = null;
+      this._onClick = null;
+      this._onSubmit = null;
+    }
+  },
+  AgentWebGpuHook: {
+    mounted() {
+      let aborted = false;
+      if (cachedWebGpuEngine) {
+        this.pushEvent("webgpu-status", {
+          status: "ready",
+          progress: 100,
+          message: `${WEBGPU_MODEL_ID} ready on local WebGPU`
+        });
+      }
+      const loadEngine = async () => {
+        const nav = typeof navigator !== "undefined" ? navigator : void 0;
+        if (!nav?.gpu || typeof nav.gpu.requestAdapter !== "function") {
+          this.pushEvent("webgpu-status", {
+            status: "unsupported",
+            progress: 0,
+            message: "WebGPU unavailable in this browser"
+          });
+          return;
+        }
+        let adapter = null;
+        try {
+          adapter = await nav.gpu.requestAdapter();
+        } catch {
+          adapter = null;
+        }
+        if (!adapter) {
+          this.pushEvent("webgpu-status", {
+            status: "unsupported",
+            progress: 0,
+            message: "WebGPU unavailable in this browser"
+          });
+          return;
+        }
+        if (cachedWebGpuEngine) {
+          this.pushEvent("webgpu-status", {
+            status: "ready",
+            progress: 100,
+            message: `${WEBGPU_MODEL_ID} ready on local WebGPU`
+          });
+          return;
+        }
+        this.pushEvent("webgpu-status", {
+          status: "loading",
+          progress: 5,
+          message: "Loading @mlc-ai/web-llm from CDN..."
+        });
+        try {
+          if (!webGpuLoadingPromise) {
+            const cdnUrl = ["https://esm.run/", "@mlc-ai/web-llm"].join("");
+            const mod = await import(
+              /* @vite-ignore */
+              cdnUrl
+            );
+            webGpuLoadingPromise = mod.CreateMLCEngine(WEBGPU_MODEL_ID, {
+              initProgressCallback: (report) => {
+                const pct = Math.max(5, Math.min(99, Math.round((report.progress ?? 0) * 100)));
+                this.pushEvent("webgpu-status", {
+                  status: "loading",
+                  progress: pct,
+                  message: report.text || `Loading ${WEBGPU_MODEL_ID} (${pct}%)`
+                });
+              }
+            });
+          }
+          cachedWebGpuEngine = await webGpuLoadingPromise;
+          this.pushEvent("webgpu-status", {
+            status: "ready",
+            progress: 100,
+            message: `${WEBGPU_MODEL_ID} ready on local WebGPU`
+          });
+        } catch (err) {
+          webGpuLoadingPromise = null;
+          const detail = err instanceof Error ? err.message : String(err);
+          this.pushEvent("webgpu-status", {
+            status: "error",
+            progress: 0,
+            message: `Failed to initialize WebGPU model: ${detail}`
+          });
+        }
+      };
+      const onClick = (event) => {
+        const target = event.target;
+        if (target?.closest("[data-webgpu-load]")) {
+          event.preventDefault();
+          void loadEngine();
+        }
+      };
+      this._onClick = onClick;
+      this.el.addEventListener("click", onClick);
+      this.handleEvent("webgpu-abort", () => {
+        aborted = true;
+        try {
+          cachedWebGpuEngine?.interruptGenerate?.();
+        } catch {
+        }
+      });
+      this.handleEvent(
+        "webgpu-generate",
+        async ({ messageId, prompt, systemPrompt }) => {
+          if (!cachedWebGpuEngine) {
+            this.pushEvent("webgpu-error", {
+              messageId,
+              error: "WebGPU model is not loaded yet. Click Load SmolLM2-360M first."
+            });
+            return;
+          }
+          aborted = false;
+          try {
+            const messages = [
+              {
+                role: "system",
+                content: systemPrompt || "You are a concise, helpful engineering assistant running locally via WebGPU inside LiveViewJS."
+              },
+              { role: "user", content: prompt }
+            ];
+            const stream = await cachedWebGpuEngine.chat.completions.create({
+              messages,
+              stream: true,
+              temperature: 0.4
+            });
+            for await (const chunk of stream) {
+              if (aborted) {
+                break;
+              }
+              const delta = chunk.choices?.[0]?.delta?.content ?? "";
+              if (delta) {
+                this.pushEvent("webgpu-chunk", { messageId, delta });
+              }
+            }
+            this.pushEvent("webgpu-done", { messageId, stopped: aborted });
+          } catch (err) {
+            const detail = err instanceof Error ? err.message : String(err);
+            this.pushEvent("webgpu-error", { messageId, error: detail });
+          }
+        }
+      );
+    },
+    destroyed() {
+      if (this._onClick) {
+        this.el.removeEventListener("click", this._onClick);
+      }
+      this._onClick = null;
+    }
+  },
+  AgentAutoScrollHook: {
+    mounted() {
+      const container = this.el;
+      const scrollIfNearBottom = () => {
+        const distanceFromBottom = container.scrollHeight - container.scrollTop - container.clientHeight;
+        if (distanceFromBottom < 180) {
+          container.scrollTop = container.scrollHeight;
+        }
+      };
+      const observer = new MutationObserver(() => {
+        scrollIfNearBottom();
+      });
+      observer.observe(container, { childList: true, subtree: true, characterData: true });
+      this._observer = observer;
+      container.scrollTop = container.scrollHeight;
+    },
+    destroyed() {
+      if (this._observer) {
+        this._observer.disconnect();
+      }
+      this._observer = null;
+    }
+  },
+  PresenceReactionHook: {
+    mounted() {
+      const activeTimers = /* @__PURE__ */ new Set();
+      this._timers = activeTimers;
+      this.handleEvent(
+        "presence-reaction",
+        ({ emoji, actor }) => {
+          const pill = document.createElement("div");
+          const leftPct = 10 + Math.round(Math.random() * 76);
+          const driftPx = Math.round((Math.random() - 0.5) * 44);
+          pill.className = "pointer-events-none absolute bottom-2 z-20 inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/95 px-2.5 py-1 text-xs font-semibold text-slate-800 shadow-md backdrop-blur";
+          pill.style.left = `${leftPct}%`;
+          pill.style.transform = "translate(-50%, 0)";
+          const emojiSpan = document.createElement("span");
+          emojiSpan.className = "text-base leading-none";
+          emojiSpan.textContent = emoji;
+          const actorSpan = document.createElement("span");
+          actorSpan.className = "max-w-[7rem] truncate text-[11px] text-slate-600";
+          actorSpan.textContent = actor;
+          pill.appendChild(emojiSpan);
+          pill.appendChild(actorSpan);
+          this.el.appendChild(pill);
+          if (typeof pill.animate === "function") {
+            const anim = pill.animate(
+              [
+                { opacity: 0, transform: "translate(-50%, 8px) scale(0.82)" },
+                {
+                  opacity: 1,
+                  transform: `translate(calc(-50% + ${Math.round(
+                    driftPx * 0.4
+                  )}px), -28px) scale(1.04)`,
+                  offset: 0.25
+                },
+                {
+                  opacity: 1,
+                  transform: `translate(calc(-50% + ${driftPx}px), -82px) scale(1)`,
+                  offset: 0.72
+                },
+                {
+                  opacity: 0,
+                  transform: `translate(calc(-50% + ${driftPx}px), -122px) scale(0.94)`
+                }
+              ],
+              { duration: 1750, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+            );
+            anim.onfinish = () => pill.remove();
+          } else {
+            const timerId = window.setTimeout(() => {
+              activeTimers.delete(timerId);
+              pill.remove();
+            }, 1600);
+            activeTimers.add(timerId);
+          }
+        }
+      );
+    },
+    destroyed() {
+      const timers = this._timers;
+      if (timers) {
+        for (const id of timers) {
+          window.clearTimeout(id);
+        }
+        timers.clear();
+      }
+      this.el.innerHTML = "";
+    }
+  }
+};
 
 // ../examples/src/liveviews/tsx/demoHooks.ts
 var tsxDemoHooks = {
@@ -21006,6 +21470,442 @@ var tsxDemoHooks = {
     }
   }
 };
+
+// ../examples/src/liveviews/tsx/mapHookHooks.ts
+var CONTINENT_POLYGONS = [
+  // North America
+  [
+    [-166, 65],
+    [-140, 70],
+    [-95, 70],
+    [-62, 58],
+    [-55, 47],
+    [-70, 41],
+    [-81, 25],
+    [-97, 26],
+    [-105, 19],
+    [-84, 9],
+    [-92, 15],
+    [-117, 32],
+    [-125, 49],
+    [-150, 60]
+  ],
+  // Greenland
+  [
+    [-52, 60],
+    [-42, 60],
+    [-20, 72],
+    [-35, 81],
+    [-60, 76]
+  ],
+  // South America
+  [
+    [-80, 9],
+    [-62, 10],
+    [-35, -6],
+    [-40, -22],
+    [-58, -38],
+    [-68, -54],
+    [-75, -45],
+    [-71, -18],
+    [-81, -5]
+  ],
+  // Europe
+  [
+    [-10, 36],
+    [3, 43],
+    [-5, 48],
+    [10, 54],
+    [6, 61],
+    [28, 70],
+    [42, 66],
+    [40, 48],
+    [28, 41],
+    [15, 38],
+    [0, 38]
+  ],
+  // Africa
+  [
+    [-17, 15],
+    [-6, 35],
+    [10, 37],
+    [32, 31],
+    [51, 11],
+    [40, -10],
+    [33, -26],
+    [18, -34],
+    [12, -17],
+    [9, 4],
+    [-8, 5]
+  ],
+  // Asia
+  [
+    [28, 41],
+    [42, 48],
+    [55, 68],
+    [105, 73],
+    [168, 66],
+    [142, 52],
+    [130, 35],
+    [121, 23],
+    [105, 10],
+    [98, 16],
+    [77, 8],
+    [66, 25],
+    [45, 29],
+    [35, 36]
+  ],
+  // Japan
+  [
+    [130, 31],
+    [136, 34],
+    [141, 38],
+    [145, 44],
+    [140, 41],
+    [131, 34]
+  ],
+  // Australia
+  [
+    [114, -22],
+    [130, -12],
+    [142, -11],
+    [153, -28],
+    [147, -38],
+    [135, -35],
+    [115, -34]
+  ]
+];
+var CATEGORY_COLORS = {
+  HQ: "#0cafba",
+  "Edge POP": "#38bdf8",
+  Region: "#a78bfa",
+  Waypoint: "#f59e0b"
+};
+function clamp(val, min, max) {
+  return Math.max(min, Math.min(max, val));
+}
+function roundCoord(val) {
+  return Math.round(val * 100) / 100;
+}
+var mapDemoHooks = defineHooks({
+  CoordinateMapHook: {
+    mounted() {
+      const container = this.el;
+      const canvas = container.querySelector("#coordinate-map-canvas");
+      const statusEl = container.querySelector("#map-hook-status");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      let pins = [];
+      try {
+        pins = JSON.parse(container.dataset.pins ?? "[]");
+      } catch {
+        pins = [];
+      }
+      let selectedId = container.dataset.selectedId || null;
+      const viewport = {
+        centerLat: Number(container.dataset.centerLat ?? "20") || 20,
+        centerLng: Number(container.dataset.centerLng ?? "0") || 0,
+        zoom: Number(container.dataset.zoom ?? "1") || 1
+      };
+      let isDragging = false;
+      let didDrag = false;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let dragOriginLat = viewport.centerLat;
+      let dragOriginLng = viewport.centerLng;
+      let hoverCoord = null;
+      let lastPanPush = 0;
+      let pulsePhase = 0;
+      let rafId = 0;
+      const setStatus = (msg) => {
+        if (statusEl) statusEl.textContent = msg;
+      };
+      const project = (lat, lng, width, height) => {
+        const pxPerDegX = width / 360 * viewport.zoom;
+        const pxPerDegY = height / 170 * viewport.zoom;
+        const x = width / 2 + (lng - viewport.centerLng) * pxPerDegX;
+        const y = height / 2 - (lat - viewport.centerLat) * pxPerDegY;
+        return { x, y };
+      };
+      const unproject = (x, y, width, height) => {
+        const pxPerDegX = width / 360 * viewport.zoom;
+        const pxPerDegY = height / 170 * viewport.zoom;
+        const lng = clamp(viewport.centerLng + (x - width / 2) / pxPerDegX, -180, 180);
+        const lat = clamp(viewport.centerLat - (y - height / 2) / pxPerDegY, -80, 80);
+        return { lat: roundCoord(lat), lng: roundCoord(lng) };
+      };
+      const draw = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        const width = Math.max(320, Math.floor(rect.width || 640));
+        const height = Math.max(240, Math.floor(rect.height || 380));
+        if (canvas.width !== width * dpr || canvas.height !== height * dpr) {
+          canvas.width = width * dpr;
+          canvas.height = height * dpr;
+        }
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+        bgGrad.addColorStop(0, "#0b1324");
+        bgGrad.addColorStop(1, "#0f172a");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, width, height);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+        ctx.lineWidth = 1;
+        for (let lng = -180; lng <= 180; lng += 30) {
+          const { x } = project(0, lng, width, height);
+          if (x < -1 || x > width + 1) continue;
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, height);
+          ctx.stroke();
+        }
+        for (let lat = -60; lat <= 60; lat += 30) {
+          const { y } = project(lat, 0, width, height);
+          if (y < -1 || y > height + 1) continue;
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(width, y);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = "rgba(12, 175, 186, 0.25)";
+        const eq = project(0, 0, width, height);
+        ctx.beginPath();
+        ctx.moveTo(0, eq.y);
+        ctx.lineTo(width, eq.y);
+        ctx.moveTo(eq.x, 0);
+        ctx.lineTo(eq.x, height);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(30, 41, 59, 0.92)";
+        ctx.strokeStyle = "rgba(100, 116, 139, 0.45)";
+        ctx.lineWidth = 1.1;
+        for (const poly of CONTINENT_POLYGONS) {
+          ctx.beginPath();
+          poly.forEach(([lng, lat], idx) => {
+            const pt = project(lat, lng, width, height);
+            if (idx === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          });
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+        if (pins.length >= 2) {
+          ctx.strokeStyle = "rgba(12, 175, 186, 0.28)";
+          ctx.setLineDash([4, 4]);
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          pins.forEach((pin, idx) => {
+            const pt = project(pin.lat, pin.lng, width, height);
+            if (idx === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          });
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        const projectedPins = pins.map((pin) => ({
+          pin,
+          pt: project(pin.lat, pin.lng, width, height),
+          isSelected: pin.id === selectedId
+        }));
+        ctx.font = "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+        for (const { pin, pt, isSelected } of projectedPins) {
+          const textWidth = ctx.measureText(pin.label).width;
+          const pillW = textWidth + 12;
+          const pillH = 20;
+          const pillX = clamp(pt.x - pillW / 2, 8, Math.max(8, width - pillW - 8));
+          const preferAbove = isSelected && pt.y > 42;
+          const pillY = preferAbove ? pt.y - pillH - 12 : Math.min(height - 38 - pillH, pt.y + 11);
+          ctx.fillStyle = isSelected ? "rgba(12, 175, 186, 0.94)" : "rgba(15, 23, 42, 0.86)";
+          ctx.beginPath();
+          ctx.roundRect(pillX, pillY, pillW, pillH, 5);
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(pin.label, pillX + 6, pillY + 13.5);
+        }
+        for (const { pin, pt, isSelected } of projectedPins) {
+          const { x, y } = pt;
+          const color = CATEGORY_COLORS[pin.category] ?? "#0cafba";
+          if (isSelected) {
+            const pulseRadius = 11 + Math.sin(pulsePhase) * 4;
+            ctx.beginPath();
+            ctx.arc(x, y, pulseRadius, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(12, 175, 186, 0.22)";
+            ctx.fill();
+            ctx.strokeStyle = "rgba(12, 175, 186, 0.85)";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+          ctx.beginPath();
+          ctx.arc(x, y, isSelected ? 6.5 : 5, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.75;
+          ctx.stroke();
+        }
+        const hudText = hoverCoord ? `Cursor ${hoverCoord.lat.toFixed(2)}\xB0, ${hoverCoord.lng.toFixed(
+          2
+        )}\xB0 \xB7 Zoom ${viewport.zoom.toFixed(1)}x` : `Center ${viewport.centerLat.toFixed(2)}\xB0, ${viewport.centerLng.toFixed(
+          2
+        )}\xB0 \xB7 Zoom ${viewport.zoom.toFixed(1)}x`;
+        ctx.font = "500 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+        const hudW = ctx.measureText(hudText).width + 16;
+        ctx.fillStyle = "rgba(2, 6, 23, 0.78)";
+        ctx.beginPath();
+        ctx.roundRect(12, height - 32, hudW, 22, 6);
+        ctx.fill();
+        ctx.fillStyle = "#cbd5e1";
+        ctx.fillText(hudText, 20, height - 17);
+        ctx.restore();
+      };
+      const animate = () => {
+        pulsePhase = (pulsePhase + 0.08) % (Math.PI * 2);
+        draw();
+        rafId = window.requestAnimationFrame(animate);
+      };
+      rafId = window.requestAnimationFrame(animate);
+      const getCanvasPoint = (ev) => {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: ev.clientX - rect.left,
+          y: ev.clientY - rect.top,
+          width: Math.max(320, Math.floor(rect.width || 640)),
+          height: Math.max(240, Math.floor(rect.height || 380))
+        };
+      };
+      const pushViewportThrottled = (force = false) => {
+        const now = Date.now();
+        if (!force && now - lastPanPush < 120) return;
+        lastPanPush = now;
+        this.pushEvent("pan-viewport", {
+          centerLat: roundCoord(viewport.centerLat),
+          centerLng: roundCoord(viewport.centerLng),
+          zoom: Math.round(viewport.zoom * 10) / 10
+        });
+      };
+      const onMouseDown = (ev) => {
+        isDragging = true;
+        didDrag = false;
+        dragStartX = ev.clientX;
+        dragStartY = ev.clientY;
+        dragOriginLat = viewport.centerLat;
+        dragOriginLng = viewport.centerLng;
+        canvas.style.cursor = "grabbing";
+      };
+      const onMouseMove = (ev) => {
+        const pt = getCanvasPoint(ev);
+        hoverCoord = unproject(pt.x, pt.y, pt.width, pt.height);
+        if (!isDragging) return;
+        const dx = ev.clientX - dragStartX;
+        const dy = ev.clientY - dragStartY;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+          didDrag = true;
+        }
+        if (didDrag) {
+          const degPerPxX = 360 / (pt.width * viewport.zoom);
+          const degPerPxY = 170 / (pt.height * viewport.zoom);
+          viewport.centerLng = clamp(dragOriginLng - dx * degPerPxX, -180, 180);
+          viewport.centerLat = clamp(dragOriginLat + dy * degPerPxY, -75, 75);
+          pushViewportThrottled(false);
+        }
+      };
+      const onMouseUp = (ev) => {
+        if (!isDragging) return;
+        isDragging = false;
+        canvas.style.cursor = "crosshair";
+        if (didDrag) {
+          pushViewportThrottled(true);
+          setStatus(
+            `Panned to (${viewport.centerLat.toFixed(1)}\xB0, ${viewport.centerLng.toFixed(1)}\xB0)`
+          );
+          return;
+        }
+        const pt = getCanvasPoint(ev);
+        for (const pin of pins) {
+          const pinPt = project(pin.lat, pin.lng, pt.width, pt.height);
+          const dist = Math.hypot(pt.x - pinPt.x, pt.y - pinPt.y);
+          if (dist <= 12) {
+            selectedId = pin.id;
+            this.pushEvent("select-pin", { id: pin.id }, (reply) => {
+              setStatus(String(reply?.ack ?? `Selected ${pin.label}`));
+            });
+            return;
+          }
+        }
+        const coord = unproject(pt.x, pt.y, pt.width, pt.height);
+        this.pushEvent("drop-pin", { lat: coord.lat, lng: coord.lng }, (reply) => {
+          setStatus(String(reply?.ack ?? `Dropped pin at ${coord.lat}\xB0, ${coord.lng}\xB0`));
+        });
+      };
+      const onMouseLeave = () => {
+        hoverCoord = null;
+        if (isDragging) {
+          isDragging = false;
+          canvas.style.cursor = "crosshair";
+          pushViewportThrottled(true);
+        }
+      };
+      const onWheel = (ev) => {
+        ev.preventDefault();
+        const delta = ev.deltaY < 0 ? 0.25 : -0.25;
+        viewport.zoom = clamp(Math.round((viewport.zoom + delta) * 100) / 100, 1, 4);
+        pushViewportThrottled(true);
+      };
+      canvas.style.cursor = "crosshair";
+      canvas.addEventListener("mousedown", onMouseDown);
+      window.addEventListener("mousemove", onMouseMove);
+      window.addEventListener("mouseup", onMouseUp);
+      canvas.addEventListener("mouseleave", onMouseLeave);
+      canvas.addEventListener("wheel", onWheel, { passive: false });
+      this.handleEvent(
+        "map:sync",
+        (payload) => {
+          pins = Array.isArray(payload.pins) ? payload.pins : pins;
+          selectedId = payload.selectedId ?? null;
+          draw();
+        }
+      );
+      this.handleEvent("map:focus", (payload) => {
+        selectedId = payload.id;
+        viewport.centerLat = clamp(payload.lat, -75, 75);
+        viewport.centerLng = clamp(payload.lng, -180, 180);
+        if (typeof payload.zoom === "number") {
+          viewport.zoom = clamp(payload.zoom, 1, 4);
+        }
+        setStatus(
+          `Focused ${payload.label} (${payload.lat.toFixed(2)}\xB0, ${payload.lng.toFixed(2)}\xB0)`
+        );
+        draw();
+      });
+      this.handleEvent(
+        "map:viewport",
+        (payload) => {
+          viewport.centerLat = clamp(payload.centerLat, -75, 75);
+          viewport.centerLng = clamp(payload.centerLng, -180, 180);
+          viewport.zoom = clamp(payload.zoom, 1, 4);
+          setStatus(`Viewport synced (${viewport.zoom.toFixed(1)}x)`);
+          draw();
+        }
+      );
+      this._cleanup = () => {
+        window.cancelAnimationFrame(rafId);
+        canvas.removeEventListener("mousedown", onMouseDown);
+        window.removeEventListener("mousemove", onMouseMove);
+        window.removeEventListener("mouseup", onMouseUp);
+        canvas.removeEventListener("mouseleave", onMouseLeave);
+        canvas.removeEventListener("wheel", onWheel);
+      };
+    },
+    destroyed() {
+      if (typeof this._cleanup === "function") {
+        this._cleanup();
+      }
+      this._cleanup = null;
+    }
+  }
+});
 
 // ../examples/src/client-wasm.ts
 function bytesToBase64(bytes) {
@@ -21083,7 +21983,7 @@ var csrfToken = document.querySelector("meta[name='csrf-token']")?.getAttribute(
 var liveSocket = new LiveSocket(liveEndPoint, Socket, {
   transport: InstrumentedWasmTransport,
   params: { _csrf_token: csrfToken },
-  hooks: tsxDemoHooks
+  hooks: { ...tsxDemoHooks, ...showcaseDemoHooks, ...mapDemoHooks }
 });
 liveSocket.enableDebug();
 liveSocket.connect();

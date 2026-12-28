@@ -1,54 +1,200 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="csrf-token" content="Yn1j3tY9r_gKjPyYOnNbz" />
-    <meta name="liveviewjs-base-path" content="&#x2F;examples" />
-    <title data-default="LiveViewJS Examples" data-suffix=" · LiveViewJS">LiveViewJS Examples · LiveViewJS</title>
-    <script>if (new URLSearchParams(window.location.search).get("embed") === "1") document.documentElement.classList.add("is-embed");</script>
-    <script src="&#x2F;examples&#x2F;assets&#x2F;tailwind.js"></script>
-    <style type="text/tailwindcss">
-      @layer base {
-        body { @apply bg-slate-100 text-slate-900 antialiased; }
-        h1 { @apply text-2xl font-bold tracking-tight text-slate-900 mb-3; }
-        h2 { @apply text-lg font-semibold tracking-tight text-slate-900 mb-1.5; }
-        h3 { @apply text-base font-semibold text-slate-900 mb-1; }
-        button { @apply inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-800 shadow-xs transition hover:bg-slate-50 active:bg-slate-100 cursor-pointer; }
-        button[type="submit"] { @apply border-blue-600 bg-blue-600 text-white hover:bg-blue-700; }
-        input[type="text"], input[type="email"] { @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20; }
-        label { @apply block text-sm font-medium text-slate-700 mb-1; }
-      }
-      .badge { @apply inline-flex items-center rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-700; }
-      .badge-idle { @apply bg-slate-200 text-slate-700; }
-      .badge-synced { @apply bg-emerald-100 text-emerald-800; }
-      .history-entry { @apply inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs text-slate-700; }
-      #tsx-counter output#count { @apply my-3 block font-mono text-5xl font-extrabold tracking-tight text-slate-900; }
-      #tsx-checklist li label { @apply mb-0 flex cursor-pointer items-center gap-2.5; }
-      #events > li { @apply flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm; }
-      .invalid-feedback, .entry-error, [data-phx-error-for] { @apply mt-1 block text-xs font-medium text-rose-600; }
-      .drawer.is-saved { @apply border-emerald-500 bg-emerald-50; }
-      [phx-drop-target].phx-drop-target-active { @apply border-blue-600 bg-blue-50; }
-      #nprogress { pointer-events: none; }
-      #nprogress .bar { @apply fixed top-0 left-0 z-50 h-0.5 w-full bg-sky-400; }
-      html.is-embed .gallery-header { display: none !important; }
-      html.is-embed .gallery-content { margin: 12px auto !important; padding: 0 12px !important; }
-      .embed-only-link { display: none; }
-      html.is-embed .embed-only-link { display: inline-flex; }
-      .gallery-source-panel { display: none; }
-      html.gallery-mode-source .gallery-live-panel { display: none !important; }
-      html.gallery-mode-source .gallery-source-panel { display: block !important; }
-      .gallery-tab.is-active { @apply bg-white text-slate-900 shadow-xs; }
-    </style>
-    <script defer phx-track-static type="module" src="&#x2F;examples&#x2F;assets&#x2F;client-wasm.js"></script>
-  </head>
-  <body>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="csrf-token" content="aSfU7Y1RLe08_r5cDHtuD" />
+        <meta name="liveviewjs-base-path" content="&#x2F;examples" />
+        <title data-default="LiveViewJS Examples" data-suffix=" · LiveViewJS">
+          LiveViewJS Examples · LiveViewJS
+        </title>
+        <style>
+          @font-face {
+            font-family: "LibreFranklin";
+            src: url("/examples/assets/fonts/LibreFranklin-VariableFont_wght.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: normal;
+            font-display: swap;
+          }
+          @font-face {
+            font-family: "LibreFranklin";
+            src: url("/examples/assets/fonts/LibreFranklin-Italic-VariableFont_wght.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: italic;
+            font-display: swap;
+          }
+        </style>
+        <script>
+          if (new URLSearchParams(window.location.search).get("embed") === "1")
+            document.documentElement.classList.add("is-embed");
+        </script>
+        <script src="&#x2F;examples&#x2F;assets&#x2F;tailwind.js"></script>
+        <style type="text/tailwindcss">
+          @theme {
+            --color-brand: #0cafba;
+            --color-brand-dark: #09909a;
+            --color-brand-light: rgba(12, 175, 186, 0.12);
+            --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+          }
+          @layer base {
+            :root {
+              --color-brand: #0cafba;
+              --color-brand-dark: #09909a;
+              --color-brand-light: rgba(12, 175, 186, 0.12);
+              --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+            }
+            body {
+              @apply bg-slate-50 text-slate-900 antialiased;
+            }
+            h1 {
+              @apply font-display text-2xl font-bold tracking-tight text-slate-900 mb-3;
+            }
+            h2 {
+              @apply font-display text-lg font-semibold tracking-tight text-slate-900 mb-1.5;
+            }
+            h3 {
+              @apply font-display text-base font-semibold text-slate-900 mb-1;
+            }
+            button {
+              @apply inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-800 shadow-xs transition hover:border-slate-400 hover:bg-slate-50 active:bg-slate-100 cursor-pointer;
+            }
+            button[type="submit"] {
+              @apply border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark;
+            }
+            input[type="text"],
+            input[type="email"] {
+              @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25;
+            }
+            label {
+              @apply block text-sm font-medium text-slate-700 mb-1;
+            }
+          }
+          .badge {
+            @apply inline-flex items-center rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-700;
+          }
+          .badge-idle {
+            @apply bg-slate-200 text-slate-700;
+          }
+          .badge-synced {
+            @apply bg-teal-50 text-brand-dark ring-1 ring-inset ring-brand/25;
+          }
+          .history-entry {
+            @apply inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs text-slate-700;
+          }
+          #tsx-counter output#count {
+            @apply my-3 block font-mono text-5xl font-extrabold tracking-tight text-slate-900;
+          }
+          #tsx-checklist li label {
+            @apply mb-0 flex cursor-pointer items-center gap-2.5;
+          }
+          #events > li {
+            @apply flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm;
+          }
+          .invalid-feedback,
+          .entry-error,
+          [data-phx-error-for] {
+            @apply mt-1 block text-xs font-medium text-rose-600;
+          }
+          .drawer.is-saved {
+            @apply border-brand bg-teal-50/70;
+          }
+          [phx-drop-target].phx-drop-target-active {
+            @apply border-brand bg-teal-50/70;
+          }
+          #nprogress {
+            pointer-events: none;
+          }
+          #nprogress .bar {
+            @apply fixed top-0 left-0 z-50 h-0.5 w-full bg-brand;
+          }
+          html.is-embed .gallery-header {
+            display: none !important;
+          }
+          html.is-embed .gallery-content {
+            margin: 12px auto !important;
+            padding: 0 12px !important;
+          }
+          .embed-only-link {
+            display: none;
+          }
+          html.is-embed .embed-only-link {
+            display: inline-flex;
+          }
+          .gallery-source-panel {
+            display: none;
+          }
+          html.gallery-mode-source .gallery-live-panel {
+            display: none !important;
+          }
+          html.gallery-mode-source .gallery-source-panel {
+            display: block !important;
+          }
+          .gallery-tab {
+            transition: none;
+          }
+          .gallery-tab:hover {
+            @apply bg-transparent text-slate-900;
+          }
+          .gallery-tab.is-active,
+          .gallery-tab.is-active:hover {
+            @apply bg-white text-slate-900 shadow-xs ring-1 ring-slate-200/80;
+          }
+          #copy-tsx-btn {
+            @apply inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800/90 px-2.5 py-1 text-xs font-medium text-slate-200 shadow-none transition hover:border-brand hover:bg-slate-800 hover:text-white;
+          }
+          #copy-tsx-btn.is-copied {
+            @apply border-brand bg-brand/20 text-brand;
+          }
+          #tsx-source-panel pre.shiki {
+            margin: 0;
+            max-height: 68vh;
+            overflow: auto;
+            padding: 0.875rem 0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+              "Courier New", monospace;
+            font-size: 13px;
+            line-height: 1.65;
+            background-color: #0d1117 !important;
+          }
+          #tsx-source-panel pre.shiki code {
+            display: block;
+            min-width: max-content;
+            counter-reset: shiki-line;
+          }
+          #tsx-source-panel pre.shiki .line {
+            display: inline-block;
+            width: 100%;
+            padding-right: 1.25rem;
+            min-height: 1.65em;
+          }
+          #tsx-source-panel pre.shiki .line:hover {
+            background-color: rgba(12, 175, 186, 0.08);
+          }
+          #tsx-source-panel pre.shiki .line::before {
+            counter-increment: shiki-line;
+            content: counter(shiki-line);
+            display: inline-block;
+            width: 3rem;
+            margin-right: 1rem;
+            padding-right: 0.75rem;
+            text-align: right;
+            color: #6e7681;
+            border-right: 1px solid rgba(148, 163, 184, 0.16);
+            user-select: none;
+            -webkit-user-select: none;
+          }
+        </style>
+        <script defer phx-track-static type="module" src="&#x2F;examples&#x2F;assets&#x2F;client-wasm.js"></script>
+      </head>
+      <body>
+        
     <div
       data-phx-main="true"
-      data-phx-session="eyJhbGciOiJIUzI1NiJ9.eyJfY3NyZl90b2tlbiI6IlluMWozdFk5cl9nS2pQeVlPbk5ieiJ9.427KRP_OWOh7LRztqzhw8xMkwZZyS7NzVi1VFUmDiok"
-      data-phx-static="eyJhbGciOiJIUzI1NiJ9.eyJ2IjoiMS4yLjE4IiwiaWQiOiJwaHgtbEI2bGg3ZnBKV3UxVGJidTB1a0FNIn0.iL6UOHpSfNnltbm6sJyTvLXTfqX85hX86UmY_b-L47o"
-      id="phx-lB6lh7fpJWu1Tbbu0ukAM">
-      <div id="examples-gallery-shell" class="min-h-screen"><header class="gallery-header sticky top-0 z-20 border-b border-slate-800 bg-slate-900 px-6 py-3.5 text-white"><div class="mx-auto flex max-w-5xl items-center justify-between gap-4"><a href="/examples/" data-phx-link="redirect" data-phx-link-state="push" id="gallery-home-link" class="text-base font-bold text-white no-underline transition hover:text-sky-300">LiveViewJS TSX Examples Gallery</a><span class="rounded-full bg-slate-800 px-3 py-0.5 font-mono text-xs text-slate-300">&#x2F;examples&#x2F;checklist</span></div></header><div class="gallery-content mx-auto my-7 max-w-5xl px-6"><div id="gallery-view-tabs" phx-update="ignore" class="mb-4 flex flex-wrap items-center justify-between gap-3"><div role="tablist" aria-label="Demo view mode" class="inline-flex rounded-lg border border-slate-200 bg-slate-200/70 p-1"><button id="tab-live-demo" type="button" role="tab" aria-selected="true" data-gallery-tab="live" class="gallery-tab is-active rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">Live Demo</button><button id="tab-tsx-source" type="button" role="tab" aria-selected="false" data-gallery-tab="source" class="gallery-tab rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">TSX Source (checklistTsx.tsx)</button></div><a id="gallery-standalone-link" href="/examples/checklist" target="_blank" rel="noopener noreferrer" class="embed-only-link items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 no-underline transition hover:bg-slate-50">Open standalone ↗</a></div><div class="gallery-live-panel"><section id="tsx-checklist" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><h1>TSX Checklist</h1><ul class="my-4 flex list-none flex-col gap-2 p-0"><li class="done flex items-center justify-between rounded-lg border border-slate-200 bg-slate-100 px-4 py-2.5 text-sm text-slate-500 line-through"><label for="item-1"><input id="item-1" type="checkbox" checked phx-click="toggle" phx-value-id="1" class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500">Install liveviewjs</label></li><li class="pending flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-800"><label for="item-2"><input id="item-2" type="checkbox" phx-click="toggle" phx-value-id="2" class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500">Enable jsxImportSource: liveviewjs</label></li></ul><button type="button" phx-click="toggle-summary">Toggle summary</button></section></div><div id="tsx-source-panel" phx-update="ignore" class="gallery-source-panel overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 text-slate-100 shadow-sm"><div class="flex items-center justify-between border-b border-slate-800 bg-slate-900 px-4 py-2.5"><span class="font-mono text-xs font-semibold text-sky-300">checklistTsx.tsx</span><span class="font-mono text-xs text-slate-400">TSX LiveView</span></div><pre class="m-0 max-h-[68vh] overflow-auto p-4 font-mono text-xs leading-relaxed text-slate-100"><code>import { createLiveView } from &quot;liveviewjs&quot;;
+      data-phx-session="eyJhbGciOiJIUzI1NiJ9.eyJfY3NyZl90b2tlbiI6ImFTZlU3WTFSTGUwOF9yNWNESHR1RCJ9.3Qr21_XHrb-6MCFNUWZVbv-SNNQiYfdhFfvfc5iMgIg"
+      data-phx-static="eyJhbGciOiJIUzI1NiJ9.eyJ2IjoiMS4yLjE4IiwiaWQiOiJwaHgtMlIzWU4yQ1Bfd2d0ZkwzdzVLUXNxIn0.nEzI0x87fSemkmILDsLAt_Dme0X12wI92GI0qHJLyeQ"
+      id="phx-2R3YN2CP_wgtfL3w5KQsq">
+      <div id="examples-gallery-shell" class="min-h-screen"><header class="gallery-header sticky top-0 z-20 border-b border-slate-800/90 bg-slate-950/95 px-6 py-3 text-white backdrop-blur"><div class="mx-auto flex max-w-5xl items-center justify-between gap-4"><a href="/examples/" data-phx-link="redirect" data-phx-link-state="push" id="gallery-home-link" class="flex items-center gap-3 text-white no-underline transition hover:opacity-90"><span class="font-display text-xl tracking-wide text-brand"><span class="font-semibold">LiveView</span><span class="font-thin">JS</span></span><span class="hidden border-l border-slate-700 pl-3 text-xs font-medium tracking-wide text-slate-300 sm:inline">TSX Examples Gallery</span></a><span class="rounded-full border border-slate-800 bg-slate-900 px-3 py-0.5 font-mono text-xs text-slate-300">&#x2F;examples&#x2F;checklist</span></div></header><div class="gallery-content mx-auto my-7 max-w-5xl px-6"><div id="gallery-view-tabs" phx-update="ignore" class="mb-4 flex flex-wrap items-center justify-between gap-3"><div role="tablist" aria-label="Demo view mode" class="inline-flex rounded-lg border border-slate-200 bg-slate-200/70 p-1"><button id="tab-live-demo" type="button" role="tab" aria-selected="true" data-gallery-tab="live" class="gallery-tab is-active rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">Live Demo</button><button id="tab-tsx-source" type="button" role="tab" aria-selected="false" data-gallery-tab="source" class="gallery-tab rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">TSX Source (checklist.tsx)</button></div><a id="gallery-standalone-link" href="/examples/checklist" target="_blank" rel="noopener noreferrer" class="embed-only-link items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-brand-dark no-underline transition hover:border-brand hover:bg-teal-50/50">Open standalone ↗</a></div><div class="gallery-live-panel"><section id="tsx-checklist" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><div class="flex flex-wrap items-start justify-between gap-3"><div><h1 class="mb-1">TSX Checklist</h1><p class="m-0 text-sm text-slate-600">Full CRUD list with keyed diffing, inline editing, Zod validation, and filter tabs.</p></div><span class="inline-flex items-center rounded-full border border-brand/25 bg-teal-50 px-3 py-1 font-mono text-xs font-semibold text-brand-dark">50% complete</span></div><div class="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-brand transition-all duration-300" style="width: 50%;"></div></div><form id="checklist-add-form" phx-submit="add-item" phx-change="draft-change" class="mt-5 flex flex-col gap-2 sm:flex-row sm:items-start"><div class="flex-1"><input id="checklist-new-input" type="text" name="label" value="" placeholder="Add a new checklist task..." aria-label="New task description" autocomplete="off"></div><button id="checklist-add-btn" type="submit" class="shrink-0">Add task</button></form><div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3"><div role="tablist" aria-label="Filter checklist tasks" class="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-1"><button id="filter-all" type="button" role="tab" aria-selected="true" phx-click="set-filter" phx-value-filter="all" class="rounded-md border-0 bg-white px-3 py-1 text-xs font-semibold text-brand-dark shadow-xs">All (2)</button><button id="filter-active" type="button" role="tab" aria-selected="false" phx-click="set-filter" phx-value-filter="active" class="rounded-md border-0 bg-transparent px-3 py-1 text-xs font-medium text-slate-600 shadow-none hover:bg-transparent hover:text-slate-900">Active (1)</button><button id="filter-completed" type="button" role="tab" aria-selected="false" phx-click="set-filter" phx-value-filter="completed" class="rounded-md border-0 bg-transparent px-3 py-1 text-xs font-medium text-slate-600 shadow-none hover:bg-transparent hover:text-slate-900">Completed (1)</button></div><div class="flex flex-wrap items-center gap-2"><button type="button" phx-click="toggle-summary">Toggle summary</button><button id="checklist-clear-completed" type="button" phx-click="clear-completed" class="border-rose-200 text-rose-700 hover:border-rose-300 hover:bg-rose-50">Clear completed</button></div></div><ul class="my-4 flex list-none flex-col gap-2 p-0"><li class="done flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-100 px-4 py-2.5 text-sm text-slate-500 line-through"><label for="item-1"><input id="item-1" type="checkbox" checked phx-click="toggle" phx-value-id="1" class="h-4 w-4 rounded border-slate-300 accent-brand text-brand focus:ring-brand">Install liveviewjs</label><div class="flex shrink-0 items-center gap-1.5 no-underline"><button type="button" phx-click="start-edit" phx-value-id="1" class="px-2.5 py-1 text-xs text-slate-600 hover:text-brand-dark">Edit</button><button type="button" phx-click="delete-item" phx-value-id="1" class="border-rose-200 px-2.5 py-1 text-xs text-rose-600 hover:border-rose-300 hover:bg-rose-50">Delete</button></div></li><li class="pending flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-800"><label for="item-2"><input id="item-2" type="checkbox" phx-click="toggle" phx-value-id="2" class="h-4 w-4 rounded border-slate-300 accent-brand text-brand focus:ring-brand">Enable jsxImportSource: liveviewjs</label><div class="flex shrink-0 items-center gap-1.5 no-underline"><button type="button" phx-click="start-edit" phx-value-id="2" class="px-2.5 py-1 text-xs text-slate-600 hover:text-brand-dark">Edit</button><button type="button" phx-click="delete-item" phx-value-id="2" class="border-rose-200 px-2.5 py-1 text-xs text-rose-600 hover:border-rose-300 hover:bg-rose-50">Delete</button></div></li></ul></section></div><div id="tsx-source-panel" phx-update="ignore" class="gallery-source-panel overflow-hidden rounded-2xl border border-slate-800 bg-[#0d1117] text-slate-100 shadow-sm"><div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-[#161b22] px-4 py-2.5"><div class="flex items-center gap-2.5"><span class="font-mono text-xs font-semibold text-brand">checklist.tsx</span><span class="rounded-full border border-slate-700/80 bg-slate-800/80 px-2 py-0.5 font-mono text-[11px] text-slate-400">TSX LiveView</span></div><button id="copy-tsx-btn" type="button" data-raw-source="import { createLiveView } from &quot;liveviewjs&quot;;
+import { z } from &quot;zod&quot;;
 
 export interface ChecklistItem {
   id: string;
@@ -56,16 +202,40 @@ export interface ChecklistItem {
   done: boolean;
 }
 
+export type ChecklistFilter = &quot;all&quot; | &quot;active&quot; | &quot;completed&quot;;
+
 export interface ChecklistContext {
   items: ChecklistItem[];
   showCompletedSummary: boolean;
+  filter?: ChecklistFilter;
+  draft?: string;
+  draftError?: string;
+  editingId?: string | null;
+  editLabel?: string;
+  editError?: string;
+  nextId?: number;
 }
 
-export type ChecklistEvents &#x3D;
+export type ChecklistEvents =
   | { type: &quot;toggle&quot;; id: string }
-  | { type: &quot;toggle-summary&quot; };
+  | { type: &quot;toggle-summary&quot; }
+  | { type: &quot;draft-change&quot;; label?: string }
+  | { type: &quot;add-item&quot;; label?: string }
+  | { type: &quot;delete-item&quot;; id: string }
+  | { type: &quot;start-edit&quot;; id: string }
+  | { type: &quot;edit-change&quot;; label?: string }
+  | { type: &quot;save-edit&quot;; id?: string; label?: string }
+  | { type: &quot;cancel-edit&quot; }
+  | { type: &quot;set-filter&quot;; filter: ChecklistFilter }
+  | { type: &quot;clear-completed&quot; };
 
-export const tsxChecklistLiveView &#x3D; createLiveView&lt;ChecklistContext, ChecklistEvents&gt;({
+const taskLabelSchema = z
+  .string()
+  .transform((val) =&gt; val.trim())
+  .refine((val) =&gt; val.length &gt; 0, &quot;Please enter a task description&quot;)
+  .refine((val) =&gt; val.length &lt;= 120, &quot;Task must be 120 characters or fewer&quot;);
+
+export const tsxChecklistLiveView = createLiveView&lt;ChecklistContext, ChecklistEvents&gt;({
   mount(socket) {
     socket.assign({
       items: [
@@ -73,56 +243,721 @@ export const tsxChecklistLiveView &#x3D; createLiveView&lt;ChecklistContext, Che
         { id: &quot;2&quot;, label: &quot;Enable jsxImportSource: liveviewjs&quot;, done: false },
       ],
       showCompletedSummary: false,
+      filter: &quot;all&quot;,
+      draft: &quot;&quot;,
+      draftError: undefined,
+      editingId: null,
+      editLabel: &quot;&quot;,
+      editError: undefined,
+      nextId: 3,
     });
   },
   handleEvent(event, socket) {
-    if (event.type &#x3D;&#x3D;&#x3D; &quot;toggle&quot;) {
-      socket.assign({
-        items: socket.context.items.map((item) &#x3D;&gt;
-          item.id &#x3D;&#x3D;&#x3D; event.id ? { ...item, done: !item.done } : item
-        ),
-      });
-    } else if (event.type &#x3D;&#x3D;&#x3D; &quot;toggle-summary&quot;) {
-      socket.assign({ showCompletedSummary: !socket.context.showCompletedSummary });
+    const ctx = socket.context;
+    switch (event.type) {
+      case &quot;toggle&quot;: {
+        socket.assign({
+          items: ctx.items.map((item) =&gt;
+            item.id === event.id ? { ...item, done: !item.done } : item
+          ),
+        });
+        break;
+      }
+      case &quot;toggle-summary&quot;: {
+        socket.assign({ showCompletedSummary: !ctx.showCompletedSummary });
+        break;
+      }
+      case &quot;draft-change&quot;: {
+        const draft = typeof event.label === &quot;string&quot; ? event.label : &quot;&quot;;
+        socket.assign({
+          draft,
+          draftError: draft.trim().length &gt; 0 ? undefined : ctx.draftError,
+        });
+        break;
+      }
+      case &quot;add-item&quot;: {
+        const raw = typeof event.label === &quot;string&quot; ? event.label : ctx.draft ?? &quot;&quot;;
+        const parsed = taskLabelSchema.safeParse(raw);
+        if (!parsed.success) {
+          socket.assign({
+            draft: raw,
+            draftError: parsed.error.issues[0]?.message ?? &quot;Invalid task&quot;,
+          });
+          return;
+        }
+        const nextId = ctx.nextId ?? ctx.items.length + 1;
+        socket.assign({
+          items: [...ctx.items, { id: String(nextId), label: parsed.data, done: false }],
+          nextId: nextId + 1,
+          draft: &quot;&quot;,
+          draftError: undefined,
+        });
+        break;
+      }
+      case &quot;delete-item&quot;: {
+        socket.assign({
+          items: ctx.items.filter((item) =&gt; item.id !== event.id),
+          editingId: ctx.editingId === event.id ? null : ctx.editingId,
+          editError: ctx.editingId === event.id ? undefined : ctx.editError,
+        });
+        break;
+      }
+      case &quot;start-edit&quot;: {
+        const target = ctx.items.find((item) =&gt; item.id === event.id);
+        if (!target) return;
+        socket.assign({
+          editingId: target.id,
+          editLabel: target.label,
+          editError: undefined,
+        });
+        break;
+      }
+      case &quot;edit-change&quot;: {
+        const editLabel = typeof event.label === &quot;string&quot; ? event.label : &quot;&quot;;
+        socket.assign({
+          editLabel,
+          editError: editLabel.trim().length &gt; 0 ? undefined : ctx.editError,
+        });
+        break;
+      }
+      case &quot;save-edit&quot;: {
+        const targetId = event.id ?? ctx.editingId;
+        if (!targetId) return;
+        const raw = typeof event.label === &quot;string&quot; ? event.label : ctx.editLabel ?? &quot;&quot;;
+        const parsed = taskLabelSchema.safeParse(raw);
+        if (!parsed.success) {
+          socket.assign({
+            editLabel: raw,
+            editError: parsed.error.issues[0]?.message ?? &quot;Invalid task&quot;,
+          });
+          return;
+        }
+        socket.assign({
+          items: ctx.items.map((item) =&gt;
+            item.id === targetId ? { ...item, label: parsed.data } : item
+          ),
+          editingId: null,
+          editLabel: &quot;&quot;,
+          editError: undefined,
+        });
+        break;
+      }
+      case &quot;cancel-edit&quot;: {
+        socket.assign({
+          editingId: null,
+          editLabel: &quot;&quot;,
+          editError: undefined,
+        });
+        break;
+      }
+      case &quot;set-filter&quot;: {
+        if (event.filter === &quot;all&quot; || event.filter === &quot;active&quot; || event.filter === &quot;completed&quot;) {
+          socket.assign({ filter: event.filter });
+        }
+        break;
+      }
+      case &quot;clear-completed&quot;: {
+        socket.assign({
+          items: ctx.items.filter((item) =&gt; !item.done),
+        });
+        break;
+      }
     }
   },
   render(ctx) {
-    const completedCount &#x3D; ctx.items.filter((item) &#x3D;&gt; item.done).length;
+    const filter: ChecklistFilter = ctx.filter ?? &quot;all&quot;;
+    const draft = ctx.draft ?? &quot;&quot;;
+    const editingId = ctx.editingId ?? null;
+    const editLabel = ctx.editLabel ?? &quot;&quot;;
+    const completedCount = ctx.items.filter((item) =&gt; item.done).length;
+    const activeCount = ctx.items.length - completedCount;
+    const progressPct =
+      ctx.items.length === 0 ? 0 : Math.round((completedCount / ctx.items.length) * 100);
+
+    const visibleItems = ctx.items.filter((item) =&gt; {
+      if (filter === &quot;active&quot;) return !item.done;
+      if (filter === &quot;completed&quot;) return item.done;
+      return true;
+    });
+
+    const filterTabs: Array&lt;{ id: ChecklistFilter; label: string; count: number }&gt; = [
+      { id: &quot;all&quot;, label: &quot;All&quot;, count: ctx.items.length },
+      { id: &quot;active&quot;, label: &quot;Active&quot;, count: activeCount },
+      { id: &quot;completed&quot;, label: &quot;Completed&quot;, count: completedCount },
+    ];
+
     return (
-      &lt;section id&#x3D;&quot;tsx-checklist&quot; className&#x3D;&quot;rounded-2xl border border-slate-200 bg-white p-6 shadow-sm&quot;&gt;
-        &lt;h1&gt;TSX Checklist&lt;&#x2F;h1&gt;
-        &lt;ul className&#x3D;&quot;my-4 flex list-none flex-col gap-2 p-0&quot;&gt;
-          {ctx.items.map((item) &#x3D;&gt; (
-            &lt;li
-              className&#x3D;{
-                item.done
-                  ? &quot;done flex items-center justify-between rounded-lg border border-slate-200 bg-slate-100 px-4 py-2.5 text-sm text-slate-500 line-through&quot;
-                  : &quot;pending flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-800&quot;
-              }
-            &gt;
-              &lt;label htmlFor&#x3D;{&#x60;item-${item.id}&#x60;}&gt;
-                &lt;input
-                  id&#x3D;{&#x60;item-${item.id}&#x60;}
-                  type&#x3D;&quot;checkbox&quot;
-                  checked&#x3D;{item.done}
-                  phx-click&#x3D;&quot;toggle&quot;
-                  phx-value-id&#x3D;{item.id}
-                  className&#x3D;&quot;h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500&quot;
-                &#x2F;&gt;
-                {item.label}
-              &lt;&#x2F;label&gt;
-            &lt;&#x2F;li&gt;
-          ))}
-        &lt;&#x2F;ul&gt;
-        &lt;button type&#x3D;&quot;button&quot; phx-click&#x3D;&quot;toggle-summary&quot;&gt;Toggle summary&lt;&#x2F;button&gt;
+      &lt;section
+        id=&quot;tsx-checklist&quot;
+        className=&quot;rounded-2xl border border-slate-200 bg-white p-6 shadow-sm&quot;&gt;
+        &lt;div className=&quot;flex flex-wrap items-start justify-between gap-3&quot;&gt;
+          &lt;div&gt;
+            &lt;h1 className=&quot;mb-1&quot;&gt;TSX Checklist&lt;/h1&gt;
+            &lt;p className=&quot;m-0 text-sm text-slate-600&quot;&gt;
+              Full CRUD list with keyed diffing, inline editing, Zod validation, and filter tabs.
+            &lt;/p&gt;
+          &lt;/div&gt;
+          &lt;span className=&quot;inline-flex items-center rounded-full border border-brand/25 bg-teal-50 px-3 py-1 font-mono text-xs font-semibold text-brand-dark&quot;&gt;
+            {progressPct}% complete
+          &lt;/span&gt;
+        &lt;/div&gt;
+
+        &lt;div className=&quot;mt-4 h-1.5 w-full overflow-hidden rounded-full bg-slate-100&quot;&gt;
+          &lt;div
+            className=&quot;h-full rounded-full bg-brand transition-all duration-300&quot;
+            style={`width: ${progressPct}%;`}
+          /&gt;
+        &lt;/div&gt;
+
+        &lt;form
+          id=&quot;checklist-add-form&quot;
+          phx-submit=&quot;add-item&quot;
+          phx-change=&quot;draft-change&quot;
+          className=&quot;mt-5 flex flex-col gap-2 sm:flex-row sm:items-start&quot;&gt;
+          &lt;div className=&quot;flex-1&quot;&gt;
+            &lt;input
+              id=&quot;checklist-new-input&quot;
+              type=&quot;text&quot;
+              name=&quot;label&quot;
+              value={draft}
+              placeholder=&quot;Add a new checklist task...&quot;
+              aria-label=&quot;New task description&quot;
+              autocomplete=&quot;off&quot;
+            /&gt;
+            {ctx.draftError &amp;&amp; (
+              &lt;span id=&quot;checklist-draft-error&quot; className=&quot;invalid-feedback&quot; role=&quot;alert&quot;&gt;
+                {ctx.draftError}
+              &lt;/span&gt;
+            )}
+          &lt;/div&gt;
+          &lt;button id=&quot;checklist-add-btn&quot; type=&quot;submit&quot; className=&quot;shrink-0&quot;&gt;
+            Add task
+          &lt;/button&gt;
+        &lt;/form&gt;
+
+        &lt;div className=&quot;mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3&quot;&gt;
+          &lt;div
+            role=&quot;tablist&quot;
+            aria-label=&quot;Filter checklist tasks&quot;
+            className=&quot;inline-flex rounded-lg border border-slate-200 bg-slate-100 p-1&quot;&gt;
+            {filterTabs.map((tab) =&gt; {
+              const active = filter === tab.id;
+              return (
+                &lt;button
+                  key={tab.id}
+                  id={`filter-${tab.id}`}
+                  type=&quot;button&quot;
+                  role=&quot;tab&quot;
+                  aria-selected={active ? &quot;true&quot; : &quot;false&quot;}
+                  phx-click=&quot;set-filter&quot;
+                  phx-value-filter={tab.id}
+                  className={
+                    active
+                      ? &quot;rounded-md border-0 bg-white px-3 py-1 text-xs font-semibold text-brand-dark shadow-xs&quot;
+                      : &quot;rounded-md border-0 bg-transparent px-3 py-1 text-xs font-medium text-slate-600 shadow-none hover:bg-transparent hover:text-slate-900&quot;
+                  }&gt;
+                  {tab.label} ({tab.count})
+                &lt;/button&gt;
+              );
+            })}
+          &lt;/div&gt;
+
+          &lt;div className=&quot;flex flex-wrap items-center gap-2&quot;&gt;
+            &lt;button type=&quot;button&quot; phx-click=&quot;toggle-summary&quot;&gt;
+              Toggle summary
+            &lt;/button&gt;
+            &lt;button
+              id=&quot;checklist-clear-completed&quot;
+              type=&quot;button&quot;
+              phx-click=&quot;clear-completed&quot;
+              disabled={completedCount === 0}
+              className={
+                completedCount === 0
+                  ? &quot;cursor-not-allowed opacity-50&quot;
+                  : &quot;border-rose-200 text-rose-700 hover:border-rose-300 hover:bg-rose-50&quot;
+              }&gt;
+              Clear completed
+            &lt;/button&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;ul className=&quot;my-4 flex list-none flex-col gap-2 p-0&quot;&gt;
+          {visibleItems.length === 0 ? (
+            &lt;li className=&quot;rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-center text-sm text-slate-500&quot;&gt;
+              {ctx.items.length === 0
+                ? &quot;No tasks yet. Add your first task above!&quot;
+                : `No ${filter} tasks right now.`}
+            &lt;/li&gt;
+          ) : (
+            visibleItems.map((item) =&gt; {
+              const isEditing = editingId === item.id;
+              return (
+                &lt;li
+                  key={item.id}
+                  className={
+                    item.done
+                      ? &quot;done flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-100 px-4 py-2.5 text-sm text-slate-500 line-through&quot;
+                      : &quot;pending flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-800&quot;
+                  }&gt;
+                  {isEditing ? (
+                    &lt;form
+                      phx-submit=&quot;save-edit&quot;
+                      phx-change=&quot;edit-change&quot;
+                      className=&quot;flex w-full flex-col gap-2 no-underline sm:flex-row sm:items-center&quot;&gt;
+                      &lt;input type=&quot;hidden&quot; name=&quot;id&quot; value={item.id} /&gt;
+                      &lt;div className=&quot;flex-1&quot;&gt;
+                        &lt;input
+                          id={`edit-input-${item.id}`}
+                          type=&quot;text&quot;
+                          name=&quot;label&quot;
+                          value={editLabel}
+                          aria-label={`Edit task ${item.id}`}
+                          className=&quot;not-italic no-underline&quot;
+                        /&gt;
+                        {ctx.editError &amp;&amp; (
+                          &lt;span className=&quot;invalid-feedback no-underline&quot; role=&quot;alert&quot;&gt;
+                            {ctx.editError}
+                          &lt;/span&gt;
+                        )}
+                      &lt;/div&gt;
+                      &lt;div className=&quot;flex shrink-0 items-center gap-1.5&quot;&gt;
+                        &lt;button type=&quot;submit&quot; className=&quot;px-3 py-1 text-xs&quot;&gt;
+                          Save
+                        &lt;/button&gt;
+                        &lt;button type=&quot;button&quot; phx-click=&quot;cancel-edit&quot; className=&quot;px-3 py-1 text-xs&quot;&gt;
+                          Cancel
+                        &lt;/button&gt;
+                      &lt;/div&gt;
+                    &lt;/form&gt;
+                  ) : (
+                    &lt;&gt;
+                      &lt;label htmlFor={`item-${item.id}`}&gt;
+                        &lt;input
+                          id={`item-${item.id}`}
+                          type=&quot;checkbox&quot;
+                          checked={item.done}
+                          phx-click=&quot;toggle&quot;
+                          phx-value-id={item.id}
+                          className=&quot;h-4 w-4 rounded border-slate-300 accent-brand text-brand focus:ring-brand&quot;
+                        /&gt;
+                        {item.label}
+                      &lt;/label&gt;
+                      &lt;div className=&quot;flex shrink-0 items-center gap-1.5 no-underline&quot;&gt;
+                        &lt;button
+                          type=&quot;button&quot;
+                          phx-click=&quot;start-edit&quot;
+                          phx-value-id={item.id}
+                          className=&quot;px-2.5 py-1 text-xs text-slate-600 hover:text-brand-dark&quot;&gt;
+                          Edit
+                        &lt;/button&gt;
+                        &lt;button
+                          type=&quot;button&quot;
+                          phx-click=&quot;delete-item&quot;
+                          phx-value-id={item.id}
+                          className=&quot;border-rose-200 px-2.5 py-1 text-xs text-rose-600 hover:border-rose-300 hover:bg-rose-50&quot;&gt;
+                          Delete
+                        &lt;/button&gt;
+                      &lt;/div&gt;
+                    &lt;/&gt;
+                  )}
+                &lt;/li&gt;
+              );
+            })
+          )}
+        &lt;/ul&gt;
+
         {ctx.showCompletedSummary &amp;&amp; (
-          &lt;p className&#x3D;&quot;mt-4 text-sm font-medium text-slate-600&quot; id&#x3D;&quot;summary&quot;&gt;Completed {completedCount} of {ctx.items.length}&lt;&#x2F;p&gt;
+          &lt;p className=&quot;mt-4 text-sm font-medium text-slate-600&quot; id=&quot;summary&quot;&gt;
+            Completed {completedCount} of {ctx.items.length}
+          &lt;/p&gt;
         )}
-      &lt;&#x2F;section&gt;
+      &lt;/section&gt;
     );
   },
 });
-</code></pre></div></div></div>
+" aria-label="Copy checklist.tsx source"><span data-copy-label="true">Copy TSX</span></button></div><pre class="shiki github-dark-default" style="background-color:#0d1117;color:#f0f6fc" tabindex="0"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> { createLiveView } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "liveviewjs"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> { z } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "zod"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> interface</span><span style="color:#FFA657"> ChecklistItem</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FFA657">  id</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  label</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  done</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> boolean</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> type</span><span style="color:#FFA657"> ChecklistFilter</span><span style="color:#FF7B72"> =</span><span style="color:#A5D6FF"> "all"</span><span style="color:#FF7B72"> |</span><span style="color:#A5D6FF"> "active"</span><span style="color:#FF7B72"> |</span><span style="color:#A5D6FF"> "completed"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> interface</span><span style="color:#FFA657"> ChecklistContext</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FFA657">  items</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> ChecklistItem</span><span style="color:#F0F6FC">[];</span></span>
+<span class="line"><span style="color:#FFA657">  showCompletedSummary</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> boolean</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  filter</span><span style="color:#FF7B72">?:</span><span style="color:#FFA657"> ChecklistFilter</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  draft</span><span style="color:#FF7B72">?:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  draftError</span><span style="color:#FF7B72">?:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  editingId</span><span style="color:#FF7B72">?:</span><span style="color:#79C0FF"> string</span><span style="color:#FF7B72"> |</span><span style="color:#79C0FF"> null</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  editLabel</span><span style="color:#FF7B72">?:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  editError</span><span style="color:#FF7B72">?:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  nextId</span><span style="color:#FF7B72">?:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> type</span><span style="color:#FFA657"> ChecklistEvents</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "toggle"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">id</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "toggle-summary"</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "draft-change"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">label</span><span style="color:#FF7B72">?:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "add-item"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">label</span><span style="color:#FF7B72">?:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "delete-item"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">id</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "start-edit"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">id</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "edit-change"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">label</span><span style="color:#FF7B72">?:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "save-edit"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">id</span><span style="color:#FF7B72">?:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">label</span><span style="color:#FF7B72">?:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "cancel-edit"</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "set-filter"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">filter</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> ChecklistFilter</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "clear-completed"</span><span style="color:#F0F6FC"> };</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> taskLabelSchema</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> z</span></span>
+<span class="line"><span style="color:#F0F6FC">  .</span><span style="color:#D2A8FF">string</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"><span style="color:#F0F6FC">  .</span><span style="color:#D2A8FF">transform</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">val</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> val.</span><span style="color:#D2A8FF">trim</span><span style="color:#F0F6FC">())</span></span>
+<span class="line"><span style="color:#F0F6FC">  .</span><span style="color:#D2A8FF">refine</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">val</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> val.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> ></span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"Please enter a task description"</span><span style="color:#F0F6FC">)</span></span>
+<span class="line"><span style="color:#F0F6FC">  .</span><span style="color:#D2A8FF">refine</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">val</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> val.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> &#x3C;=</span><span style="color:#79C0FF"> 120</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">"Task must be 120 characters or fewer"</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> const</span><span style="color:#79C0FF"> tsxChecklistLiveView</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> createLiveView</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">ChecklistContext</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">ChecklistEvents</span><span style="color:#F0F6FC">>({</span></span>
+<span class="line"><span style="color:#D2A8FF">  mount</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">    socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">      items: [</span></span>
+<span class="line"><span style="color:#F0F6FC">        { id: </span><span style="color:#A5D6FF">"1"</span><span style="color:#F0F6FC">, label: </span><span style="color:#A5D6FF">"Install liveviewjs"</span><span style="color:#F0F6FC">, done: </span><span style="color:#79C0FF">true</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">        { id: </span><span style="color:#A5D6FF">"2"</span><span style="color:#F0F6FC">, label: </span><span style="color:#A5D6FF">"Enable jsxImportSource: liveviewjs"</span><span style="color:#F0F6FC">, done: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">      ],</span></span>
+<span class="line"><span style="color:#F0F6FC">      showCompletedSummary: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      filter: </span><span style="color:#A5D6FF">"all"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      draft: </span><span style="color:#A5D6FF">""</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      draftError: </span><span style="color:#79C0FF">undefined</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      editingId: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      editLabel: </span><span style="color:#A5D6FF">""</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      editError: </span><span style="color:#79C0FF">undefined</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      nextId: </span><span style="color:#79C0FF">3</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">    });</span></span>
+<span class="line"><span style="color:#F0F6FC">  },</span></span>
+<span class="line"><span style="color:#D2A8FF">  handleEvent</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">event</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> ctx</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> socket.context;</span></span>
+<span class="line"><span style="color:#FF7B72">    switch</span><span style="color:#F0F6FC"> (event.type) {</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "toggle"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          items: ctx.items.</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">item</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span></span>
+<span class="line"><span style="color:#F0F6FC">            item.id </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> event.id </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> { </span><span style="color:#FF7B72">...</span><span style="color:#F0F6FC">item, done: </span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">item.done } </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> item</span></span>
+<span class="line"><span style="color:#F0F6FC">          ),</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "toggle-summary"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ showCompletedSummary: </span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">ctx.showCompletedSummary });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "draft-change"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> draft</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> typeof</span><span style="color:#F0F6FC"> event.label </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "string"</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> event.label </span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> ""</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          draft,</span></span>
+<span class="line"><span style="color:#F0F6FC">          draftError: draft.</span><span style="color:#D2A8FF">trim</span><span style="color:#F0F6FC">().</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> ></span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> ?</span><span style="color:#79C0FF"> undefined</span><span style="color:#FF7B72"> :</span><span style="color:#F0F6FC"> ctx.draftError,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "add-item"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> raw</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> typeof</span><span style="color:#F0F6FC"> event.label </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "string"</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> event.label </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> ctx.draft </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> ""</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> parsed</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> taskLabelSchema.</span><span style="color:#D2A8FF">safeParse</span><span style="color:#F0F6FC">(raw);</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">parsed.success) {</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">            draft: raw,</span></span>
+<span class="line"><span style="color:#F0F6FC">            draftError: parsed.error.issues[</span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">]?.message </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> "Invalid task"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> nextId</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.nextId </span><span style="color:#FF7B72">??</span><span style="color:#F0F6FC"> ctx.items.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> +</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          items: [</span><span style="color:#FF7B72">...</span><span style="color:#F0F6FC">ctx.items, { id: </span><span style="color:#D2A8FF">String</span><span style="color:#F0F6FC">(nextId), label: parsed.data, done: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC"> }],</span></span>
+<span class="line"><span style="color:#F0F6FC">          nextId: nextId </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          draft: </span><span style="color:#A5D6FF">""</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          draftError: </span><span style="color:#79C0FF">undefined</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "delete-item"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          items: ctx.items.</span><span style="color:#D2A8FF">filter</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">item</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> item.id </span><span style="color:#FF7B72">!==</span><span style="color:#F0F6FC"> event.id),</span></span>
+<span class="line"><span style="color:#F0F6FC">          editingId: ctx.editingId </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> event.id </span><span style="color:#FF7B72">?</span><span style="color:#79C0FF"> null</span><span style="color:#FF7B72"> :</span><span style="color:#F0F6FC"> ctx.editingId,</span></span>
+<span class="line"><span style="color:#F0F6FC">          editError: ctx.editingId </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> event.id </span><span style="color:#FF7B72">?</span><span style="color:#79C0FF"> undefined</span><span style="color:#FF7B72"> :</span><span style="color:#F0F6FC"> ctx.editError,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "start-edit"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> target</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.items.</span><span style="color:#D2A8FF">find</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">item</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> item.id </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> event.id);</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">target) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          editingId: target.id,</span></span>
+<span class="line"><span style="color:#F0F6FC">          editLabel: target.label,</span></span>
+<span class="line"><span style="color:#F0F6FC">          editError: </span><span style="color:#79C0FF">undefined</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "edit-change"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> editLabel</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> typeof</span><span style="color:#F0F6FC"> event.label </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "string"</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> event.label </span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> ""</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          editLabel,</span></span>
+<span class="line"><span style="color:#F0F6FC">          editError: editLabel.</span><span style="color:#D2A8FF">trim</span><span style="color:#F0F6FC">().</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> ></span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> ?</span><span style="color:#79C0FF"> undefined</span><span style="color:#FF7B72"> :</span><span style="color:#F0F6FC"> ctx.editError,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "save-edit"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> targetId</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> event.id </span><span style="color:#FF7B72">??</span><span style="color:#F0F6FC"> ctx.editingId;</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">targetId) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> raw</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> typeof</span><span style="color:#F0F6FC"> event.label </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "string"</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> event.label </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> ctx.editLabel </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> ""</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> parsed</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> taskLabelSchema.</span><span style="color:#D2A8FF">safeParse</span><span style="color:#F0F6FC">(raw);</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">parsed.success) {</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">            editLabel: raw,</span></span>
+<span class="line"><span style="color:#F0F6FC">            editError: parsed.error.issues[</span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">]?.message </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> "Invalid task"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          items: ctx.items.</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">item</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span></span>
+<span class="line"><span style="color:#F0F6FC">            item.id </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> targetId </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> { </span><span style="color:#FF7B72">...</span><span style="color:#F0F6FC">item, label: parsed.data } </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> item</span></span>
+<span class="line"><span style="color:#F0F6FC">          ),</span></span>
+<span class="line"><span style="color:#F0F6FC">          editingId: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          editLabel: </span><span style="color:#A5D6FF">""</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          editError: </span><span style="color:#79C0FF">undefined</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "cancel-edit"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          editingId: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          editLabel: </span><span style="color:#A5D6FF">""</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          editError: </span><span style="color:#79C0FF">undefined</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "set-filter"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (event.filter </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "all"</span><span style="color:#FF7B72"> ||</span><span style="color:#F0F6FC"> event.filter </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "active"</span><span style="color:#FF7B72"> ||</span><span style="color:#F0F6FC"> event.filter </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "completed"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ filter: event.filter });</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      case</span><span style="color:#A5D6FF"> "clear-completed"</span><span style="color:#F0F6FC">: {</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          items: ctx.items.</span><span style="color:#D2A8FF">filter</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">item</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#FF7B72"> !</span><span style="color:#F0F6FC">item.done),</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        break</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#F0F6FC">    }</span></span>
+<span class="line"><span style="color:#F0F6FC">  },</span></span>
+<span class="line"><span style="color:#D2A8FF">  render</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">ctx</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> filter</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> ChecklistFilter</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.filter </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> "all"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> draft</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.draft </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> ""</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> editingId</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.editingId </span><span style="color:#FF7B72">??</span><span style="color:#79C0FF"> null</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> editLabel</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.editLabel </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> ""</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> completedCount</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.items.</span><span style="color:#D2A8FF">filter</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">item</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> item.done).</span><span style="color:#79C0FF">length</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> activeCount</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.items.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> -</span><span style="color:#F0F6FC"> completedCount;</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> progressPct</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#F0F6FC">      ctx.items.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> ===</span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> ?</span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> :</span><span style="color:#F0F6FC"> Math.</span><span style="color:#D2A8FF">round</span><span style="color:#F0F6FC">((completedCount </span><span style="color:#FF7B72">/</span><span style="color:#F0F6FC"> ctx.items.</span><span style="color:#79C0FF">length</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">*</span><span style="color:#79C0FF"> 100</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> visibleItems</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.items.</span><span style="color:#D2A8FF">filter</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">item</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">      if</span><span style="color:#F0F6FC"> (filter </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "active"</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">return</span><span style="color:#FF7B72"> !</span><span style="color:#F0F6FC">item.done;</span></span>
+<span class="line"><span style="color:#FF7B72">      if</span><span style="color:#F0F6FC"> (filter </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "completed"</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC"> item.done;</span></span>
+<span class="line"><span style="color:#FF7B72">      return</span><span style="color:#79C0FF"> true</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">    });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> filterTabs</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Array</span><span style="color:#F0F6FC">&#x3C;{ </span><span style="color:#FFA657">id</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> ChecklistFilter</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">label</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">count</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC"> }> </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> [</span></span>
+<span class="line"><span style="color:#F0F6FC">      { id: </span><span style="color:#A5D6FF">"all"</span><span style="color:#F0F6FC">, label: </span><span style="color:#A5D6FF">"All"</span><span style="color:#F0F6FC">, count: ctx.items.</span><span style="color:#79C0FF">length</span><span style="color:#F0F6FC"> },</span></span>
+<span class="line"><span style="color:#F0F6FC">      { id: </span><span style="color:#A5D6FF">"active"</span><span style="color:#F0F6FC">, label: </span><span style="color:#A5D6FF">"Active"</span><span style="color:#F0F6FC">, count: activeCount },</span></span>
+<span class="line"><span style="color:#F0F6FC">      { id: </span><span style="color:#A5D6FF">"completed"</span><span style="color:#F0F6FC">, label: </span><span style="color:#A5D6FF">"Completed"</span><span style="color:#F0F6FC">, count: completedCount },</span></span>
+<span class="line"><span style="color:#F0F6FC">    ];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">    return</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">      &#x3C;</span><span style="color:#7EE787">section</span></span>
+<span class="line"><span style="color:#79C0FF">        id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"tsx-checklist"</span></span>
+<span class="line"><span style="color:#79C0FF">        className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex flex-wrap items-start justify-between gap-3"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">h1</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mb-1"</span><span style="color:#F0F6FC">>TSX Checklist&#x3C;/</span><span style="color:#7EE787">h1</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">p</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"m-0 text-sm text-slate-600"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              Full CRUD list with keyed diffing, inline editing, Zod validation, and filter tabs.</span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">p</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"inline-flex items-center rounded-full border border-brand/25 bg-teal-50 px-3 py-1 font-mono text-xs font-semibold text-brand-dark"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">            {</span><span style="color:#F0F6FC">progressPct</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">% complete</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mt-4 h-1.5 w-full overflow-hidden rounded-full bg-slate-100"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">div</span></span>
+<span class="line"><span style="color:#79C0FF">            className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"h-full rounded-full bg-brand transition-all duration-300"</span></span>
+<span class="line"><span style="color:#79C0FF">            style</span><span style="color:#FF7B72">={</span><span style="color:#A5D6FF">`width: ${</span><span style="color:#F0F6FC">progressPct</span><span style="color:#A5D6FF">}%;`</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">          /></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;</span><span style="color:#7EE787">form</span></span>
+<span class="line"><span style="color:#79C0FF">          id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"checklist-add-form"</span></span>
+<span class="line"><span style="color:#79C0FF">          phx-submit</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"add-item"</span></span>
+<span class="line"><span style="color:#79C0FF">          phx-change</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"draft-change"</span></span>
+<span class="line"><span style="color:#79C0FF">          className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mt-5 flex flex-col gap-2 sm:flex-row sm:items-start"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex-1"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">input</span></span>
+<span class="line"><span style="color:#79C0FF">              id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"checklist-new-input"</span></span>
+<span class="line"><span style="color:#79C0FF">              type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"text"</span></span>
+<span class="line"><span style="color:#79C0FF">              name</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"label"</span></span>
+<span class="line"><span style="color:#79C0FF">              value</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">draft</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">              placeholder</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"Add a new checklist task..."</span></span>
+<span class="line"><span style="color:#79C0FF">              aria-label</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"New task description"</span></span>
+<span class="line"><span style="color:#79C0FF">              autocomplete</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"off"</span></span>
+<span class="line"><span style="color:#F0F6FC">            /></span></span>
+<span class="line"><span style="color:#FF7B72">            {</span><span style="color:#F0F6FC">ctx.draftError </span><span style="color:#FF7B72">&#x26;&#x26;</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"checklist-draft-error"</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"invalid-feedback"</span><span style="color:#79C0FF"> role</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"alert"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                {</span><span style="color:#F0F6FC">ctx.draftError</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            )</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">button</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"checklist-add-btn"</span><span style="color:#79C0FF"> type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"submit"</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"shrink-0"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            Add task</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;/</span><span style="color:#7EE787">form</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">div</span></span>
+<span class="line"><span style="color:#79C0FF">            role</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"tablist"</span></span>
+<span class="line"><span style="color:#79C0FF">            aria-label</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"Filter checklist tasks"</span></span>
+<span class="line"><span style="color:#79C0FF">            className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"inline-flex rounded-lg border border-slate-200 bg-slate-100 p-1"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">            {</span><span style="color:#F0F6FC">filterTabs.</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">tab</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">              const</span><span style="color:#79C0FF"> active</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> filter </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> tab.id;</span></span>
+<span class="line"><span style="color:#FF7B72">              return</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">button</span></span>
+<span class="line"><span style="color:#79C0FF">                  key</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">tab.id</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                  id</span><span style="color:#FF7B72">={</span><span style="color:#A5D6FF">`filter-${</span><span style="color:#F0F6FC">tab</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">id</span><span style="color:#A5D6FF">}`</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                  type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span></span>
+<span class="line"><span style="color:#79C0FF">                  role</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"tab"</span></span>
+<span class="line"><span style="color:#79C0FF">                  aria-selected</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">active </span><span style="color:#FF7B72">?</span><span style="color:#A5D6FF"> "true"</span><span style="color:#FF7B72"> :</span><span style="color:#A5D6FF"> "false"</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                  phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"set-filter"</span></span>
+<span class="line"><span style="color:#79C0FF">                  phx-value-filter</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">tab.id</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                  className</span><span style="color:#FF7B72">={</span></span>
+<span class="line"><span style="color:#F0F6FC">                    active</span></span>
+<span class="line"><span style="color:#FF7B72">                      ?</span><span style="color:#A5D6FF"> "rounded-md border-0 bg-white px-3 py-1 text-xs font-semibold text-brand-dark shadow-xs"</span></span>
+<span class="line"><span style="color:#FF7B72">                      :</span><span style="color:#A5D6FF"> "rounded-md border-0 bg-transparent px-3 py-1 text-xs font-medium text-slate-600 shadow-none hover:bg-transparent hover:text-slate-900"</span></span>
+<span class="line"><span style="color:#FF7B72">                  }</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                  {</span><span style="color:#F0F6FC">tab.label</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">{</span><span style="color:#F0F6FC">tab.count</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">)</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              );</span></span>
+<span class="line"><span style="color:#F0F6FC">            })</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex flex-wrap items-center gap-2"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">button</span><span style="color:#79C0FF"> type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span><span style="color:#79C0FF"> phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"toggle-summary"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              Toggle summary</span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">button</span></span>
+<span class="line"><span style="color:#79C0FF">              id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"checklist-clear-completed"</span></span>
+<span class="line"><span style="color:#79C0FF">              type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span></span>
+<span class="line"><span style="color:#79C0FF">              phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"clear-completed"</span></span>
+<span class="line"><span style="color:#79C0FF">              disabled</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">completedCount </span><span style="color:#FF7B72">===</span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">              className</span><span style="color:#FF7B72">={</span></span>
+<span class="line"><span style="color:#F0F6FC">                completedCount </span><span style="color:#FF7B72">===</span><span style="color:#79C0FF"> 0</span></span>
+<span class="line"><span style="color:#FF7B72">                  ?</span><span style="color:#A5D6FF"> "cursor-not-allowed opacity-50"</span></span>
+<span class="line"><span style="color:#FF7B72">                  :</span><span style="color:#A5D6FF"> "border-rose-200 text-rose-700 hover:border-rose-300 hover:bg-rose-50"</span></span>
+<span class="line"><span style="color:#FF7B72">              }</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              Clear completed</span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;</span><span style="color:#7EE787">ul</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"my-4 flex list-none flex-col gap-2 p-0"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">          {</span><span style="color:#F0F6FC">visibleItems.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> ===</span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">li</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-center text-sm text-slate-500"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">              {</span><span style="color:#F0F6FC">ctx.items.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> ===</span><span style="color:#79C0FF"> 0</span></span>
+<span class="line"><span style="color:#FF7B72">                ?</span><span style="color:#A5D6FF"> "No tasks yet. Add your first task above!"</span></span>
+<span class="line"><span style="color:#FF7B72">                :</span><span style="color:#A5D6FF"> `No ${</span><span style="color:#F0F6FC">filter</span><span style="color:#A5D6FF">} tasks right now.`</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">li</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          ) </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">            visibleItems.</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">item</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">              const</span><span style="color:#79C0FF"> isEditing</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> editingId </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> item.id;</span></span>
+<span class="line"><span style="color:#FF7B72">              return</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;</span><span style="color:#7EE787">li</span></span>
+<span class="line"><span style="color:#79C0FF">                  key</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">item.id</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                  className</span><span style="color:#FF7B72">={</span></span>
+<span class="line"><span style="color:#F0F6FC">                    item.done</span></span>
+<span class="line"><span style="color:#FF7B72">                      ?</span><span style="color:#A5D6FF"> "done flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-100 px-4 py-2.5 text-sm text-slate-500 line-through"</span></span>
+<span class="line"><span style="color:#FF7B72">                      :</span><span style="color:#A5D6FF"> "pending flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-800"</span></span>
+<span class="line"><span style="color:#FF7B72">                  }</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                  {</span><span style="color:#F0F6FC">isEditing </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;</span><span style="color:#7EE787">form</span></span>
+<span class="line"><span style="color:#79C0FF">                      phx-submit</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"save-edit"</span></span>
+<span class="line"><span style="color:#79C0FF">                      phx-change</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"edit-change"</span></span>
+<span class="line"><span style="color:#79C0FF">                      className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex w-full flex-col gap-2 no-underline sm:flex-row sm:items-center"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;</span><span style="color:#7EE787">input</span><span style="color:#79C0FF"> type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"hidden"</span><span style="color:#79C0FF"> name</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"id"</span><span style="color:#79C0FF"> value</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">item.id</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> /></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex-1"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                        &#x3C;</span><span style="color:#7EE787">input</span></span>
+<span class="line"><span style="color:#79C0FF">                          id</span><span style="color:#FF7B72">={</span><span style="color:#A5D6FF">`edit-input-${</span><span style="color:#F0F6FC">item</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">id</span><span style="color:#A5D6FF">}`</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                          type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"text"</span></span>
+<span class="line"><span style="color:#79C0FF">                          name</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"label"</span></span>
+<span class="line"><span style="color:#79C0FF">                          value</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">editLabel</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                          aria-label</span><span style="color:#FF7B72">={</span><span style="color:#A5D6FF">`Edit task ${</span><span style="color:#F0F6FC">item</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">id</span><span style="color:#A5D6FF">}`</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                          className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"not-italic no-underline"</span></span>
+<span class="line"><span style="color:#F0F6FC">                        /></span></span>
+<span class="line"><span style="color:#FF7B72">                        {</span><span style="color:#F0F6FC">ctx.editError </span><span style="color:#FF7B72">&#x26;&#x26;</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                          &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"invalid-feedback no-underline"</span><span style="color:#79C0FF"> role</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"alert"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">                            {</span><span style="color:#F0F6FC">ctx.editError</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                          &#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                        )</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex shrink-0 items-center gap-1.5"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                        &#x3C;</span><span style="color:#7EE787">button</span><span style="color:#79C0FF"> type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"submit"</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"px-3 py-1 text-xs"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                          Save</span></span>
+<span class="line"><span style="color:#F0F6FC">                        &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                        &#x3C;</span><span style="color:#7EE787">button</span><span style="color:#79C0FF"> type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span><span style="color:#79C0FF"> phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"cancel-edit"</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"px-3 py-1 text-xs"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                          Cancel</span></span>
+<span class="line"><span style="color:#F0F6FC">                        &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;/</span><span style="color:#7EE787">form</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                  ) </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;</span><span style="color:#7EE787">label</span><span style="color:#79C0FF"> htmlFor</span><span style="color:#FF7B72">={</span><span style="color:#A5D6FF">`item-${</span><span style="color:#F0F6FC">item</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">id</span><span style="color:#A5D6FF">}`</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                        &#x3C;</span><span style="color:#7EE787">input</span></span>
+<span class="line"><span style="color:#79C0FF">                          id</span><span style="color:#FF7B72">={</span><span style="color:#A5D6FF">`item-${</span><span style="color:#F0F6FC">item</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">id</span><span style="color:#A5D6FF">}`</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                          type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"checkbox"</span></span>
+<span class="line"><span style="color:#79C0FF">                          checked</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">item.done</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                          phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"toggle"</span></span>
+<span class="line"><span style="color:#79C0FF">                          phx-value-id</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">item.id</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                          className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"h-4 w-4 rounded border-slate-300 accent-brand text-brand focus:ring-brand"</span></span>
+<span class="line"><span style="color:#F0F6FC">                        /></span></span>
+<span class="line"><span style="color:#FF7B72">                        {</span><span style="color:#F0F6FC">item.label</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;/</span><span style="color:#7EE787">label</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"flex shrink-0 items-center gap-1.5 no-underline"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                        &#x3C;</span><span style="color:#7EE787">button</span></span>
+<span class="line"><span style="color:#79C0FF">                          type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span></span>
+<span class="line"><span style="color:#79C0FF">                          phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"start-edit"</span></span>
+<span class="line"><span style="color:#79C0FF">                          phx-value-id</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">item.id</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                          className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"px-2.5 py-1 text-xs text-slate-600 hover:text-brand-dark"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                          Edit</span></span>
+<span class="line"><span style="color:#F0F6FC">                        &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                        &#x3C;</span><span style="color:#7EE787">button</span></span>
+<span class="line"><span style="color:#79C0FF">                          type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span></span>
+<span class="line"><span style="color:#79C0FF">                          phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"delete-item"</span></span>
+<span class="line"><span style="color:#79C0FF">                          phx-value-id</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">item.id</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                          className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"border-rose-200 px-2.5 py-1 text-xs text-rose-600 hover:border-rose-300 hover:bg-rose-50"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                          Delete</span></span>
+<span class="line"><span style="color:#F0F6FC">                        &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                      &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">                    &#x3C;/></span></span>
+<span class="line"><span style="color:#F0F6FC">                  )</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">                &#x3C;/</span><span style="color:#7EE787">li</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              );</span></span>
+<span class="line"><span style="color:#F0F6FC">            })</span></span>
+<span class="line"><span style="color:#F0F6FC">          )</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;/</span><span style="color:#7EE787">ul</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        {</span><span style="color:#F0F6FC">ctx.showCompletedSummary </span><span style="color:#FF7B72">&#x26;&#x26;</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">p</span><span style="color:#79C0FF"> className</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mt-4 text-sm font-medium text-slate-600"</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"summary"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            Completed </span><span style="color:#FF7B72">{</span><span style="color:#F0F6FC">completedCount</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> of </span><span style="color:#FF7B72">{</span><span style="color:#F0F6FC">ctx.items.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">p</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        )</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">      &#x3C;/</span><span style="color:#7EE787">section</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">    );</span></span>
+<span class="line"><span style="color:#F0F6FC">  },</span></span>
+<span class="line"><span style="color:#F0F6FC">});</span></span></code></pre></div></div></div>
     </div>
-  </body>
-</html>
+  
+      </body>
+    </html>

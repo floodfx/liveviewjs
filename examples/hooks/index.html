@@ -1,118 +1,337 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="csrf-token" content="UFJBj-BmApkaUl_gX5KAm" />
-    <meta name="liveviewjs-base-path" content="&#x2F;examples" />
-    <title data-default="LiveViewJS Examples" data-suffix=" · LiveViewJS">LiveViewJS Examples · LiveViewJS</title>
-    <script>if (new URLSearchParams(window.location.search).get("embed") === "1") document.documentElement.classList.add("is-embed");</script>
-    <script src="&#x2F;examples&#x2F;assets&#x2F;tailwind.js"></script>
-    <style type="text/tailwindcss">
-      @layer base {
-        body { @apply bg-slate-100 text-slate-900 antialiased; }
-        h1 { @apply text-2xl font-bold tracking-tight text-slate-900 mb-3; }
-        h2 { @apply text-lg font-semibold tracking-tight text-slate-900 mb-1.5; }
-        h3 { @apply text-base font-semibold text-slate-900 mb-1; }
-        button { @apply inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-800 shadow-xs transition hover:bg-slate-50 active:bg-slate-100 cursor-pointer; }
-        button[type="submit"] { @apply border-blue-600 bg-blue-600 text-white hover:bg-blue-700; }
-        input[type="text"], input[type="email"] { @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20; }
-        label { @apply block text-sm font-medium text-slate-700 mb-1; }
-      }
-      .badge { @apply inline-flex items-center rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-700; }
-      .badge-idle { @apply bg-slate-200 text-slate-700; }
-      .badge-synced { @apply bg-emerald-100 text-emerald-800; }
-      .history-entry { @apply inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs text-slate-700; }
-      #tsx-counter output#count { @apply my-3 block font-mono text-5xl font-extrabold tracking-tight text-slate-900; }
-      #tsx-checklist li label { @apply mb-0 flex cursor-pointer items-center gap-2.5; }
-      #events > li { @apply flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm; }
-      .invalid-feedback, .entry-error, [data-phx-error-for] { @apply mt-1 block text-xs font-medium text-rose-600; }
-      .drawer.is-saved { @apply border-emerald-500 bg-emerald-50; }
-      [phx-drop-target].phx-drop-target-active { @apply border-blue-600 bg-blue-50; }
-      #nprogress { pointer-events: none; }
-      #nprogress .bar { @apply fixed top-0 left-0 z-50 h-0.5 w-full bg-sky-400; }
-      html.is-embed .gallery-header { display: none !important; }
-      html.is-embed .gallery-content { margin: 12px auto !important; padding: 0 12px !important; }
-      .embed-only-link { display: none; }
-      html.is-embed .embed-only-link { display: inline-flex; }
-      .gallery-source-panel { display: none; }
-      html.gallery-mode-source .gallery-live-panel { display: none !important; }
-      html.gallery-mode-source .gallery-source-panel { display: block !important; }
-      .gallery-tab.is-active { @apply bg-white text-slate-900 shadow-xs; }
-    </style>
-    <script defer phx-track-static type="module" src="&#x2F;examples&#x2F;assets&#x2F;client-wasm.js"></script>
-  </head>
-  <body>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="csrf-token" content="VCgZAyZwUvue8CMcskCdw" />
+        <meta name="liveviewjs-base-path" content="&#x2F;examples" />
+        <title data-default="LiveViewJS Examples" data-suffix=" · LiveViewJS">
+          LiveViewJS Examples · LiveViewJS
+        </title>
+        <style>
+          @font-face {
+            font-family: "LibreFranklin";
+            src: url("/examples/assets/fonts/LibreFranklin-VariableFont_wght.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: normal;
+            font-display: swap;
+          }
+          @font-face {
+            font-family: "LibreFranklin";
+            src: url("/examples/assets/fonts/LibreFranklin-Italic-VariableFont_wght.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: italic;
+            font-display: swap;
+          }
+        </style>
+        <script>
+          if (new URLSearchParams(window.location.search).get("embed") === "1")
+            document.documentElement.classList.add("is-embed");
+        </script>
+        <script src="&#x2F;examples&#x2F;assets&#x2F;tailwind.js"></script>
+        <style type="text/tailwindcss">
+          @theme {
+            --color-brand: #0cafba;
+            --color-brand-dark: #09909a;
+            --color-brand-light: rgba(12, 175, 186, 0.12);
+            --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+          }
+          @layer base {
+            :root {
+              --color-brand: #0cafba;
+              --color-brand-dark: #09909a;
+              --color-brand-light: rgba(12, 175, 186, 0.12);
+              --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+            }
+            body {
+              @apply bg-slate-50 text-slate-900 antialiased;
+            }
+            h1 {
+              @apply font-display text-2xl font-bold tracking-tight text-slate-900 mb-3;
+            }
+            h2 {
+              @apply font-display text-lg font-semibold tracking-tight text-slate-900 mb-1.5;
+            }
+            h3 {
+              @apply font-display text-base font-semibold text-slate-900 mb-1;
+            }
+            button {
+              @apply inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-800 shadow-xs transition hover:border-slate-400 hover:bg-slate-50 active:bg-slate-100 cursor-pointer;
+            }
+            button[type="submit"] {
+              @apply border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark;
+            }
+            input[type="text"],
+            input[type="email"] {
+              @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25;
+            }
+            label {
+              @apply block text-sm font-medium text-slate-700 mb-1;
+            }
+          }
+          .badge {
+            @apply inline-flex items-center rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-700;
+          }
+          .badge-idle {
+            @apply bg-slate-200 text-slate-700;
+          }
+          .badge-synced {
+            @apply bg-teal-50 text-brand-dark ring-1 ring-inset ring-brand/25;
+          }
+          .history-entry {
+            @apply inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs text-slate-700;
+          }
+          #tsx-counter output#count {
+            @apply my-3 block font-mono text-5xl font-extrabold tracking-tight text-slate-900;
+          }
+          #tsx-checklist li label {
+            @apply mb-0 flex cursor-pointer items-center gap-2.5;
+          }
+          #events > li {
+            @apply flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm;
+          }
+          .invalid-feedback,
+          .entry-error,
+          [data-phx-error-for] {
+            @apply mt-1 block text-xs font-medium text-rose-600;
+          }
+          .drawer.is-saved {
+            @apply border-brand bg-teal-50/70;
+          }
+          [phx-drop-target].phx-drop-target-active {
+            @apply border-brand bg-teal-50/70;
+          }
+          #nprogress {
+            pointer-events: none;
+          }
+          #nprogress .bar {
+            @apply fixed top-0 left-0 z-50 h-0.5 w-full bg-brand;
+          }
+          html.is-embed .gallery-header {
+            display: none !important;
+          }
+          html.is-embed .gallery-content {
+            margin: 12px auto !important;
+            padding: 0 12px !important;
+          }
+          .embed-only-link {
+            display: none;
+          }
+          html.is-embed .embed-only-link {
+            display: inline-flex;
+          }
+          .gallery-source-panel {
+            display: none;
+          }
+          html.gallery-mode-source .gallery-live-panel {
+            display: none !important;
+          }
+          html.gallery-mode-source .gallery-source-panel {
+            display: block !important;
+          }
+          .gallery-tab {
+            transition: none;
+          }
+          .gallery-tab:hover {
+            @apply bg-transparent text-slate-900;
+          }
+          .gallery-tab.is-active,
+          .gallery-tab.is-active:hover {
+            @apply bg-white text-slate-900 shadow-xs ring-1 ring-slate-200/80;
+          }
+          #copy-tsx-btn {
+            @apply inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800/90 px-2.5 py-1 text-xs font-medium text-slate-200 shadow-none transition hover:border-brand hover:bg-slate-800 hover:text-white;
+          }
+          #copy-tsx-btn.is-copied {
+            @apply border-brand bg-brand/20 text-brand;
+          }
+          #tsx-source-panel pre.shiki {
+            margin: 0;
+            max-height: 68vh;
+            overflow: auto;
+            padding: 0.875rem 0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+              "Courier New", monospace;
+            font-size: 13px;
+            line-height: 1.65;
+            background-color: #0d1117 !important;
+          }
+          #tsx-source-panel pre.shiki code {
+            display: block;
+            min-width: max-content;
+            counter-reset: shiki-line;
+          }
+          #tsx-source-panel pre.shiki .line {
+            display: inline-block;
+            width: 100%;
+            padding-right: 1.25rem;
+            min-height: 1.65em;
+          }
+          #tsx-source-panel pre.shiki .line:hover {
+            background-color: rgba(12, 175, 186, 0.08);
+          }
+          #tsx-source-panel pre.shiki .line::before {
+            counter-increment: shiki-line;
+            content: counter(shiki-line);
+            display: inline-block;
+            width: 3rem;
+            margin-right: 1rem;
+            padding-right: 0.75rem;
+            text-align: right;
+            color: #6e7681;
+            border-right: 1px solid rgba(148, 163, 184, 0.16);
+            user-select: none;
+            -webkit-user-select: none;
+          }
+        </style>
+        <script defer phx-track-static type="module" src="&#x2F;examples&#x2F;assets&#x2F;client-wasm.js"></script>
+      </head>
+      <body>
+        
     <div
       data-phx-main="true"
-      data-phx-session="eyJhbGciOiJIUzI1NiJ9.eyJfY3NyZl90b2tlbiI6IlVGSkJqLUJtQXBrYVVsX2dYNUtBbSJ9.JPs3XfPlItP6Svnzr4rezqyn1FR8c0XG3jhrmd02rgo"
-      data-phx-static="eyJhbGciOiJIUzI1NiJ9.eyJ2IjoiMS4yLjE4IiwiaWQiOiJwaHgtWnFTSGFxNE1ENDI1OGJTV2JkMnFPIn0._2wzmPHIpDRKvPbydbssGoZloWME1il9uKN1iL_p1Og"
-      id="phx-ZqSHaq4MD4258bSWbd2qO">
-      <div id="examples-gallery-shell" class="min-h-screen"><header class="gallery-header sticky top-0 z-20 border-b border-slate-800 bg-slate-900 px-6 py-3.5 text-white"><div class="mx-auto flex max-w-5xl items-center justify-between gap-4"><a href="/examples/" data-phx-link="redirect" data-phx-link-state="push" id="gallery-home-link" class="text-base font-bold text-white no-underline transition hover:text-sky-300">LiveViewJS TSX Examples Gallery</a><span class="rounded-full bg-slate-800 px-3 py-0.5 font-mono text-xs text-slate-300">&#x2F;examples&#x2F;hooks</span></div></header><div class="gallery-content mx-auto my-7 max-w-5xl px-6"><div id="gallery-view-tabs" phx-update="ignore" class="mb-4 flex flex-wrap items-center justify-between gap-3"><div role="tablist" aria-label="Demo view mode" class="inline-flex rounded-lg border border-slate-200 bg-slate-200/70 p-1"><button id="tab-live-demo" type="button" role="tab" aria-selected="true" data-gallery-tab="live" class="gallery-tab is-active rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">Live Demo</button><button id="tab-tsx-source" type="button" role="tab" aria-selected="false" data-gallery-tab="source" class="gallery-tab rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">TSX Source (hooksTsx.tsx)</button></div><a id="gallery-standalone-link" href="/examples/hooks" target="_blank" rel="noopener noreferrer" class="embed-only-link items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 no-underline transition hover:bg-slate-50">Open standalone ↗</a></div><div class="gallery-live-panel"><section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><h1>Client Hooks Interop</h1><p id="hook-notification" phx-update="ignore" class="min-h-6 text-sm font-semibold text-sky-700"></p><div id="telemetry-widget" phx-hook="TelemetryHook" class="my-3 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5"><span id="ping-count" class="font-mono text-sm font-semibold text-slate-800">Pings: 0</span><span id="hook-reply" phx-update="ignore" class="text-sm font-semibold text-emerald-700"></span><button id="hook-ping-btn" type="button">Ping server from hook</button></div><div class="mt-4 flex flex-wrap gap-2"><button type="button" phx-click="notify-client">Push server event</button><button type="button" phx-click="toggle-widget">Toggle hook widget</button></div></section></div><div id="tsx-source-panel" phx-update="ignore" class="gallery-source-panel overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 text-slate-100 shadow-sm"><div class="flex items-center justify-between border-b border-slate-800 bg-slate-900 px-4 py-2.5"><span class="font-mono text-xs font-semibold text-sky-300">hooksTsx.tsx</span><span class="font-mono text-xs text-slate-400">TSX LiveView</span></div><pre class="m-0 max-h-[68vh] overflow-auto p-4 font-mono text-xs leading-relaxed text-slate-100"><code>import { createLiveView, defineHooks } from &quot;liveviewjs&quot;;
-import { tsxDemoHooks as baseDemoHooks } from &quot;.&#x2F;demoHooks&quot;;
+      data-phx-session="eyJhbGciOiJIUzI1NiJ9.eyJfY3NyZl90b2tlbiI6IlZDZ1pBeVp3VXZ1ZThDTWNza0NkdyJ9.95euFUblXaZy5vu07JUkQ_TsbZOankxlximMvPTQgO4"
+      data-phx-static="eyJhbGciOiJIUzI1NiJ9.eyJ2IjoiMS4yLjE4IiwiaWQiOiJwaHgtSFJ4ckQ3MEZvZExYcnQ3SU5ZUFJzIn0.iFgNYT4KTEDdrkF-lKfVudFITuWT8CjBWoAWpxwj8wI"
+      id="phx-HRxrD70FodLXrt7INYPRs">
+      <div id="examples-gallery-shell" class="min-h-screen"><header class="gallery-header sticky top-0 z-20 border-b border-slate-800/90 bg-slate-950/95 px-6 py-3 text-white backdrop-blur"><div class="mx-auto flex max-w-5xl items-center justify-between gap-4"><a href="/examples/" data-phx-link="redirect" data-phx-link-state="push" id="gallery-home-link" class="flex items-center gap-3 text-white no-underline transition hover:opacity-90"><span class="font-display text-xl tracking-wide text-brand"><span class="font-semibold">LiveView</span><span class="font-thin">JS</span></span><span class="hidden border-l border-slate-700 pl-3 text-xs font-medium tracking-wide text-slate-300 sm:inline">TSX Examples Gallery</span></a><span class="rounded-full border border-slate-800 bg-slate-900 px-3 py-0.5 font-mono text-xs text-slate-300">&#x2F;examples&#x2F;hooks</span></div></header><div class="gallery-content mx-auto my-7 max-w-5xl px-6"><div id="gallery-view-tabs" phx-update="ignore" class="mb-4 flex flex-wrap items-center justify-between gap-3"><div role="tablist" aria-label="Demo view mode" class="inline-flex rounded-lg border border-slate-200 bg-slate-200/70 p-1"><button id="tab-live-demo" type="button" role="tab" aria-selected="true" data-gallery-tab="live" class="gallery-tab is-active rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">Live Demo</button><button id="tab-tsx-source" type="button" role="tab" aria-selected="false" data-gallery-tab="source" class="gallery-tab rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">TSX Source (hooks.tsx)</button></div><a id="gallery-standalone-link" href="/examples/hooks" target="_blank" rel="noopener noreferrer" class="embed-only-link items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-brand-dark no-underline transition hover:border-brand hover:bg-teal-50/50">Open standalone ↗</a></div><div class="gallery-live-panel"><section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><h1>Client Hooks Interop</h1><p id="hook-notification" phx-update="ignore" class="min-h-6 text-sm font-semibold text-brand-dark"></p><div id="telemetry-widget" phx-hook="TelemetryHook" class="my-3 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5"><span id="ping-count" class="font-mono text-sm font-semibold text-slate-800">Pings: 0</span><span id="hook-reply" phx-update="ignore" class="text-sm font-semibold text-emerald-700"></span><button id="hook-ping-btn" type="button">Ping server from hook</button></div><div class="mt-4 flex flex-wrap gap-2"><button type="button" phx-click="notify-client">Push server event</button><button type="button" phx-click="toggle-widget">Toggle hook widget</button></div></section></div><div id="tsx-source-panel" phx-update="ignore" class="gallery-source-panel overflow-hidden rounded-2xl border border-slate-800 bg-[#0d1117] text-slate-100 shadow-sm"><div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-[#161b22] px-4 py-2.5"><div class="flex items-center gap-2.5"><span class="font-mono text-xs font-semibold text-brand">hooks.tsx</span><span class="rounded-full border border-slate-700/80 bg-slate-800/80 px-2 py-0.5 font-mono text-[11px] text-slate-400">TSX LiveView</span></div><button id="copy-tsx-btn" type="button" data-raw-source="import { createLiveView, defineHooks } from &quot;liveviewjs&quot;;
+import { tsxDemoHooks as baseDemoHooks } from &quot;./demoHooks&quot;;
 
-export type TsxHooksContext &#x3D; {
+export type TsxHooksContext = {
   pings: number;
   active: boolean;
 };
 
-export type TsxHooksEvents &#x3D;
+export type TsxHooksEvents =
   | { type: &quot;hook-ping&quot;; count: number }
   | { type: &quot;notify-client&quot; }
   | { type: &quot;toggle-widget&quot; };
 
-&#x2F;**
- * Strongly typed client hook definition ready to pass into &#x60;new LiveSocket(&quot;&#x2F;live&quot;, Socket, { hooks })&#x60;.
- *&#x2F;
-export const tsxDemoHooks &#x3D; defineHooks(baseDemoHooks);
+/**
+ * Strongly typed client hook definition ready to pass into `new LiveSocket(&quot;/live&quot;, Socket, { hooks })`.
+ */
+export const tsxDemoHooks = defineHooks(baseDemoHooks);
 
-export const tsxHooksLiveView &#x3D; createLiveView&lt;TsxHooksContext, TsxHooksEvents&gt;({
+export const tsxHooksLiveView = createLiveView&lt;TsxHooksContext, TsxHooksEvents&gt;({
   mount(socket) {
     socket.assign({ pings: 0, active: true });
   },
   handleEvent(event, socket) {
-    if (event.type &#x3D;&#x3D;&#x3D; &quot;hook-ping&quot;) {
+    if (event.type === &quot;hook-ping&quot;) {
       socket.assign({ pings: event.count });
-      socket.reply({ ack: &#x60;pong:${event.count}&#x60; });
-    } else if (event.type &#x3D;&#x3D;&#x3D; &quot;notify-client&quot;) {
+      socket.reply({ ack: `pong:${event.count}` });
+    } else if (event.type === &quot;notify-client&quot;) {
       socket.pushEvent({ type: &quot;server-notify&quot;, note: &quot;Server event delivered&quot; });
-    } else if (event.type &#x3D;&#x3D;&#x3D; &quot;toggle-widget&quot;) {
-      socket.assign((ctx) &#x3D;&gt; ({ active: !ctx.active }));
+    } else if (event.type === &quot;toggle-widget&quot;) {
+      socket.assign((ctx) =&gt; ({ active: !ctx.active }));
     }
   },
   render(ctx) {
     return (
-      &lt;section class&#x3D;&quot;rounded-2xl border border-slate-200 bg-white p-6 shadow-sm&quot;&gt;
-        &lt;h1&gt;Client Hooks Interop&lt;&#x2F;h1&gt;
-        &lt;p id&#x3D;&quot;hook-notification&quot; phx-update&#x3D;&quot;ignore&quot; class&#x3D;&quot;min-h-6 text-sm font-semibold text-sky-700&quot;&gt;&lt;&#x2F;p&gt;
+      &lt;section class=&quot;rounded-2xl border border-slate-200 bg-white p-6 shadow-sm&quot;&gt;
+        &lt;h1&gt;Client Hooks Interop&lt;/h1&gt;
+        &lt;p
+          id=&quot;hook-notification&quot;
+          phx-update=&quot;ignore&quot;
+          class=&quot;min-h-6 text-sm font-semibold text-brand-dark&quot;&gt;&lt;/p&gt;
         {ctx.active &amp;&amp; (
           &lt;div
-            id&#x3D;&quot;telemetry-widget&quot;
-            phx-hook&#x3D;&quot;TelemetryHook&quot;
-            class&#x3D;&quot;my-3 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5&quot;
-          &gt;
-            &lt;span id&#x3D;&quot;ping-count&quot; class&#x3D;&quot;font-mono text-sm font-semibold text-slate-800&quot;&gt;
+            id=&quot;telemetry-widget&quot;
+            phx-hook=&quot;TelemetryHook&quot;
+            class=&quot;my-3 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5&quot;&gt;
+            &lt;span id=&quot;ping-count&quot; class=&quot;font-mono text-sm font-semibold text-slate-800&quot;&gt;
               Pings: {ctx.pings}
-            &lt;&#x2F;span&gt;
-            &lt;span id&#x3D;&quot;hook-reply&quot; phx-update&#x3D;&quot;ignore&quot; class&#x3D;&quot;text-sm font-semibold text-emerald-700&quot;&gt;&lt;&#x2F;span&gt;
-            &lt;button id&#x3D;&quot;hook-ping-btn&quot; type&#x3D;&quot;button&quot;&gt;
+            &lt;/span&gt;
+            &lt;span
+              id=&quot;hook-reply&quot;
+              phx-update=&quot;ignore&quot;
+              class=&quot;text-sm font-semibold text-emerald-700&quot;&gt;&lt;/span&gt;
+            &lt;button id=&quot;hook-ping-btn&quot; type=&quot;button&quot;&gt;
               Ping server from hook
-            &lt;&#x2F;button&gt;
-          &lt;&#x2F;div&gt;
+            &lt;/button&gt;
+          &lt;/div&gt;
         )}
-        &lt;div class&#x3D;&quot;mt-4 flex flex-wrap gap-2&quot;&gt;
-          &lt;button type&#x3D;&quot;button&quot; phx-click&#x3D;&quot;notify-client&quot;&gt;
+        &lt;div class=&quot;mt-4 flex flex-wrap gap-2&quot;&gt;
+          &lt;button type=&quot;button&quot; phx-click=&quot;notify-client&quot;&gt;
             Push server event
-          &lt;&#x2F;button&gt;
-          &lt;button type&#x3D;&quot;button&quot; phx-click&#x3D;&quot;toggle-widget&quot;&gt;
+          &lt;/button&gt;
+          &lt;button type=&quot;button&quot; phx-click=&quot;toggle-widget&quot;&gt;
             Toggle hook widget
-          &lt;&#x2F;button&gt;
-        &lt;&#x2F;div&gt;
-      &lt;&#x2F;section&gt;
+          &lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
     );
   },
 });
-</code></pre></div></div></div>
+" aria-label="Copy hooks.tsx source"><span data-copy-label="true">Copy TSX</span></button></div><pre class="shiki github-dark-default" style="background-color:#0d1117;color:#f0f6fc" tabindex="0"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> { createLiveView, defineHooks } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "liveviewjs"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> { tsxDemoHooks </span><span style="color:#FF7B72">as</span><span style="color:#F0F6FC"> baseDemoHooks } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./demoHooks"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> type</span><span style="color:#FFA657"> TsxHooksContext</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FFA657">  pings</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">  active</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> boolean</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> type</span><span style="color:#FFA657"> TsxHooksEvents</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "hook-ping"</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">count</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "notify-client"</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#FF7B72">  |</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">type</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> "toggle-widget"</span><span style="color:#F0F6FC"> };</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9198A1">/**</span></span>
+<span class="line"><span style="color:#9198A1"> * Strongly typed client hook definition ready to pass into `new LiveSocket("/live", Socket, { hooks })`.</span></span>
+<span class="line"><span style="color:#9198A1"> */</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> const</span><span style="color:#79C0FF"> tsxDemoHooks</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> defineHooks</span><span style="color:#F0F6FC">(baseDemoHooks);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> const</span><span style="color:#79C0FF"> tsxHooksLiveView</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> createLiveView</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">TsxHooksContext</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">TsxHooksEvents</span><span style="color:#F0F6FC">>({</span></span>
+<span class="line"><span style="color:#D2A8FF">  mount</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">    socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ pings: </span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">, active: </span><span style="color:#79C0FF">true</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#F0F6FC">  },</span></span>
+<span class="line"><span style="color:#D2A8FF">  handleEvent</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">event</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">    if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "hook-ping"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ pings: event.count });</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">reply</span><span style="color:#F0F6FC">({ ack: </span><span style="color:#A5D6FF">`pong:${</span><span style="color:#F0F6FC">event</span><span style="color:#A5D6FF">.</span><span style="color:#F0F6FC">count</span><span style="color:#A5D6FF">}`</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#F0F6FC">    } </span><span style="color:#FF7B72">else</span><span style="color:#FF7B72"> if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "notify-client"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">pushEvent</span><span style="color:#F0F6FC">({ type: </span><span style="color:#A5D6FF">"server-notify"</span><span style="color:#F0F6FC">, note: </span><span style="color:#A5D6FF">"Server event delivered"</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#F0F6FC">    } </span><span style="color:#FF7B72">else</span><span style="color:#FF7B72"> if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "toggle-widget"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">ctx</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> ({ active: </span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">ctx.active }));</span></span>
+<span class="line"><span style="color:#F0F6FC">    }</span></span>
+<span class="line"><span style="color:#F0F6FC">  },</span></span>
+<span class="line"><span style="color:#D2A8FF">  render</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">ctx</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">    return</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">      &#x3C;</span><span style="color:#7EE787">section</span><span style="color:#79C0FF"> class</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;</span><span style="color:#7EE787">h1</span><span style="color:#F0F6FC">>Client Hooks Interop&#x3C;/</span><span style="color:#7EE787">h1</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;</span><span style="color:#7EE787">p</span></span>
+<span class="line"><span style="color:#79C0FF">          id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"hook-notification"</span></span>
+<span class="line"><span style="color:#79C0FF">          phx-update</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"ignore"</span></span>
+<span class="line"><span style="color:#79C0FF">          class</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"min-h-6 text-sm font-semibold text-brand-dark"</span><span style="color:#F0F6FC">>&#x3C;/</span><span style="color:#7EE787">p</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">        {</span><span style="color:#F0F6FC">ctx.active </span><span style="color:#FF7B72">&#x26;&#x26;</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">div</span></span>
+<span class="line"><span style="color:#79C0FF">            id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"telemetry-widget"</span></span>
+<span class="line"><span style="color:#79C0FF">            phx-hook</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"TelemetryHook"</span></span>
+<span class="line"><span style="color:#79C0FF">            class</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"my-3 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">span</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"ping-count"</span><span style="color:#79C0FF"> class</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"font-mono text-sm font-semibold text-slate-800"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              Pings: </span><span style="color:#FF7B72">{</span><span style="color:#F0F6FC">ctx.pings</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">span</span></span>
+<span class="line"><span style="color:#79C0FF">              id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"hook-reply"</span></span>
+<span class="line"><span style="color:#79C0FF">              phx-update</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"ignore"</span></span>
+<span class="line"><span style="color:#79C0FF">              class</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"text-sm font-semibold text-emerald-700"</span><span style="color:#F0F6FC">>&#x3C;/</span><span style="color:#7EE787">span</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">button</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"hook-ping-btn"</span><span style="color:#79C0FF"> type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">              Ping server from hook</span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        )</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;</span><span style="color:#7EE787">div</span><span style="color:#79C0FF"> class</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"mt-4 flex flex-wrap gap-2"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">button</span><span style="color:#79C0FF"> type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span><span style="color:#79C0FF"> phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"notify-client"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            Push server event</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">button</span><span style="color:#79C0FF"> type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"button"</span><span style="color:#79C0FF"> phx-click</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"toggle-widget"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">            Toggle hook widget</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">button</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;/</span><span style="color:#7EE787">div</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">      &#x3C;/</span><span style="color:#7EE787">section</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">    );</span></span>
+<span class="line"><span style="color:#F0F6FC">  },</span></span>
+<span class="line"><span style="color:#F0F6FC">});</span></span></code></pre></div></div></div>
     </div>
-  </body>
-</html>
+  
+      </body>
+    </html>

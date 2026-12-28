@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="csrf-token" content="prahOqRTfmAlNv_0YMZ5W" />
+        <meta name="liveviewjs-base-path" content="&#x2F;examples" />
+        <title data-default="Shopify Storefront" data-suffix=" · LiveViewJS">
+          Shopify Storefront · LiveViewJS
+        </title>
+        <style>
+          @font-face {
+            font-family: "LibreFranklin";
+            src: url("/examples/assets/fonts/LibreFranklin-VariableFont_wght.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: normal;
+            font-display: swap;
+          }
+          @font-face {
+            font-family: "LibreFranklin";
+            src: url("/examples/assets/fonts/LibreFranklin-Italic-VariableFont_wght.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: italic;
+            font-display: swap;
+          }
+        </style>
+        <script>
+          if (new URLSearchParams(window.location.search).get("embed") === "1")
+            document.documentElement.classList.add("is-embed");
+        </script>
+        <script src="&#x2F;examples&#x2F;assets&#x2F;tailwind.js"></script>
+        <style type="text/tailwindcss">
+          @theme {
+            --color-brand: #0cafba;
+            --color-brand-dark: #09909a;
+            --color-brand-light: rgba(12, 175, 186, 0.12);
+            --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+          }
+          @layer base {
+            :root {
+              --color-brand: #0cafba;
+              --color-brand-dark: #09909a;
+              --color-brand-light: rgba(12, 175, 186, 0.12);
+              --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+            }
+            body {
+              @apply bg-slate-50 text-slate-900 antialiased;
+            }
+            h1 {
+              @apply font-display text-2xl font-bold tracking-tight text-slate-900 mb-3;
+            }
+            h2 {
+              @apply font-display text-lg font-semibold tracking-tight text-slate-900 mb-1.5;
+            }
+            h3 {
+              @apply font-display text-base font-semibold text-slate-900 mb-1;
+            }
+            button {
+              @apply inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-800 shadow-xs transition hover:border-slate-400 hover:bg-slate-50 active:bg-slate-100 cursor-pointer;
+            }
+            button[type="submit"] {
+              @apply border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark;
+            }
+            input[type="text"],
+            input[type="email"] {
+              @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25;
+            }
+            label {
+              @apply block text-sm font-medium text-slate-700 mb-1;
+            }
+          }
+          .badge {
+            @apply inline-flex items-center rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-700;
+          }
+          .badge-idle {
+            @apply bg-slate-200 text-slate-700;
+          }
+          .badge-synced {
+            @apply bg-teal-50 text-brand-dark ring-1 ring-inset ring-brand/25;
+          }
+          .history-entry {
+            @apply inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs text-slate-700;
+          }
+          #tsx-counter output#count {
+            @apply my-3 block font-mono text-5xl font-extrabold tracking-tight text-slate-900;
+          }
+          #tsx-checklist li label {
+            @apply mb-0 flex cursor-pointer items-center gap-2.5;
+          }
+          #events > li {
+            @apply flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm;
+          }
+          .invalid-feedback,
+          .entry-error,
+          [data-phx-error-for] {
+            @apply mt-1 block text-xs font-medium text-rose-600;
+          }
+          .drawer.is-saved {
+            @apply border-brand bg-teal-50/70;
+          }
+          [phx-drop-target].phx-drop-target-active {
+            @apply border-brand bg-teal-50/70;
+          }
+          #nprogress {
+            pointer-events: none;
+          }
+          #nprogress .bar {
+            @apply fixed top-0 left-0 z-50 h-0.5 w-full bg-brand;
+          }
+          html.is-embed .gallery-header {
+            display: none !important;
+          }
+          html.is-embed .gallery-content {
+            margin: 12px auto !important;
+            padding: 0 12px !important;
+          }
+          .embed-only-link {
+            display: none;
+          }
+          html.is-embed .embed-only-link {
+            display: inline-flex;
+          }
+          .gallery-source-panel {
+            display: none;
+          }
+          html.gallery-mode-source .gallery-live-panel {
+            display: none !important;
+          }
+          html.gallery-mode-source .gallery-source-panel {
+            display: block !important;
+          }
+          .gallery-tab {
+            transition: none;
+          }
+          .gallery-tab:hover {
+            @apply bg-transparent text-slate-900;
+          }
+          .gallery-tab.is-active,
+          .gallery-tab.is-active:hover {
+            @apply bg-white text-slate-900 shadow-xs ring-1 ring-slate-200/80;
+          }
+          #copy-tsx-btn {
+            @apply inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800/90 px-2.5 py-1 text-xs font-medium text-slate-200 shadow-none transition hover:border-brand hover:bg-slate-800 hover:text-white;
+          }
+          #copy-tsx-btn.is-copied {
+            @apply border-brand bg-brand/20 text-brand;
+          }
+          #tsx-source-panel pre.shiki {
+            margin: 0;
+            max-height: 68vh;
+            overflow: auto;
+            padding: 0.875rem 0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+              "Courier New", monospace;
+            font-size: 13px;
+            line-height: 1.65;
+            background-color: #0d1117 !important;
+          }
+          #tsx-source-panel pre.shiki code {
+            display: block;
+            min-width: max-content;
+            counter-reset: shiki-line;
+          }
+          #tsx-source-panel pre.shiki .line {
+            display: inline-block;
+            width: 100%;
+            padding-right: 1.25rem;
+            min-height: 1.65em;
+          }
+          #tsx-source-panel pre.shiki .line:hover {
+            background-color: rgba(12, 175, 186, 0.08);
+          }
+          #tsx-source-panel pre.shiki .line::before {
+            counter-increment: shiki-line;
+            content: counter(shiki-line);
+            display: inline-block;
+            width: 3rem;
+            margin-right: 1rem;
+            padding-right: 0.75rem;
+            text-align: right;
+            color: #6e7681;
+            border-right: 1px solid rgba(148, 163, 184, 0.16);
+            user-select: none;
+            -webkit-user-select: none;
+          }
+        </style>
+        <script defer phx-track-static type="module" src="&#x2F;examples&#x2F;assets&#x2F;client-wasm.js"></script>
+      </head>
+      <body>
+        
+    <div
+      data-phx-main="true"
+      data-phx-session="eyJhbGciOiJIUzI1NiJ9.eyJfY3NyZl90b2tlbiI6InByYWhPcVJUZm1BbE52XzBZTVo1VyJ9.0pHJxJgb9WD4FEro97FiZ7TBkH9Aug1uh0fVixczPrs"
+      data-phx-static="eyJhbGciOiJIUzI1NiJ9.eyJ2IjoiMS4yLjE4IiwiaWQiOiJwaHgtcTJGNHFJT2NPLUEwUTlVdHdwNnlWIn0.aY5MyVl798PjsvB61aK74RWa56UDp_4AO5a4ulMhsJU"
+      id="phx-q2F4qIOcO-A0Q9Utwp6yV">
+      <div id="examples-gallery-shell" class="min-h-screen"><header class="gallery-header sticky top-0 z-20 border-b border-slate-800/90 bg-slate-950/95 px-6 py-3 text-white backdrop-blur"><div class="mx-auto flex max-w-5xl items-center justify-between gap-4"><a href="/examples/" data-phx-link="redirect" data-phx-link-state="push" id="gallery-home-link" class="flex items-center gap-3 text-white no-underline transition hover:opacity-90"><span class="font-display text-xl tracking-wide text-brand"><span class="font-semibold">LiveView</span><span class="font-thin">JS</span></span><span class="hidden border-l border-slate-700 pl-3 text-xs font-medium tracking-wide text-slate-300 sm:inline">TSX Examples Gallery</span></a><span class="rounded-full border border-slate-800 bg-slate-900 px-3 py-0.5 font-mono text-xs text-slate-300">&#x2F;examples&#x2F;showcase&#x2F;shop</span></div></header><div class="gallery-content mx-auto my-7 max-w-5xl px-6"><div id="gallery-view-tabs" phx-update="ignore" class="mb-4 flex flex-wrap items-center justify-between gap-3"><div role="tablist" aria-label="Demo view mode" class="inline-flex rounded-lg border border-slate-200 bg-slate-200/70 p-1"><button id="tab-live-demo" type="button" role="tab" aria-selected="true" data-gallery-tab="live" class="gallery-tab is-active rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">Live Demo</button><button id="tab-tsx-source" type="button" role="tab" aria-selected="false" data-gallery-tab="source" class="gallery-tab rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">TSX Source (shop&#x2F;index.tsx)</button></div><a id="gallery-standalone-link" href="/examples/showcase/shop" target="_blank" rel="noopener noreferrer" class="embed-only-link items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-brand-dark no-underline transition hover:border-brand hover:bg-teal-50/50">Open standalone ↗</a></div><div class="gallery-live-panel"><main id="showcase-shop" class="space-y-6"><section class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs"><div class="border-b border-slate-200/80 bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 px-6 py-5 text-white"><div class="flex flex-wrap items-center justify-between gap-4"><div class="space-y-1"><div class="flex flex-wrap items-center gap-2"><span class="inline-flex items-center gap-1.5 rounded-full border border-brand/40 bg-brand/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-brand"><span class="h-1.5 w-1.5 rounded-full bg-brand"></span>mock.shop GraphQL</span><span class="rounded-full border border-slate-700 bg-slate-800/80 px-2.5 py-0.5 font-mono text-[11px] text-slate-300">Zero-Auth Storefront</span></div><h1 class="m-0 font-display text-2xl font-bold tracking-tight text-white">LiveViewJS <span class="text-brand">Catalog Storefront</span></h1><p class="m-0 max-w-2xl text-sm text-slate-300">Real-time Shopify Storefront GraphQL catalog with debounced URL-synced search, keyed-move (<code class="font-mono text-xs text-brand">km</code>) sorting, variant quick-view, and instant JS-command cart drawer.</p></div><button id="shop-open-cart-btn" type="button" phx-click="[[&quot;push_focus&quot;,{}],[&quot;show&quot;,{&quot;to&quot;:&quot;#shop-cart-backdrop&quot;,&quot;transition&quot;:[[&quot;transition-opacity&quot;,&quot;duration-200&quot;,&quot;ease-out&quot;],[&quot;opacity-0&quot;],[&quot;opacity-100&quot;]]}],[&quot;show&quot;,{&quot;display&quot;:&quot;flex&quot;,&quot;to&quot;:&quot;#shop-cart-drawer&quot;,&quot;transition&quot;:[[&quot;transition-transform&quot;,&quot;duration-200&quot;,&quot;ease-out&quot;],[&quot;translate-x-full&quot;],[&quot;translate-x-0&quot;]]}],[&quot;set_attr&quot;,{&quot;attr&quot;:[&quot;aria-hidden&quot;,&quot;false&quot;],&quot;to&quot;:&quot;#shop-cart-drawer&quot;}],[&quot;focus_first&quot;,{&quot;to&quot;:&quot;#shop-cart-drawer&quot;}],[&quot;push&quot;,{&quot;event&quot;:&quot;set-cart-open&quot;,&quot;value&quot;:{&quot;open&quot;:&quot;true&quot;}}]]" class="inline-flex items-center gap-3 rounded-xl border border-brand/50 bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:border-brand-dark hover:bg-brand-dark"><span>Cart</span><span id="shop-cart-badge" class="inline-flex min-w-6 items-center justify-center rounded-full bg-slate-950/30 px-2 py-0.5 font-mono text-xs font-bold text-white">0</span></button></div></div><div class="space-y-4 px-6 py-4"><div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between"><form id="shop-search-form" phx-change="search" phx-submit="search" class="relative flex-1 md:max-w-md"><label for="shop-search-input" class="sr-only">Search products</label><input id="shop-search-input" type="search" name="q" value="" phx-debounce="200" autocomplete="off" placeholder="Search hoodies, sneakers, sunnies, cotton..." class="block w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3.5 py-2 text-sm text-slate-900 shadow-xs transition placeholder:text-slate-400 focus:border-brand focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/25"></form><div class="flex flex-wrap items-center gap-2"><span class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Sort:</span><div id="shop-sort-controls" role="group" aria-label="Sort products" class="inline-flex flex-wrap gap-1.5"><a href="/examples/showcase/shop" data-phx-link="patch" data-phx-link-state="push" id="shop-sort-featured" class="rounded-lg border border-brand bg-brand px-3 py-1.5 text-xs font-semibold text-white no-underline shadow-xs">Featured</a><a href="/examples/showcase/shop?sort=price-asc" data-phx-link="patch" data-phx-link-state="push" id="shop-sort-price-asc" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 no-underline transition hover:border-brand hover:text-brand-dark">Price: Low → High</a><a href="/examples/showcase/shop?sort=price-desc" data-phx-link="patch" data-phx-link-state="push" id="shop-sort-price-desc" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 no-underline transition hover:border-brand hover:text-brand-dark">Price: High → Low</a><a href="/examples/showcase/shop?sort=title-asc" data-phx-link="patch" data-phx-link-state="push" id="shop-sort-title-asc" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 no-underline transition hover:border-brand hover:text-brand-dark">Title A–Z</a></div></div></div><nav id="shop-collection-pills" aria-label="Filter by collection" class="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3"><a href="/examples/showcase/shop" data-phx-link="patch" data-phx-link-state="push" id="shop-collection-all" class="rounded-full border border-brand bg-teal-50 px-3.5 py-1 text-xs font-semibold text-brand-dark no-underline ring-1 ring-brand/20">All Products</a></nav></div></section><section id="shop-loading-state" aria-busy="true" class="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs"><div class="flex items-center justify-between"><p class="m-0 text-sm font-medium text-slate-600">Loading live catalog from <code class="font-mono text-xs text-brand-dark">mock.shop/api</code>...</p><span class="h-2.5 w-2.5 animate-pulse rounded-full bg-brand"></span></div><div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"><div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-4"><div class="mb-3 aspect-square rounded-lg bg-slate-200/70"></div><div class="mb-2 h-4 w-2/3 rounded bg-slate-200/80"></div><div class="h-3 w-1/3 rounded bg-slate-200/60"></div></div><div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-4"><div class="mb-3 aspect-square rounded-lg bg-slate-200/70"></div><div class="mb-2 h-4 w-2/3 rounded bg-slate-200/80"></div><div class="h-3 w-1/3 rounded bg-slate-200/60"></div></div><div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-4"><div class="mb-3 aspect-square rounded-lg bg-slate-200/70"></div><div class="mb-2 h-4 w-2/3 rounded bg-slate-200/80"></div><div class="h-3 w-1/3 rounded bg-slate-200/60"></div></div><div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-4"><div class="mb-3 aspect-square rounded-lg bg-slate-200/70"></div><div class="mb-2 h-4 w-2/3 rounded bg-slate-200/80"></div><div class="h-3 w-1/3 rounded bg-slate-200/60"></div></div><div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-4"><div class="mb-3 aspect-square rounded-lg bg-slate-200/70"></div><div class="mb-2 h-4 w-2/3 rounded bg-slate-200/80"></div><div class="h-3 w-1/3 rounded bg-slate-200/60"></div></div><div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-4"><div class="mb-3 aspect-square rounded-lg bg-slate-200/70"></div><div class="mb-2 h-4 w-2/3 rounded bg-slate-200/80"></div><div class="h-3 w-1/3 rounded bg-slate-200/60"></div></div></div></section><div id="shop-cart-backdrop" style="display: none;" phx-click="[[&quot;hide&quot;,{&quot;to&quot;:&quot;#shop-cart-drawer&quot;,&quot;transition&quot;:[[&quot;transition-transform&quot;,&quot;duration-150&quot;,&quot;ease-in&quot;],[&quot;translate-x-0&quot;],[&quot;translate-x-full&quot;]]}],[&quot;hide&quot;,{&quot;to&quot;:&quot;#shop-cart-backdrop&quot;,&quot;transition&quot;:[[&quot;transition-opacity&quot;,&quot;duration-150&quot;,&quot;ease-in&quot;],[&quot;opacity-100&quot;],[&quot;opacity-0&quot;]]}],[&quot;set_attr&quot;,{&quot;attr&quot;:[&quot;aria-hidden&quot;,&quot;true&quot;],&quot;to&quot;:&quot;#shop-cart-drawer&quot;}],[&quot;pop_focus&quot;,{}],[&quot;push&quot;,{&quot;event&quot;:&quot;set-cart-open&quot;,&quot;value&quot;:{&quot;open&quot;:&quot;false&quot;}}]]" class="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-xs"></div><aside id="shop-cart-drawer" role="dialog" aria-label="Shopping Cart" aria-hidden="true" style="display: none;" phx-key="escape" class="fixed inset-y-0 right-0 z-50 w-full max-w-md flex-col border-l border-slate-200 bg-white shadow-2xl"><div class="flex items-center justify-between border-b border-slate-200 px-5 py-4"><div class="flex items-center gap-2.5"><h2 class="m-0 font-display text-lg font-bold text-slate-900">Your Cart</h2><span class="rounded-full bg-teal-50 px-2.5 py-0.5 font-mono text-xs font-semibold text-brand-dark">0 items</span></div><button id="shop-close-cart-btn" type="button" aria-label="Close shopping cart" phx-click="[[&quot;hide&quot;,{&quot;to&quot;:&quot;#shop-cart-drawer&quot;,&quot;transition&quot;:[[&quot;transition-transform&quot;,&quot;duration-150&quot;,&quot;ease-in&quot;],[&quot;translate-x-0&quot;],[&quot;translate-x-full&quot;]]}],[&quot;hide&quot;,{&quot;to&quot;:&quot;#shop-cart-backdrop&quot;,&quot;transition&quot;:[[&quot;transition-opacity&quot;,&quot;duration-150&quot;,&quot;ease-in&quot;],[&quot;opacity-100&quot;],[&quot;opacity-0&quot;]]}],[&quot;set_attr&quot;,{&quot;attr&quot;:[&quot;aria-hidden&quot;,&quot;true&quot;],&quot;to&quot;:&quot;#shop-cart-drawer&quot;}],[&quot;pop_focus&quot;,{}],[&quot;push&quot;,{&quot;event&quot;:&quot;set-cart-open&quot;,&quot;value&quot;:{&quot;open&quot;:&quot;false&quot;}}]]" class="h-8 w-8 rounded-full border-slate-200 p-0 text-sm font-bold text-slate-600 hover:text-slate-900">&times;</button></div><div class="flex-1 space-y-5 overflow-y-auto px-5 py-4"><div id="shop-cart-empty" class="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-10 text-center"><p class="mb-1 text-sm font-semibold text-slate-800">Your cart is empty</p><p class="m-0 text-xs text-slate-500">Add any item from the live Shopify catalog to test server-computed totals and demo checkout validation.</p></div></div></aside></main></div><div id="tsx-source-panel" phx-update="ignore" class="gallery-source-panel overflow-hidden rounded-2xl border border-slate-800 bg-[#0d1117] text-slate-100 shadow-sm"><div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-[#161b22] px-4 py-2.5"><div class="flex items-center gap-2.5"><span class="font-mono text-xs font-semibold text-brand">shop&#x2F;index.tsx</span><span class="rounded-full border border-slate-700/80 bg-slate-800/80 px-2 py-0.5 font-mono text-[11px] text-slate-400">TSX LiveView</span></div><button id="copy-tsx-btn" type="button" data-raw-source="import { AsyncResult, createLiveView } from &quot;liveviewjs&quot;;
+import { normalizeBasePath, withBasePath } from &quot;../../../galleryBasePath&quot;;
+import { fetchCatalogFromMockShop } from &quot;./api&quot;;
+import {
+  addItemToCart,
+  buildDemoOrderSummary,
+  buildShopSearchParams,
+  computeCartTotals,
+  findMatchingVariant,
+  getDefaultVariant,
+  parseSortKey,
+  shopCheckoutForm,
+  sortProducts,
+  updateCartItemQuantity,
+} from &quot;./cart&quot;;
+import {
+  ShopCartDrawer,
+  ShopErrorBanner,
+  ShopHeader,
+  ShopLoadingState,
+  ShopProductGrid,
+  ShopQuickViewModal,
+} from &quot;./components&quot;;
+import type { ShopCatalogData, ShopContext, ShopEvents } from &quot;./types&quot;;
+
+export { MOCK_SHOP_API_URL } from &quot;./api&quot;;
+export { shopCheckoutForm } from &quot;./cart&quot;;
+export type {
+  CartItem,
+  CheckoutFormData,
+  DemoOrderSummary,
+  ShippingMethod,
+  ShopCatalogData,
+  ShopCollection,
+  ShopContext,
+  ShopEvents,
+  ShopImage,
+  ShopProduct,
+  ShopProductOption,
+  ShopVariant,
+  SortKey,
+} from &quot;./types&quot;;
+
+export const SHOP_ROUTE_PATH = &quot;/showcase/shop&quot;;
+
+export function createShopLiveView(basePath: string = &quot;&quot;) {
+  const normalizedBase = normalizeBasePath(basePath);
+  const routePath = withBasePath(normalizedBase, SHOP_ROUTE_PATH);
+
+  return createLiveView&lt;ShopContext, ShopEvents&gt;({
+    mount(socket) {
+      socket.pageTitle(&quot;Shopify Storefront&quot;);
+      socket.assign({
+        catalog: AsyncResult.loading&lt;ShopCatalogData&gt;(),
+        collection: &quot;&quot;,
+        q: &quot;&quot;,
+        sort: &quot;featured&quot;,
+        loadedFetchKey: null,
+        selectedProductId: null,
+        selectedOptions: {},
+        quickViewQuantity: 1,
+        cart: [],
+        cartOpen: false,
+        checkoutForm: shopCheckoutForm.empty(),
+        lastOrder: null,
+        embedParam: socket.url.searchParams.get(&quot;embed&quot;) === &quot;1&quot;,
+      });
+    },
+
+    handleParams(url, socket) {
+      const collection = (url.searchParams.get(&quot;collection&quot;) ?? &quot;&quot;).trim();
+      const q = (url.searchParams.get(&quot;q&quot;) ?? &quot;&quot;).trim();
+      const sort = parseSortKey(url.searchParams.get(&quot;sort&quot;));
+      const embedParam = url.searchParams.get(&quot;embed&quot;) === &quot;1&quot;;
+      const fetchKey = `${collection}|${q}`;
+
+      const shouldFetch =
+        socket.context.loadedFetchKey !== fetchKey || socket.context.catalog.status === &quot;idle&quot;;
+
+      socket.assign({
+        collection,
+        q,
+        sort,
+        embedParam,
+        ...(shouldFetch ? { loadedFetchKey: fetchKey } : {}),
+      });
+
+      const titleParts = [&quot;Shopify Storefront&quot;];
+      if (collection) {
+        titleParts.push(collection.charAt(0).toUpperCase() + collection.slice(1));
+      }
+      if (q) {
+        titleParts.push(`&quot;${q}&quot;`);
+      }
+      socket.pageTitle(titleParts.join(&quot; \u00b7 &quot;));
+
+      if (shouldFetch) {
+        socket.assignAsync(&quot;catalog&quot;, (signal) =&gt; fetchCatalogFromMockShop(collection, q, signal));
+      }
+    },
+
+    async handleEvent(event, socket) {
+      const ctx = socket.context;
+
+      if (event.type === &quot;search&quot;) {
+        const nextQ = typeof event.q === &quot;string&quot; ? event.q : &quot;&quot;;
+        await socket.pushPatch(
+          routePath,
+          buildShopSearchParams({
+            collection: ctx.collection,
+            q: nextQ,
+            sort: ctx.sort,
+            embed: ctx.embedParam,
+          }),
+          true
+        );
+        return;
+      }
+
+      if (event.type === &quot;clear-filters&quot;) {
+        await socket.pushPatch(
+          routePath,
+          buildShopSearchParams({
+            collection: &quot;&quot;,
+            q: &quot;&quot;,
+            sort: &quot;featured&quot;,
+            embed: ctx.embedParam,
+          })
+        );
+        return;
+      }
+
+      if (event.type === &quot;retry-catalog&quot;) {
+        const { collection, q } = ctx;
+        socket.assignAsync(&quot;catalog&quot;, (signal) =&gt; fetchCatalogFromMockShop(collection, q, signal));
+        return;
+      }
+
+      if (event.type === &quot;open-product&quot;) {
+        const productId = event.product_id ?? &quot;&quot;;
+        const products = ctx.catalog.result?.products ?? [];
+        const product = products.find((p) =&gt; p.id === productId);
+        if (!product) {
+          return;
+        }
+        const defaultVariant = getDefaultVariant(product);
+        socket.assign({
+          selectedProductId: product.id,
+          selectedOptions: { ...(defaultVariant?.selectedOptions ?? {}) },
+          quickViewQuantity: 1,
+          cartOpen: false,
+        });
+        return;
+      }
+
+      if (event.type === &quot;close-product&quot;) {
+        socket.assign({ selectedProductId: null });
+        return;
+      }
+
+      if (event.type === &quot;select-option&quot;) {
+        if (!event.option || !event.value) {
+          return;
+        }
+        socket.assign({
+          selectedOptions: {
+            ...ctx.selectedOptions,
+            [event.option]: event.value,
+          },
+        });
+        return;
+      }
+
+      if (event.type === &quot;quick-qty&quot;) {
+        const delta = Number.parseInt(event.delta ?? &quot;0&quot;, 10);
+        if (!Number.isFinite(delta)) {
+          return;
+        }
+        const nextQty = Math.max(1, Math.min(20, ctx.quickViewQuantity + delta));
+        socket.assign({ quickViewQuantity: nextQty });
+        return;
+      }
+
+      if (event.type === &quot;add-to-cart&quot;) {
+        const products = ctx.catalog.result?.products ?? [];
+        const product = products.find((p) =&gt; p.id === event.product_id);
+        if (!product) {
+          return;
+        }
+        const variant =
+          product.variants.find((v) =&gt; v.id === event.variant_id) ?? getDefaultVariant(product);
+        if (!variant || !variant.availableForSale) {
+          return;
+        }
+        const parsedQty = Number.parseInt(event.quantity ?? &quot;1&quot;, 10);
+        const addQty = Number.isFinite(parsedQty) &amp;&amp; parsedQty &gt; 0 ? Math.min(20, parsedQty) : 1;
+
+        socket.assign({
+          cart: addItemToCart(ctx.cart, product, variant, addQty),
+          cartOpen: true,
+          selectedProductId: null,
+          lastOrder: null,
+        });
+        return;
+      }
+
+      if (event.type === &quot;cart-qty&quot;) {
+        const variantId = event.variant_id;
+        const delta = Number.parseInt(event.delta ?? &quot;0&quot;, 10);
+        if (!variantId || !Number.isFinite(delta)) {
+          return;
+        }
+        socket.assign({ cart: updateCartItemQuantity(ctx.cart, variantId, delta) });
+        return;
+      }
+
+      if (event.type === &quot;cart-remove&quot;) {
+        const variantId = event.variant_id;
+        if (!variantId) {
+          return;
+        }
+        socket.assign({
+          cart: ctx.cart.filter((item) =&gt; item.variantId !== variantId),
+        });
+        return;
+      }
+
+      if (event.type === &quot;cart-clear&quot;) {
+        socket.assign({ cart: [], lastOrder: null });
+        return;
+      }
+
+      if (event.type === &quot;set-cart-open&quot;) {
+        const open = event.open === &quot;true&quot;;
+        socket.assign({
+          cartOpen: open,
+          ...(open ? { selectedProductId: null } : {}),
+        });
+        return;
+      }
+
+      if (event.type === &quot;validate-checkout&quot;) {
+        socket.assign({
+          checkoutForm: shopCheckoutForm.validate(event, ctx.checkoutForm.data),
+        });
+        return;
+      }
+
+      if (event.type === &quot;submit-checkout&quot;) {
+        if (ctx.cart.length === 0) {
+          return;
+        }
+        const validated = shopCheckoutForm.submit(event, ctx.checkoutForm.data);
+        if (!validated.result) {
+          socket.assign({ checkoutForm: validated });
+          return;
+        }
+        socket.assign({
+          cart: [],
+          checkoutForm: shopCheckoutForm.empty(),
+          lastOrder: buildDemoOrderSummary(ctx.cart, validated.result),
+          cartOpen: true,
+        });
+        return;
+      }
+
+      if (event.type === &quot;dismiss-order&quot;) {
+        socket.assign({ lastOrder: null, cartOpen: false });
+      }
+    },
+
+    render(ctx, meta) {
+      const catalogData = ctx.catalog.result;
+      const collections = catalogData?.collections ?? [];
+      const products = catalogData?.products ?? [];
+      const sortedProducts = sortProducts(products, ctx.sort);
+
+      const selectedProduct = ctx.selectedProductId
+        ? products.find((p) =&gt; p.id === ctx.selectedProductId) ?? null
+        : null;
+      const activeVariant = selectedProduct
+        ? findMatchingVariant(selectedProduct, ctx.selectedOptions)
+        : undefined;
+
+      const totals = computeCartTotals(ctx.cart, ctx.checkoutForm.data.shippingMethod);
+      const hasActiveFilters =
+        ctx.collection.length &gt; 0 || ctx.q.trim().length &gt; 0 || ctx.sort !== &quot;featured&quot;;
+
+      return (
+        &lt;main id=&quot;showcase-shop&quot; class=&quot;space-y-6&quot;&gt;
+          &lt;ShopHeader
+            totals={totals}
+            routePath={routePath}
+            collection={ctx.collection}
+            q={ctx.q}
+            sort={ctx.sort}
+            embedParam={ctx.embedParam}
+            collections={collections}
+            hasActiveFilters={hasActiveFilters}
+          /&gt;
+
+          &lt;AsyncResult
+            of={ctx.catalog}
+            loading={&lt;ShopLoadingState /&gt;}
+            failed={(error) =&gt; &lt;ShopErrorBanner error={error} /&gt;}&gt;
+            {(data, { reloading }) =&gt; (
+              &lt;ShopProductGrid
+                products={sortedProducts}
+                activeCollectionTitle={data.activeCollectionTitle}
+                q={ctx.q}
+                sort={ctx.sort}
+                reloading={reloading}
+              /&gt;
+            )}
+          &lt;/AsyncResult&gt;
+
+          {selectedProduct ? (
+            &lt;ShopQuickViewModal
+              product={selectedProduct}
+              activeVariant={activeVariant}
+              selectedOptions={ctx.selectedOptions}
+              quantity={ctx.quickViewQuantity}
+            /&gt;
+          ) : null}
+
+          &lt;ShopCartDrawer
+            cart={ctx.cart}
+            cartOpen={ctx.cartOpen}
+            totals={totals}
+            checkoutForm={ctx.checkoutForm}
+            lastOrder={ctx.lastOrder}
+            csrfToken={meta.csrfToken}
+          /&gt;
+        &lt;/main&gt;
+      );
+    },
+  });
+}
+
+export const shopLiveView = createShopLiveView();
+" aria-label="Copy shop/index.tsx source"><span data-copy-label="true">Copy TSX</span></button></div><pre class="shiki github-dark-default" style="background-color:#0d1117;color:#f0f6fc" tabindex="0"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> { AsyncResult, createLiveView } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "liveviewjs"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> { normalizeBasePath, withBasePath } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "../../../galleryBasePath"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> { fetchCatalogFromMockShop } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./api"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">  addItemToCart,</span></span>
+<span class="line"><span style="color:#F0F6FC">  buildDemoOrderSummary,</span></span>
+<span class="line"><span style="color:#F0F6FC">  buildShopSearchParams,</span></span>
+<span class="line"><span style="color:#F0F6FC">  computeCartTotals,</span></span>
+<span class="line"><span style="color:#F0F6FC">  findMatchingVariant,</span></span>
+<span class="line"><span style="color:#F0F6FC">  getDefaultVariant,</span></span>
+<span class="line"><span style="color:#F0F6FC">  parseSortKey,</span></span>
+<span class="line"><span style="color:#F0F6FC">  shopCheckoutForm,</span></span>
+<span class="line"><span style="color:#F0F6FC">  sortProducts,</span></span>
+<span class="line"><span style="color:#F0F6FC">  updateCartItemQuantity,</span></span>
+<span class="line"><span style="color:#F0F6FC">} </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./cart"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">  ShopCartDrawer,</span></span>
+<span class="line"><span style="color:#F0F6FC">  ShopErrorBanner,</span></span>
+<span class="line"><span style="color:#F0F6FC">  ShopHeader,</span></span>
+<span class="line"><span style="color:#F0F6FC">  ShopLoadingState,</span></span>
+<span class="line"><span style="color:#F0F6FC">  ShopProductGrid,</span></span>
+<span class="line"><span style="color:#F0F6FC">  ShopQuickViewModal,</span></span>
+<span class="line"><span style="color:#F0F6FC">} </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./components"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#FF7B72"> type</span><span style="color:#F0F6FC"> { ShopCatalogData, ShopContext, ShopEvents } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./types"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#F0F6FC"> { MOCK_SHOP_API_URL } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./api"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#F0F6FC"> { shopCheckoutForm } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./cart"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> type</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">  CartItem,</span></span>
+<span class="line"><span style="color:#F0F6FC">  CheckoutFormData,</span></span>
+<span class="line"><span style="color:#F0F6FC">  DemoOrderSummary,</span></span>
+<span class="line"><span style="color:#F0F6FC">  ShippingMethod,</span></span>
+<span class="line"><span style="color:#F0F6FC">  ShopCatalogData,</span></span>
+<span class="line"><span style="color:#F0F6FC">  ShopCollection,</span></span>
+<span class="line"><span style="color:#F0F6FC">  ShopContext,</span></span>
+<span class="line"><span style="color:#F0F6FC">  ShopEvents,</span></span>
+<span class="line"><span style="color:#F0F6FC">  ShopImage,</span></span>
+<span class="line"><span style="color:#F0F6FC">  ShopProduct,</span></span>
+<span class="line"><span style="color:#F0F6FC">  ShopProductOption,</span></span>
+<span class="line"><span style="color:#F0F6FC">  ShopVariant,</span></span>
+<span class="line"><span style="color:#F0F6FC">  SortKey,</span></span>
+<span class="line"><span style="color:#F0F6FC">} </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "./types"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> const</span><span style="color:#79C0FF"> SHOP_ROUTE_PATH</span><span style="color:#FF7B72"> =</span><span style="color:#A5D6FF"> "/showcase/shop"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> createShopLiveView</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">basePath</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#FF7B72"> =</span><span style="color:#A5D6FF"> ""</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> normalizedBase</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> normalizeBasePath</span><span style="color:#F0F6FC">(basePath);</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> routePath</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> withBasePath</span><span style="color:#F0F6FC">(normalizedBase, </span><span style="color:#79C0FF">SHOP_ROUTE_PATH</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#D2A8FF"> createLiveView</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">ShopContext</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">ShopEvents</span><span style="color:#F0F6FC">>({</span></span>
+<span class="line"><span style="color:#D2A8FF">    mount</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">pageTitle</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"Shopify Storefront"</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">        catalog: AsyncResult.</span><span style="color:#D2A8FF">loading</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">ShopCatalogData</span><span style="color:#F0F6FC">>(),</span></span>
+<span class="line"><span style="color:#F0F6FC">        collection: </span><span style="color:#A5D6FF">""</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        q: </span><span style="color:#A5D6FF">""</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        sort: </span><span style="color:#A5D6FF">"featured"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        loadedFetchKey: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        selectedProductId: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        selectedOptions: {},</span></span>
+<span class="line"><span style="color:#F0F6FC">        quickViewQuantity: </span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        cart: [],</span></span>
+<span class="line"><span style="color:#F0F6FC">        cartOpen: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        checkoutForm: shopCheckoutForm.</span><span style="color:#D2A8FF">empty</span><span style="color:#F0F6FC">(),</span></span>
+<span class="line"><span style="color:#F0F6FC">        lastOrder: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        embedParam: socket.url.searchParams.</span><span style="color:#D2A8FF">get</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"embed"</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "1"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">      });</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D2A8FF">    handleParams</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">url</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> collection</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> (url.searchParams.</span><span style="color:#D2A8FF">get</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"collection"</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> ""</span><span style="color:#F0F6FC">).</span><span style="color:#D2A8FF">trim</span><span style="color:#F0F6FC">();</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> q</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> (url.searchParams.</span><span style="color:#D2A8FF">get</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"q"</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> ""</span><span style="color:#F0F6FC">).</span><span style="color:#D2A8FF">trim</span><span style="color:#F0F6FC">();</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> sort</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> parseSortKey</span><span style="color:#F0F6FC">(url.searchParams.</span><span style="color:#D2A8FF">get</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"sort"</span><span style="color:#F0F6FC">));</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> embedParam</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> url.searchParams.</span><span style="color:#D2A8FF">get</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"embed"</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "1"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> fetchKey</span><span style="color:#FF7B72"> =</span><span style="color:#A5D6FF"> `${</span><span style="color:#F0F6FC">collection</span><span style="color:#A5D6FF">}|${</span><span style="color:#F0F6FC">q</span><span style="color:#A5D6FF">}`</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> shouldFetch</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.context.loadedFetchKey </span><span style="color:#FF7B72">!==</span><span style="color:#F0F6FC"> fetchKey </span><span style="color:#FF7B72">||</span><span style="color:#F0F6FC"> socket.context.catalog.status </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "idle"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">        collection,</span></span>
+<span class="line"><span style="color:#F0F6FC">        q,</span></span>
+<span class="line"><span style="color:#F0F6FC">        sort,</span></span>
+<span class="line"><span style="color:#F0F6FC">        embedParam,</span></span>
+<span class="line"><span style="color:#FF7B72">        ...</span><span style="color:#F0F6FC">(shouldFetch </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> { loadedFetchKey: fetchKey } </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> {}),</span></span>
+<span class="line"><span style="color:#F0F6FC">      });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> titleParts</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> [</span><span style="color:#A5D6FF">"Shopify Storefront"</span><span style="color:#F0F6FC">];</span></span>
+<span class="line"><span style="color:#FF7B72">      if</span><span style="color:#F0F6FC"> (collection) {</span></span>
+<span class="line"><span style="color:#F0F6FC">        titleParts.</span><span style="color:#D2A8FF">push</span><span style="color:#F0F6FC">(collection.</span><span style="color:#D2A8FF">charAt</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">).</span><span style="color:#D2A8FF">toUpperCase</span><span style="color:#F0F6FC">() </span><span style="color:#FF7B72">+</span><span style="color:#F0F6FC"> collection.</span><span style="color:#D2A8FF">slice</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">));</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#FF7B72">      if</span><span style="color:#F0F6FC"> (q) {</span></span>
+<span class="line"><span style="color:#F0F6FC">        titleParts.</span><span style="color:#D2A8FF">push</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">`"${</span><span style="color:#F0F6FC">q</span><span style="color:#A5D6FF">}"`</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#F0F6FC">      socket.</span><span style="color:#D2A8FF">pageTitle</span><span style="color:#F0F6FC">(titleParts.</span><span style="color:#D2A8FF">join</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">" </span><span style="color:#FF7B72">\u00b7</span><span style="color:#A5D6FF"> "</span><span style="color:#F0F6FC">));</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      if</span><span style="color:#F0F6FC"> (shouldFetch) {</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assignAsync</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"catalog"</span><span style="color:#F0F6FC">, (</span><span style="color:#FFA657">signal</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#D2A8FF"> fetchCatalogFromMockShop</span><span style="color:#F0F6FC">(collection, q, signal));</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">    async</span><span style="color:#D2A8FF"> handleEvent</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">event</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">socket</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> ctx</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> socket.context;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "search"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> nextQ</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> typeof</span><span style="color:#F0F6FC"> event.q </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "string"</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> event.q </span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> ""</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">        await</span><span style="color:#F0F6FC"> socket.</span><span style="color:#D2A8FF">pushPatch</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#F0F6FC">          routePath,</span></span>
+<span class="line"><span style="color:#D2A8FF">          buildShopSearchParams</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">            collection: ctx.collection,</span></span>
+<span class="line"><span style="color:#F0F6FC">            q: nextQ,</span></span>
+<span class="line"><span style="color:#F0F6FC">            sort: ctx.sort,</span></span>
+<span class="line"><span style="color:#F0F6FC">            embed: ctx.embedParam,</span></span>
+<span class="line"><span style="color:#F0F6FC">          }),</span></span>
+<span class="line"><span style="color:#79C0FF">          true</span></span>
+<span class="line"><span style="color:#F0F6FC">        );</span></span>
+<span class="line"><span style="color:#FF7B72">        return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "clear-filters"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">        await</span><span style="color:#F0F6FC"> socket.</span><span style="color:#D2A8FF">pushPatch</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#F0F6FC">          routePath,</span></span>
+<span class="line"><span style="color:#D2A8FF">          buildShopSearchParams</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">            collection: </span><span style="color:#A5D6FF">""</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            q: </span><span style="color:#A5D6FF">""</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            sort: </span><span style="color:#A5D6FF">"featured"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">            embed: ctx.embedParam,</span></span>
+<span class="line"><span style="color:#F0F6FC">          })</span></span>
+<span class="line"><span style="color:#F0F6FC">        );</span></span>
+<span class="line"><span style="color:#FF7B72">        return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "retry-catalog"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#F0F6FC"> { </span><span style="color:#79C0FF">collection</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">q</span><span style="color:#F0F6FC"> } </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> ctx;</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assignAsync</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"catalog"</span><span style="color:#F0F6FC">, (</span><span style="color:#FFA657">signal</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#D2A8FF"> fetchCatalogFromMockShop</span><span style="color:#F0F6FC">(collection, q, signal));</span></span>
+<span class="line"><span style="color:#FF7B72">        return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "open-product"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> productId</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> event.product_id </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> ""</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> products</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.catalog.result?.products </span><span style="color:#FF7B72">??</span><span style="color:#F0F6FC"> [];</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> product</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> products.</span><span style="color:#D2A8FF">find</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">p</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> p.id </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> productId);</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">product) {</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> defaultVariant</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> getDefaultVariant</span><span style="color:#F0F6FC">(product);</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          selectedProductId: product.id,</span></span>
+<span class="line"><span style="color:#F0F6FC">          selectedOptions: { </span><span style="color:#FF7B72">...</span><span style="color:#F0F6FC">(defaultVariant?.selectedOptions </span><span style="color:#FF7B72">??</span><span style="color:#F0F6FC"> {}) },</span></span>
+<span class="line"><span style="color:#F0F6FC">          quickViewQuantity: </span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          cartOpen: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "close-product"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ selectedProductId: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#FF7B72">        return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "select-option"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">event.option </span><span style="color:#FF7B72">||</span><span style="color:#FF7B72"> !</span><span style="color:#F0F6FC">event.value) {</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          selectedOptions: {</span></span>
+<span class="line"><span style="color:#FF7B72">            ...</span><span style="color:#F0F6FC">ctx.selectedOptions,</span></span>
+<span class="line"><span style="color:#F0F6FC">            [event.option]: event.value,</span></span>
+<span class="line"><span style="color:#F0F6FC">          },</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "quick-qty"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> delta</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Number.</span><span style="color:#D2A8FF">parseInt</span><span style="color:#F0F6FC">(event.delta </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> "0"</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">10</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">Number.</span><span style="color:#D2A8FF">isFinite</span><span style="color:#F0F6FC">(delta)) {</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> nextQty</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Math.</span><span style="color:#D2A8FF">max</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">, Math.</span><span style="color:#D2A8FF">min</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">20</span><span style="color:#F0F6FC">, ctx.quickViewQuantity </span><span style="color:#FF7B72">+</span><span style="color:#F0F6FC"> delta));</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ quickViewQuantity: nextQty });</span></span>
+<span class="line"><span style="color:#FF7B72">        return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "add-to-cart"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> products</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.catalog.result?.products </span><span style="color:#FF7B72">??</span><span style="color:#F0F6FC"> [];</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> product</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> products.</span><span style="color:#D2A8FF">find</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">p</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> p.id </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> event.product_id);</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">product) {</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> variant</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#F0F6FC">          product.variants.</span><span style="color:#D2A8FF">find</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">v</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> v.id </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> event.variant_id) </span><span style="color:#FF7B72">??</span><span style="color:#D2A8FF"> getDefaultVariant</span><span style="color:#F0F6FC">(product);</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">variant </span><span style="color:#FF7B72">||</span><span style="color:#FF7B72"> !</span><span style="color:#F0F6FC">variant.availableForSale) {</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> parsedQty</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Number.</span><span style="color:#D2A8FF">parseInt</span><span style="color:#F0F6FC">(event.quantity </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> "1"</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">10</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> addQty</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Number.</span><span style="color:#D2A8FF">isFinite</span><span style="color:#F0F6FC">(parsedQty) </span><span style="color:#FF7B72">&#x26;&#x26;</span><span style="color:#F0F6FC"> parsedQty </span><span style="color:#FF7B72">></span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> ?</span><span style="color:#F0F6FC"> Math.</span><span style="color:#D2A8FF">min</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">20</span><span style="color:#F0F6FC">, parsedQty) </span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          cart: </span><span style="color:#D2A8FF">addItemToCart</span><span style="color:#F0F6FC">(ctx.cart, product, variant, addQty),</span></span>
+<span class="line"><span style="color:#F0F6FC">          cartOpen: </span><span style="color:#79C0FF">true</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          selectedProductId: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">          lastOrder: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "cart-qty"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> variantId</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> event.variant_id;</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> delta</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> Number.</span><span style="color:#D2A8FF">parseInt</span><span style="color:#F0F6FC">(event.delta </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> "0"</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">10</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">variantId </span><span style="color:#FF7B72">||</span><span style="color:#FF7B72"> !</span><span style="color:#F0F6FC">Number.</span><span style="color:#D2A8FF">isFinite</span><span style="color:#F0F6FC">(delta)) {</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ cart: </span><span style="color:#D2A8FF">updateCartItemQuantity</span><span style="color:#F0F6FC">(ctx.cart, variantId, delta) });</span></span>
+<span class="line"><span style="color:#FF7B72">        return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "cart-remove"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> variantId</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> event.variant_id;</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">variantId) {</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          cart: ctx.cart.</span><span style="color:#D2A8FF">filter</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">item</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> item.variantId </span><span style="color:#FF7B72">!==</span><span style="color:#F0F6FC"> variantId),</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "cart-clear"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ cart: [], lastOrder: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#FF7B72">        return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "set-cart-open"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> open</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> event.open </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "true"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          cartOpen: open,</span></span>
+<span class="line"><span style="color:#FF7B72">          ...</span><span style="color:#F0F6FC">(open </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> { selectedProductId: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC"> } </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> {}),</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "validate-checkout"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          checkoutForm: shopCheckoutForm.</span><span style="color:#D2A8FF">validate</span><span style="color:#F0F6FC">(event, ctx.checkoutForm.data),</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "submit-checkout"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (ctx.cart.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> ===</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#FF7B72">        const</span><span style="color:#79C0FF"> validated</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> shopCheckoutForm.</span><span style="color:#D2A8FF">submit</span><span style="color:#F0F6FC">(event, ctx.checkoutForm.data);</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">validated.result) {</span></span>
+<span class="line"><span style="color:#F0F6FC">          socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ checkoutForm: validated });</span></span>
+<span class="line"><span style="color:#FF7B72">          return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({</span></span>
+<span class="line"><span style="color:#F0F6FC">          cart: [],</span></span>
+<span class="line"><span style="color:#F0F6FC">          checkoutForm: shopCheckoutForm.</span><span style="color:#D2A8FF">empty</span><span style="color:#F0F6FC">(),</span></span>
+<span class="line"><span style="color:#F0F6FC">          lastOrder: </span><span style="color:#D2A8FF">buildDemoOrderSummary</span><span style="color:#F0F6FC">(ctx.cart, validated.result),</span></span>
+<span class="line"><span style="color:#F0F6FC">          cartOpen: </span><span style="color:#79C0FF">true</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">        });</span></span>
+<span class="line"><span style="color:#FF7B72">        return</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      if</span><span style="color:#F0F6FC"> (event.type </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> "dismiss-order"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">        socket.</span><span style="color:#D2A8FF">assign</span><span style="color:#F0F6FC">({ lastOrder: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">, cartOpen: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC"> });</span></span>
+<span class="line"><span style="color:#F0F6FC">      }</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D2A8FF">    render</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">ctx</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">meta</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> catalogData</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.catalog.result;</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> collections</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> catalogData?.collections </span><span style="color:#FF7B72">??</span><span style="color:#F0F6FC"> [];</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> products</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> catalogData?.products </span><span style="color:#FF7B72">??</span><span style="color:#F0F6FC"> [];</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> sortedProducts</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> sortProducts</span><span style="color:#F0F6FC">(products, ctx.sort);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> selectedProduct</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ctx.selectedProductId</span></span>
+<span class="line"><span style="color:#FF7B72">        ?</span><span style="color:#F0F6FC"> products.</span><span style="color:#D2A8FF">find</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">p</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> p.id </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> ctx.selectedProductId) </span><span style="color:#FF7B72">??</span><span style="color:#79C0FF"> null</span></span>
+<span class="line"><span style="color:#FF7B72">        :</span><span style="color:#79C0FF"> null</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> activeVariant</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> selectedProduct</span></span>
+<span class="line"><span style="color:#FF7B72">        ?</span><span style="color:#D2A8FF"> findMatchingVariant</span><span style="color:#F0F6FC">(selectedProduct, ctx.selectedOptions)</span></span>
+<span class="line"><span style="color:#FF7B72">        :</span><span style="color:#79C0FF"> undefined</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> totals</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> computeCartTotals</span><span style="color:#F0F6FC">(ctx.cart, ctx.checkoutForm.data.shippingMethod);</span></span>
+<span class="line"><span style="color:#FF7B72">      const</span><span style="color:#79C0FF"> hasActiveFilters</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#F0F6FC">        ctx.collection.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> ></span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> ||</span><span style="color:#F0F6FC"> ctx.q.</span><span style="color:#D2A8FF">trim</span><span style="color:#F0F6FC">().</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> ></span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> ||</span><span style="color:#F0F6FC"> ctx.sort </span><span style="color:#FF7B72">!==</span><span style="color:#A5D6FF"> "featured"</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">      return</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;</span><span style="color:#7EE787">main</span><span style="color:#79C0FF"> id</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"showcase-shop"</span><span style="color:#79C0FF"> class</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"space-y-6"</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">ShopHeader</span></span>
+<span class="line"><span style="color:#79C0FF">            totals</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">totals</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">            routePath</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">routePath</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">            collection</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.collection</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">            q</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.q</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">            sort</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.sort</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">            embedParam</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.embedParam</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">            collections</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">collections</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">            hasActiveFilters</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">hasActiveFilters</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">          /></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">AsyncResult</span></span>
+<span class="line"><span style="color:#79C0FF">            of</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.catalog</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">            loading</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#7EE787">ShopLoadingState</span><span style="color:#F0F6FC"> /></span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">            failed</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">error</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> &#x3C;</span><span style="color:#7EE787">ShopErrorBanner</span><span style="color:#79C0FF"> error</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">error</span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC"> /></span><span style="color:#FF7B72">}</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#FF7B72">            {</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">data</span><span style="color:#F0F6FC">, { </span><span style="color:#FFA657">reloading</span><span style="color:#F0F6FC"> }) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">              &#x3C;</span><span style="color:#7EE787">ShopProductGrid</span></span>
+<span class="line"><span style="color:#79C0FF">                products</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">sortedProducts</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                activeCollectionTitle</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">data.activeCollectionTitle</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                q</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.q</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                sort</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.sort</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">                reloading</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">reloading</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">              /></span></span>
+<span class="line"><span style="color:#F0F6FC">            )</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;/</span><span style="color:#7EE787">AsyncResult</span><span style="color:#F0F6FC">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">          {</span><span style="color:#F0F6FC">selectedProduct </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> (</span></span>
+<span class="line"><span style="color:#F0F6FC">            &#x3C;</span><span style="color:#7EE787">ShopQuickViewModal</span></span>
+<span class="line"><span style="color:#79C0FF">              product</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">selectedProduct</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">              activeVariant</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">activeVariant</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">              selectedOptions</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.selectedOptions</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">              quantity</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.quickViewQuantity</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">            /></span></span>
+<span class="line"><span style="color:#F0F6FC">          ) </span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> null</span><span style="color:#FF7B72">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">          &#x3C;</span><span style="color:#7EE787">ShopCartDrawer</span></span>
+<span class="line"><span style="color:#79C0FF">            cart</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.cart</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">            cartOpen</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.cartOpen</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">            totals</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">totals</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">            checkoutForm</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.checkoutForm</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">            lastOrder</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">ctx.lastOrder</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#79C0FF">            csrfToken</span><span style="color:#FF7B72">={</span><span style="color:#F0F6FC">meta.csrfToken</span><span style="color:#FF7B72">}</span></span>
+<span class="line"><span style="color:#F0F6FC">          /></span></span>
+<span class="line"><span style="color:#F0F6FC">        &#x3C;/</span><span style="color:#7EE787">main</span><span style="color:#F0F6FC">></span></span>
+<span class="line"><span style="color:#F0F6FC">      );</span></span>
+<span class="line"><span style="color:#F0F6FC">    },</span></span>
+<span class="line"><span style="color:#F0F6FC">  });</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> const</span><span style="color:#79C0FF"> shopLiveView</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> createShopLiveView</span><span style="color:#F0F6FC">();</span></span></code></pre></div></div></div>
+    </div>
+  
+      </body>
+    </html>
