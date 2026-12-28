@@ -15,7 +15,8 @@ on:
       - main
   merge_group:
   schedule:
-    - cron: "0 6 * * 1"
+    # Every two weeks on Friday at 2:00 AM MST (09:00 UTC); parity check skips alternating weeks.
+    - cron: "0 9 * * 5"
   workflow_dispatch:
     inputs:
       browsers:
@@ -27,8 +28,28 @@ permissions:
   contents: read
 
 jobs:
+  schedule-gate:
+    name: ci / compatibility-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      should_run: ${{ steps.gate.outputs.should_run }}
+    steps:
+      - id: gate
+        name: Check biweekly schedule parity
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          elif (( $(date +%s) / 604800 % 2 == 0 )); then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+          fi
+
   liveview-differential:
     name: ci / compatibility
+    needs: schedule-gate
+    if: needs.schedule-gate.outputs.should_run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

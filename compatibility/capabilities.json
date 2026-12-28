@@ -587,7 +587,7 @@
           "compatibility/liveviewjs/src/messagingPubSubLive.tsx#messagingPubSubLiveView",
           "packages/liveviewjs/src/server/pubsub/pubSub.test.ts#ref-counts remote subscriptions",
           "packages/liveviewjs/src/node/redisPubSub.integration.test.ts#RedisPubSub integration (live Redis)",
-          ".github/workflows/static-verification.yml#redis:7-alpine"
+          ".github/workflows/redis-integration.yml#redis:7-alpine"
         ],
         "browser": [
           "compatibility/fixtures/phoenix-live-view/1.2.18/messaging.pubsub.broadcast.json#after-peer-broadcast",
