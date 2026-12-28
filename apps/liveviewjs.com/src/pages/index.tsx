@@ -17,11 +17,13 @@ function HeroSection(): JSX.Element {
       <div className={`${styles.container} ${styles.heroGrid}`}>
         <div className={styles.heroCopy}>
           <h1 className={styles.heroTitle}>
-            LiveView, <span className={styles.heroTitleAccent}>minus the Elixir.</span>
+            Interactive web apps.
+            <br />
+            <span className={styles.heroTitleAccent}>Half the architecture.</span>
           </h1>
 
           <p className={styles.heroSubtitle}>
-            Build interactive web apps without an API layer or client state sync.
+            Less complex, smaller, and faster — keep UI and state together on the server and send only what changed.
           </p>
 
           <InstallSwitcher variant="hero" />
@@ -57,7 +59,7 @@ function BottomCtaSection(): JSX.Element {
       <div className={styles.bottomCtaGlow} aria-hidden="true" />
       <div className={`${styles.container} ${styles.bottomCtaInner}`}>
         <h2 id="start-building" className={styles.bottomCtaTitle}>
-          Ship your first LiveView.
+          Try it in 30 seconds.
         </h2>
 
         <div className={styles.bottomCtaCommand}>
@@ -82,7 +84,7 @@ export default function Home(): JSX.Element {
 
   return (
     <Layout
-      title={`${siteConfig.title} — LiveView, minus the Elixir`}
+      title={`${siteConfig.title} — Interactive web apps. Half the architecture.`}
       description={siteConfig.tagline}
     >
       <div className={styles.page}>
