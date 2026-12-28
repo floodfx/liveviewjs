@@ -3,10 +3,24 @@ import useBaseUrl from "@docusaurus/useBaseUrl";
 
 /**
  * Embeds a live interactive WASM-powered LiveViewJS example from `/examples/`
- * directly inside MDX documentation pages. The embedded `?embed=1` view already
- * renders the Live Demo / TSX Source toggle and "Open standalone" link.
+ * directly inside MDX documentation pages or the landing page hero.
+ * The embedded `?embed=1` view already renders the Live Demo / TSX Source
+ * toggle and "Open standalone" link.
+ *
+ * @param {object} props
+ * @param {string} [props.path]
+ * @param {string} [props.title]
+ * @param {number | string} [props.height]
+ * @param {"lazy" | "eager"} [props.loading]
+ * @param {boolean} [props.bare]
  */
-export default function LiveExample({ path = "/counter", title, height = 440 }) {
+export default function LiveExample({
+  path = "/counter",
+  title,
+  height = 440,
+  loading = "lazy",
+  bare = false,
+}) {
   const rawPath = String(path || "/counter").trim();
   const [rawPathname, rawQuery = ""] = rawPath.split("?");
   const withLeadingSlash = rawPathname.startsWith("/") ? rawPathname : `/${rawPathname}`;
@@ -22,6 +36,23 @@ export default function LiveExample({ path = "/counter", title, height = 440 }) 
   const resolvedHeight = typeof height === "number" ? `${height}px` : height;
   const iframeTitle = title || `LiveViewJS ${withLeadingSlash} example`;
 
+  if (bare) {
+    return (
+      <iframe
+        loading={loading}
+        title={iframeTitle}
+        src={src}
+        style={{
+          display: "block",
+          width: "100%",
+          height: resolvedHeight,
+          border: "0",
+          background: "#f8fafc",
+        }}
+      />
+    );
+  }
+
   return (
     <div
       style={{
@@ -34,7 +65,7 @@ export default function LiveExample({ path = "/counter", title, height = 440 }) 
       }}
     >
       <iframe
-        loading="lazy"
+        loading={loading}
         title={iframeTitle}
         src={src}
         style={{
