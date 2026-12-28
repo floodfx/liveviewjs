@@ -55,7 +55,7 @@ const SHOWCASE_ITEMS: readonly ShowcaseItem[] = [
 
 export default function ShowcaseSection(): JSX.Element {
   return (
-    <section className={`${styles.section} ${styles.sectionSubtle}`}>
+    <section className={styles.section}>
       <div className={styles.container}>
         <div className={styles.sectionHeaderRow}>
           <h2 id="examples" className={styles.sectionTitle}>

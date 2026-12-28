@@ -96,7 +96,7 @@ export default function ComparisonSection(): JSX.Element {
       <div className={styles.container}>
         <div className={styles.sectionHeader}>
           <h2 id="why-liveviewjs" className={styles.sectionTitle}>
-            One file instead of two layers.
+            One file. Not an API and an SPA.
           </h2>
         </div>
 

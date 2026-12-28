@@ -16,7 +16,7 @@ const RUNTIMES: readonly RuntimeItem[] = [
 
 export default function RuntimesSection(): JSX.Element {
   return (
-    <section className={`${styles.section} ${styles.sectionCompact}`}>
+    <section className={`${styles.section} ${styles.sectionSubtle} ${styles.sectionCompact}`}>
       <div className={styles.container}>
         <div className={styles.sectionHeaderRow}>
           <h2 id="runtimes" className={styles.sectionTitle}>

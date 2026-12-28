@@ -4,8 +4,8 @@ import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import Layout from "@theme/Layout";
 import BenchmarksSection from "@site/src/components/Landing/BenchmarksSection";
 import ComparisonSection from "@site/src/components/Landing/ComparisonSection";
-import CopyCommandPill from "@site/src/components/Landing/CopyCommandPill";
 import HeroPreview from "@site/src/components/Landing/HeroPreview";
+import InstallSwitcher from "@site/src/components/Landing/InstallSwitcher";
 import RuntimesSection from "@site/src/components/Landing/RuntimesSection";
 import ShowcaseSection from "@site/src/components/Landing/ShowcaseSection";
 import styles from "./index.module.css";
@@ -17,18 +17,14 @@ function HeroSection(): JSX.Element {
       <div className={`${styles.container} ${styles.heroGrid}`}>
         <div className={styles.heroCopy}>
           <h1 className={styles.heroTitle}>
-            Real-time apps in <span className={styles.heroTitleAccent}>one TSX file.</span>
+            LiveView, <span className={styles.heroTitleAccent}>minus the Elixir.</span>
           </h1>
 
           <p className={styles.heroSubtitle}>
-            Server-rendered TypeScript over WebSockets.
+            Build interactive web apps without an API layer or client state sync.
           </p>
 
-          <CopyCommandPill
-            command="npx create-liveviewjs"
-            label="Copy npx create-liveviewjs command"
-            variant="hero"
-          />
+          <InstallSwitcher variant="hero" />
 
           <div className={styles.heroCtas}>
             <Link className={styles.primaryButton} to="/docs/quick-starts/project-setup">
@@ -61,15 +57,11 @@ function BottomCtaSection(): JSX.Element {
       <div className={styles.bottomCtaGlow} aria-hidden="true" />
       <div className={`${styles.container} ${styles.bottomCtaInner}`}>
         <h2 id="start-building" className={styles.bottomCtaTitle}>
-          Try it in 30 seconds.
+          Ship your first LiveView.
         </h2>
 
         <div className={styles.bottomCtaCommand}>
-          <CopyCommandPill
-            command="npx create-liveviewjs"
-            label="Copy npx create-liveviewjs command in footer"
-            variant="cta"
-          />
+          <InstallSwitcher variant="cta" />
         </div>
 
         <div className={styles.bottomCtaButtons}>
@@ -90,14 +82,14 @@ export default function Home(): JSX.Element {
 
   return (
     <Layout
-      title={`${siteConfig.title} — Real-time apps in one TSX file`}
+      title={`${siteConfig.title} — LiveView, minus the Elixir`}
       description={siteConfig.tagline}
     >
       <div className={styles.page}>
         <HeroSection />
         <main>
-          <ComparisonSection />
           <BenchmarksSection />
+          <ComparisonSection />
           <ShowcaseSection />
           <RuntimesSection />
           <BottomCtaSection />
