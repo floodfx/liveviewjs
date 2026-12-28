@@ -5,6 +5,7 @@ import { LiveSocket } from "phoenix_live_view";
 import { createWasmSocketTransport, type WasmSocketMessageEvent } from "liveviewjs/wasm";
 import { normalizeBasePath, withBasePath } from "./galleryBasePath";
 import { initGalleryTabsUi } from "./galleryClientUi";
+import { showcaseDemoHooks } from "./liveviews/showcase/agentPresenceHooks";
 import { tsxDemoHooks } from "./liveviews/tsx/demoHooks";
 
 export type RecordedWasmFrame =
@@ -107,7 +108,7 @@ const csrfToken = document.querySelector("meta[name='csrf-token']")?.getAttribut
 const liveSocket = new LiveSocket(liveEndPoint, Socket, {
   transport: InstrumentedWasmTransport as unknown as typeof WebSocket,
   params: { _csrf_token: csrfToken },
-  hooks: tsxDemoHooks,
+  hooks: { ...tsxDemoHooks, ...showcaseDemoHooks },
 });
 
 liveSocket.enableDebug();

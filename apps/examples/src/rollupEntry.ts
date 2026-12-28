@@ -19,3 +19,12 @@ export * from "./liveviews/tsx/uploadsTsx";
 export * from "./liveviews/tsx/pubSubTsx";
 export * from "./liveviews/tsx/staticTrackingTsx";
 export * from "./liveviews/tsx/routerLayoutsTsx";
+
+// Flagship showcase apps
+export * from "./liveviews/showcase/agentChatTsx";
+export * from "./liveviews/showcase/presenceRoomTsx";
+export * from "./liveviews/showcase/hackerNewsTsx";
+export * from "./liveviews/showcase/liveDashboardTsx";
+export * from "./liveviews/showcase/shopTsx";
+export * from "./liveviews/showcase/sqliteStudioTsx";
+export * from "./liveviews/showcase/todosTsx";

@@ -1,6 +1,7 @@
 import { BroadcastChannelPubSub, createWasmWorkerHost } from "liveviewjs/wasm";
 import { createGalleryHandler, WASM_GALLERY_SIGNING_SECRET } from "./galleryApp";
 import { normalizeBasePath } from "./galleryBasePath";
+import { createSqliteWasmNotebookBackend, createSqliteWasmTodosStore } from "./wasmSqliteAdapters";
 import { createSqliteWasmUploadsStore } from "./wasmUploadsStore";
 
 declare const __EXAMPLES_BASE_PATH__: string | undefined;
@@ -14,11 +15,15 @@ const pubSub = new BroadcastChannelPubSub({
 });
 
 const uploadsStore = createSqliteWasmUploadsStore({ basePath });
+const sqliteNotebookBackend = createSqliteWasmNotebookBackend({ basePath });
+const todosStore = createSqliteWasmTodosStore({ basePath });
 
 const handler = createGalleryHandler({
   basePath,
   signingSecret: WASM_GALLERY_SIGNING_SECRET,
   uploadsStore,
+  sqliteNotebookBackend,
+  todosStore,
   pubSub,
   clientScript: "/assets/client-wasm.js",
   tailwindScript: "/assets/tailwind.js",
