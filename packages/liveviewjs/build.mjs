@@ -70,6 +70,7 @@ const subpaths = [
   { entry: "src/workerd/index.ts", out: "workerd" },
   { entry: "src/wasm/index.ts", out: "wasm" },
   { entry: "src/vite/index.ts", out: "vite" },
+  { entry: "src/test/index.ts", out: "test" },
 ];
 
 await rm(distDir, { recursive: true, force: true });

@@ -50,6 +50,11 @@
       "types": "./dist/types/vite/index.d.ts",
       "import": "./dist/vite.mjs",
       "require": "./dist/vite.cjs"
+    },
+    "./test": {
+      "types": "./dist/types/test/index.d.ts",
+      "import": "./dist/test.mjs",
+      "require": "./dist/test.cjs"
     }
   },
   "files": [

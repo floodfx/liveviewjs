@@ -104,6 +104,16 @@ const SUBPATH_CHECKS = [
       "BroadcastChannelPubSub",
     ],
   },
+  {
+    specifier: "liveviewjs/test",
+    exports: [
+      "mountTestLiveView",
+      "parseHtml",
+      "querySelector",
+      "querySelectorAll",
+      "decodeHtmlEntities",
+    ],
+  },
 ];
 
 function ensureBuiltDist() {
@@ -231,6 +241,13 @@ import {
   renderStaticRoutes,
   type WasmWorkerHost,
 } from "liveviewjs/wasm";
+import {
+  mountTestLiveView,
+  querySelector,
+  type MountTestLiveViewOptions,
+  type TestElement,
+  type TestLiveViewHandle,
+} from "liveviewjs/test";
 
 const view: LiveView<{ count: number }> = createLiveView<{ count: number }>({
   mount: (socket) => {
@@ -250,6 +267,7 @@ const nodeOpts: ServeNodeOptions = { port: 3000 };
 const bunOpts: ServeBunOptions = { port: 3001 };
 const workerdOpts: CreateWorkerdHandlerOptions = {};
 const viteOpts: LiveViewPluginOptions = {};
+const testOpts: MountTestLiveViewOptions = { url: "/counter" };
 
 export const verifiedSymbols = {
   view,
@@ -280,11 +298,16 @@ export const verifiedSymbols = {
   createWasmSocketTransport,
   createWasmWorkerHost,
   renderStaticRoutes,
+  mountTestLiveView,
+  querySelector,
+  testOpts,
 };
 
 export type VerifiedTypes = {
   handler: WebLiveViewHandler;
   workerHost: WasmWorkerHost;
+  testHandle: TestLiveViewHandle;
+  testElement: TestElement;
 };
 `;
 }
@@ -324,17 +347,17 @@ try {
   }
   console.log("Verified AGENTS.md and README.md in installed node_modules/liveviewjs/");
 
-  // Verify ESM import across all 9 subpaths
+  // Verify ESM import across all 10 subpaths
   const esmScript = join(consumerDir, "check-esm.mjs");
   writeFileSync(esmScript, buildEsmCheckSource(), "utf8");
   execFileSync(process.execPath, [esmScript], { cwd: consumerDir, stdio: "inherit" });
 
-  // Verify CJS require across all 9 subpaths
+  // Verify CJS require across all 10 subpaths
   const cjsScript = join(consumerDir, "check-cjs.cjs");
   writeFileSync(cjsScript, buildCjsCheckSource(), "utf8");
   execFileSync(process.execPath, [cjsScript], { cwd: consumerDir, stdio: "inherit" });
 
-  // Verify TypeScript .d.ts resolution across all 9 subpaths via tsc --noEmit
+  // Verify TypeScript .d.ts resolution across all 10 subpaths via tsc --noEmit
   const tsconfigPath = join(consumerDir, "tsconfig.json");
   writeFileSync(
     tsconfigPath,
@@ -359,7 +382,7 @@ try {
   );
   writeFileSync(join(consumerDir, "check-types.tsx"), buildTypesCheckSource(), "utf8");
   execFileSync(tscBin, ["-p", tsconfigPath, "--noEmit"], { cwd: consumerDir, stdio: "inherit" });
-  console.log("[Types] verified tsc --noEmit resolution across all 9 liveviewjs subpaths");
+  console.log(`[Types] verified tsc --noEmit resolution across all ${SUBPATH_CHECKS.length} liveviewjs subpaths`);
 
   // Verify packed create-liveviewjs CLI binary for node & wasm runtimes
   const cliBin = join(consumerDir, "node_modules", ".bin", "create-liveviewjs");
