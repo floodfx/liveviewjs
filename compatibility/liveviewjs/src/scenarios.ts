@@ -10,11 +10,16 @@ import {
 import { assetsStaticTrackingLiveView } from "./assetsStaticTrackingLive";
 import { asyncOperationsLiveView } from "./asyncOperationsLive";
 import { clientHooksLiveView } from "./clientHooksLive";
+import { clientJsNavigationDestLiveView, clientJsNavigationLiveView } from "./clientJsNavigationLive";
 import { componentsStatefulLiveView } from "./componentsStatefulLive";
 import { formsValidationLiveView } from "./formsValidationLive";
 import { jsCommandsLiveView } from "./jsCommandsLive";
 import { lifecycleCallbacksLiveView } from "./lifecycleCallbacksLive";
 import { messagingPubSubLiveView } from "./messagingPubSubLive";
+import {
+  navigationHistoryDetailLiveView,
+  navigationHistoryPopstateLiveView,
+} from "./navigationHistoryPopstateLive";
 import { navigationDestinationLiveView, navigationPatchRedirectLiveView } from "./navigationLive";
 import { renderingStaticsLiveView } from "./renderingStaticsLive";
 import { routingParamsLayoutsRouter } from "./routingParamsLayoutsLive";
@@ -64,9 +69,13 @@ export const routes: LiveViewRouterInput = mergeRouters(
     "/scenarios/forms.validation.recovery": formsValidationLiveView,
     "/scenarios/navigation.patch.redirect": navigationPatchRedirectLiveView,
     "/scenarios/navigation.destination": navigationDestinationLiveView,
+    "/scenarios/navigation.history.popstate": navigationHistoryPopstateLiveView,
+    "/scenarios/navigation.history.detail": navigationHistoryDetailLiveView,
     "/scenarios/collections.streams.lifecycle": streamsLifecycleLiveView,
     "/scenarios/async.operations.lifecycle": asyncOperationsLiveView,
     "/scenarios/client.js.commands": jsCommandsLiveView,
+    "/scenarios/client.js.navigation": clientJsNavigationLiveView,
+    "/scenarios/client.js.navigation.dest": clientJsNavigationDestLiveView,
     "/scenarios/client.hooks.lifecycle": clientHooksLiveView,
     "/scenarios/uploads.lifecycle": uploadsLifecycleLiveView,
     "/scenarios/messaging.pubsub.broadcast": messagingPubSubLiveView,

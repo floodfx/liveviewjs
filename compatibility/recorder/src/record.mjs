@@ -567,6 +567,60 @@ async function recordScenario(browser, baseUrl, scenario, metadata, expectedLive
         return Boolean(root) && !root.querySelector(".phx-click-loading, .phx-change-loading, .phx-submit-loading");
       });
       allowExpectedSocketClose = false;
+    } else if (action.type === "goBack" || action.type === "goForward") {
+      const beforeHtml = await page.locator("#oracle-root").evaluate((el) => el.innerHTML);
+      if (action.type === "goBack") {
+        await page.goBack({ waitUntil: "domcontentloaded" });
+      } else {
+        await page.goForward({ waitUntil: "domcontentloaded" });
+      }
+      await page.waitForFunction(
+        () =>
+          document.querySelector("#connection-state")?.textContent?.trim() === "connected" &&
+          document.querySelector("[data-phx-main]")?.classList.contains("phx-connected") === true,
+      );
+      if (action.waitForLocation !== undefined) {
+        await page.waitForFunction(
+          (expectedLocation) => `${window.location.pathname}${window.location.search}${window.location.hash}` === expectedLocation,
+          action.waitForLocation,
+        );
+      }
+      if (action.waitForSelector !== undefined && action.waitForText !== undefined) {
+        await page.waitForFunction(
+          ({ selector, expected }) => {
+            const root = document.querySelector("#oracle-root");
+            if (root?.querySelector(".phx-click-loading, .phx-change-loading, .phx-submit-loading")) return false;
+            return document.querySelector(selector)?.textContent?.trim() === expected;
+          },
+          { selector: action.waitForSelector, expected: action.waitForText },
+        );
+      } else if (action.waitForSelector !== undefined) {
+        await page.waitForFunction(
+          (selector) => Boolean(document.querySelector(selector)),
+          action.waitForSelector,
+        );
+      } else if (action.waitForLocation === undefined) {
+        await page.waitForFunction(
+          (previous) => {
+            const root = document.querySelector("#oracle-root");
+            if (!root) return false;
+            if (root.querySelector(".phx-click-loading, .phx-change-loading, .phx-submit-loading")) return false;
+            return root.innerHTML !== previous;
+          },
+          beforeHtml,
+        );
+      }
+      await page.waitForFunction(() => {
+        const root = document.querySelector("#oracle-root");
+        const main = document.querySelector("[data-phx-main]");
+        return (
+          Boolean(root) &&
+          main?.classList.contains("phx-connected") === true &&
+          !main.classList.contains("phx-loading") &&
+          !root.querySelector(".phx-click-loading, .phx-change-loading, .phx-submit-loading")
+        );
+      });
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r())));
     } else {
       throw new Error(`unsupported action type: ${action.type}`);
     }

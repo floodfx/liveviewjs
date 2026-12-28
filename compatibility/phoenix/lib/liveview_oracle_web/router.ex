@@ -24,9 +24,13 @@ defmodule LiveViewOracleWeb.Router do
     live "/scenarios/forms.validation.recovery", FormsValidationLive
     live "/scenarios/navigation.patch.redirect", NavigationPatchRedirectLive
     live "/scenarios/navigation.destination", NavigationDestinationLive
+    live "/scenarios/navigation.history.popstate", NavigationHistoryPopstateLive
+    live "/scenarios/navigation.history.detail", NavigationHistoryDetailLive
     live "/scenarios/collections.streams.lifecycle", CollectionsStreamsLive
     live "/scenarios/async.operations.lifecycle", AsyncOperationsLive
     live "/scenarios/client.js.commands", ClientJsCommandsLive
+    live "/scenarios/client.js.navigation", ClientJsNavigationLive
+    live "/scenarios/client.js.navigation.dest", ClientJsNavigationDestLive
     live "/scenarios/client.hooks.lifecycle", ClientHooksLive
     live "/scenarios/uploads.lifecycle", UploadsLifecycleLive
     live "/scenarios/messaging.pubsub.broadcast", MessagingPubSubLive
