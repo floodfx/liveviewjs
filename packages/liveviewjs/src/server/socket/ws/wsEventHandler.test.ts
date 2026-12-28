@@ -1,10 +1,9 @@
-import { SessionFlashAdaptor } from "../../adaptor";
+import { MemoryFileSystemAdaptor, SessionFlashAdaptor } from "../../adaptor";
 import { JsonSerDe } from "../../adaptor/jsonSerDe";
 import { createLiveView } from "../../live";
 import { Phx } from "../../protocol/phx";
 import { SingleProcessPubSub } from "../../pubsub";
 import { html } from "../../templates";
-import { TestNodeFileSystemAdatptor } from "../../adaptor/testFilesAdatptor";
 import { TestWsAdaptor } from "../../test/wsAdaptor";
 import { decodeFormParams, isFieldUsed } from "./wsEventHandler";
 import { WsHandler } from "./wsHandler";
@@ -104,7 +103,7 @@ describe("decodeFormParams & isFieldUsed", () => {
 
     new WsHandler(wsa, {
       router: { "/form": lv },
-      fileSysAdaptor: new TestNodeFileSystemAdatptor(),
+      fileSysAdaptor: new MemoryFileSystemAdaptor(),
       serDe: new JsonSerDe(),
       flashAdaptor: new SessionFlashAdaptor(),
       pubSub: new SingleProcessPubSub(),

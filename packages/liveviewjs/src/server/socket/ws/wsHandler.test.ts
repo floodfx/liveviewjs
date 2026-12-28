@@ -1,6 +1,5 @@
-import { SessionFlashAdaptor } from "../../adaptor";
+import { MemoryFileSystemAdaptor, SessionFlashAdaptor } from "../../adaptor";
 import { JsonSerDe } from "../../adaptor/jsonSerDe";
-import { TestNodeFileSystemAdatptor } from "../../adaptor/testFilesAdatptor";
 import { createLiveComponent, createLiveView } from "../../live";
 import { WsLiveViewSocket } from "../liveSocket";
 import { Phx } from "../../protocol/phx";
@@ -23,7 +22,7 @@ describe("test NodeWsHandler", () => {
     wsa = new TestWsAdaptor(send);
     wsh = new WsHandler(wsa, {
       router: { "/counter": Test.counterLiveView },
-      fileSysAdaptor: new TestNodeFileSystemAdatptor(),
+      fileSysAdaptor: new MemoryFileSystemAdaptor(),
       serDe: new JsonSerDe(),
       flashAdaptor: new SessionFlashAdaptor(),
       pubSub: new SingleProcessPubSub(),
@@ -57,7 +56,7 @@ describe("test NodeWsHandler", () => {
   it("advertises the configured LiveView version on join", async () => {
     wsh = new WsHandler(wsa, {
       router: { "/counter": Test.counterLiveView },
-      fileSysAdaptor: new TestNodeFileSystemAdatptor(),
+      fileSysAdaptor: new MemoryFileSystemAdaptor(),
       serDe: new JsonSerDe(),
       flashAdaptor: new SessionFlashAdaptor(),
       pubSub: new SingleProcessPubSub(),
@@ -143,7 +142,7 @@ describe("test NodeWsHandler", () => {
     try {
       wsh = new WsHandler(wsa, {
         router: { "/counter": Test.counterLiveView },
-        fileSysAdaptor: new TestNodeFileSystemAdatptor(),
+        fileSysAdaptor: new MemoryFileSystemAdaptor(),
         serDe,
         flashAdaptor: new SessionFlashAdaptor(),
         pubSub: new SingleProcessPubSub(),
@@ -235,7 +234,7 @@ describe("test NodeWsHandler", () => {
 
     wsh = new WsHandler(wsa, {
       router: { "/items/:itemId": lv },
-      fileSysAdaptor: new TestNodeFileSystemAdatptor(),
+      fileSysAdaptor: new MemoryFileSystemAdaptor(),
       serDe: new JsonSerDe(),
       flashAdaptor: new SessionFlashAdaptor(),
       pubSub: new SingleProcessPubSub(),
@@ -313,7 +312,7 @@ describe("test NodeWsHandler", () => {
 
     wsh = new WsHandler(wsa, {
       router: { "/comp": lv },
-      fileSysAdaptor: new TestNodeFileSystemAdatptor(),
+      fileSysAdaptor: new MemoryFileSystemAdaptor(),
       serDe: new JsonSerDe(),
       flashAdaptor: new SessionFlashAdaptor(),
       pubSub: new SingleProcessPubSub(),
@@ -396,7 +395,7 @@ describe("test NodeWsHandler", () => {
 
     wsh = new WsHandler(wsa, {
       router: { "/comp-lc": lv },
-      fileSysAdaptor: new TestNodeFileSystemAdatptor(),
+      fileSysAdaptor: new MemoryFileSystemAdaptor(),
       serDe: new JsonSerDe(),
       flashAdaptor: new SessionFlashAdaptor(),
       pubSub: new SingleProcessPubSub(),
@@ -518,7 +517,7 @@ describe("test NodeWsHandler", () => {
 
     wsh = new WsHandler(wsa, {
       router: { "/lc": lv },
-      fileSysAdaptor: new TestNodeFileSystemAdatptor(),
+      fileSysAdaptor: new MemoryFileSystemAdaptor(),
       serDe: new JsonSerDe(),
       flashAdaptor: new SessionFlashAdaptor(),
       pubSub: new SingleProcessPubSub(),
@@ -690,7 +689,7 @@ describe("test NodeWsHandler", () => {
 
     wsh = new WsHandler(wsa, {
       router: { "/nav": sourceLv, "/dest": destLv },
-      fileSysAdaptor: new TestNodeFileSystemAdatptor(),
+      fileSysAdaptor: new MemoryFileSystemAdaptor(),
       serDe: new JsonSerDe(),
       flashAdaptor: new SessionFlashAdaptor(),
       pubSub: new SingleProcessPubSub(),

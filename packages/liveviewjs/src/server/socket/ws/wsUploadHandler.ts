@@ -4,7 +4,7 @@ import { LiveViewTemplate } from "../../../server/live";
 import { Phx } from "../../../server/protocol/phx";
 import { PhxReply } from "../../../server/protocol/reply";
 import { UploadEntry, UploadErrorPair } from "../../../server/upload";
-import { WsHandlerContext } from "./wsHandler";
+import { WsHandlerContext } from "./wsContext";
 
 export interface UploadChannelState {
   uploadRef: string;

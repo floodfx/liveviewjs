@@ -10,7 +10,7 @@ import {
 import { handleHttpLiveView } from "../adaptor/http";
 import { JsonSerDe } from "../adaptor/jsonSerDe";
 import { SessionFlashAdaptor } from "../adaptor/sessionFlashAdaptor";
-import { TestNodeFileSystemAdatptor } from "../adaptor/testFilesAdatptor";
+import { MemoryFileSystemAdaptor } from "../adaptor/files";
 import { WsAdaptor } from "../adaptor/websocket";
 import { SingleProcessPubSub } from "../pubsub";
 import { compileTsxToLiveView } from "../../vite";
@@ -455,7 +455,7 @@ describe("LiveView assignAsync, startAsync, cancelAsync, replacement & disconnec
     const handler = new WsHandler(ws, {
       serDe,
       router: { "/async": lv },
-      fileSysAdaptor: new TestNodeFileSystemAdatptor(),
+      fileSysAdaptor: new MemoryFileSystemAdaptor(),
       flashAdaptor: new SessionFlashAdaptor(),
       pubSub: new SingleProcessPubSub(),
     });
@@ -591,7 +591,7 @@ describe("LiveView assignAsync, startAsync, cancelAsync, replacement & disconnec
     const handler = new WsHandler(ws, {
       serDe,
       router: { "/cancel": lv },
-      fileSysAdaptor: new TestNodeFileSystemAdatptor(),
+      fileSysAdaptor: new MemoryFileSystemAdaptor(),
       flashAdaptor: new SessionFlashAdaptor(),
       pubSub: new SingleProcessPubSub(),
     });
@@ -723,7 +723,7 @@ describe("LiveView assignAsync, startAsync, cancelAsync, replacement & disconnec
       const handler = new WsHandler(ws, {
         serDe,
         router: { "/colocated": lv },
-        fileSysAdaptor: new TestNodeFileSystemAdatptor(),
+        fileSysAdaptor: new MemoryFileSystemAdaptor(),
         flashAdaptor: new SessionFlashAdaptor(),
         pubSub: new SingleProcessPubSub(),
       });
@@ -820,7 +820,7 @@ describe("LiveView assignAsync, startAsync, cancelAsync, replacement & disconnec
     const handler = new WsHandler(ws, {
       serDe,
       router: { "/comp-async": parent },
-      fileSysAdaptor: new TestNodeFileSystemAdatptor(),
+      fileSysAdaptor: new MemoryFileSystemAdaptor(),
       flashAdaptor: new SessionFlashAdaptor(),
       pubSub: new SingleProcessPubSub(),
     });
@@ -906,7 +906,7 @@ describe("LiveView assignAsync, startAsync, cancelAsync, replacement & disconnec
     const handler = new WsHandler(ws, {
       serDe,
       router: { "/comp-colocated": parent },
-      fileSysAdaptor: new TestNodeFileSystemAdatptor(),
+      fileSysAdaptor: new MemoryFileSystemAdaptor(),
       flashAdaptor: new SessionFlashAdaptor(),
       pubSub: new SingleProcessPubSub(),
     });

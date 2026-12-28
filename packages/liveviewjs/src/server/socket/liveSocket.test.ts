@@ -31,21 +31,19 @@ describe("test LiveViewSocket", () => {
     cancelUploadCallback = jest.fn();
     consumeUploadedEntriesCallback = jest.fn();
     uploadedEntriesCallback = jest.fn();
-    wsSocket = new WsLiveViewSocket(
-      "id",
-      new URL("http://example.com"),
-      pageTitleCallback,
-      pushEventCallback,
-      pushPatchCallback,
-      pushRedirectCallback,
-      putFlashCallback,
-      sendCallback,
-      subscribeCallback,
-      allowUploadCallback,
-      cancelUploadCallback,
-      consumeUploadedEntriesCallback,
-      uploadedEntriesCallback
-    );
+    wsSocket = new WsLiveViewSocket("id", new URL("http://example.com"), {
+      pageTitle: pageTitleCallback,
+      pushEvent: pushEventCallback,
+      pushPatch: pushPatchCallback,
+      pushRedirect: pushRedirectCallback,
+      putFlash: putFlashCallback,
+      sendInfo: sendCallback,
+      subscribe: subscribeCallback,
+      allowUpload: allowUploadCallback,
+      cancelUpload: cancelUploadCallback,
+      consumeUploadedEntries: consumeUploadedEntriesCallback,
+      uploadedEntries: uploadedEntriesCallback,
+    });
   });
 
   it("http mount returns context", () => {
