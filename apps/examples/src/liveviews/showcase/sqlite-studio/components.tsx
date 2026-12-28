@@ -234,54 +234,38 @@ function statusBadgeClass(value: SqlValue | undefined): string | null {
 // ---------------------------------------------------------------------------
 
 export function SqliteStudioHeader({ ctx }: { ctx: SqliteStudioContext }) {
-  const { backendLabel, showSchema, showCsvPanel } = ctx;
+  const { showSchema, showCsvPanel } = ctx;
   return (
-    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-      <div class="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <div class="mb-1 flex flex-wrap items-center gap-2">
-            <span class="rounded-full bg-teal-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-brand-dark ring-1 ring-inset ring-brand/25">
-              SQL Notebook
-            </span>
-            <span
-              id="sqlite-backend-label"
-              class="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-[11px] font-medium text-slate-600">
-              {backendLabel}
-            </span>
-          </div>
-          <h1 class="mb-1 text-2xl font-bold tracking-tight text-slate-900">
-            Live SQLite Query Notebook
-          </h1>
-          <p class="m-0 text-sm text-slate-600">
-            Interactive SQL editor, collapsible schema browser, keyed sortable results, inline Zod
-            row editing, CSV import, and zero-JS SVG charts.
-          </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="toggle-schema-btn" type="button" phx-click="toggle-schema" class="text-xs">
-            {showSchema ? "Hide Schema" : "Show Schema"}
-          </button>
-          <button
-            id="toggle-csv-btn"
-            type="button"
-            phx-click="toggle-csv"
-            class={
-              showCsvPanel
-                ? "border-brand bg-teal-50 text-xs font-semibold text-brand-dark"
-                : "text-xs"
-            }>
-            {showCsvPanel ? "Close CSV Import" : "Import CSV"}
-          </button>
-          <button
-            id="reset-sqlite-btn"
-            type="button"
-            phx-click="reset-db"
-            class="text-xs text-slate-600">
-            Reset Seed Data
-          </button>
-        </div>
+    <header class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-xs">
+      <h1 class="m-0 text-base font-semibold tracking-tight text-slate-900">SQLite</h1>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button
+          id="toggle-schema-btn"
+          type="button"
+          phx-click="toggle-schema"
+          class="px-2.5 py-1 text-xs">
+          {showSchema ? "Hide Schema" : "Show Schema"}
+        </button>
+        <button
+          id="toggle-csv-btn"
+          type="button"
+          phx-click="toggle-csv"
+          class={
+            showCsvPanel
+              ? "border-brand bg-teal-50 px-2.5 py-1 text-xs font-semibold text-brand-dark"
+              : "px-2.5 py-1 text-xs"
+          }>
+          {showCsvPanel ? "Close CSV" : "Import CSV"}
+        </button>
+        <button
+          id="reset-sqlite-btn"
+          type="button"
+          phx-click="reset-db"
+          class="px-2.5 py-1 text-xs text-slate-600">
+          Reset
+        </button>
       </div>
-    </section>
+    </header>
   );
 }
 
@@ -298,15 +282,9 @@ export function CsvImportDrawer({
   return (
     <section
       id="sqlite-csv-panel"
-      class="rounded-2xl border border-brand/30 bg-teal-50/40 p-5 shadow-xs">
+      class="rounded-xl border border-brand/30 bg-teal-50/35 p-4 shadow-xs">
       <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="mb-0.5 text-base font-semibold text-slate-900">Import CSV into Table</h2>
-          <p class="m-0 text-xs text-slate-600">
-            Upload a <code>.csv</code> file whose header row matches the target table columns (
-            <code>id</code> is optional and auto-assigned).
-          </p>
-        </div>
+        <h2 class="m-0 text-sm font-semibold text-slate-900">Import CSV</h2>
         <div class="flex items-center gap-1.5">
           {tables.map((t) => (
             <button
@@ -332,13 +310,10 @@ export function CsvImportDrawer({
         class="flex flex-col gap-3">
         <div
           phx-drop-target={csvUpload.ref}
-          class="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-dashed border-slate-300 bg-white px-4 py-4">
-          <div class="text-xs text-slate-600">
-            <span class="font-semibold text-slate-800">Target:</span>{" "}
-            <code class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-brand-dark">
-              {activeTable}
-            </code>
-            <span class="ml-2 text-slate-500">
+          class="flex flex-wrap items-center justify-between gap-3 rounded-lg border-2 border-dashed border-slate-300 bg-white px-4 py-3">
+          <div class="font-mono text-xs text-slate-600">
+            <span class="font-semibold text-brand-dark">{activeTable}</span>
+            <span class="ml-2 text-slate-400">
               (
               {tables
                 .find((t) => t.name === activeTable)
@@ -383,7 +358,6 @@ export function CsvImportDrawer({
             id="csv-validation-errors"
             role="alert"
             class="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
-            <p class="m-0 mb-1 font-semibold">CSV Validation Errors</p>
             <ul class="m-0 list-disc space-y-0.5 pl-4">
               {csvErrors.map((msg) => (
                 <li>{msg}</li>
@@ -399,8 +373,8 @@ export function CsvImportDrawer({
         ) : null}
 
         <div>
-          <button id="import-csv-submit" type="submit" class="text-xs">
-            Import CSV Rows into {activeTable}
+          <button id="import-csv-submit" type="submit" class="px-3 py-1.5 text-xs">
+            Import into {activeTable}
           </button>
         </div>
       </form>
@@ -413,40 +387,40 @@ export function SchemaSidebar({ ctx }: { ctx: SqliteStudioContext }) {
   return (
     <aside
       id="sqlite-schema-sidebar"
-      class="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+      class="space-y-2.5 rounded-xl border border-slate-200 bg-white p-3 shadow-xs">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-        <h2 class="m-0 text-sm font-semibold text-slate-900">Schema Browser</h2>
-        <span class="font-mono text-[11px] text-slate-500">{tables.length} tables</span>
+        <h2 class="m-0 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          Schema
+        </h2>
+        <span class="font-mono text-[11px] text-slate-400">{tables.length}</span>
       </div>
-      <div class="space-y-3">
+      <div class="space-y-2">
         {tables.map((table) => (
           <div
             key={table.name}
             class={
               activeTable === table.name
-                ? "rounded-xl border border-brand/40 bg-teal-50/40 p-3"
-                : "rounded-xl border border-slate-200/80 bg-slate-50/70 p-3"
+                ? "rounded-lg border border-brand/40 bg-teal-50/40 p-2.5"
+                : "rounded-lg border border-slate-200/80 bg-slate-50/60 p-2.5"
             }>
-            <div class="mb-2 flex items-center justify-between gap-2">
+            <div class="mb-1.5 flex items-center justify-between gap-2">
               <button
                 type="button"
                 phx-click="inspect-table"
                 phx-value-table={table.name}
-                class="border-0 bg-transparent p-0 font-mono text-xs font-bold text-brand-dark shadow-none hover:bg-transparent hover:underline">
+                class="border-0 bg-transparent p-0 font-mono text-xs font-semibold text-slate-900 shadow-none hover:bg-transparent hover:text-brand-dark">
                 {table.name}
               </button>
-              <span class="rounded-full bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-slate-600 ring-1 ring-slate-200">
-                {table.rowCount} rows
-              </span>
+              <span class="font-mono text-[11px] text-slate-400">{table.rowCount}</span>
             </div>
-            <ul class="m-0 list-none space-y-1 p-0">
+            <ul class="m-0 list-none space-y-0.5 p-0">
               {table.columns.map((col) => (
                 <li
                   key={`${table.name}-${col.name}`}
-                  class="flex items-center justify-between gap-2 text-xs">
-                  <span class="truncate font-mono text-slate-700">
+                  class="flex items-center justify-between gap-2 text-[11px]">
+                  <span class="truncate font-mono text-slate-600">
                     {col.primaryKey ? (
-                      <span class="mr-1 text-[10px] font-bold text-brand-dark">PK</span>
+                      <span class="mr-1 text-[10px] font-semibold text-brand-dark">PK</span>
                     ) : null}
                     {col.name}
                   </span>
@@ -470,25 +444,25 @@ export function SqlEditorSection({
 }) {
   const { queryForm, activePresetId, sqlError, notice } = ctx;
   return (
-    <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-      <div class="mb-3 flex flex-wrap items-center gap-1.5">
-        <span class="mr-1 text-xs font-semibold text-slate-500">Presets:</span>
-        {SQL_PRESET_QUERIES.map((preset) => (
-          <button
-            key={preset.id}
-            id={`preset-${preset.id}`}
-            type="button"
-            phx-click="run-preset"
-            phx-value-id={preset.id}
-            title={preset.description}
-            class={
-              activePresetId === preset.id
-                ? "rounded-full border-brand bg-teal-50 px-3 py-1 text-xs font-semibold text-brand-dark"
-                : "rounded-full border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700 hover:border-brand/50 hover:bg-teal-50/40"
-            }>
-            {preset.label}
-          </button>
-        ))}
+    <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/70 px-3 py-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          {SQL_PRESET_QUERIES.map((preset) => (
+            <button
+              key={preset.id}
+              id={`preset-${preset.id}`}
+              type="button"
+              phx-click="run-preset"
+              phx-value-id={preset.id}
+              class={
+                activePresetId === preset.id
+                  ? "rounded-full border-brand bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-brand-dark"
+                  : "rounded-full border-slate-200 bg-white px-2.5 py-0.5 text-xs font-medium text-slate-600 hover:border-brand/50 hover:text-slate-900"
+              }>
+              {preset.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <Form
@@ -497,23 +471,22 @@ export function SqlEditorSection({
         csrfToken={csrfToken}
         phx-change="validate-sql"
         phx-submit="run-sql"
-        class="space-y-3">
-        <Textarea
-          for={queryForm}
-          name="sql"
-          id="sql-editor-textarea"
-          label="SQL Query"
-          labelClass="sr-only"
-          rows={4}
-          placeholder="SELECT * FROM services ORDER BY requests_per_sec DESC"
-          class="block w-full rounded-xl border border-slate-300 bg-slate-950 p-3.5 font-mono text-[13px] leading-relaxed text-teal-100 shadow-inner placeholder:text-slate-500 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
-        />
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="font-mono text-xs text-slate-500">
-            Supports SELECT, WHERE, GROUP BY, COUNT/SUM/AVG, ORDER BY, LIMIT, INSERT, UPDATE, DELETE
-          </span>
-          <button id="run-sql-btn" type="submit">
-            Run Query ▸
+        class="bg-slate-950">
+        <div class="p-3">
+          <Textarea
+            for={queryForm}
+            name="sql"
+            id="sql-editor-textarea"
+            label="SQL Query"
+            labelClass="sr-only"
+            rows={4}
+            placeholder="SELECT * FROM services ORDER BY requests_per_sec DESC"
+            class="block w-full resize-y border-0 bg-transparent p-1 font-mono text-[13px] leading-relaxed text-teal-100 placeholder:text-slate-500 focus:outline-none"
+          />
+        </div>
+        <div class="flex items-center justify-end border-t border-slate-800/90 bg-slate-900/80 px-3 py-2">
+          <button id="run-sql-btn" type="submit" class="px-3 py-1 text-xs font-semibold">
+            Run Query
           </button>
         </div>
       </Form>
@@ -522,8 +495,7 @@ export function SqlEditorSection({
         <div
           id="sql-error-banner"
           role="alert"
-          class="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800">
-          <span class="mr-1.5 font-bold uppercase tracking-wide text-rose-700">SQL Error:</span>
+          class="border-t border-rose-200 bg-rose-50 px-4 py-2.5 font-mono text-xs text-rose-800">
           {sqlError}
         </div>
       ) : null}
@@ -531,7 +503,7 @@ export function SqlEditorSection({
       {notice ? (
         <div
           id="sql-notice-banner"
-          class="mt-3 rounded-xl border border-teal-200 bg-teal-50 px-4 py-2.5 text-xs font-medium text-teal-900">
+          class="border-t border-teal-200 bg-teal-50 px-4 py-2 text-xs font-medium text-teal-900">
           {notice}
         </div>
       ) : null}
@@ -551,15 +523,12 @@ export function RowEditDrawer({
   return (
     <section
       id="sqlite-row-edit-drawer"
-      class="rounded-2xl border border-brand/40 bg-teal-50/40 p-4 shadow-xs">
+      class="rounded-xl border border-brand/40 bg-teal-50/40 p-4 shadow-xs">
       <div class="mb-3 flex items-center justify-between gap-2">
-        <h3 class="m-0 text-sm font-semibold text-slate-900">
-          Edit Row{" "}
-          <code class="rounded bg-white px-1.5 py-0.5 font-mono text-xs text-brand-dark">
-            {editingTable}#{String(editingRowId)}
-          </code>
+        <h3 class="m-0 font-mono text-xs font-semibold text-slate-900">
+          {editingTable}#{String(editingRowId)}
         </h3>
-        <button type="button" phx-click="cancel-edit-row" class="px-2.5 py-1 text-xs">
+        <button type="button" phx-click="cancel-edit-row" class="px-2 py-0.5 text-xs">
           Cancel
         </button>
       </div>
@@ -587,8 +556,8 @@ export function RowEditDrawer({
             <Input for={serviceForm} name="error_rate_pct" label="Error Rate (%)" />
           </div>
           <div class="flex items-center gap-2">
-            <button id="save-edit-row-btn" type="submit" class="text-xs">
-              Save Service Row
+            <button id="save-edit-row-btn" type="submit" class="px-3 py-1 text-xs">
+              Save
             </button>
             <button type="button" phx-click="cancel-edit-row" class="text-xs">
               Cancel
@@ -621,8 +590,8 @@ export function RowEditDrawer({
             <Input for={deploymentForm} name="deployed_at" label="Deployed At" />
           </div>
           <div class="flex items-center gap-2">
-            <button id="save-edit-row-btn" type="submit" class="text-xs">
-              Save Deployment Row
+            <button id="save-edit-row-btn" type="submit" class="px-3 py-1 text-xs">
+              Save
             </button>
             <button type="button" phx-click="cancel-edit-row" class="text-xs">
               Cancel
@@ -661,8 +630,8 @@ export function RowEditDrawer({
           </div>
           <Input for={incidentForm} name="summary" label="Incident Summary" />
           <div class="flex items-center gap-2">
-            <button id="save-edit-row-btn" type="submit" class="text-xs">
-              Save Incident Row
+            <button id="save-edit-row-btn" type="submit" class="px-3 py-1 text-xs">
+              Save
             </button>
             <button type="button" phx-click="cancel-edit-row" class="text-xs">
               Cancel
@@ -683,32 +652,23 @@ export function QueryResultsTable({
 }) {
   const { columns, rows, durationMs, sortColumn, sortDir, editingRowId } = ctx;
   return (
-    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
+    <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5">
         <div class="flex items-center gap-2">
-          <h2 class="m-0 text-sm font-semibold text-slate-900">Query Results</h2>
-          <span
-            id="sql-row-count"
-            class="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700">
-            {rows.length} row{rows.length === 1 ? "" : "s"}
+          <span id="sql-row-count" class="font-mono text-xs font-semibold text-slate-700">
+            {rows.length} {rows.length === 1 ? "row" : "rows"}
           </span>
           <span class="font-mono text-[11px] text-slate-400">{durationMs} ms</span>
         </div>
-        <div class="flex items-center gap-2 text-xs text-slate-500">
-          {sortColumn ? (
-            <span class="rounded-full bg-teal-50 px-2.5 py-0.5 font-mono text-[11px] font-medium text-brand-dark">
-              Sorted: {sortColumn} {sortDir === "asc" ? "↑" : "↓"} (keyed km)
-            </span>
-          ) : (
-            <span class="text-[11px] text-slate-400">
-              Click any column header to sort (keyed moves)
-            </span>
-          )}
-        </div>
+        {sortColumn ? (
+          <span class="font-mono text-[11px] text-brand-dark">
+            {sortColumn} {sortDir === "asc" ? "↑" : "↓"}
+          </span>
+        ) : null}
       </div>
 
       {rows.length === 0 ? (
-        <p class="m-0 px-4 py-8 text-center text-sm text-slate-500">Query returned 0 rows.</p>
+        <p class="m-0 px-4 py-8 text-center text-sm text-slate-400">No rows</p>
       ) : (
         <div class="overflow-x-auto">
           <table id="sql-results-table" class="w-full border-collapse text-left text-xs">
@@ -717,12 +677,12 @@ export function QueryResultsTable({
                 {columns.map((col) => {
                   const active = sortColumn === col;
                   return (
-                    <th key={col} class="px-3.5 py-2.5 font-mono font-semibold text-slate-700">
+                    <th key={col} class="px-3.5 py-2 font-mono font-semibold text-slate-600">
                       <button
                         type="button"
                         phx-click="sort-column"
                         phx-value-col={col}
-                        class="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-mono text-xs font-semibold text-slate-700 shadow-none hover:bg-transparent hover:text-brand-dark">
+                        class="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-mono text-xs font-semibold text-slate-600 shadow-none hover:bg-transparent hover:text-brand-dark">
                         <span>{col}</span>
                         <span class={active ? "text-brand-dark" : "text-slate-300"}>
                           {active ? (sortDir === "asc" ? "↑" : "↓") : "↕"}
@@ -732,8 +692,8 @@ export function QueryResultsTable({
                   );
                 })}
                 {canEditRows ? (
-                  <th class="px-3.5 py-2.5 text-right font-mono font-semibold text-slate-500">
-                    Action
+                  <th class="px-3.5 py-2 text-right font-mono font-semibold text-slate-400">
+                    <span class="sr-only">Actions</span>
                   </th>
                 ) : null}
               </tr>
@@ -758,8 +718,8 @@ export function QueryResultsTable({
                           key={`${row.key}-${col}`}
                           class={
                             typeof val === "number"
-                              ? "whitespace-nowrap px-3.5 py-2.5 font-mono text-slate-800"
-                              : "px-3.5 py-2.5 text-slate-700"
+                              ? "whitespace-nowrap px-3.5 py-2 font-mono text-slate-800"
+                              : "px-3.5 py-2 text-slate-700"
                           }>
                           {badgeCls ? (
                             <span class={badgeCls}>{formatCellValue(val)}</span>
@@ -770,12 +730,12 @@ export function QueryResultsTable({
                       );
                     })}
                     {canEditRows ? (
-                      <td class="whitespace-nowrap px-3.5 py-2 text-right">
+                      <td class="whitespace-nowrap px-3.5 py-1.5 text-right">
                         <button
                           type="button"
                           phx-click="open-edit-row"
                           phx-value-id={String(row.data.id)}
-                          class="px-2.5 py-1 text-xs font-medium text-brand-dark hover:border-brand hover:bg-teal-50">
+                          class="px-2 py-0.5 text-xs font-medium text-slate-600 hover:border-brand hover:text-brand-dark">
                           Edit
                         </button>
                       </td>

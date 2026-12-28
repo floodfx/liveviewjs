@@ -3,7 +3,7 @@ import type { TodoFilter, TodoItem, TodoPriority, TodoSortMode, TodosStore } fro
 export const DEFAULT_SEED_TODOS: readonly TodoItem[] = [
   {
     id: "todo-1",
-    title: "Ship Phoenix LiveView 1.2.18 wire-protocol parity",
+    title: "Ship Phoenix LiveView 1.2.18 release",
     completed: true,
     priority: "high",
     position: 0,
@@ -11,7 +11,7 @@ export const DEFAULT_SEED_TODOS: readonly TodoItem[] = [
   },
   {
     id: "todo-2",
-    title: "Verify keyed km diffing when sorting TodoMVC by priority",
+    title: "Review pull requests before Friday deploy",
     completed: false,
     priority: "high",
     position: 1,
@@ -19,7 +19,7 @@ export const DEFAULT_SEED_TODOS: readonly TodoItem[] = [
   },
   {
     id: "todo-3",
-    title: "Sync All / Active / Completed tabs with pushPatch & handleParams",
+    title: "Prepare Q2 product roadmap deck",
     completed: false,
     priority: "normal",
     position: 2,
@@ -27,7 +27,7 @@ export const DEFAULT_SEED_TODOS: readonly TodoItem[] = [
   },
   {
     id: "todo-4",
-    title: "Back TodoMVC with SQLite WASM persistence in browser worker",
+    title: "Order coffee beans for the team",
     completed: false,
     priority: "low",
     position: 3,

@@ -75,41 +75,10 @@ export function SqlSvgChart({ chart }: { chart: ChartConfig }) {
   return (
     <section id="sql-svg-chart" class="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
       <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h3 class="m-0 text-sm font-semibold text-slate-900">
-            Zero-JS SVG Visualization{" "}
-            <span class="font-mono text-xs font-medium text-brand-dark">
-              ({chart.activeMetric} by {chart.labelCol})
-            </span>
+        <div class="flex flex-wrap items-center gap-2">
+          <h3 class="m-0 font-mono text-xs font-semibold text-slate-900">
+            {chart.activeMetric} <span class="font-normal text-slate-400">by {chart.labelCol}</span>
           </h3>
-          <p class="m-0 text-xs text-slate-500">
-            Rendered server-side as pure SVG with zero client chart libraries.
-          </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-3">
-          <div class="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1">
-            <svg
-              width={sparkW}
-              height={sparkH}
-              viewBox={`0 0 ${sparkW} ${sparkH}`}
-              role="img"
-              aria-label={`Sparkline for ${chart.activeMetric}`}>
-              <polyline
-                fill="none"
-                stroke="#0cafba"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                points={sparkPoints}
-              />
-              <circle cx={lastSparkCoord[0]} cy={lastSparkCoord[1]} r="3" fill="#09909a" />
-            </svg>
-            <div class="flex gap-2 font-mono text-[11px] text-slate-600">
-              <span>min {formatCellValue(chart.minVal)}</span>
-              <span class="text-brand-dark font-semibold">avg {formatCellValue(chart.avgVal)}</span>
-              <span>max {formatCellValue(chart.maxVal)}</span>
-            </div>
-          </div>
           {chart.numericCols.length > 1 ? (
             <div class="flex flex-wrap items-center gap-1">
               {chart.numericCols.map((metric) => (
@@ -120,14 +89,37 @@ export function SqlSvgChart({ chart }: { chart: ChartConfig }) {
                   phx-value-metric={metric}
                   class={
                     metric === chart.activeMetric
-                      ? "rounded-full border-brand bg-teal-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-brand-dark"
-                      : "rounded-full border-slate-200 bg-white px-2.5 py-0.5 font-mono text-[11px] text-slate-600 hover:border-brand/50"
+                      ? "rounded-full border-brand bg-teal-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-brand-dark"
+                      : "rounded-full border-slate-200 bg-white px-2 py-0.5 font-mono text-[11px] text-slate-500 hover:border-brand/50 hover:text-slate-800"
                   }>
                   {metric}
                 </button>
               ))}
             </div>
           ) : null}
+        </div>
+        <div class="flex items-center gap-2 rounded-lg border border-slate-100 bg-slate-50 px-2.5 py-1">
+          <svg
+            width={sparkW}
+            height={sparkH}
+            viewBox={`0 0 ${sparkW} ${sparkH}`}
+            role="img"
+            aria-label={`Sparkline for ${chart.activeMetric}`}>
+            <polyline
+              fill="none"
+              stroke="#0cafba"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              points={sparkPoints}
+            />
+            <circle cx={lastSparkCoord[0]} cy={lastSparkCoord[1]} r="3" fill="#09909a" />
+          </svg>
+          <div class="flex gap-2 font-mono text-[11px] text-slate-500">
+            <span>min {formatCellValue(chart.minVal)}</span>
+            <span class="font-semibold text-brand-dark">avg {formatCellValue(chart.avgVal)}</span>
+            <span>max {formatCellValue(chart.maxVal)}</span>
+          </div>
         </div>
       </div>
 
