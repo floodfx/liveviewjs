@@ -1,4 +1,4 @@
-import sqlite3InitModule, { type Database, type Sqlite3Static } from "@sqlite.org/sqlite-wasm";
+import type { Database } from "@sqlite.org/sqlite-wasm";
 import { normalizeBasePath } from "./galleryBasePath";
 import {
   buildSafeImagePreviewDataUrl,
@@ -7,6 +7,7 @@ import {
   type SavedUploadRow,
   type UploadsStore,
 } from "./liveviews/tsx/uploadsTsx";
+import { openSharedOpfsOrMemoryDb } from "./wasmSqliteAdapters";
 
 interface SqliteDbState {
   db: Database;
@@ -34,30 +35,7 @@ export function createSqliteWasmUploadsStore(
   async function ensureDb(): Promise<SqliteDbState> {
     if (!statePromise) {
       statePromise = (async () => {
-        const initFn = sqlite3InitModule as unknown as (
-          opts?: Record<string, unknown>
-        ) => Promise<Sqlite3Static>;
-        const sqlite3 = await initFn({
-          locateFile: (file: string) =>
-            file.endsWith(".wasm")
-              ? `${basePath}/assets/sqlite3.wasm`
-              : `${basePath}/assets/${file}`,
-          print: () => {},
-          printErr: () => {},
-        });
-
-        let db: Database;
-        let backendLabel: string;
-        try {
-          const poolUtil = await sqlite3.installOpfsSAHPoolVfs({
-            name: "liveviewjs-examples-uploads",
-          });
-          db = new poolUtil.OpfsSAHPoolDb("/uploads.sqlite3");
-          backendLabel = "SQLite WASM (OPFS)";
-        } catch {
-          db = new sqlite3.oo1.DB(":memory:");
-          backendLabel = "SQLite WASM (in-memory)";
-        }
+        const { db, backendLabel } = await openSharedOpfsOrMemoryDb(basePath, "/uploads.sqlite3");
 
         db.exec(`
           CREATE TABLE IF NOT EXISTS uploads (
@@ -118,14 +96,10 @@ export function createSqliteWasmUploadsStore(
       let insertedId = 0;
 
       db.transaction(() => {
-        let totalBytes = Number(
-          db.selectValue("SELECT COALESCE(SUM(size), 0) FROM uploads") ?? 0
-        );
+        let totalBytes = Number(db.selectValue("SELECT COALESCE(SUM(size), 0) FROM uploads") ?? 0);
 
         while (totalBytes + input.size > maxBytes) {
-          const oldest = db.selectArray(
-            "SELECT id, size FROM uploads ORDER BY id ASC LIMIT 1"
-          );
+          const oldest = db.selectArray("SELECT id, size FROM uploads ORDER BY id ASC LIMIT 1");
           if (!oldest || oldest.length < 2) {
             break;
           }

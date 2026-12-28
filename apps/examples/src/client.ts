@@ -3,6 +3,7 @@ import "phoenix_html";
 import { Socket } from "phoenix";
 import { LiveSocket } from "phoenix_live_view";
 import { initGalleryTabsUi } from "./galleryClientUi";
+import { showcaseDemoHooks } from "./liveviews/showcase/agentPresenceHooks";
 import { tsxDemoHooks } from "./liveviews/tsx/demoHooks";
 
 initGalleryTabsUi();
@@ -15,7 +16,7 @@ window.addEventListener("phx:page-loading-stop", () => NProgress.done());
 const csrfToken = document.querySelector("meta[name='csrf-token']")?.getAttribute("content");
 const liveSocket = new LiveSocket("/live", Socket, {
   params: { _csrf_token: csrfToken },
-  hooks: tsxDemoHooks,
+  hooks: { ...tsxDemoHooks, ...showcaseDemoHooks },
 });
 
 liveSocket.enableDebug();

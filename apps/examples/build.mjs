@@ -1,6 +1,6 @@
 import { copyFile, mkdir, readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { dirname, resolve } from "node:path";
+import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { liveViewEsbuildPlugin } from "liveviewjs/vite";
@@ -29,19 +29,26 @@ export async function copyLibreFranklinFonts(targetDir, rootDir = pkgRoot) {
 }
 
 export const TSX_ROUTE_SOURCE_FILES = {
-  "/counter": "counterTsx.tsx",
-  "/checklist": "checklistTsx.tsx",
-  "/components": "componentsTsx.tsx",
-  "/forms": "formValidationTsx.tsx",
-  "/navigation": "navigationTsx.tsx",
-  "/streams": "streamsTsx.tsx",
-  "/async": "asyncTsx.tsx",
-  "/js-commands": "jsCommandsTsx.tsx",
-  "/hooks": "hooksTsx.tsx",
-  "/uploads": "uploadsTsx.tsx",
-  "/pubsub": "pubSubTsx.tsx",
-  "/static-tracking": "staticTrackingTsx.tsx",
-  "/router-layouts": "routerLayoutsTsx.tsx",
+  "/showcase/agent-chat": "showcase/agentChatTsx.tsx",
+  "/showcase/presence-room": "showcase/presenceRoomTsx.tsx",
+  "/showcase/hacker-news": "showcase/hackerNewsTsx.tsx",
+  "/showcase/live-dashboard": "showcase/liveDashboardTsx.tsx",
+  "/showcase/shop": "showcase/shopTsx.tsx",
+  "/showcase/sqlite-studio": "showcase/sqliteStudioTsx.tsx",
+  "/showcase/todos": "showcase/todosTsx.tsx",
+  "/counter": "tsx/counterTsx.tsx",
+  "/checklist": "tsx/checklistTsx.tsx",
+  "/components": "tsx/componentsTsx.tsx",
+  "/forms": "tsx/formValidationTsx.tsx",
+  "/navigation": "tsx/navigationTsx.tsx",
+  "/streams": "tsx/streamsTsx.tsx",
+  "/async": "tsx/asyncTsx.tsx",
+  "/js-commands": "tsx/jsCommandsTsx.tsx",
+  "/hooks": "tsx/hooksTsx.tsx",
+  "/uploads": "tsx/uploadsTsx.tsx",
+  "/pubsub": "tsx/pubSubTsx.tsx",
+  "/static-tracking": "tsx/staticTrackingTsx.tsx",
+  "/router-layouts": "tsx/routerLayoutsTsx.tsx",
 };
 
 export async function loadTsxSourcesMap(rootDir = pkgRoot) {
@@ -51,13 +58,13 @@ export async function loadTsxSourcesMap(rootDir = pkgRoot) {
   });
   try {
     const entries = await Promise.all(
-      Object.entries(TSX_ROUTE_SOURCE_FILES).map(async ([route, filename]) => {
-        const source = await readFile(resolve(rootDir, "src/liveviews/tsx", filename), "utf8");
+      Object.entries(TSX_ROUTE_SOURCE_FILES).map(async ([route, relFile]) => {
+        const source = await readFile(resolve(rootDir, "src/liveviews", relFile), "utf8");
         const highlightedHtml = highlighter.codeToHtml(source.trimEnd(), {
           lang: "tsx",
           theme: SHIKI_THEME,
         });
-        return [route, { filename, source, highlightedHtml }];
+        return [route, { filename: basename(relFile), source, highlightedHtml }];
       })
     );
     return Object.fromEntries(entries);

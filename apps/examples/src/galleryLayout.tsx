@@ -28,10 +28,66 @@ export interface PatternGroup {
 }
 
 /**
- * Tier 1 Flagship Showcase Apps (populated in Wave 7 Phase 2).
- * Kept empty in Phase 1 so the gallery index maintains all 13 core pattern cards cleanly.
+ * Tier 1 Flagship Showcase Apps — end-to-end real-time applications built with LiveViewJS.
  */
-export const SHOWCASE_APPS: readonly ShowcaseAppCard[] = [];
+export const SHOWCASE_APPS: readonly ShowcaseAppCard[] = [
+  {
+    path: "/showcase/agent-chat",
+    title: "AI Agent Chat Studio",
+    category: "AI & Streaming",
+    summary:
+      "Streaming LLM assistant with human-in-the-loop tool approvals, cancellation, Instant Demo, OpenRouter BYOK, and WebGPU mode.",
+    highlights: ["startAsync", "Tool Approval", "PubSub"],
+  },
+  {
+    path: "/showcase/presence-room",
+    title: "Multiplayer Presence Arena",
+    category: "Multiplayer",
+    summary:
+      "Live presence roster, typing indicators, workspace cards, reactions, and one-click + Add Client View peer iframes.",
+    highlights: ["PubSub", "Presence Diffs", "Multi-Client"],
+  },
+  {
+    path: "/showcase/hacker-news",
+    title: "HackerNews Live",
+    category: "Live Feed",
+    summary:
+      "Real-time Firebase HN feed with URL-synced tabs, keyed rank movement diffs, inline search, and lazy comment threads.",
+    highlights: ["Keyed km Diffs", "assignAsync", "pushPatch"],
+  },
+  {
+    path: "/showcase/live-dashboard",
+    title: "Wikipedia Firehose",
+    category: "Telemetry",
+    summary:
+      "Live Wikimedia EventStreams SSE ingestion with O(1) bounded DOM streams, bot filter, pause/resume, and SVG sparkline.",
+    highlights: ["Streams", "Live SSE", "SVG Telemetry"],
+  },
+  {
+    path: "/showcase/shop",
+    title: "Shopify Storefront",
+    category: "E-Commerce",
+    summary:
+      "Live mock.shop GraphQL storefront with collection filters, quick-view variants, slide-over cart drawer, and Zod checkout.",
+    highlights: ["GraphQL", "assignAsync", "Zod Checkout"],
+  },
+  {
+    path: "/showcase/sqlite-studio",
+    title: "SQLite Query Notebook",
+    category: "Data Tools",
+    summary:
+      "Interactive SQL editor running real SQLite WASM in the browser with preset queries, inline row editing, charts, and CSV upload.",
+    highlights: ["SQLite WASM", "CSV Uploads", "Keyed Rows"],
+  },
+  {
+    path: "/showcase/todos",
+    title: "TodoMVC",
+    category: "Productivity",
+    summary:
+      "Classic TodoMVC with URL-synced filter tabs, keyed priority sorting, inline editing, and OPFS SQLite WASM persistence.",
+    highlights: ["SQLite OPFS", "Keyed Sort", "pushPatch"],
+  },
+];
 
 export const PATTERN_GROUPS: readonly PatternGroup[] = [
   {
@@ -302,38 +358,56 @@ export function createGalleryIndexLiveView(basePath: string = "") {
                 </p>
               </div>
               <span class="inline-flex items-center rounded-full border border-brand/25 bg-teal-50 px-3 py-1 font-mono text-xs font-semibold text-brand-dark">
-                {GALLERY_CARDS.length} Live Demos
+                {SHOWCASE_APPS.length + GALLERY_CARDS.length} Live Demos
               </span>
             </div>
           </section>
 
           {SHOWCASE_APPS.length > 0 ? (
             <section id="gallery-showcase-section" class="space-y-4">
-              <div>
-                <h2 class="mb-0.5 text-lg font-semibold text-slate-900">Flagship Showcase Apps</h2>
-                <p class="m-0 text-sm text-slate-600">
-                  End-to-end real-time applications combining LiveComponents, streams, forms, and
-                  PubSub.
-                </p>
+              <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200/80 pb-2">
+                <div>
+                  <h2 class="mb-0.5 text-lg font-semibold text-slate-900">
+                    Flagship Showcase Apps
+                  </h2>
+                  <p class="m-0 text-sm text-slate-600">
+                    End-to-end real-time applications combining LiveComponents, streams, async
+                    assigns, SQLite WASM, and PubSub.
+                  </p>
+                </div>
+                <span class="rounded-full bg-teal-50 px-2.5 py-0.5 font-mono text-xs font-semibold text-brand-dark">
+                  {SHOWCASE_APPS.length} Flagship Apps
+                </span>
               </div>
               <div
                 id="gallery-showcase-grid"
                 class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {SHOWCASE_APPS.map((app) => (
-                  <article class="gallery-showcase-card group rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:-translate-y-0.5 hover:border-brand hover:shadow-md">
-                    <div class="mb-2 flex items-center justify-between gap-2">
-                      <span class="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-brand-dark">
-                        {app.category}
-                      </span>
+                  <article class="gallery-showcase-card group flex flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-5 shadow-xs transition hover:-translate-y-0.5 hover:border-brand hover:shadow-md">
+                    <div>
+                      <div class="mb-2 flex items-center justify-between gap-2">
+                        <span class="rounded-full border border-brand/20 bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold text-brand-dark">
+                          {app.category}
+                        </span>
+                      </div>
+                      <h3 class="mb-1.5 text-base font-semibold">
+                        <Link
+                          navigate={withBasePath(normalizedBase, app.path)}
+                          class="text-slate-900 no-underline transition group-hover:text-brand-dark group-hover:underline">
+                          {app.title}
+                        </Link>
+                      </h3>
+                      <p class="m-0 text-sm leading-relaxed text-slate-600">{app.summary}</p>
                     </div>
-                    <h3 class="mb-1.5 text-base font-semibold">
-                      <Link
-                        navigate={withBasePath(normalizedBase, app.path)}
-                        class="text-slate-900 no-underline transition group-hover:text-brand-dark">
-                        {app.title}
-                      </Link>
-                    </h3>
-                    <p class="m-0 text-sm text-slate-600">{app.summary}</p>
+                    {app.highlights.length > 0 ? (
+                      <div class="mt-4 flex flex-wrap gap-1.5 pt-3 border-t border-slate-100">
+                        {app.highlights.map((tag) => (
+                          <span class="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-600 transition group-hover:bg-teal-50/80 group-hover:text-brand-dark">
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
                   </article>
                 ))}
               </div>
