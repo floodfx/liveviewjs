@@ -7,25 +7,25 @@ export const MAX_EMBEDDED_PEERS = 3; // Host + up to 3 embedded iframes = 4 simu
 
 export const PEER_PRESETS: readonly PeerPreset[] = [
   {
-    name: "Ada (Host)",
+    name: "Ada",
     color: "#0cafba",
     ringClass: "ring-brand",
     pillClass: "bg-teal-50 text-brand-dark border-brand/30",
   },
   {
-    name: "Grace (Peer 1)",
+    name: "Grace",
     color: "#4f46e5",
     ringClass: "ring-indigo-500",
     pillClass: "bg-indigo-50 text-indigo-700 border-indigo-200",
   },
   {
-    name: "Alan (Peer 2)",
+    name: "Alan",
     color: "#d97706",
     ringClass: "ring-amber-500",
     pillClass: "bg-amber-50 text-amber-800 border-amber-200",
   },
   {
-    name: "Linus (Peer 3)",
+    name: "Linus",
     color: "#e11d48",
     ringClass: "ring-rose-500",
     pillClass: "bg-rose-50 text-rose-700 border-rose-200",
@@ -33,33 +33,17 @@ export const PEER_PRESETS: readonly PeerPreset[] = [
 ];
 
 export const WORKSPACE_CARDS = [
-  {
-    id: "spec",
-    title: "Architecture Spec",
-    subtitle: "BroadcastChannel + Presence sync",
-  },
-  {
-    id: "checklist",
-    title: "Release Checklist",
-    subtitle: "Zero-Host WASM verification",
-  },
-  {
-    id: "perf",
-    title: "Performance Budget",
-    subtitle: "Sub-5ms DOM diff targets",
-  },
-  {
-    id: "runbook",
-    title: "Incident Runbook",
-    subtitle: "Heartbeat TTL & reconnects",
-  },
+  { id: "spec", title: "Architecture Spec" },
+  { id: "checklist", title: "Release Checklist" },
+  { id: "perf", title: "Performance Budget" },
+  { id: "runbook", title: "Incident Runbook" },
 ] as const;
 
 export const POLL_OPTIONS = [
-  { id: "streams", label: "O(1) LiveView Streams" },
-  { id: "presence", label: "Copyable PubSub Presence" },
-  { id: "wasm", label: "Zero-Host WASM Runtime" },
-  { id: "js_cmds", label: "Zero-Roundtrip JS Commands" },
+  { id: "streams", label: "Realtime Cursors" },
+  { id: "presence", label: "Offline Sync" },
+  { id: "wasm", label: "Dark Mode" },
+  { id: "js_cmds", label: "Keyboard Shortcuts" },
 ] as const;
 
 export const REACTION_EMOJIS = ["🚀", "🔥", "👏", "⚡", "🎉", "💚"] as const;

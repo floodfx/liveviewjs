@@ -15,9 +15,8 @@ export function createOpenRouterMissingKeyMessage(id: string): AgentMessage {
     id,
     role: "assistant",
     mode: "openrouter",
-    content:
-      "Missing OpenRouter API key. Paste your key in the BYOK input above (kept strictly in browser sessionStorage) and click Retry.",
-    thinkingSteps: ["Aborted request: no BYOK API key supplied in browser sessionStorage."],
+    content: "Add an OpenRouter API key above and click Retry.",
+    thinkingSteps: [],
     status: "error",
     timestamp: nowTimeLabel(),
   };
