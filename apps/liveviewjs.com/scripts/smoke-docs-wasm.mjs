@@ -187,14 +187,16 @@ try {
     .locator("#saved-uploads li", { hasText: `doc-test.txt (${docTestPayload.byteLength} bytes)` })
     .waitFor({ state: "visible", timeout: 10_000 });
 
-  // 3. Top navbar "Examples" link -> same-tab navigation to /examples/ with all 13 cards
+  // 3. Top navbar "Examples" link -> same-tab navigation to /examples/ with flagship showcases + pattern library cards
   const examplesNavLink = page.locator("nav.navbar a", { hasText: "Examples" }).first();
   await examplesNavLink.waitFor({ state: "visible", timeout: 5_000 });
   await examplesNavLink.click();
   await page.waitForURL("**/examples/**", { timeout: 10_000 });
   await page.locator("[data-phx-main].phx-connected").waitFor({ state: "attached", timeout: 15_000 });
+  const showcaseCount = await page.locator(".gallery-showcase-card").count();
+  assert.equal(showcaseCount, 7, `Expected 7 flagship showcase cards on /examples/, found ${showcaseCount}`);
   const cardCount = await page.locator(".gallery-card").count();
-  assert.equal(cardCount, 13, `Expected 13 gallery cards on /examples/, found ${cardCount}`);
+  assert.equal(cardCount, 20, `Expected 20 pattern library cards on /examples/, found ${cardCount}`);
 
   // 4. Zero runtime errors across the entire docs + embedded iframe + gallery flow
   assert.deepEqual(consoleErrors, [], "Unexpected console.error messages in built docs smoke test");
@@ -202,7 +204,7 @@ try {
   assert.deepEqual(failedRequests, [], "Unexpected failed requests in built docs smoke test");
 
   console.log(
-    `Built docs + embedded WASM iframe smoke test passed (/docs/overview/introduction counter + TSX Source, /docs/file-upload/overview ${storageBackend} upload persistence, navbar Examples -> 13 gallery cards, zero errors).`
+    `Built docs + embedded WASM iframe smoke test passed (/docs/overview/introduction counter + TSX Source, /docs/file-upload/overview ${storageBackend} upload persistence, navbar Examples -> ${showcaseCount} showcase + ${cardCount} pattern cards, zero errors).`
   );
 } finally {
   await browser.close();
