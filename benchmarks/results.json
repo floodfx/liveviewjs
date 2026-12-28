@@ -1,0 +1,319 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-28T02:11:06.468Z",
+  "command": "npm run bench",
+  "liveviewjsVersion": "1.1.0",
+  "protocolVersion": "1.2.18",
+  "environment": {
+    "os": "darwin 23.6.0 (arm64)",
+    "platform": "darwin",
+    "release": "23.6.0",
+    "arch": "arm64",
+    "cpuModel": "Apple M1 Pro",
+    "cpuCores": 10,
+    "totalMemoryGb": 32,
+    "nodeVersion": "v24.12.0",
+    "bunVersion": "1.3.11"
+  },
+  "config": {
+    "tableRows": 200,
+    "backingRows": 220,
+    "ssrRuns": 5,
+    "ssrWarmup": {
+      "counterTsx": 500,
+      "dataTable200Tsx": 50,
+      "counterFullHttpSsr": 100
+    },
+    "ssrIterations": {
+      "counterTsx": 5000,
+      "dataTable200Tsx": 300,
+      "counterFullHttpSsr": 400
+    },
+    "eventDiffRuns": 5,
+    "eventDiffWarmup": {
+      "counterStep": 200,
+      "singleRowUpdate200": 100,
+      "sortAndFilter200": 20
+    },
+    "eventDiffIterations": {
+      "counterStep": 1000,
+      "singleRowUpdate200": 300,
+      "sortAndFilter200": 60
+    },
+    "memorySockets": 1000,
+    "memoryEventsPerSocket": 5
+  },
+  "runtimes": {
+    "node": {
+      "runtime": "node",
+      "version": "v24.12.0",
+      "elapsedMs": 4900.8,
+      "ssr": {
+        "counterTsx": {
+          "runs": 5,
+          "iterationsPerRun": 5000,
+          "rendersPerSec": 6769410,
+          "meanMs": 0.0001,
+          "meanUs": 0.15,
+          "htmlBytes": 291
+        },
+        "dataTable200Tsx": {
+          "runs": 5,
+          "iterationsPerRun": 300,
+          "rendersPerSec": 5184,
+          "meanMs": 0.1929,
+          "meanUs": 192.89,
+          "htmlBytes": 28048
+        },
+        "counterFullHttpSsr": {
+          "runs": 5,
+          "iterationsPerRun": 400,
+          "rendersPerSec": 14842,
+          "meanMs": 0.0674,
+          "meanUs": 67.38,
+          "htmlBytes": 893
+        }
+      },
+      "eventToDiff": {
+        "counterStep": {
+          "samples": 5000,
+          "meanMs": 0.0092,
+          "p50Ms": 0.0083,
+          "p95Ms": 0.0115,
+          "p99Ms": 0.0169,
+          "meanUs": 9.2,
+          "p50Us": 8.3,
+          "p95Us": 11.5,
+          "p99Us": 16.9
+        },
+        "singleRowUpdate200": {
+          "samples": 1500,
+          "meanMs": 1.9654,
+          "p50Ms": 1.934,
+          "p95Ms": 2.1593,
+          "p99Ms": 2.2929,
+          "meanUs": 1965.4,
+          "p50Us": 1934,
+          "p95Us": 2159.3,
+          "p99Us": 2292.9
+        },
+        "sortAndFilter200": {
+          "samples": 300,
+          "meanMs": 2.3897,
+          "p50Ms": 2.3564,
+          "p95Ms": 2.5757,
+          "p99Ms": 2.726,
+          "meanUs": 2389.7,
+          "p50Us": 2356.4,
+          "p95Us": 2575.7,
+          "p99Us": 2726
+        }
+      },
+      "wirePayload": {
+        "counterStep": {
+          "diffFrameBytes": 93,
+          "jsonStateBytes": 14,
+          "fullHtmlBytes": 291,
+          "vsHtmlReductionPct": 68.04,
+          "sampleFrame": "[\"1\",\"5201\",\"lv:phx-bench-view\",\"phx_reply\",{\"status\":\"ok\",\"response\":{\"diff\":{\"0\":\"5200\"}}}]"
+        },
+        "singleRowUpdate200": {
+          "diffFrameBytes": 130,
+          "jsonRowsBytes": 20567,
+          "fullHtmlBytes": 28048,
+          "vsJsonReductionPct": 99.37,
+          "vsHtmlReductionPct": 99.54,
+          "sampleFrame": "[\"1\",\"1601\",\"lv:phx-bench-view\",\"phx_reply\",{\"status\":\"ok\",\"response\":{\"diff\":{\"3\":{\"k\":{\"42\":{\"5\":\"5666\",\"6\":\"35\"},\"kc\":200}}}}}]"
+        },
+        "sortAndFilter200": {
+          "diffFrameBytes": 23668,
+          "jsonRowsBytes": 20567,
+          "fullHtmlBytes": 28048,
+          "vsJsonReductionPct": -15.08,
+          "vsHtmlReductionPct": 15.62
+        }
+      },
+      "gcExposed": true,
+      "memory": {
+        "socketCount": 1000,
+        "eventsPerSocket": 5,
+        "gcExposed": true,
+        "baseline": {
+          "rssBytes": 91701248,
+          "heapUsedBytes": 10357992
+        },
+        "idleConnected": {
+          "rssDeltaBytes": 25214976,
+          "heapUsedDeltaBytes": 5776088,
+          "rssKbPerSocket": 24.62,
+          "heapUsedKbPerSocket": 5.64,
+          "rssMbPer1kSockets": 24.05,
+          "heapUsedMbPer1kSockets": 5.51
+        },
+        "activeAfterEvents": {
+          "rssDeltaBytes": 39092224,
+          "heapUsedDeltaBytes": 5435504,
+          "rssKbPerSocket": 38.18,
+          "heapUsedKbPerSocket": 5.31,
+          "rssMbPer1kSockets": 37.28,
+          "heapUsedMbPer1kSockets": 5.18
+        },
+        "afterClose": {
+          "rssDeltaBytes": 39157760,
+          "heapUsedDeltaBytes": 272848
+        }
+      }
+    },
+    "bun": {
+      "runtime": "bun",
+      "version": "1.3.11",
+      "elapsedMs": 5866,
+      "ssr": {
+        "counterTsx": {
+          "runs": 5,
+          "iterationsPerRun": 5000,
+          "rendersPerSec": 5739924,
+          "meanMs": 0.0002,
+          "meanUs": 0.17,
+          "htmlBytes": 291
+        },
+        "dataTable200Tsx": {
+          "runs": 5,
+          "iterationsPerRun": 300,
+          "rendersPerSec": 4337,
+          "meanMs": 0.2306,
+          "meanUs": 230.56,
+          "htmlBytes": 28048
+        },
+        "counterFullHttpSsr": {
+          "runs": 5,
+          "iterationsPerRun": 400,
+          "rendersPerSec": 26395,
+          "meanMs": 0.0379,
+          "meanUs": 37.89,
+          "htmlBytes": 893
+        }
+      },
+      "eventToDiff": {
+        "counterStep": {
+          "samples": 5000,
+          "meanMs": 0.0092,
+          "p50Ms": 0.0078,
+          "p95Ms": 0.013,
+          "p99Ms": 0.0205,
+          "meanUs": 9.2,
+          "p50Us": 7.8,
+          "p95Us": 13,
+          "p99Us": 20.5
+        },
+        "singleRowUpdate200": {
+          "samples": 1500,
+          "meanMs": 2.4369,
+          "p50Ms": 2.3728,
+          "p95Ms": 2.6342,
+          "p99Ms": 3.0963,
+          "meanUs": 2436.9,
+          "p50Us": 2372.8,
+          "p95Us": 2634.2,
+          "p99Us": 3096.3
+        },
+        "sortAndFilter200": {
+          "samples": 300,
+          "meanMs": 3.3241,
+          "p50Ms": 3.2608,
+          "p95Ms": 3.8911,
+          "p99Ms": 4.3966,
+          "meanUs": 3324.1,
+          "p50Us": 3260.8,
+          "p95Us": 3891.1,
+          "p99Us": 4396.6
+        }
+      },
+      "wirePayload": {
+        "counterStep": {
+          "diffFrameBytes": 93,
+          "jsonStateBytes": 14,
+          "fullHtmlBytes": 291,
+          "vsHtmlReductionPct": 68.04,
+          "sampleFrame": "[\"1\",\"5201\",\"lv:phx-bench-view\",\"phx_reply\",{\"status\":\"ok\",\"response\":{\"diff\":{\"0\":\"5200\"}}}]"
+        },
+        "singleRowUpdate200": {
+          "diffFrameBytes": 130,
+          "jsonRowsBytes": 20567,
+          "fullHtmlBytes": 28048,
+          "vsJsonReductionPct": 99.37,
+          "vsHtmlReductionPct": 99.54,
+          "sampleFrame": "[\"1\",\"1601\",\"lv:phx-bench-view\",\"phx_reply\",{\"status\":\"ok\",\"response\":{\"diff\":{\"3\":{\"k\":{\"42\":{\"5\":\"5666\",\"6\":\"35\"},\"kc\":200}}}}}]"
+        },
+        "sortAndFilter200": {
+          "diffFrameBytes": 23668,
+          "jsonRowsBytes": 20567,
+          "fullHtmlBytes": 28048,
+          "vsJsonReductionPct": -15.08,
+          "vsHtmlReductionPct": 15.62
+        }
+      },
+      "gcExposed": true,
+      "memory": {
+        "socketCount": 1000,
+        "eventsPerSocket": 5,
+        "gcExposed": true,
+        "baseline": {
+          "rssBytes": 81133568,
+          "heapUsedBytes": 6641171
+        },
+        "idleConnected": {
+          "rssDeltaBytes": 28655616,
+          "heapUsedDeltaBytes": 5010755,
+          "rssKbPerSocket": 27.98,
+          "heapUsedKbPerSocket": 4.89,
+          "rssMbPer1kSockets": 27.33,
+          "heapUsedMbPer1kSockets": 4.78
+        },
+        "activeAfterEvents": {
+          "rssDeltaBytes": 51789824,
+          "heapUsedDeltaBytes": 4732060,
+          "rssKbPerSocket": 50.58,
+          "heapUsedKbPerSocket": 4.62,
+          "rssMbPer1kSockets": 49.39,
+          "heapUsedMbPer1kSockets": 4.51
+        },
+        "afterClose": {
+          "rssDeltaBytes": 52297728,
+          "heapUsedDeltaBytes": 735317
+        }
+      }
+    }
+  },
+  "clientBundle": {
+    "measured": true,
+    "files": [
+      {
+        "name": "phoenix.min.js",
+        "rawBytes": 25556,
+        "gzipBytes": 7893,
+        "rawKb": 24.96,
+        "gzipKb": 7.71
+      },
+      {
+        "name": "phoenix_live_view.min.js",
+        "rawBytes": 126219,
+        "gzipBytes": 39211,
+        "rawKb": 123.26,
+        "gzipKb": 38.29
+      }
+    ],
+    "totalRawBytes": 151775,
+    "totalGzipBytes": 47104,
+    "totalRawKb": 148.22,
+    "totalGzipKb": 46,
+    "referenceBaselines": [
+      {
+        "label": "Typical React + ReactDOM + Next.js App Router runtime (reference, before app code)",
+        "gzipKbRange": "85-130",
+        "source": "reference",
+        "note": "Reference baseline only (not executed in this script). LiveViewJS ships a fixed-size client runtime regardless of the number of server-rendered LiveViews."
+      }
+    ]
+  }
+}
