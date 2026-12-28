@@ -99,7 +99,7 @@
           "apps/liveviewjs.com/docs/03-anatomy-of-a-liveview/liveview-api.md#LiveView"
         ],
         "examples": [
-          "apps/examples/src/liveviews/tsx/counter.tsx#handleInfo",
+          "apps/examples/src/liveviews/tsx/countdown.tsx#handleInfo",
           "apps/examples/scripts/smoke-browser.mjs#Playwright smoke suite passed"
         ],
         "security": [
