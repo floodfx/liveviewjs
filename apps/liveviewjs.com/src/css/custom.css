@@ -1,13 +1,8 @@
 /**
- * Any CSS included here will be global. The classic template
- * bundles Infima by default. Infima is a CSS framework designed to
- * work well for content-centric websites.
+ * Global styles for LiveViewJS docs, playground, and homepage.
+ * Locked to dark editorial palette matching the homepage.
  */
 
-/*
-Removing base styles ensures docusaurus' base styles work
-@tailwind base;
-*/
 @tailwind components;
 @tailwind utilities;
 
@@ -27,17 +22,22 @@ Removing base styles ensures docusaurus' base styles work
   font-style: italic;
 }
 
-/* You can override the default Infima variables here. */
 :root {
-  --ifm-color-primary: #09909a;
-  --ifm-color-primary-dark: #08828b;
-  --ifm-color-primary-darker: #07767e;
-  --ifm-color-primary-darkest: #066168;
-  --ifm-color-primary-light: #0cafba;
-  --ifm-color-primary-lighter: #1cc3cf;
-  --ifm-color-primary-lightest: #4cd7e1;
-  --ifm-code-font-size: 95%;
-  --docusaurus-highlighted-code-line-bg: rgba(12, 175, 186, 0.12);
+  --ifm-color-primary: #0cafba;
+  --ifm-color-primary-dark: #09909a;
+  --ifm-color-primary-darker: #08828b;
+  --ifm-color-primary-darkest: #066a72;
+  --ifm-color-primary-light: #22c7d3;
+  --ifm-color-primary-lighter: #43d5df;
+  --ifm-color-primary-lightest: #7ae5ec;
+  --ifm-font-family-base: "LibreFranklin", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --ifm-font-family-monospace: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas,
+    monospace;
+  --ifm-code-font-size: 88%;
+  --ifm-global-radius: 4px;
+  --ifm-code-border-radius: 3px;
+  --ifm-pre-border-radius: 4px;
+  --docusaurus-highlighted-code-line-bg: rgba(12, 175, 186, 0.16);
 }
 
 h1,
@@ -45,19 +45,20 @@ h2,
 h3,
 h4 {
   font-family: "LibreFranklin", system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.02em;
 }
 
 .navbar__title {
   font-family: "LibreFranklin", system-ui, -apple-system, sans-serif;
-  font-weight: 600;
+  font-weight: 700;
   font-style: normal;
-  font-size: 1.45rem;
+  font-size: 1.32rem;
   line-height: 1.3;
-  letter-spacing: 0.02em;
-  color: #09909a;
+  letter-spacing: 0.01em;
+  color: #0cafba;
 }
 
-/* For readability concerns, choose a brighter teal on dark surfaces. */
+/* Unified Dark Editorial Tokens */
 [data-theme="dark"] {
   --ifm-color-primary: #0cafba;
   --ifm-color-primary-dark: #09909a;
@@ -66,9 +67,296 @@ h4 {
   --ifm-color-primary-light: #22c7d3;
   --ifm-color-primary-lighter: #43d5df;
   --ifm-color-primary-lightest: #7ae5ec;
-  --docusaurus-highlighted-code-line-bg: rgba(12, 175, 186, 0.2);
+  --ifm-background-color: #090d14;
+  --ifm-background-surface-color: #0d131d;
+  --ifm-navbar-background-color: #090d14;
+  --ifm-navbar-shadow: none;
+  --ifm-navbar-link-color: #cbd5e1;
+  --ifm-navbar-link-hover-color: #5eead4;
+  --ifm-footer-background-color: #06090f;
+  --ifm-footer-color: #94a3b8;
+  --ifm-footer-link-color: #94a3b8;
+  --ifm-footer-link-hover-color: #5eead4;
+  --ifm-font-color-base: #e2e8f0;
+  --ifm-font-color-secondary: #94a3b8;
+  --ifm-heading-color: #f8fafc;
+  --ifm-toc-border-color: rgba(148, 163, 184, 0.14);
+  --ifm-hr-border-color: rgba(148, 163, 184, 0.14);
+  --ifm-color-emphasis-200: rgba(148, 163, 184, 0.16);
+  --ifm-color-emphasis-300: rgba(148, 163, 184, 0.24);
+  --ifm-pre-background: #06090f;
+  --ifm-code-background: #06090f;
+  --ifm-menu-color: #94a3b8;
+  --ifm-menu-color-active: #5eead4;
+  --ifm-menu-color-background-active: rgba(12, 175, 186, 0.12);
+  --ifm-menu-color-background-hover: rgba(148, 163, 184, 0.08);
+  --ifm-breadcrumb-color-active: #5eead4;
+  --ifm-breadcrumb-item-background-active: rgba(12, 175, 186, 0.12);
+  --docusaurus-highlighted-code-line-bg: rgba(12, 175, 186, 0.18);
+  color-scheme: dark;
+}
+
+html,
+html[data-theme="dark"] {
+  background-color: #090d14;
+  min-height: 100%;
+}
+
+[data-theme="dark"] body {
+  background-color: #090d14;
+  color: #e2e8f0;
+  min-height: 100%;
+}
+
+[data-theme="dark"] #__docusaurus,
+[data-theme="dark"] .main-wrapper {
+  background-color: #090d14;
+}
+
+/* Keep legacy light Mermaid SVGs legible on dark backgrounds */
+[data-theme="dark"] .markdown img[src*="/img/diagrams/"] {
+  background-color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 6px;
+  padding: 1rem;
+  display: block;
+  margin-block: 1.25rem;
+}
+
+[data-theme="dark"] .navbar {
+  background-color: #090d14;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
 }
 
 [data-theme="dark"] .navbar__title {
   color: #0cafba;
+}
+
+[data-theme="dark"] .navbar__link {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+[data-theme="dark"] .navbar__link--active {
+  color: #5eead4;
+}
+
+/* Footer */
+[data-theme="dark"] .footer,
+.footer--dark {
+  --ifm-footer-background-color: #06090f;
+  background-color: #06090f;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  padding-block: 2.5rem 2rem;
+}
+
+[data-theme="dark"] .footer__title {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #f8fafc;
+  margin-bottom: 0.75rem;
+}
+
+[data-theme="dark"] .footer__link-item {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.82rem;
+  color: #94a3b8;
+  transition: color 140ms ease;
+}
+
+[data-theme="dark"] .footer__link-item:hover {
+  color: #5eead4;
+  text-decoration: none;
+}
+
+[data-theme="dark"] .footer__copyright {
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.74rem;
+  color: #64748b;
+}
+
+/* Docs sidebar & layout */
+[data-theme="dark"] .theme-doc-sidebar-container {
+  background-color: #090d14;
+  border-right: 1px solid rgba(148, 163, 184, 0.14) !important;
+}
+
+[data-theme="dark"] .menu__link {
+  font-size: 0.86rem;
+  border-radius: 3px;
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .menu__link--active:not(.menu__link--sublist) {
+  color: #5eead4;
+  background-color: rgba(12, 175, 186, 0.12);
+  border-left: 2px solid #0cafba;
+  border-radius: 0 3px 3px 0;
+  font-weight: 600;
+}
+
+[data-theme="dark"] .table-of-contents {
+  border-left: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+[data-theme="dark"] .table-of-contents__link {
+  font-size: 0.78rem;
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .table-of-contents__link--active,
+[data-theme="dark"] .table-of-contents__link:hover {
+  color: #5eead4;
+}
+
+[data-theme="dark"] .breadcrumbs__link {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.74rem;
+}
+
+/* Docs markdown typography & code blocks */
+[data-theme="dark"] .markdown h1:first-child {
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .markdown h2 {
+  font-weight: 700;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+[data-theme="dark"] .markdown a {
+  color: #5eead4;
+}
+
+[data-theme="dark"] .markdown a:hover {
+  color: #99f6e4;
+}
+
+[data-theme="dark"] .markdown :not(pre) > code {
+  background-color: #06090f;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 3px;
+  padding: 0.1em 0.36em;
+  color: #e2e8f0;
+  font-size: 0.85em;
+}
+
+[data-theme="dark"] [class*="codeBlockContainer"],
+[data-theme="dark"] .theme-code-block {
+  background-color: #06090f !important;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 4px;
+  box-shadow: none !important;
+}
+
+[data-theme="dark"] [class*="codeBlockTitle"] {
+  background-color: rgba(15, 23, 42, 0.68) !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16) !important;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.74rem;
+  color: #94a3b8;
+  padding: 0.5rem 0.9rem;
+}
+
+[data-theme="dark"] .prism-code {
+  background-color: #06090f !important;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.83rem;
+  line-height: 1.55;
+}
+
+[data-theme="dark"] .theme-code-block-highlighted-line {
+  background-color: rgba(12, 175, 186, 0.14);
+  box-shadow: inset 2px 0 0 #0cafba;
+}
+
+[data-theme="dark"] .markdown table {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+  background-color: #0d131d;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+[data-theme="dark"] .markdown table thead tr {
+  background-color: #06090f;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+[data-theme="dark"] .markdown table tr {
+  background-color: transparent;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+[data-theme="dark"] .markdown table th,
+[data-theme="dark"] .markdown table td {
+  border-color: rgba(148, 163, 184, 0.14);
+  padding: 0.55rem 0.8rem;
+}
+
+/* Dark Admonitions */
+[data-theme="dark"] .alert {
+  background-color: #0d131d;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-left: 3px solid #64748b;
+  border-radius: 4px;
+  box-shadow: none;
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .alert--info {
+  border-left-color: #0cafba;
+  background-color: rgba(12, 175, 186, 0.08);
+}
+
+[data-theme="dark"] .alert--success,
+[data-theme="dark"] .alert--tip {
+  border-left-color: #2dd4bf;
+  background-color: rgba(45, 212, 191, 0.08);
+}
+
+[data-theme="dark"] .alert--warning {
+  border-left-color: #f59e0b;
+  background-color: rgba(245, 158, 11, 0.08);
+}
+
+[data-theme="dark"] .alert--danger {
+  border-left-color: #f43f5e;
+  background-color: rgba(244, 63, 94, 0.08);
+}
+
+[data-theme="dark"] .pagination-nav__link {
+  background-color: #0d131d;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 4px;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+[data-theme="dark"] .pagination-nav__link:hover {
+  border-color: #0cafba;
+  background-color: #111927;
+}
+
+[data-theme="dark"] .pagination-nav__sublabel {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+[data-theme="dark"] .pagination-nav__label {
+  color: #5eead4;
 }
