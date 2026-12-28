@@ -94,7 +94,7 @@ export function createSqliteStudioLiveView(
 
   return createLiveView<SqliteStudioContext, SqliteStudioEvents>({
     async mount(socket) {
-      socket.pageTitle("Live SQLite Query Notebook");
+      socket.pageTitle("SQLite");
       const [backendLabel, tables, initial] = await Promise.all([
         backend.getBackendLabel(),
         backend.listTables(),
@@ -269,12 +269,7 @@ export function createSqliteStudioLiveView(
 
         case "reset-db":
           await backend.reset();
-          await runQueryAndAssign(
-            defaultPreset.sql,
-            defaultPreset.id,
-            socket,
-            "Reset database to initial observability seed."
-          );
+          await runQueryAndAssign(defaultPreset.sql, defaultPreset.id, socket, "Database reset.");
           return;
       }
     },
@@ -286,7 +281,7 @@ export function createSqliteStudioLiveView(
         isEditableTableName(ctx.sourceTable) && ctx.columns.some((c) => c.toLowerCase() === "id");
 
       return (
-        <main id="showcase-sqlite-studio" class="space-y-5">
+        <main id="showcase-sqlite-studio" class="space-y-3">
           <SqliteStudioHeader ctx={ctx} />
 
           {ctx.showCsvPanel && csvUpload ? (
@@ -296,8 +291,8 @@ export function createSqliteStudioLiveView(
           <div
             class={
               ctx.showSchema
-                ? "grid grid-cols-1 gap-5 lg:grid-cols-[260px_minmax(0,1fr)]"
-                : "grid grid-cols-1 gap-5"
+                ? "grid grid-cols-1 gap-4 lg:grid-cols-[232px_minmax(0,1fr)]"
+                : "grid grid-cols-1 gap-4"
             }>
             {ctx.showSchema ? <SchemaSidebar ctx={ctx} /> : null}
 
@@ -308,11 +303,18 @@ export function createSqliteStudioLiveView(
                 <RowEditDrawer ctx={ctx} csrfToken={meta.csrfToken} />
               ) : null}
 
-              {chart ? <SqlSvgChart chart={chart} /> : null}
-
               <QueryResultsTable ctx={ctx} canEditRows={canEditRows} />
+
+              {chart ? <SqlSvgChart chart={chart} /> : null}
             </div>
           </div>
+
+          <footer class="flex items-center justify-between px-1 pt-0.5 font-mono text-[11px] text-slate-400">
+            <span id="sqlite-backend-label">{ctx.backendLabel}</span>
+            <span>
+              {ctx.tables.length} tables · {ctx.durationMs} ms
+            </span>
+          </footer>
         </main>
       );
     },

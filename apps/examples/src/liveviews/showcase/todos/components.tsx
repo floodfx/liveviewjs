@@ -27,51 +27,22 @@ export function TodosHeader({
   allCompleted: boolean;
   csrfToken?: string;
 }) {
-  const { backendLabel, addForm } = ctx;
+  const { addForm } = ctx;
   const hasTodos = ctx.todos.length > 0;
   return (
-    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-      <div class="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <div class="mb-1 flex flex-wrap items-center gap-2">
-            <span class="rounded-full bg-teal-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-brand-dark ring-1 ring-inset ring-brand/25">
-              TodoMVC
-            </span>
-            <span
-              id="todos-backend-label"
-              class="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-[11px] font-medium text-slate-600">
-              {backendLabel}
-            </span>
-          </div>
-          <h1 class="mb-1 text-2xl font-bold tracking-tight text-slate-900">Classic TodoMVC</h1>
-          <p class="m-0 text-sm text-slate-600">
-            Zod-validated task creation &amp; inline editing, URL-synced filters via{" "}
-            <code>pushPatch</code>/<code>handleParams</code>, and keyed{" "}
-            <code>key=&#123;todo.id&#125;</code> reordering.
-          </p>
-        </div>
-        <button
-          id="reset-todos-btn"
-          type="button"
-          phx-click="reset-todos"
-          class="text-xs text-slate-600">
-          Reset Tasks
-        </button>
-      </div>
-
-      {/* Add New Todo Form */}
+    <div class="border-b border-slate-200 px-4 py-3.5">
       <Form
         id="new-todo-form"
         for={addForm}
         csrfToken={csrfToken}
         phx-change="validate-new"
         phx-submit="add-todo"
-        class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-start">
-        <div class="flex items-center pt-2">
+        class="flex flex-col gap-2.5 sm:flex-row sm:items-start">
+        <div class="flex items-center pt-2.5">
           <label
             htmlFor="toggle-all"
             title={allCompleted ? "Mark all active" : "Mark all completed"}
-            class="mb-0 inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-500">
+            class="mb-0 inline-flex cursor-pointer items-center">
             <input
               id="toggle-all"
               type="checkbox"
@@ -95,7 +66,7 @@ export function TodosHeader({
           />
         </div>
 
-        <div class="w-full sm:w-32">
+        <div class="w-full sm:w-28">
           <Select
             for={addForm}
             name="priority"
@@ -106,23 +77,29 @@ export function TodosHeader({
               { label: "Normal", value: "normal" },
               { label: "Low", value: "low" },
             ]}
-            class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25"
+            class="block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-700 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25"
           />
         </div>
 
-        <button id="add-todo-btn" type="submit" class="shrink-0 py-2">
+        <button id="add-todo-btn" type="submit" class="shrink-0 py-2 text-sm">
           Add Task
         </button>
       </Form>
-    </section>
+    </div>
   );
 }
 
-export function TodosSortToolbar({ sort }: { sort: TodoSortMode }) {
+export function TodosMetaFooter({
+  sort,
+  backendLabel,
+}: {
+  sort: TodoSortMode;
+  backendLabel: string;
+}) {
   return (
-    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/70 px-5 py-2.5">
-      <div class="flex items-center gap-1.5">
-        <span class="text-xs font-semibold text-slate-500">Sort:</span>
+    <div class="mt-3 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-400">
+      <div class="flex items-center gap-1">
+        <span class="mr-0.5 text-[11px] text-slate-400">Sort:</span>
         {SORT_MODES.map((mode) => (
           <button
             key={mode.id}
@@ -132,16 +109,28 @@ export function TodosSortToolbar({ sort }: { sort: TodoSortMode }) {
             phx-value-sort={mode.id}
             class={
               sort === mode.id
-                ? "rounded-full border-brand bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-brand-dark"
-                : "rounded-full border-slate-200 bg-white px-2.5 py-0.5 text-xs text-slate-600 hover:border-brand/50"
+                ? "rounded-full border-brand/40 bg-teal-50 px-2 py-0.5 text-[11px] font-medium text-brand-dark shadow-none"
+                : "rounded-full border-transparent bg-transparent px-2 py-0.5 text-[11px] text-slate-500 shadow-none hover:border-slate-200 hover:bg-white hover:text-slate-700"
             }>
             {mode.label}
           </button>
         ))}
       </div>
-      <span class="font-mono text-[11px] text-slate-400">
-        Keyed list (km diffs on sort/reorder)
-      </span>
+      <div class="flex items-center gap-2">
+        <span id="todos-backend-label" class="font-mono text-[11px] text-slate-400">
+          {backendLabel}
+        </span>
+        <span aria-hidden="true" class="text-slate-300">
+          ·
+        </span>
+        <button
+          id="reset-todos-btn"
+          type="button"
+          phx-click="reset-todos"
+          class="border-0 bg-transparent p-0 text-[11px] font-normal text-slate-400 shadow-none hover:bg-transparent hover:text-slate-700">
+          Reset Tasks
+        </button>
+      </div>
     </div>
   );
 }
@@ -159,10 +148,8 @@ export function TodoList({
   const totalCount = ctx.todos.length;
   if (visibleTodos.length === 0) {
     return (
-      <div id="todos-empty-state" class="px-6 py-10 text-center text-sm text-slate-500">
-        {totalCount === 0
-          ? "No tasks yet. Add your first task above."
-          : `No ${filter} tasks match this filter.`}
+      <div id="todos-empty-state" class="px-6 py-10 text-center text-sm text-slate-400">
+        {totalCount === 0 ? "No tasks" : `No ${filter} tasks`}
       </div>
     );
   }
@@ -291,7 +278,7 @@ export function TodoList({
                     type="button"
                     phx-click="start-edit"
                     phx-value-id={todo.id}
-                    class="px-2.5 py-1 text-xs text-slate-700 hover:border-brand hover:text-brand-dark">
+                    class="px-2 py-0.5 text-xs text-slate-500 hover:border-brand hover:text-brand-dark">
                     Edit
                   </button>
                   <button
@@ -300,7 +287,7 @@ export function TodoList({
                     phx-click="delete-todo"
                     phx-value-id={todo.id}
                     aria-label={`Delete "${todo.title}"`}
-                    class="px-2.5 py-1 text-xs text-rose-600 hover:border-rose-300 hover:bg-rose-50">
+                    class="px-2 py-0.5 text-xs text-slate-400 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600">
                     Delete
                   </button>
                 </div>
@@ -314,32 +301,28 @@ export function TodoList({
 }
 
 export function TodosFooter({
-  totalCount,
   remainingCount,
   completedCount,
   filter,
 }: {
-  totalCount: number;
   remainingCount: number;
   completedCount: number;
   filter: TodoFilter;
 }) {
   const remainingLabel = `${remainingCount} ${remainingCount === 1 ? "item" : "items"} left`;
-  const filterTabs: Array<{ id: TodoFilter; label: string; count: number }> = [
-    { id: "all", label: "All", count: totalCount },
-    { id: "active", label: "Active", count: remainingCount },
-    { id: "completed", label: "Completed", count: completedCount },
+  const filterTabs: Array<{ id: TodoFilter; label: string }> = [
+    { id: "all", label: "All" },
+    { id: "active", label: "Active" },
+    { id: "completed", label: "Completed" },
   ];
 
   return (
-    <footer class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-5 py-3">
-      <span id="todos-remaining-count" class="font-mono text-xs font-semibold text-slate-700">
+    <footer class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/70 px-4 py-2.5">
+      <span id="todos-remaining-count" class="text-xs text-slate-500">
         {remainingLabel}
       </span>
 
-      <nav
-        aria-label="Todo filters"
-        class="inline-flex items-center gap-1 rounded-lg bg-slate-200/70 p-1">
+      <nav aria-label="Todo filters" class="inline-flex items-center gap-1">
         {filterTabs.map((tab) => {
           const active = filter === tab.id;
           return (
@@ -352,27 +335,25 @@ export function TodosFooter({
               aria-pressed={active ? "true" : "false"}
               class={
                 active
-                  ? "rounded-md border-0 bg-white px-3 py-1 text-xs font-semibold text-brand-dark shadow-xs"
-                  : "rounded-md border-0 bg-transparent px-3 py-1 text-xs font-medium text-slate-600 shadow-none hover:bg-white/60 hover:text-slate-900"
+                  ? "rounded-md border-brand/50 bg-white px-2.5 py-0.5 text-xs font-medium text-brand-dark shadow-none"
+                  : "rounded-md border-transparent bg-transparent px-2.5 py-0.5 text-xs font-normal text-slate-500 shadow-none hover:border-slate-200 hover:bg-white hover:text-slate-800"
               }>
-              {tab.label} <span class="ml-0.5 font-mono text-[10px] opacity-75">({tab.count})</span>
+              {tab.label}
             </button>
           );
         })}
       </nav>
 
-      <div class="min-w-[120px] text-right">
+      <div class="min-w-[104px] text-right">
         {completedCount > 0 ? (
           <button
             id="clear-completed-btn"
             type="button"
             phx-click="clear-completed"
-            class="border-rose-200 bg-white px-2.5 py-1 text-xs font-medium text-rose-700 hover:border-rose-300 hover:bg-rose-50">
-            Clear completed ({completedCount})
+            class="border-0 bg-transparent p-0 text-xs font-normal text-slate-500 shadow-none hover:bg-transparent hover:text-rose-600 hover:underline">
+            Clear completed
           </button>
-        ) : (
-          <span class="text-xs text-slate-400">No completed items</span>
-        )}
+        ) : null}
       </div>
     </footer>
   );
