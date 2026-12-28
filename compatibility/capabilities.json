@@ -567,13 +567,11 @@
       "id": "messaging.pubsub",
       "area": "Messaging",
       "title": "Server messages, PubSub, and distribution boundaries",
-      "status": "partial",
+      "status": "supported",
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.html#c:handle_info/2",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/187",
-      "summary": "Runtime-neutral SingleProcessPubSub (zero Node events dependency), Web-Standard BroadcastChannelPubSub, ref-counted distributed PubSubAdapter contract (createDistributedPubSub), hardened RedisPubSub cleanup, idempotent socket.subscribe, socket.unsubscribe, sendInfo, and multi-peer cross-client broadcasts are verified differentially against Phoenix 1.2.18 across Node, Bun, and workerd Durable Objects.",
-      "gaps": [
-        "Add live Redis integration test suite against a real Redis service container"
-      ],
+      "summary": "Runtime-neutral SingleProcessPubSub (zero Node events dependency), Web-Standard BroadcastChannelPubSub, ref-counted distributed PubSubAdapter contract (createDistributedPubSub), hardened RedisPubSub cleanup verified against a live Redis service container, idempotent socket.subscribe, socket.unsubscribe, sendInfo, and multi-peer cross-client broadcasts are verified differentially against Phoenix 1.2.18 across Node, Bun, and workerd Durable Objects.",
+      "gaps": [],
       "evidence": {
         "types": [
           "packages/liveviewjs/src/server/pubsub/adapter.ts#createDistributedPubSub",
@@ -587,7 +585,9 @@
         "integration": [
           "compatibility/phoenix/test/liveview_oracle_web/live/messaging_pubsub_live_test.exs#cross-client PubSub broadcasts",
           "compatibility/liveviewjs/src/messagingPubSubLive.tsx#messagingPubSubLiveView",
-          "packages/liveviewjs/src/server/pubsub/pubSub.test.ts#ref-counts remote subscriptions"
+          "packages/liveviewjs/src/server/pubsub/pubSub.test.ts#ref-counts remote subscriptions",
+          "packages/liveviewjs/src/node/redisPubSub.integration.test.ts#RedisPubSub integration (live Redis)",
+          ".github/workflows/static-verification.yml#redis:7-alpine"
         ],
         "browser": [
           "compatibility/fixtures/phoenix-live-view/1.2.18/messaging.pubsub.broadcast.json#after-peer-broadcast",
