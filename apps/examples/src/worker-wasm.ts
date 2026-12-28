@@ -1,7 +1,8 @@
 import { BroadcastChannelPubSub, createWasmWorkerHost } from "liveviewjs/wasm";
 import { createGalleryHandler, WASM_GALLERY_SIGNING_SECRET } from "./galleryApp";
 import { normalizeBasePath } from "./galleryBasePath";
-import { createSqliteWasmNotebookBackend, createSqliteWasmTodosStore } from "./wasmSqliteAdapters";
+import { createSqliteWasmNotebookBackend } from "./liveviews/showcase/sqlite-studio/sqliteWasmBackend";
+import { createSqliteWasmTodosStore } from "./liveviews/showcase/todos/sqliteWasmStore";
 import { createSqliteWasmUploadsStore } from "./wasmUploadsStore";
 
 declare const __EXAMPLES_BASE_PATH__: string | undefined;

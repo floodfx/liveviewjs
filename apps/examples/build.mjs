@@ -29,13 +29,13 @@ export async function copyLibreFranklinFonts(targetDir, rootDir = pkgRoot) {
 }
 
 export const TSX_ROUTE_SOURCE_FILES = {
-  "/showcase/agent-chat": "showcase/agentChat.tsx",
-  "/showcase/presence-room": "showcase/presenceRoom.tsx",
-  "/showcase/hacker-news": "showcase/hackerNews.tsx",
-  "/showcase/live-dashboard": "showcase/liveDashboard.tsx",
-  "/showcase/shop": "showcase/shop.tsx",
-  "/showcase/sqlite-studio": "showcase/sqliteStudio.tsx",
-  "/showcase/todos": "showcase/todos.tsx",
+  "/showcase/agent-chat": "showcase/agent-chat/index.tsx",
+  "/showcase/presence-room": "showcase/presence-room/index.tsx",
+  "/showcase/hacker-news": "showcase/hacker-news/index.tsx",
+  "/showcase/live-dashboard": "showcase/live-dashboard/index.tsx",
+  "/showcase/shop": "showcase/shop/index.tsx",
+  "/showcase/sqlite-studio": "showcase/sqlite-studio/index.tsx",
+  "/showcase/todos": "showcase/todos/index.tsx",
   "/counter": "tsx/counter.tsx",
   "/checklist": "tsx/checklist.tsx",
   "/volume": "tsx/volume.tsx",
@@ -71,7 +71,10 @@ export async function loadTsxSourcesMap(rootDir = pkgRoot) {
           lang: "tsx",
           theme: SHIKI_THEME,
         });
-        return [route, { filename: basename(relFile), source, highlightedHtml }];
+        const filename = relFile.endsWith("/index.tsx")
+          ? relFile.replace(/^showcase\//, "")
+          : basename(relFile);
+        return [route, { filename, source, highlightedHtml }];
       })
     );
     return Object.fromEntries(entries);

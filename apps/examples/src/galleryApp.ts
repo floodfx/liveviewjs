@@ -17,16 +17,16 @@ import {
   createGalleryLayout,
   createWorkspaceSummaryLiveView,
 } from "./galleryLayout";
-import { createAgentChatLiveView } from "./liveviews/showcase/agentChat";
-import { createHackerNewsLiveView } from "./liveviews/showcase/hackerNews";
-import { createLiveDashboardLiveView } from "./liveviews/showcase/liveDashboard";
-import { createPresenceRoomLiveView } from "./liveviews/showcase/presenceRoom";
+import { createAgentChatLiveView } from "./liveviews/showcase/agent-chat";
+import { createHackerNewsLiveView } from "./liveviews/showcase/hacker-news";
+import { createLiveDashboardLiveView } from "./liveviews/showcase/live-dashboard";
+import { createPresenceRoomLiveView } from "./liveviews/showcase/presence-room";
 import { createShopLiveView } from "./liveviews/showcase/shop";
 import {
   createMemorySqliteBackend,
   createSqliteStudioLiveView,
   type SqliteNotebookBackend,
-} from "./liveviews/showcase/sqliteStudio";
+} from "./liveviews/showcase/sqlite-studio";
 import {
   createMemoryTodosStore,
   createTodosLiveView,
@@ -46,10 +46,7 @@ import { tsxMapHookLiveView } from "./liveviews/tsx/mapHook";
 import { createTsxNavigationLiveView } from "./liveviews/tsx/navigation";
 import { createTsxPubSubLiveView, tsxDemoPubSub } from "./liveviews/tsx/pubSub";
 import { tsxQrCodeLiveView } from "./liveviews/tsx/qrCode";
-import {
-  createTsxRouterLayoutsLiveView,
-  TsxDocsShellLayout,
-} from "./liveviews/tsx/routerLayouts";
+import { createTsxRouterLayoutsLiveView, TsxDocsShellLayout } from "./liveviews/tsx/routerLayouts";
 import { createTsxSortableTableLiveView } from "./liveviews/tsx/sortableTable";
 import { createTsxStaticTrackingLiveView } from "./liveviews/tsx/staticTracking";
 import { tsxStreamsLiveView } from "./liveviews/tsx/streams";

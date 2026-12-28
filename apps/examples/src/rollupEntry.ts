@@ -28,10 +28,10 @@ export * from "./liveviews/tsx/staticTracking";
 export * from "./liveviews/tsx/routerLayouts";
 
 // Flagship showcase apps
-export * from "./liveviews/showcase/agentChat";
-export * from "./liveviews/showcase/presenceRoom";
-export * from "./liveviews/showcase/hackerNews";
-export * from "./liveviews/showcase/liveDashboard";
+export * from "./liveviews/showcase/agent-chat";
+export * from "./liveviews/showcase/presence-room";
+export * from "./liveviews/showcase/hacker-news";
+export * from "./liveviews/showcase/live-dashboard";
 export * from "./liveviews/showcase/shop";
-export * from "./liveviews/showcase/sqliteStudio";
+export * from "./liveviews/showcase/sqlite-studio";
 export * from "./liveviews/showcase/todos";
