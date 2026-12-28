@@ -3,6 +3,8 @@
 // of statics and dynamics that can be used to render the template.
 //
 
+import { deepDiff } from "./diff";
+
 const ENTITIES: {
   [key: string]: string;
 } = {
@@ -65,38 +67,56 @@ function rowArrayToKeyedObject(row: unknown[]): Parts {
   return obj;
 }
 
-function convertComprehensions(value: unknown, previous?: unknown): void {
+function isPlainPartsObject(value: unknown): value is Parts {
+  return Boolean(value && typeof value === "object" && !Array.isArray(value));
+}
+
+function convertComprehensions(value: unknown, previous?: unknown, insideSiblingComponent: boolean = false): void {
   if (Array.isArray(value)) {
     for (let i = 0; i < value.length; i++) {
-      convertComprehensions(value[i], Array.isArray(previous) ? previous[i] : undefined);
+      convertComprehensions(value[i], Array.isArray(previous) ? previous[i] : undefined, insideSiblingComponent);
     }
     return;
   }
-  if (!value || typeof value !== "object") return;
+  if (!isPlainPartsObject(value)) return;
 
-  const node = value as Parts;
-  const prevNode = previous && typeof previous === "object" && !Array.isArray(previous) ? (previous as Parts) : undefined;
+  const node = value;
+  const prevNode = isPlainPartsObject(previous) ? previous : undefined;
 
   if (Array.isArray(node.d)) {
     const newD = node.d as unknown[][];
     const isStream = Array.isArray(node.stream);
-    const oldD = !isStream && prevNode && Array.isArray(prevNode.d) ? (prevNode.d as unknown[][]) : undefined;
+    // If `node.s` is present, Phoenix 1.2.x treats the comprehension as a new fingerprint
+    // and replaces the entire node on the client, so all rows must be emitted in full.
+    const isNewFingerprint = node.s !== undefined;
+    const oldD =
+      !isStream && !isNewFingerprint && prevNode && Array.isArray(prevNode.d)
+        ? (prevNode.d as unknown[][])
+        : undefined;
     const keyed: Parts = {};
 
     for (let i = 0; i < newD.length; i++) {
       const newRow = rowArrayToKeyedObject(newD[i]);
       const oldRow = oldD && i < oldD.length ? rowArrayToKeyedObject(oldD[i]) : undefined;
-      convertComprehensions(newRow, oldRow);
 
       if (oldRow !== undefined) {
-        const oldRowConverted = structuredClone(oldRow);
-        convertComprehensions(oldRowConverted);
-        if (JSON.stringify(oldRowConverted) === JSON.stringify(newRow)) {
+        if (JSON.stringify(oldRow) === JSON.stringify(newRow)) {
           continue;
         }
         const entryDiff: Parts = {};
         for (const [slotKey, slotVal] of Object.entries(newRow)) {
-          if (JSON.stringify(oldRowConverted[slotKey]) !== JSON.stringify(slotVal)) {
+          const oldSlot = oldRow[slotKey];
+          if (JSON.stringify(oldSlot) === JSON.stringify(slotVal)) {
+            continue;
+          }
+          if (isPlainPartsObject(oldSlot) && isPlainPartsObject(slotVal)) {
+            const slotDiff = deepDiff(oldSlot, slotVal);
+            if (Object.keys(slotDiff).length > 0) {
+              convertComprehensions(slotDiff, oldSlot, insideSiblingComponent);
+              entryDiff[slotKey] = slotDiff;
+            }
+          } else {
+            convertComprehensions(slotVal, undefined, insideSiblingComponent);
             entryDiff[slotKey] = slotVal;
           }
         }
@@ -104,6 +124,7 @@ function convertComprehensions(value: unknown, previous?: unknown): void {
           keyed[String(i)] = entryDiff;
         }
       } else {
+        convertComprehensions(newRow, undefined, insideSiblingComponent);
         keyed[String(i)] = newRow;
       }
     }
@@ -111,15 +132,32 @@ function convertComprehensions(value: unknown, previous?: unknown): void {
     keyed.kc = newD.length;
     delete node.d;
     node.k = keyed;
-    if (node.s === undefined && oldD === undefined && (!isStream || prevNode === undefined)) {
+    if (
+      node.s === undefined &&
+      oldD === undefined &&
+      !insideSiblingComponent &&
+      (!isStream || prevNode === undefined)
+    ) {
       node.s = ["", ""];
     }
     return;
   }
 
+  // If this node carries `s` (a new fingerprint), the client replaces its entire subtree,
+  // so descendants must not be diffed against previous slots.
+  const nextPrev = node.s !== undefined ? undefined : prevNode;
+
   for (const [key, entry] of Object.entries(node)) {
     if (key === "s" || key === "p" || key === "e" || key === "t" || key === "r" || key === "stream") continue;
-    convertComprehensions(entry, prevNode?.[key]);
+    if (key === "c" && isPlainPartsObject(entry)) {
+      const prevC = isPlainPartsObject(prevNode?.c) ? (prevNode.c as Parts) : undefined;
+      for (const [cid, compEntry] of Object.entries(entry)) {
+        const isSiblingRef = isPlainPartsObject(compEntry) && typeof compEntry.s === "number";
+        convertComprehensions(compEntry, prevC?.[cid], isSiblingRef);
+      }
+      continue;
+    }
+    convertComprehensions(entry, nextPrev?.[key], insideSiblingComponent);
   }
 }
 

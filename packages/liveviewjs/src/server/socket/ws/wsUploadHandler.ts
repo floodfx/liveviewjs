@@ -121,7 +121,12 @@ export async function onUploadBinary(
   await fileSystem.writeTempFile(chunkTempFilePath, payload);
 
   const entryTempFilePath = entry.getTempFile() || fileSystem.tempPath(entry.uuid);
-  await fileSystem.createOrAppendFile(entryTempFilePath, chunkTempFilePath);
+  try {
+    await fileSystem.createOrAppendFile(entryTempFilePath, chunkTempFilePath);
+  } catch (err) {
+    await fileSystem.deleteTempFile?.(chunkTempFilePath);
+    throw err;
+  }
   entry.setTempFile(entryTempFilePath);
   channel.uploadedBytes += chunkSize;
 

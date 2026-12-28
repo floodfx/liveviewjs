@@ -33,31 +33,42 @@ export async function finalizePendingNav(
   ctx.pendingNav = undefined;
 
   if (nav.type === "live_patch") {
-    const nextUrl = new URL(nav.to, ctx.url);
-    ctx.url = nextUrl;
-    ctx.socket.setUrl(nextUrl);
-    const patchedMatch = matchRoute(config.router, nextUrl.pathname);
-    if (patchedMatch) {
-      ctx.routeParams = patchedMatch[1].params;
-      if (patchedMatch[0] === ctx.liveView && patchedMatch[1].layouts) {
-        ctx.routeLayouts = patchedMatch[1].layouts;
+    const prevUrl = ctx.url;
+    const prevRouteParams = ctx.routeParams;
+    const prevRouteLayouts = ctx.routeLayouts;
+    try {
+      const nextUrl = new URL(nav.to, ctx.url);
+      ctx.url = nextUrl;
+      ctx.socket.setUrl(nextUrl);
+      const patchedMatch = matchRoute(config.router, nextUrl.pathname);
+      if (patchedMatch) {
+        ctx.routeParams = patchedMatch[1].params;
+        if (patchedMatch[0] === ctx.liveView && patchedMatch[1].layouts) {
+          ctx.routeLayouts = patchedMatch[1].layouts;
+        }
       }
-    }
-    await ctx.liveView.handleParams(nextUrl, ctx.socket, ctx.routeParams);
-    if (ctx.pendingNav) {
-      await finalizePendingNav(ctx, config, replyMsg, send);
+      await ctx.liveView.handleParams(nextUrl, ctx.socket, ctx.routeParams);
+      if (ctx.pendingNav) {
+        await finalizePendingNav(ctx, config, replyMsg, send);
+        return;
+      }
+      const view = await ctx.liveView.render(ctx.socket.context, ctx.newMeta());
+      const diff = await viewToDiff(ctx, config, view);
+      send(PhxReply.livePatch(ctx.joinRef, ctx.joinId, { kind: nav.kind, to: nav.to }));
+      if (replyMsg) {
+        send(Object.keys(diff).length > 0 ? PhxReply.diffReply(replyMsg, diff) : PhxReply.okReply(replyMsg, {}));
+      } else if (Object.keys(diff).length > 0) {
+        send(PhxReply.diff(ctx.joinRef, ctx.joinId, diff));
+      }
+      cleanupPostReply(ctx);
       return;
+    } catch (err) {
+      ctx.url = prevUrl;
+      ctx.socket.setUrl(prevUrl);
+      ctx.routeParams = prevRouteParams;
+      ctx.routeLayouts = prevRouteLayouts;
+      throw err;
     }
-    const view = await ctx.liveView.render(ctx.socket.context, ctx.newMeta());
-    const diff = await viewToDiff(ctx, config, view);
-    send(PhxReply.livePatch(ctx.joinRef, ctx.joinId, { kind: nav.kind, to: nav.to }));
-    if (replyMsg) {
-      send(Object.keys(diff).length > 0 ? PhxReply.diffReply(replyMsg, diff) : PhxReply.okReply(replyMsg, {}));
-    } else if (Object.keys(diff).length > 0) {
-      send(PhxReply.diff(ctx.joinRef, ctx.joinId, diff));
-    }
-    cleanupPostReply(ctx);
-    return;
   }
 
   if (nav.type === "live_redirect") {
@@ -95,33 +106,44 @@ export async function handleLivePatchMessage(
 ): Promise<void> {
   // two cases of live_patch: client-side (click on link / popstate) or legacy server-side
   const payload = msg[Phx.MsgIdx.payload] as Phx.LivePatchPayload | Phx.LiveNavPushPayload;
-  if (Object.prototype.hasOwnProperty.call(payload, "url")) {
-    ctx.clearAllFlash();
-    const url = new URL((payload as Phx.LivePatchPayload).url);
-    ctx.url = url;
-    ctx.socket.setUrl(url);
-    const patchedMatch = matchRoute(config.router, url.pathname);
-    if (patchedMatch) {
-      ctx.routeParams = patchedMatch[1].params;
-      if (patchedMatch[0] === ctx.liveView && patchedMatch[1].layouts) {
-        ctx.routeLayouts = patchedMatch[1].layouts;
+  const prevUrl = ctx.url;
+  const prevRouteParams = ctx.routeParams;
+  const prevRouteLayouts = ctx.routeLayouts;
+  try {
+    if (Object.prototype.hasOwnProperty.call(payload, "url")) {
+      ctx.clearAllFlash();
+      const url = new URL((payload as Phx.LivePatchPayload).url);
+      ctx.url = url;
+      ctx.socket.setUrl(url);
+      const patchedMatch = matchRoute(config.router, url.pathname);
+      if (patchedMatch) {
+        ctx.routeParams = patchedMatch[1].params;
+        if (patchedMatch[0] === ctx.liveView && patchedMatch[1].layouts) {
+          ctx.routeLayouts = patchedMatch[1].layouts;
+        }
       }
+      await ctx.liveView.handleParams(url, ctx.socket, ctx.routeParams);
+      if (ctx.pendingNav) {
+        await finalizePendingNav(ctx, config, msg, send);
+        return;
+      }
+      const view = await ctx.liveView.render(ctx.socket.context, ctx.newMeta());
+      const diff = await viewToDiff(ctx, config, view);
+      send(Object.keys(diff).length > 0 ? PhxReply.diffReply(msg, diff) : PhxReply.okReply(msg, {}));
+      cleanupPostReply(ctx);
+    } else {
+      const { to } = payload as Phx.LiveNavPushPayload;
+      ctx.url = new URL(to, ctx.url);
+      ctx.socket.setUrl(ctx.url);
+      await ctx.liveView.handleParams(ctx.url, ctx.socket);
+      send(msg as PhxReply.Reply);
     }
-    await ctx.liveView.handleParams(url, ctx.socket, ctx.routeParams);
-    if (ctx.pendingNav) {
-      await finalizePendingNav(ctx, config, msg, send);
-      return;
-    }
-    const view = await ctx.liveView.render(ctx.socket.context, ctx.newMeta());
-    const diff = await viewToDiff(ctx, config, view);
-    send(Object.keys(diff).length > 0 ? PhxReply.diffReply(msg, diff) : PhxReply.okReply(msg, {}));
-    cleanupPostReply(ctx);
-  } else {
-    const { to } = payload as Phx.LiveNavPushPayload;
-    ctx.url = new URL(to, ctx.url);
-    ctx.socket.setUrl(ctx.url);
-    await ctx.liveView.handleParams(ctx.url, ctx.socket);
-    send(msg as PhxReply.Reply);
+  } catch (err) {
+    ctx.url = prevUrl;
+    ctx.socket.setUrl(prevUrl);
+    ctx.routeParams = prevRouteParams;
+    ctx.routeLayouts = prevRouteLayouts;
+    throw err;
   }
 }
 
@@ -132,11 +154,18 @@ export async function handleLiveRedirectMessage(
 ): Promise<void> {
   const payload = msg[Phx.MsgIdx.payload] as Phx.LiveNavPushPayload;
   const { to } = payload;
-  // to is relative so need to provide the urlBase determined on initial join
-  ctx.url = new URL(to, ctx.url);
-  ctx.socket.setUrl(ctx.url);
-  // let the `LiveView` update its context based on the new url
-  await ctx.liveView.handleParams(ctx.url, ctx.socket);
-  // send the message on to the client
-  send(msg as PhxReply.Reply);
+  const prevUrl = ctx.url;
+  try {
+    // to is relative so need to provide the urlBase determined on initial join
+    ctx.url = new URL(to, ctx.url);
+    ctx.socket.setUrl(ctx.url);
+    // let the `LiveView` update its context based on the new url
+    await ctx.liveView.handleParams(ctx.url, ctx.socket);
+    // send the message on to the client
+    send(msg as PhxReply.Reply);
+  } catch (err) {
+    ctx.url = prevUrl;
+    ctx.socket.setUrl(prevUrl);
+    throw err;
+  }
 }
