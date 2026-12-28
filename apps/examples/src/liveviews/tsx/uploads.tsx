@@ -204,7 +204,7 @@ export function createTsxUploadsLiveView(store: UploadsStore = createMemoryUploa
       return (
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h1 className="mb-0">TSX File Uploads</h1>
+            <h1 className="mb-0">File Uploads</h1>
             <div className="flex items-center gap-2">
               <span id="uploads-storage-backend" className="badge">
                 {ctx.storageBackend ?? "Memory"}

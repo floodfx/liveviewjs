@@ -134,12 +134,7 @@ export const tsxComponentsLiveView = createLiveView<
       <main
         id="tsx-components-demo"
         class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <Panel
-          title="LiveComponent + TSX Composition"
-          header={<span class="badge">{ctx.lastEvent}</span>}
-          footer={
-            <small>Stateful LiveComponents with isolated diffs and parent-child messaging</small>
-          }>
+        <Panel title="LiveComponents" header={<span class="badge">{ctx.lastEvent}</span>}>
           <div class="grid gap-4 sm:grid-cols-2">{cards}</div>
         </Panel>
       </main>

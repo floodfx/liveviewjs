@@ -569,27 +569,21 @@ export const tsxQrCodeLiveView = createLiveView<QrCodeContext, QrCodeEvents>({
       <section
         id="tsx-qr-code"
         className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="mb-1">SVG QR Code Generator</h1>
-            <p className="m-0 text-sm text-slate-600">
-              Zero-dependency ISO/IEC 18004 Reed-Solomon encoder rendering a scannable server-side
-              SVG over LiveView diffs.
-            </p>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="m-0">QR Code</h1>
           {qr && (
             <span
               id="qr-meta-badge"
               className="inline-flex items-center rounded-full border border-brand/25 bg-teal-50 px-3 py-1 font-mono text-xs font-semibold text-brand-dark">
-              V{qr.version} · {qr.size}×{qr.size} · ECC {qr.ecc}
+              {qr.size}×{qr.size} · {qr.ecc}
             </span>
           )}
         </div>
 
-        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-2">
           <form phx-change="update" className="space-y-4">
             <div>
-              <label htmlFor="qr-text-input">Payload text or URL</label>
+              <label htmlFor="qr-text-input">Text or URL</label>
               <input
                 id="qr-text-input"
                 type="text"
@@ -615,43 +609,43 @@ export const tsxQrCodeLiveView = createLiveView<QrCodeContext, QrCodeEvents>({
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="qr-ecc-select">Error correction</label>
+                <label htmlFor="qr-ecc-select">Correction</label>
                 <select
                   id="qr-ecc-select"
                   name="ecc"
                   className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25">
                   <option value="L" selected={ctx.ecc === "L"}>
-                    L — Low (7%)
+                    L (7%)
                   </option>
                   <option value="M" selected={ctx.ecc === "M"}>
-                    M — Medium (15%)
+                    M (15%)
                   </option>
                   <option value="Q" selected={ctx.ecc === "Q"}>
-                    Q — Quartile (25%)
+                    Q (25%)
                   </option>
                   <option value="H" selected={ctx.ecc === "H"}>
-                    H — High (30%)
+                    H (30%)
                   </option>
                 </select>
               </div>
 
               <div>
-                <label htmlFor="qr-size-select">Preview size</label>
+                <label htmlFor="qr-size-select">Size</label>
                 <select
                   id="qr-size-select"
                   name="pixelSize"
                   className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25">
                   <option value="160" selected={ctx.pixelSize === 160}>
-                    Compact (160px)
+                    160px
                   </option>
                   <option value="240" selected={ctx.pixelSize === 240}>
-                    Standard (240px)
+                    240px
                   </option>
                   <option value="300" selected={ctx.pixelSize === 300}>
-                    Large (300px)
+                    300px
                   </option>
                   <option value="340" selected={ctx.pixelSize === 340}>
-                    Poster (340px)
+                    340px
                   </option>
                 </select>
               </div>
@@ -687,7 +681,7 @@ export const tsxQrCodeLiveView = createLiveView<QrCodeContext, QrCodeEvents>({
             </div>
 
             <div>
-              <span className="mb-1.5 block text-xs font-medium text-slate-600">Color themes</span>
+              <span className="mb-1.5 block text-xs font-medium text-slate-600">Themes</span>
               <div className="flex flex-wrap gap-2">
                 {COLOR_SWATCHES.map((swatch) => (
                   <button
@@ -710,36 +704,26 @@ export const tsxQrCodeLiveView = createLiveView<QrCodeContext, QrCodeEvents>({
 
           <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-6">
             {qr ? (
-              <>
-                <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-xs">
-                  <svg
-                    id="qr-code-svg"
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox={`0 0 ${viewBoxSize} ${viewBoxSize}`}
-                    width={ctx.pixelSize}
-                    height={ctx.pixelSize}
-                    role="img"
-                    aria-label={`QR code encoding ${ctx.text}`}
-                    style="shape-rendering: crispEdges; display: block;">
-                    <rect width={viewBoxSize} height={viewBoxSize} fill={ctx.bgColor} />
-                    <path d={pathData} fill={ctx.fgColor} />
-                  </svg>
-                </div>
-                <div className="mt-4 flex flex-wrap items-center justify-center gap-3 font-mono text-xs text-slate-500">
-                  <span>{qr.byteLength} UTF-8 bytes</span>
-                  <span>·</span>
-                  <span>Mask #{qr.mask}</span>
-                  <span>·</span>
-                  <span>1 SVG &lt;path&gt;</span>
-                </div>
-              </>
+              <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-xs">
+                <svg
+                  id="qr-code-svg"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox={`0 0 ${viewBoxSize} ${viewBoxSize}`}
+                  width={ctx.pixelSize}
+                  height={ctx.pixelSize}
+                  role="img"
+                  aria-label={`QR code encoding ${ctx.text}`}
+                  style="shape-rendering: crispEdges; display: block;">
+                  <rect width={viewBoxSize} height={viewBoxSize} fill={ctx.bgColor} />
+                  <path d={pathData} fill={ctx.fgColor} />
+                </svg>
+              </div>
             ) : (
               <div
                 id="qr-overflow-error"
                 role="alert"
                 className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-4 text-center text-sm text-rose-800">
-                Payload exceeds Version 6 capacity for ECC {ctx.ecc}. Shorten the text or lower the
-                error correction level to L.
+                Text exceeds ECC {ctx.ecc} capacity.
               </div>
             )}
           </div>

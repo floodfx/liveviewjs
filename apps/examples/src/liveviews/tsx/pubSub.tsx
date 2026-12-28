@@ -54,7 +54,7 @@ export function createTsxPubSubLiveView(pubSub: PubSub = tsxDemoPubSub) {
     render(ctx) {
       return (
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h1>TSX PubSub &amp; sendInfo</h1>
+          <h1>PubSub Room</h1>
           <div className="mb-4 text-sm font-medium text-slate-600">
             <p id="sub-status">{ctx.subscribed ? "Subscribed" : "Unsubscribed"}</p>
           </div>

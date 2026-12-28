@@ -199,15 +199,8 @@ export const tsxMapHookLiveView = createLiveView<MapHookContext, MapHookEvents>(
       <section
         id="tsx-map-hook"
         className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="mb-1">Interactive Coordinate Map Hook</h1>
-            <p className="m-0 text-sm text-slate-600">
-              Zero-CDN Canvas map driven by <code className="text-xs">defineHooks()</code> with
-              bidirectional <code className="text-xs">this.pushEvent</code> ↔{" "}
-              <code className="text-xs">socket.pushEvent</code> interop.
-            </p>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="m-0">World Map</h1>
           <span className="inline-flex items-center rounded-full border border-brand/25 bg-teal-50 px-3 py-1 font-mono text-xs font-semibold text-brand-dark">
             {ctx.pins.length} pins · {ctx.zoom.toFixed(1)}x
           </span>
@@ -217,7 +210,6 @@ export const tsxMapHookLiveView = createLiveView<MapHookContext, MapHookEvents>(
           <div className="space-y-3 lg:col-span-8">
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-xs font-semibold text-slate-600">Drop pin as:</span>
                 {CATEGORIES.map((category) => {
                   const active = ctx.activeCategory === category;
                   return (
@@ -278,49 +270,31 @@ export const tsxMapHookLiveView = createLiveView<MapHookContext, MapHookEvents>(
                 aria-label="Interactive world coordinate map"
                 className="block h-[360px] w-full"
               />
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 bg-slate-900 px-3.5 py-2 font-mono text-[11px] text-slate-300">
-                <span id="map-hook-status">Hook mounted — click to drop pins or drag to pan</span>
-                <span className="text-slate-500">Scroll to zoom · Offline Canvas</span>
-              </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
-              <div>
-                <span className="block text-slate-500">Viewport Center</span>
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs">
+              <div className="flex items-center gap-2">
+                <span className="text-slate-500">Center</span>
                 <span id="map-viewport-coords" className="font-mono font-semibold text-slate-900">
                   {ctx.centerLat.toFixed(2)}°, {ctx.centerLng.toFixed(2)}°
                 </span>
               </div>
-              <div>
-                <span className="block text-slate-500">Selected Pin</span>
+              <div className="flex items-center gap-2">
+                <span className="text-slate-500">Selected</span>
                 <span id="map-selected-label" className="font-semibold text-brand-dark">
                   {selectedPin ? selectedPin.label : "None"}
-                </span>
-              </div>
-              <div>
-                <span className="block text-slate-500">Last Event</span>
-                <span
-                  id="map-last-event"
-                  className="block truncate font-medium text-slate-700"
-                  title={ctx.lastEventSummary}>
-                  {ctx.lastEventSummary}
                 </span>
               </div>
             </div>
           </div>
 
           <aside className="flex flex-col rounded-xl border border-slate-200 bg-slate-50 p-4 lg:col-span-4">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="m-0 text-sm font-semibold text-slate-900">
-                Pinned Locations ({ctx.pins.length})
-              </h2>
-              <span className="font-mono text-[11px] text-slate-500">Click to focus</span>
-            </div>
+            <h2 className="mb-3 text-sm font-semibold text-slate-900">Pins ({ctx.pins.length})</h2>
 
             <ul id="map-pin-list" className="m-0 flex list-none flex-col gap-2 p-0">
               {ctx.pins.length === 0 ? (
                 <li className="rounded-lg border border-dashed border-slate-300 bg-white px-3 py-5 text-center text-xs text-slate-500">
-                  No pins yet. Click anywhere on the map to add one!
+                  No pins
                 </li>
               ) : (
                 ctx.pins.map((pin) => {

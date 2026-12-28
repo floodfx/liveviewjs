@@ -33,7 +33,7 @@ export const tsxHooksLiveView = createLiveView<TsxHooksContext, TsxHooksEvents>(
   render(ctx) {
     return (
       <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h1>Client Hooks Interop</h1>
+        <h1>Telemetry Hook</h1>
         <p
           id="hook-notification"
           phx-update="ignore"

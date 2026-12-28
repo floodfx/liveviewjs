@@ -47,17 +47,10 @@ export function createTsxStaticTrackingLiveView(basePath: string = "") {
       const trackedHref = mode === "stale" ? staleCssHref : latestCssHref;
       return (
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h1>Tracked Static Assets</h1>
+          <h1>Static Assets</h1>
           <link id="demo-tracked-css" phx-track-static rel="stylesheet" href={trackedHref} />
-          <p id="mounts" className="text-sm text-slate-600">
+          <p id="mounts" className="mb-3 font-mono text-xs text-slate-500">
             Reconnect count: {ctx.mounts}
-          </p>
-          <p id="asset-mode" className="mt-1 mb-4 text-sm text-slate-700">
-            Staged asset: <strong>{mode}</strong> (
-            <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs">
-              {trackedHref}
-            </code>
-            )
           </p>
           {ctx.assetsStale ? (
             <div

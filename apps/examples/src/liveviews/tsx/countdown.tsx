@@ -207,14 +207,8 @@ export const tsxCountdownLiveView = createLiveView<
       <section
         id="tsx-countdown"
         className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="mb-1">Countdown Timer</h1>
-            <p className="m-0 text-sm text-slate-600">
-              Server-ticking interval via <code className="text-xs">sendInfo</code>, zero-JS SVG
-              progress ring, and automatic cleanup on <code className="text-xs">terminate()</code>.
-            </p>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="m-0">Countdown</h1>
           <span
             id="countdown-status"
             className={`inline-flex items-center rounded-full border px-3 py-1 font-mono text-xs font-semibold ${statusBadgeClass}`}>
@@ -259,9 +253,7 @@ export const tsxCountdownLiveView = createLiveView<
                   className="font-mono text-4xl font-extrabold tracking-tight text-slate-900">
                   {formatTime(ctx.remainingSeconds)}
                 </output>
-                <span className="mt-1 font-mono text-xs text-slate-500">
-                  {percentRemaining}% of {formatTime(ctx.totalSeconds)}
-                </span>
+                <span className="mt-1 font-mono text-xs text-slate-500">{percentRemaining}%</span>
               </div>
             </div>
 
@@ -270,34 +262,31 @@ export const tsxCountdownLiveView = createLiveView<
                 id="countdown-finished-banner"
                 role="status"
                 className="mt-4 mb-0 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-800">
-                Time is up! Press Start to replay or pick a new preset.
+                Time&apos;s up
               </p>
             )}
           </div>
 
           <div className="space-y-5">
-            <div>
-              <h2 className="text-sm font-semibold text-slate-800">Quick Presets</h2>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {PRESETS.map((preset) => {
-                  const isActive = ctx.totalSeconds === preset.seconds && ctx.status !== "running";
-                  return (
-                    <button
-                      key={preset.seconds}
-                      id={`preset-${preset.label}`}
-                      type="button"
-                      phx-click="select-preset"
-                      phx-value-seconds={preset.seconds}
-                      className={
-                        isActive
-                          ? "rounded-full border-brand bg-teal-50 px-4 py-1.5 font-mono text-xs font-semibold text-brand-dark"
-                          : "rounded-full px-4 py-1.5 font-mono text-xs font-semibold"
-                      }>
-                      {preset.label}
-                    </button>
-                  );
-                })}
-              </div>
+            <div className="flex flex-wrap gap-2">
+              {PRESETS.map((preset) => {
+                const isActive = ctx.totalSeconds === preset.seconds && ctx.status !== "running";
+                return (
+                  <button
+                    key={preset.seconds}
+                    id={`preset-${preset.label}`}
+                    type="button"
+                    phx-click="select-preset"
+                    phx-value-seconds={preset.seconds}
+                    className={
+                      isActive
+                        ? "rounded-full border-brand bg-teal-50 px-4 py-1.5 font-mono text-xs font-semibold text-brand-dark"
+                        : "rounded-full px-4 py-1.5 font-mono text-xs font-semibold"
+                    }>
+                    {preset.label}
+                  </button>
+                );
+              })}
             </div>
 
             <form
@@ -305,7 +294,7 @@ export const tsxCountdownLiveView = createLiveView<
               phx-submit="set-custom"
               phx-change="custom-change"
               className="space-y-2">
-              <label htmlFor="countdown-custom-seconds">Custom duration (seconds)</label>
+              <label htmlFor="countdown-custom-seconds">Seconds</label>
               <div className="flex items-start gap-2">
                 <div className="flex-1">
                   <input

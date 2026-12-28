@@ -603,20 +603,14 @@ export const tsxAutocompleteLiveView = createLiveView<AutocompleteContext, Autoc
       <section
         id="tsx-autocomplete"
         className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="mb-1">Airport Typeahead Autocomplete</h1>
-            <p className="m-0 text-sm text-slate-600">
-              Debounced server search (<code className="text-xs">phx-debounce="150"</code>) across{" "}
-              {AIRPORTS_DATASET.length} global hubs with keyboard navigation and recent pills.
-            </p>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="m-0">Airports</h1>
           <span className="inline-flex items-center rounded-full border border-brand/25 bg-teal-50 px-3 py-1 font-mono text-xs font-semibold text-brand-dark">
-            {matches.length} {matches.length === 1 ? "match" : "matches"}
+            {matches.length}
           </span>
         </div>
 
-        <div className="mt-5 flex flex-wrap gap-1.5" role="group" aria-label="Filter by region">
+        <div className="mt-4 flex flex-wrap gap-1.5" role="group" aria-label="Filter by region">
           {REGIONS.map((region) => {
             const active = ctx.region === region;
             return (
@@ -639,7 +633,9 @@ export const tsxAutocompleteLiveView = createLiveView<AutocompleteContext, Autoc
         <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-5">
           <div className="space-y-3 lg:col-span-3">
             <form phx-change="search" phx-submit="search" className="relative">
-              <label htmlFor="autocomplete-input">Search by city, country, or IATA code</label>
+              <label htmlFor="autocomplete-input" className="sr-only">
+                Search airports
+              </label>
               <div className="flex items-center gap-2">
                 <input
                   id="autocomplete-input"
@@ -648,7 +644,7 @@ export const tsxAutocompleteLiveView = createLiveView<AutocompleteContext, Autoc
                   value={ctx.query}
                   phx-debounce="150"
                   phx-keydown="navigate"
-                  placeholder="Try Tokyo, LHR, Zurich, or Singapore..."
+                  placeholder="Search city, country, or IATA code..."
                   autocomplete="off"
                   role="combobox"
                   aria-expanded="true"
@@ -666,32 +662,12 @@ export const tsxAutocompleteLiveView = createLiveView<AutocompleteContext, Autoc
               </div>
             </form>
 
-            <p className="m-0 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-              <span>Keyboard:</span>
-              <kbd className="rounded border border-slate-300 bg-slate-50 px-1.5 py-0.5 font-mono text-[11px] text-slate-700">
-                ↑ / ↓
-              </kbd>
-              <span>highlight</span>
-              <kbd className="rounded border border-slate-300 bg-slate-50 px-1.5 py-0.5 font-mono text-[11px] text-slate-700">
-                Enter
-              </kbd>
-              <span>select</span>
-              <kbd className="rounded border border-slate-300 bg-slate-50 px-1.5 py-0.5 font-mono text-[11px] text-slate-700">
-                Esc
-              </kbd>
-              <span>clear</span>
-            </p>
-
             {matches.length === 0 ? (
               <div
                 id="autocomplete-empty"
                 className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-5 py-6 text-center">
-                <p className="m-0 text-sm font-semibold text-slate-800">
-                  No airports matched "{ctx.query}"{ctx.region !== "All" ? ` in ${ctx.region}` : ""}
-                  .
-                </p>
-                <p className="mt-1 mb-3 text-xs text-slate-500">
-                  Try searching by 3-letter IATA code, city name, or reset the region filter.
+                <p className="mt-0 mb-3 text-sm font-medium text-slate-700">
+                  No results for "{ctx.query}"
                 </p>
                 <div className="flex flex-wrap justify-center gap-2">
                   {["SFO", "Tokyo", "Zurich", "Singapore"].map((suggestion) => (
@@ -701,7 +677,7 @@ export const tsxAutocompleteLiveView = createLiveView<AutocompleteContext, Autoc
                       phx-click="quick-query"
                       phx-value-query={suggestion}
                       className="rounded-full px-3 py-1 text-xs text-brand-dark hover:border-brand">
-                      Try "{suggestion}"
+                      {suggestion}
                     </button>
                   ))}
                 </div>
@@ -760,7 +736,7 @@ export const tsxAutocompleteLiveView = createLiveView<AutocompleteContext, Autoc
           <aside className="space-y-4 lg:col-span-2">
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
               <span className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
-                Selected Hub
+                Selected
               </span>
               {selectedAirport ? (
                 <div id="autocomplete-selected-card" className="mt-2 space-y-2">
@@ -791,21 +767,19 @@ export const tsxAutocompleteLiveView = createLiveView<AutocompleteContext, Autoc
                   </dl>
                 </div>
               ) : (
-                <p className="mt-2 mb-0 text-sm text-slate-500">
-                  Click any matching airport to inspect details.
-                </p>
+                <p className="mt-2 mb-0 text-sm text-slate-500">None selected</p>
               )}
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-white p-4">
               <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-800">Recent Selections</span>
+                <span className="text-xs font-semibold text-slate-800">Recent</span>
                 <span className="font-mono text-[11px] text-slate-400">
-                  {recentAirports.length} saved
+                  {recentAirports.length}
                 </span>
               </div>
               {recentAirports.length === 0 ? (
-                <p className="m-0 text-xs text-slate-500">No recent selections yet.</p>
+                <p className="m-0 text-xs text-slate-500">None</p>
               ) : (
                 <div id="autocomplete-recents" className="flex flex-wrap gap-1.5">
                   {recentAirports.map((item) => (

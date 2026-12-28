@@ -262,7 +262,6 @@ export function createTsxSortableTableLiveView(basePath: string = "") {
       const showingFrom = totalRows === 0 ? 0 : startIndex + 1;
       const showingTo = startIndex + pageRows.length;
 
-      const qs = buildSearchParams({ ...ctx, page: currentPage }).toString();
       const hasActiveFilters =
         ctx.query.trim().length > 0 ||
         ctx.category !== "All" ||
@@ -286,41 +285,31 @@ export function createTsxSortableTableLiveView(basePath: string = "") {
         <section
           id="tsx-sortable-table"
           className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h1 className="mb-1">Sortable &amp; Paginated Table</h1>
-              <p className="m-0 text-sm text-slate-600">
-                {TABLE_ROWS_DATASET.length} services synced to the URL via{" "}
-                <code className="text-xs">pushPatch</code> with{" "}
-                <code className="text-xs">key=&#123;row.id&#125;</code> keyed-move diffing on sort.
-              </p>
-            </div>
-            <span
-              id="table-url-preview"
-              className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-mono text-xs text-slate-600">
-              {qs ? `/table?${qs}` : "/table"}
-            </span>
-          </div>
+          <h1 className="m-0">Services</h1>
 
           <form
             id="table-controls-form"
             phx-change="filter-change"
-            className="mt-5 grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-12">
+            className="mt-4 grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 sm:grid-cols-12">
             <div className="sm:col-span-5">
-              <label htmlFor="table-search-input">Search services or regions</label>
+              <label htmlFor="table-search-input" className="sr-only">
+                Search
+              </label>
               <input
                 id="table-search-input"
                 type="text"
                 name="q"
                 value={ctx.query}
                 phx-debounce="150"
-                placeholder="e.g. socket-router, eu-central-1, Degraded..."
+                placeholder="Search services or regions..."
                 autocomplete="off"
               />
             </div>
 
             <div className="sm:col-span-3">
-              <label htmlFor="table-category-select">Category</label>
+              <label htmlFor="table-category-select" className="sr-only">
+                Category
+              </label>
               <select
                 id="table-category-select"
                 name="category"
@@ -337,20 +326,22 @@ export function createTsxSortableTableLiveView(basePath: string = "") {
             </div>
 
             <div className="sm:col-span-2">
-              <label htmlFor="table-pagesize-select">Rows / page</label>
+              <label htmlFor="table-pagesize-select" className="sr-only">
+                Rows per page
+              </label>
               <select
                 id="table-pagesize-select"
                 name="pageSize"
                 className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25">
                 {VALID_PAGE_SIZES.map((size) => (
                   <option key={size} value={size} selected={ctx.pageSize === size}>
-                    {size} rows
+                    {size} / page
                   </option>
                 ))}
               </select>
             </div>
 
-            <div className="flex items-end sm:col-span-2">
+            <div className="flex items-center sm:col-span-2">
               <button
                 id="table-reset-btn"
                 type="button"
@@ -400,7 +391,7 @@ export function createTsxSortableTableLiveView(basePath: string = "") {
                 {pageRows.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-4 py-8 text-center text-sm text-slate-500">
-                      No services matched your current filter criteria.
+                      No matching services
                     </td>
                   </tr>
                 ) : (
@@ -443,8 +434,7 @@ export function createTsxSortableTableLiveView(basePath: string = "") {
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
             <span id="table-showing-summary" className="font-mono">
-              Showing {showingFrom}–{showingTo} of {totalRows} services (page {currentPage} of{" "}
-              {totalPages})
+              {showingFrom}–{showingTo} of {totalRows}
             </span>
 
             <nav aria-label="Table pagination" className="flex flex-wrap items-center gap-1.5">

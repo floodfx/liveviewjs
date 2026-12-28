@@ -383,20 +383,12 @@ export const tsxDynamicFormLiveView = createLiveView<DynamicFormContext, Dynamic
       <section
         id="tsx-dynamic-form"
         className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="mb-1">Dynamic Invoice Builder</h1>
-            <p className="m-0 text-sm text-slate-600">
-              Typed <code className="text-xs">&lt;Select&gt;</code>,{" "}
-              <code className="text-xs">&lt;Textarea&gt;</code>, and{" "}
-              <code className="text-xs">&lt;Checkbox&gt;</code> form helpers combined with nested
-              dynamic line items and live Zod totals.
-            </p>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="m-0">Invoice Builder</h1>
           <span
             id="invoice-live-total-pill"
             className="inline-flex items-center rounded-full border border-brand/25 bg-teal-50 px-3.5 py-1 font-mono text-sm font-bold text-brand-dark">
-            Total: {formatMoney(totals.total, currency)}
+            {formatMoney(totals.total, currency)}
           </span>
         </div>
 
@@ -451,20 +443,15 @@ export const tsxDynamicFormLiveView = createLiveView<DynamicFormContext, Dynamic
 
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="m-0 text-base font-semibold text-slate-900">
-                  Line Items ({ctx.items.length})
-                </h2>
-                <p className="m-0 text-xs text-slate-500">
-                  Add, duplicate, or remove nested expense rows with instant recalculation.
-                </p>
-              </div>
+              <h2 className="m-0 text-base font-semibold text-slate-900">
+                Line Items ({ctx.items.length})
+              </h2>
               <button
                 id="invoice-add-item-btn"
                 type="button"
                 phx-click="add-item"
                 className="border-brand/40 bg-teal-50 text-xs font-semibold text-brand-dark hover:bg-teal-100">
-                + Add line item
+                + Add item
               </button>
             </div>
 

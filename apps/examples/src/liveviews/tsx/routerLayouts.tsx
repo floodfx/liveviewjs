@@ -67,7 +67,7 @@ export function createTsxRouterLayoutsLiveView(basePath: string = "") {
     render(ctx) {
       return (
         <article id="tsx-router-layouts">
-          <h1>Typed Routing &amp; Cascading Layouts</h1>
+          <h1>Docs Shell</h1>
           <p id="route-summary" class="mb-4 font-mono text-sm text-slate-600">
             {ctx.section}/{ctx.slug} ({ctx.mode})
           </p>

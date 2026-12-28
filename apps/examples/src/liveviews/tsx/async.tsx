@@ -48,7 +48,7 @@ export const tsxAsyncLiveView = createLiveView<TsxAsyncContext, TsxAsyncEvents>(
   render(ctx) {
     return (
       <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h1>Async Operations</h1>
+        <h1>Async Profile</h1>
         <div
           id="profile-panel"
           class="my-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-800">

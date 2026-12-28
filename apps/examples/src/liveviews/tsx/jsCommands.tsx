@@ -31,7 +31,7 @@ export const tsxJsDrawerLiveView = createLiveView<TsxJsDrawerContext, TsxJsDrawe
   render(ctx) {
     return (
       <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h1>JS Commands Drawer</h1>
+        <h1>Drawer</h1>
         <p id="saved-label" class="mb-4 font-mono text-sm text-slate-600">
           {ctx.savedLabel}
         </p>
