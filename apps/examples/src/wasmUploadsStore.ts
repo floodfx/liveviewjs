@@ -6,7 +6,7 @@ import {
   type InsertUploadInput,
   type SavedUploadRow,
   type UploadsStore,
-} from "./liveviews/tsx/uploadsTsx";
+} from "./liveviews/tsx/uploads";
 import { openSharedOpfsOrMemoryDb } from "./wasmSqliteAdapters";
 
 interface SqliteDbState {

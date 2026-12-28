@@ -12,7 +12,7 @@ import {
   type SqlTableColumnSchema,
   type SqlTableSchema,
   type SqlValue,
-} from "./liveviews/showcase/sqliteStudioTsx";
+} from "./liveviews/showcase/sqliteStudio";
 import {
   DEFAULT_SEED_TODOS,
   type CreateTodoInput,
@@ -20,7 +20,7 @@ import {
   type TodoPriority,
   type TodosStore,
   type UpdateTodoPatch,
-} from "./liveviews/showcase/todosTsx";
+} from "./liveviews/showcase/todos";
 
 export interface OpenedSqliteDb {
   db: Database;
