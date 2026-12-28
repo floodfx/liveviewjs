@@ -5,13 +5,12 @@ is add a `<div />` that has the `phx-drop-target` attribute set to the upload co
 example, if you want to allow users to drag and drop files into a `photos` upload config, you would do the following:
 
 ```ts
-...
 render: (context, meta) => {
-  ...
-  <div phx-drop-target="${meta.uploads.photos.ref}">
-    Drop files here
-  </div>
-  ...
+  return html`
+    <div phx-drop-target="${meta.uploads.photos.ref}">
+      Drop files here
+    </div>
+  `;
 }
 ```
 

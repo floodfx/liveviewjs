@@ -25,35 +25,31 @@ messages. e.g.
 
 ```ts
 // Define the MyContext, MyEvents, and MyInfo types
-type MyContext = {query: string, loading: boolean, results: string[]};
-type MyEvents = {type: "search", query: string};
-type MyInfo = {type: "run_search", query: string} | {type: "refresh"};
+type MyContext = { query: string; loading: boolean; results: string[] };
+type MyEvents = { type: "search"; query: string };
+type MyInfo = { type: "run_search"; query: string } | { type: "refresh" };
 
 // Annotate the createLiveView function with the types
-const myLiveView = createLiveView<MyContext, MyEvents, MyInfo>(
-  handleEvent: (event, socket) => {
-    ...
-    if(event.type === "search" ) {
-      // update the context with loading status and empty results so
-      // that UI will be updated for user
+const myLiveView = createLiveView<MyContext, MyEvents, MyInfo>({
+  handleEvent(event, socket) {
+    if (event.type === "search") {
+      // Update context with loading status so UI updates immediately
       socket.assign({ loading: true, results: [], query: event.query });
-      // send internal message to run the search process
-      socket.sendInfo({ type: "run_search", query: event.query })
+      // Send internal message to run the search process
+      socket.sendInfo({ type: "run_search", query: event.query });
     }
-  }
-  ...
-  handleInfo: (info, socket) => {
-    if(info.type === "run_search") {
+  },
+  handleInfo(info, socket) {
+    if (info.type === "run_search") {
       const { query } = info;
-      // run the search
-      const results = searchService.run(query)
-      // update the context with results which will update the UI
-      socket.assign({ loading: false, results })
+      // Run the search
+      const results = searchService.run(query);
+      // Update context with results to re-render the UI
+      socket.assign({ loading: false, results });
     }
-    ...
-  }
-  ...
-)
+  },
+  // render(...) { ... }
+});
 ```
 
 `socket.sendInfo` can take a type as a string for cases where there isn't additional information passed along with

@@ -16,28 +16,26 @@ new JS().transition(transition: Transition, options?: TransitionOptions)
 
 Examples
 
-```html
-//... in your render function of a LiveView
+```tsx
+// In your LiveView render() function:
 
-// transition the target element
+// Transition the target element
 <button
-  phx-click="${new JS()
-    .transition("fade-in-scale", {
-      to: "#transition",
-    })
-    .show({ to: "#transition", transition: "fade-in-scale" })}">
+  phx-click={new JS()
+    .transition("fade-in-scale", { to: "#transition" })
+    .show({ to: "#transition", transition: "fade-in-scale" })}
+>
   Transition In
 </button>
 <button
-  phx-click="${new JS()
-    .transition("fade-out-scale", {
-      to: "#transition",
-    })
-    .hide({ to: "#transition", transition: "fade-out-scale" })}">
+  phx-click={new JS()
+    .transition("fade-out-scale", { to: "#transition" })
+    .hide({ to: "#transition", transition: "fade-out-scale" })}
+>
   Transition Out
 </button>
 <div id="transition">Transition Target</div>
 
-// transition button with a shake
-<button phx-click="${new JS().transition("shake")}">Shake</button>
+// Transition button with a shake
+<button phx-click={new JS().transition("shake")}>Shake</button>
 ```

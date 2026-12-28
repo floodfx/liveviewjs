@@ -21,14 +21,21 @@ JS event to the target element.
 
 Examples
 
-```html
-//... in your render function of a LiveView
+```tsx
+// In your LiveView render() function:
 
-// dispatch a click
-<button phx-click="${new JS().dispatch("click", { to: "#dispatch" })}">Dispatch Click</button>
+// Dispatch a click event
+<button phx-click={new JS().dispatch("click", { to: "#dispatch" })}>
+  Dispatch Click
+</button>
 
-// dispatch a custom event
-<button phx-click="${new JS().dispatch("custom", { to: "#dispatch", detail: { foo: "bar" } })}">
+// Dispatch a custom event with detail payload
+<button
+  phx-click={new JS().dispatch("custom", {
+    to: "#dispatch",
+    detail: { foo: "bar" },
+  })}
+>
   Dispatch Custom
 </button>
 <div id="dispatch">Dispatch Target</div>

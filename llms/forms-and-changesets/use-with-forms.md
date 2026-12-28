@@ -113,12 +113,20 @@ export const booksLiveView = createLiveView<
         })}
 
           <div class="field">
-            ${text_input<Book>(changeset, "name", { placeholder: "Name", autocomplete: "off", phx_debounce: 1000 })}
+            ${text_input<Book>(changeset, "name", {
+              placeholder: "Name",
+              autocomplete: "off",
+              phx_debounce: 1000,
+            })}
             ${error_tag(changeset, "name")}
           </div>
 
           <div class="field">
-            ${text_input<Book>(changeset, "author", { placeholder: "Author", autocomplete: "off", phx_debounce: 1000 })}
+            ${text_input<Book>(changeset, "author", {
+              placeholder: "Author",
+              autocomplete: "off",
+              phx_debounce: 1000,
+            })}
             ${error_tag(changeset, "author")}
           </div>
 
@@ -140,7 +148,11 @@ function renderBook(b: Book) {
     <div id="${b.id}" style="margin-top: 1rem; ${color}">
       ${emoji}<span>${b.name}</span> by <span>${b.author}</span>
       <div>
-        <button phx-click="toggle-checkout" phx-value-id="${b.id}" phx-disable-with="Updating...">
+        <button
+          phx-click="toggle-checkout"
+          phx-value-id="${b.id}"
+          phx-disable-with="Updating..."
+        >
           ${b.checked_out ? "Return" : "Check Out"}
         </button>
       </div>
@@ -177,7 +189,6 @@ for the `BookSchema` and `Book` type.
 ### Define the LiveView TContext and TEvent types
 
 ```ts
-...
 export const booksLiveView = createLiveView<
   // Define the Context of the LiveView
   {
@@ -189,7 +200,8 @@ export const booksLiveView = createLiveView<
   | { type: "validate"; name: string; author: string }
   | { type: "toggle-checkout"; id: string }
 >({
-...
+  // mount, handleEvent, render...
+});
 ```
 
 Here we are saying the `context` of our LiveView will have a `books` array of type `Book` and a `changeset` of type
@@ -199,11 +211,10 @@ have `save`, `validate`, and `toggle-checkout` events along with the data that i
 ### Use Helpers in `render`
 
 ```ts
-...
 render: (context, meta) => {
-  // get the changeset and books from the context
+  // Get the changeset and books from the context
   const { changeset, books } = context;
-  // pull out the csrf token from the meta data
+  // Pull out the csrf token from the meta data
   const { csrfToken } = meta;
   return html`
     <h1>My Library</h1>
@@ -215,25 +226,30 @@ render: (context, meta) => {
       })}
 
         <div class="field">
-                    ${text_input<Book>(changeset, "name", { placeholder: "Name", autocomplete: "off", phx_debounce: 1000 })}
-                    ${error_tag(changeset, "name")}
+                    ${text_input<Book>(changeset, "name", {
+            placeholder: "Name",
+            autocomplete: "off",
+            phx_debounce: 1000,
+          })}
+          ${error_tag(changeset, "name")}
         </div>
 
         <div class="field">
-                    ${text_input<Book>(changeset, "author", { placeholder: "Author", autocomplete: "off", phx_debounce: 1000 })}
-                    ${error_tag(changeset, "author")}
+                    ${text_input<Book>(changeset, "author", {
+            placeholder: "Author",
+            autocomplete: "off",
+            phx_debounce: 1000,
+          })}
+          ${error_tag(changeset, "author")}
         </div>
+
                 ${submit("Add Book", { phx_disable_with: "Saving..." })}
       </form>
-
     </div>
 
-    <div id="books">
-      ${books.map(renderBook)}
-    </div>
+    <div id="books">${books.map(renderBook)}</div>
   `;
-},
-...
+}
 ```
 
 There is a bit going on here so let's break it down. First we are pulling out the `changeset` and `books` from the
@@ -284,14 +300,15 @@ Finally we map over the `books` to render each book using the `renderBook` funct
 
 ```ts
 handleEvent: (event, socket) => {
-...
-case "validate":
-  // validate the form data
-  socket.assign({
-    changeset: bookCSF({}, event, "validate"),
-  });
-  break;
-...
+  switch (event.type) {
+    case "validate":
+      // Validate the form data
+      socket.assign({
+        changeset: bookCSF({}, event, "validate"),
+      });
+      break;
+  }
+}
 ```
 
 When `handleEvent` occurs with the `validate` event, we use the `bookCSF` changeset factory to generate a new
@@ -313,25 +330,26 @@ that have errors and set the value of the input fields to the values that were s
 
 ```ts
 handleEvent: (event, socket) => {
-...
-case "save":
-  // attempt to create the volunteer from the form data
-  const saveChangeset = bookCSF({}, event, "save");
-  let changeset = saveChangeset;
-  if (saveChangeset.valid) {
-    // save the book to the in memory data store
-    const newBook = saveChangeset.data as Book;
-    booksDB[newBook.id] = newBook;
-    // since book was saved, reset the changeset to empty
-    changeset = bookCSF({}, {});
+  switch (event.type) {
+    case "save": {
+      // Validate the form data for saving
+      const saveChangeset = bookCSF({}, event, "save");
+      let changeset = saveChangeset;
+      if (saveChangeset.valid) {
+        // Save the book to the in-memory data store
+        const newBook = saveChangeset.data as Book;
+        booksDB[newBook.id] = newBook;
+        // Reset the changeset to empty after saving
+        changeset = bookCSF({}, {});
+      }
+      socket.assign({
+        books: Object.values(booksDB),
+        changeset,
+      });
+      break;
+    }
   }
-  // update context
-  socket.assign({
-    books: Object.values(booksDB),
-    changeset,
-  });
-  break;
-...
+}
 ```
 
 When `handleEvent` occurs with the `save` event, we use the `bookCSF` changeset factory to generate a new
@@ -350,21 +368,21 @@ Finally, we update the `books` and `changeset` in the `context`.
 
 ```ts
 handleEvent: (event, socket) => {
-...
-case "toggle_checkout":
-  // lookup book by id
-  const book = booksDB[event.id];
-  if (book) {
-    // update book
-    book.checked_out = !book.checked_out;
-    booksDB[book.id] = book;
-    // update context
-    socket.assign({
-      books: Object.values(booksDB),
-    });
+  switch (event.type) {
+    case "toggle-checkout": {
+      // Look up book by id
+      const book = booksDB[event.id];
+      if (book) {
+        book.checked_out = !book.checked_out;
+        booksDB[book.id] = book;
+        socket.assign({
+          books: Object.values(booksDB),
+        });
+      }
+      break;
+    }
   }
-  break;
-...
+}
 ```
 
 When `handleEvent` occurs with the `toggle_checkout` event, we toggle the `checked_out` property of the book in the in

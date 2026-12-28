@@ -7,7 +7,13 @@ LiveViewJS provides typed form bindings, nested bracket parameter decoding, `_un
 Define your Zod schema once with `createFormFactory(schema, { as })`. It returns a plain, `structuredClone`-safe `LiveForm<T>` via `.empty()`, `.validate(event)`, and `.submit(event)`—automatically unwrapping namespaced payloads, stripping `_target`/`_csrf_token`/`_unused_*`, hiding errors on untouched fields during `phx-change`, and revealing all errors on `phx-submit`:
 
 ```tsx
-import { createFormFactory, createLiveView, Form, Input, LiveForm } from "liveviewjs";
+import {
+  createFormFactory,
+  createLiveView,
+  Form,
+  Input,
+  LiveForm,
+} from "liveviewjs";
 import { z } from "zod";
 
 const contactSchema = z.object({
@@ -69,22 +75,36 @@ When you want complete control over markup and styling while keeping typed field
 ```tsx
 import { bindInputs, ErrorTag, Form } from "liveviewjs";
 
-render(ctx, meta) {
-  const input = bindInputs(ctx.form);
-  return (
-    <Form id="profile-form" for={ctx.form} csrfToken={meta.csrfToken} phx-change="validate" phx-submit="save">
-      <label htmlFor="profile-name">Name</label>
-      <input type="text" {...input("name", { id: "profile-name" })} />
-      <ErrorTag for={ctx.form} name="name" id="error-name" class="error" />
+const view = {
+  render(ctx, meta) {
+    const input = bindInputs(ctx.form);
+    return (
+      <Form
+        id="profile-form"
+        for={ctx.form}
+        csrfToken={meta.csrfToken}
+        phx-change="validate"
+        phx-submit="save"
+      >
+        <label htmlFor="profile-name">Name</label>
+        <input type="text" {...input("name", { id: "profile-name" })} />
+        <ErrorTag for={ctx.form} name="name" id="error-name" class="error" />
 
-      <label htmlFor="profile-email">Email</label>
-      <input type="email" {...input("email", { id: "profile-email" })} />
-      <ErrorTag for={ctx.form} name="email" id="error-email" class="error" alwaysRender />
+        <label htmlFor="profile-email">Email</label>
+        <input type="email" {...input("email", { id: "profile-email" })} />
+        <ErrorTag
+          for={ctx.form}
+          name="email"
+          id="error-email"
+          class="error"
+          alwaysRender
+        />
 
-      <button type="submit">Save</button>
-    </Form>
-  );
-}
+        <button type="submit">Save</button>
+      </Form>
+    );
+  },
+};
 ```
 
 Passing `{ id: "profile-name" }` into `input("name", overrides)` merges overrides before JSX spread so compiled templates never emit duplicate attributes.

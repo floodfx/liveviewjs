@@ -33,7 +33,11 @@ export const feedLiveView = createLiveView({
   },
   handleEvent(event, socket) {
     if (event.type === "prepend") {
-      socket.streamInsert("items", { id: 3, label: "Gamma" }, { at: 0, limit: 20 });
+      socket.streamInsert(
+        "items",
+        { id: 3, label: "Gamma" },
+        { at: 0, limit: 20 }
+      );
     } else if (event.type === "delete") {
       socket.streamDeleteByDomId("items", event.dom_id);
     } else if (event.type === "reset") {

@@ -31,7 +31,9 @@ const hooks = defineHooks({
   },
 });
 
-const csrfToken = document.querySelector("meta[name='csrf-token']")?.getAttribute("content");
+const csrfToken = document
+  .querySelector("meta[name='csrf-token']")
+  ?.getAttribute("content");
 const liveSocket = new LiveSocket("/live", Socket, {
   params: { _csrf_token: csrfToken },
   hooks,
@@ -72,7 +74,9 @@ export const hookLiveView = createLiveView<
         <div id="hook-el" phx-hook="TelemetryHook">
           Pings: {ctx.pings}
         </div>
-        <button type="button" phx-click="notify">Notify hook</button>
+        <button type="button" phx-click="notify">
+          Notify hook
+        </button>
       </main>
     );
   },

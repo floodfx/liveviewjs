@@ -18,7 +18,7 @@ export const handler = createLiveViewHandler({
   signingSecret: process.env.SESSION_SECRET ?? "change-me-in-production",
   allowedOrigins: true, // enforces same-origin WebSocket upgrades when Origin header is present
   cookieOptions: {
-    secure: "auto",     // sets Secure automatically on HTTPS / x-forwarded-proto: https
+    secure: "auto", // sets Secure automatically on HTTPS / x-forwarded-proto: https
     sameSite: "lax",
   },
   maxWsMessageBytes: 256 * 1024,
@@ -100,8 +100,8 @@ interface Env {
   LIVEVIEW_ROOM: WorkerdDurableObjectNamespace;
 }
 
-export const LiveViewRoom = createWorkerdDurableObjectClass<Env>(
-  (_state, env) => createAppHandler(env?.SESSION_SECRET ?? "dev-secret")
+export const LiveViewRoom = createWorkerdDurableObjectClass<Env>((_state, env) =>
+  createAppHandler(env?.SESSION_SECRET ?? "dev-secret")
 );
 
 export default {

@@ -24,21 +24,32 @@ const openPanel = JS.show({ to: "#panel" })
   .setAttribute(["aria-expanded", "true"], { to: "#panel" })
   .focus({ to: "#panel-input" });
 
-const toggleCard = JS.toggleClass("highlighted", { to: { closest: ".card" } })
-  .toggleAttribute(["data-state", "open", "closed"], { to: { closest: ".card" } });
+const toggleCard = JS.toggleClass("highlighted", {
+  to: { closest: ".card" },
+}).toggleAttribute(["data-state", "open", "closed"], {
+  to: { closest: ".card" },
+});
 
-const saveOptimistic = JS.push("save", { value: { mode: "fast" } })
-  .addClass("is-active", { to: "#panel" });
+const saveOptimistic = JS.push("save", { value: { mode: "fast" } }).addClass(
+  "is-active",
+  { to: "#panel" }
+);
 
 export const drawerLiveView = createLiveView({
   render() {
     return (
       <div class="card" data-state="closed">
-        <button type="button" phx-click={openPanel}>Open panel</button>
-        <button type="button" phx-click={toggleCard}>Toggle card</button>
+        <button type="button" phx-click={openPanel}>
+          Open panel
+        </button>
+        <button type="button" phx-click={toggleCard}>
+          Toggle card
+        </button>
         <section id="panel" style="display: none;" aria-expanded="false">
           <input id="panel-input" type="text" />
-          <button type="button" phx-click={saveOptimistic}>Save</button>
+          <button type="button" phx-click={saveOptimistic}>
+            Save
+          </button>
         </section>
       </div>
     );

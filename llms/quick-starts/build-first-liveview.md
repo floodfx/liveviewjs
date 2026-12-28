@@ -37,9 +37,15 @@ export const indexLiveView = createLiveView<CounterContext, CounterEvents>({
           Current count: <strong id="count">{ctx.count}</strong>
         </p>
         <div>
-          <button type="button" phx-click="decrement">-1</button>
-          <button type="button" phx-click="increment">+1</button>
-          <button type="button" phx-click="reset">Reset</button>
+          <button type="button" phx-click="decrement">
+            -1
+          </button>
+          <button type="button" phx-click="increment">
+            +1
+          </button>
+          <button type="button" phx-click="reset">
+            Reset
+          </button>
         </div>
       </section>
     );
@@ -73,9 +79,16 @@ export const handler = createLiveViewHandler({
         <meta charset="utf-8" />
         <meta name="csrf-token" content="${csrf}" />
         <title>${title.title}</title>
-        <script defer phx-track-static type="module" src="/assets/client.js"></script>
+        <script
+          defer
+          phx-track-static
+          type="module"
+          src="/assets/client.js"
+        ></script>
       </head>
-      <body>${safe(content)}</body>
+      <body>
+        ${safe(content)}
+      </body>
     </html>`,
 });
 ```

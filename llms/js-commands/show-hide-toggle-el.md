@@ -22,20 +22,24 @@ new JS().show(options?: ShowOptions)
 
 Examples
 
-```html
-//... in your render function of a LiveView
+```tsx
+// In your LiveView render() function:
 
-// show the target element on click
-<button phx-click="${new JS().show({ to: "#show_me" })}">Show</button>
-<div id="show_me" style="display: none;">Show Me</div>
+// Show the target element on click
+<button phx-click={new JS().show({ to: "#show_me" })}>Show</button>
+<div id="show_me" style={{ display: "none" }}>Show Me</div>
 
-// show the target element with a transition on click
-<button phx-click="${new JS().show({
-  to: "#show_me2",
-  transition: ["ease-out duration-300", "opacity-0", "opacity-100"],
-  time: 400
-})}">Show w/ Transition</button>
-<div id="show_me2" style="display: none;">Show Me2</div>
+// Show the target element with a transition on click
+<button
+  phx-click={new JS().show({
+    to: "#show_me2",
+    transition: ["ease-out duration-300", "opacity-0", "opacity-100"],
+    time: 400,
+  })}
+>
+  Show w/ Transition
+</button>
+<div id="show_me2" style={{ display: "none" }}>Show Me2</div>
 ```
 
 ## Hide Command
@@ -55,19 +59,23 @@ new JS().hide(options?: ShowOptions)
 
 Examples
 
-```html
-//... in your render function of a LiveView
+```tsx
+// In your LiveView render() function:
 
-// hide the target element on click
-<button phx-click="${new JS().hide({ to: "#hide_me" })}">Hide</button>
+// Hide the target element on click
+<button phx-click={new JS().hide({ to: "#hide_me" })}>Hide</button>
 <div id="hide_me">Hide Me</div>
 
-// hide the target element with a transition on click
-<button phx-click="${new JS().hide({
-  to: "#hide_me",
-  transition: ["ease-out duration-300", "opacity-100", "opacity-0"],
-  time: 400
-})}">Hide w/ Transition</button>
+// Hide the target element with a transition on click
+<button
+  phx-click={new JS().hide({
+    to: "#hide_me2",
+    transition: ["ease-out duration-300", "opacity-100", "opacity-0"],
+    time: 400,
+  })}
+>
+  Hide w/ Transition
+</button>
 <div id="hide_me2">Hide Me2</div>
 ```
 
@@ -92,19 +100,23 @@ new JS().toggle(options?: ToggleOptions)
 
 Examples
 
-```html
-//... in your render function of a LiveView
+```tsx
+// In your LiveView render() function:
 
-// toggle the target element on click
-<button phx-click="${new JS().toggle({ to: "#toggle_me" })}">Toggle</button>
+// Toggle the target element on click
+<button phx-click={new JS().toggle({ to: "#toggle_me" })}>Toggle</button>
 <div id="toggle_me">Toggler</div>
 
-// toggle the target element with a transition in/out on click
-<button phx-click="${new JS().toggle({
-  to: "#toggle_me2",",
-  in: ["ease-out duration-300", "opacity-0", "opacity-100"],
-  out: ["ease-out duration-300", "opacity-100", "opacity-0"],
-  time: 400
-})}">Toggle w/ Transition</button>
+// Toggle the target element with in/out transitions on click
+<button
+  phx-click={new JS().toggle({
+    to: "#toggle_me2",
+    in: ["ease-out duration-300", "opacity-0", "opacity-100"],
+    out: ["ease-out duration-300", "opacity-100", "opacity-0"],
+    time: 400,
+  })}
+>
+  Toggle w/ Transition
+</button>
 <div id="toggle_me2">Toggle Me 2</div>
 ```

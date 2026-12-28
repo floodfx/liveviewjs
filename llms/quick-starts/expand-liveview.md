@@ -7,7 +7,13 @@ Once your first route is running, LiveViewJS gives you cohesive full-stack primi
 Use `createFormFactory` with Zod plus `<Form>`, `<Input>`, and `<ErrorTag>`:
 
 ```tsx
-import { createFormFactory, createLiveView, Form, Input, type LiveForm } from "liveviewjs";
+import {
+  createFormFactory,
+  createLiveView,
+  Form,
+  Input,
+  type LiveForm,
+} from "liveviewjs";
 import { z } from "zod";
 
 const noteSchema = z.object({
@@ -19,7 +25,8 @@ const noteForm = createFormFactory(noteSchema, { as: "note" });
 
 export const notesLiveView = createLiveView<
   { form: LiveForm<Note>; notes: Note[] },
-  { type: "validate"; note?: Record<string, unknown> } | { type: "save"; note?: Record<string, unknown> }
+  | { type: "validate"; note?: Record<string, unknown> }
+  | { type: "save"; note?: Record<string, unknown> }
 >({
   mount(socket) {
     socket.assign({ form: noteForm.empty(), notes: [] });
@@ -71,13 +78,19 @@ Use `socket.assignAsync` and `<AsyncResult>` to stream loading and settled state
 ```tsx
 import { AsyncResult, createLiveView } from "liveviewjs";
 
-export const profileView = createLiveView<{ user: AsyncResult<{ name: string }> }>({
+export const profileView = createLiveView<{
+  user: AsyncResult<{ name: string }>;
+}>({
   mount(socket) {
     socket.assignAsync("user", async () => ({ name: "Ada Lovelace" }));
   },
   render(ctx) {
     return (
-      <AsyncResult of={ctx.user} loading={<p>Loading...</p>} failed={(err) => <p>{err}</p>}>
+      <AsyncResult
+        of={ctx.user}
+        loading={<p>Loading...</p>}
+        failed={(err) => <p>{err}</p>}
+      >
         {(user) => <p>Signed in as {user.name}</p>}
       </AsyncResult>
     );
@@ -94,7 +107,7 @@ import { JS } from "liveviewjs";
 
 <button type="button" phx-click={JS.toggle({ to: "#help-panel" })}>
   Toggle Help
-</button>
+</button>;
 ```
 
 Next, try running all 13 live TSX demos in [Run the Examples](run-examples.md).

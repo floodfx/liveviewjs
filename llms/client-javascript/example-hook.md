@@ -9,7 +9,9 @@ Let's create a hook that will format a text input into a phone number as a user 
 const PhoneNumber: ViewHook = {
   mounted() {
     this.el.addEventListener("input", (e) => {
-      let match = this.el.value.replace(/\D/g, "").match(/^(\d{3})(\d{3})(\d{4})$/);
+      let match = this.el.value
+        .replace(/\D/g, "")
+        .match(/^(\d{3})(\d{3})(\d{4})$/);
       if (match) {
         this.el.value = `${match[1]}-${match[2]}-${match[3]}`;
       }

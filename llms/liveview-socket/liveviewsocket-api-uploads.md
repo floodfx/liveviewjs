@@ -20,18 +20,14 @@ used. `allowUpload` requires a `name` parameter which is used to identify the up
 is an example of configuring the upload options for a LiveView using `allowUpload`:
 
 ```ts
-...
 mount: (socket) => {
-  ...
-  // configure the upload constraints
+  // Configure the upload constraints
   socket.allowUpload("photos", {
     accept: [".png", ".jpg", ".jpeg", ".gif"], // only allow images
     maxEntries: 3, // only allow 3 files to be uploaded
     maxFileSize: 10 * 1024 * 1024, // 10MB
   });
-  ...
-}
-...
+};
 ```
 
 Now that you've configured the upload options, you can use those options to render a `live_file_input` tag that allows
@@ -49,26 +45,27 @@ been uploaded (but not fully consumed yet). Typically, you would call this metho
 clicking a "remove" button next to a file. Here is an example of calling `cancelUpload` in response to a user action:
 
 ```ts
-handleEvent: (socket, event) => {
-  ...
+handleEvent: (event, socket) => {
   switch (event.type) {
-    ...
-    case "cancel":
+    case "cancel": {
       const { config_name, ref } = event;
-      // remove the uploaded entry from the upload config
+      // Remove the uploaded entry from the upload config
       socket.cancelUpload(config_name, ref);
       break;
-    ...
+    }
   }
-  ...
+},
+render: (context, meta) => {
+  return html`
+    <a
+      phx-click="cancel"
+      phx-value-config_name="photos"
+      phx-value-ref="${entry.ref}"
+    >
+      Cancel
+    </a>
+  `;
 }
-...
-render: (context, meta) {
-  ...
-  <a phx-click="cancel" phx-value-config_name="photos" phx-value-ref="${entry.ref}">🗑</a>
-  ...
-}
-...
 ```
 
 ## `consumeUploadedEntries` Method
@@ -78,26 +75,20 @@ should only be called after the form's "save" event has occurred which guarantee
 fully uploaded**. Here is an example of calling `consumeUploadedEntries` after the form's "save" event has occurred:
 
 ```ts
-...
-handleEvent: (socket, event) => {
-  ...
+handleEvent: async (event, socket) => {
   switch (event.type) {
-    ...
     case "save":
-      ...
-      // consume the uploaded entries for the "photos" upload config
+      // Consume the uploaded entries for the "photos" upload config
       await socket.consumeUploadedEntries("photos", async (meta, entry) => {
-        // we could create thumbnails, scan for viruses, etc.
-        // but for now move the data from the temp file (meta.path) to a public directory
-        meta.fileSystem.createOrAppendFile(`./public/${filename(entry)}`, meta.path);
+        // Move the uploaded data from temp storage (meta.path) to ./public
+        meta.fileSystem.createOrAppendFile(
+          `./public/${filename(entry)}`,
+          meta.path
+        );
       });
-      ...
       break;
-    ...
   }
-  ...
 }
-...
 ```
 
 ## `uploadedEntries` Method
@@ -107,11 +98,8 @@ handleEvent: (socket, event) => {
 occured.
 
 ```ts
-...
-// get the complete and in progress entries for the "photos" upload config
+// Get the completed and in-progress entries for the "photos" upload config
 const { completed, inProgress } = await socket.uploadedEntries("photos");
-// do something with the entries
-...
 ```
 
 ## More details

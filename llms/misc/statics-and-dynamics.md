@@ -8,17 +8,15 @@ parts.
 Let's say we have the following template being returned in a LiveView's `render` function:
 
 ```ts
-...
 render: (context, meta) => {
-  const {title, body} = context;
+  const { title, body } = context;
   return html`
     <div>
       <h1>${title}</h1>
       <p>${body}</p>
     </div>
-  `
+  `;
 }
-...
 ```
 
 :::info
@@ -36,24 +34,15 @@ dynamic parts of the template: `${context.title}` and `${context.body}`. The res
 break down into something like this:
 
 ```ts
-// array of static parts
+// Array of static parts
 const statics = [
-  "
-    <div>
-      <h1>",
-  "</h1>
-      <p>",
-  "</p>
-    </div>
-  "
+  `\n  <div>\n    <h1>`,
+  `</h1>\n    <p>`,
+  `</p>\n  </div>\n`,
 ];
 
-// array of dynamic parts
-const dynamics = [
-  title,
-  body
-];
-
+// Array of dynamic parts
+const dynamics = [title, body];
 ```
 
 ## Zip Together

@@ -1,3 +1,5 @@
+import { AsyncStateDiagram } from "@site/src/components/DocsVisuals";
+
 # Async Operations & `AsyncResult`
 
 LiveViewJS provides typed, `AbortSignal`-driven asynchronous operations (`assignAsync`, colocated typed `startAsync`, `cancelAsync`, and declarative `<AsyncResult>` rendering).
@@ -41,7 +43,8 @@ export const profileLiveView = createLiveView<
         <AsyncResult
           of={ctx.profile}
           loading={<span>Loading profile...</span>}
-          failed={(err) => <span>Error: {err}</span>}>
+          failed={(err) => <span>Error: {err}</span>}
+        >
           {(profile, { reloading }) => (
             <p aria-busy={reloading}>
               <strong>{profile.name}</strong> — {profile.role}
@@ -64,7 +67,9 @@ Try `assignAsync`, `startAsync`, and cancellation live below:
 
 ## Plain-Data Discriminated Union: `AsyncResult<T, E>`
 
-`AsyncResult<T, E>` is a 100% plain-data, `structuredClone`-safe discriminated union over `status`:
+<AsyncStateDiagram />
+
+`AsyncResult<T, E>` is a plain-data, `structuredClone`-safe discriminated union over `status`:
 
 | `status` | `ok` | `reloading` | `error` | `result` | Meaning |
 | --- | --- | --- | --- | --- | --- |
@@ -74,9 +79,9 @@ Try `assignAsync`, `startAsync`, and cancellation live below:
 | `"reloading"` | `true` | `true` | `null` | `T` | Reload in flight with prior `result` preserved (`AsyncResult.loading(prev)`) |
 | `"failed"` | `false` \| `true` | `false` | `string` | `undefined` \| `T` | Failed initial load or failed reload (`AsyncResult.failed(reason)` / `AsyncResult.failed(prev, reason)`) |
 
-- **Compile-time narrowing**: checking `res.ok`, `res.status === "reloading"`, or `res.status === "failed"` narrows `res.result: T` and `res.error: string` automatically.
-- **Clean error text & `structuredClone` safety**: `error` is always a formatted `string` (extracting `.message` from `Error` instances instead of `"Error: ..."`), and `failed` is normalized via `toCloneableFailure` so non-cloneable errors (such as errors carrying closure properties) never throw `DataCloneError` inside `socket.context`.
-- **Companion helpers**: `AsyncResult.idle()`, `AsyncResult.loading(prev?, state?)`, `AsyncResult.ok(prev?, value)`, `AsyncResult.failed(prev?, reason)`, and `AsyncResult.cancel(prev)`.
+- **Compile-time narrowing:** Checking `res.ok`, `res.status === "reloading"`, or `res.status === "failed"` narrows `res.result: T` and `res.error: string` automatically.
+- **Clone-safe errors:** `error` is always a formatted `string` normalized via `toCloneableFailure` so non-cloneable errors never throw `DataCloneError`.
+- **Companion helpers:** `AsyncResult.idle()`, `AsyncResult.loading(prev?, state?)`, `AsyncResult.ok(prev?, value)`, `AsyncResult.failed(prev?, reason)`, and `AsyncResult.cancel(prev)`.
 
 ## `<AsyncResult>` Reload & Failure Semantics
 

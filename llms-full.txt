@@ -141,25 +141,29 @@ Serve `handler` with `serveNode(handler)` (`liveviewjs/node`), `serveBun(handler
 Source: https://www.liveviewjs.com/llms/overview/introduction.md
 ---
 
+import {
+  LiveViewLoopDiagram,
+  RuntimeChoiceGrid,
+} from "@site/src/components/DocsVisuals";
+
 # Introduction
 
-LiveViewJS is an open-source framework for building real-time, multiplayer LiveView apps in TypeScript and TSX for **Node.js**, **Bun**, **Cloudflare Workers**, and **WebAssembly / Web Workers (`liveviewjs/wasm`)**.
+LiveViewJS is an open-source framework for building real-time, multiplayer apps in TypeScript and TSX across **Node.js**, **Bun**, **Cloudflare Workers**, and **WebAssembly / Web Workers (`liveviewjs/wasm`)**.
 
-The LiveView approach lets you build applications with rich interactive user experiences like React or Vue, **with far less client-side complexity and far faster first paint**.
+Get SPA-level interactivity with **far less client JavaScript and instant HTML first paint**.
 
 ## What is a LiveView?
 
-The LiveView pattern, [as popularized in Elixir's Phoenix framework](https://hexdocs.pm/phoenix_live_view/Phoenix.LiveView.html), keeps UI state and event handling on the server (or inside a dedicated browser Web Worker via `liveviewjs/wasm`) and pushes minimal DOM diffs over a persistent socket connection.
+LiveView keeps UI state and event handling on the server (or in a browser Web Worker) and pushes minimal DOM diffs over a persistent connection.
 
-Benefits include:
-- Extremely fast, SEO-friendly HTML first paint
-- Centralized state that stays simple as your app grows
-- Tiny incremental updates over WebSockets or in-browser `MessagePort` channels
-- No need to build or maintain separate REST/GraphQL APIs or client state stores
+- **Instant first paint:** Full HTML renders on the initial request.
+- **One source of truth:** State lives in one place instead of synced client stores.
+- **Tiny updates:** Only changed dynamic values cross the wire.
+- **Zero API boilerplate:** No separate REST, GraphQL, or client query layer.
 
-Choosing between server runtimes and `liveviewjs/wasm`:
-- **Server runtimes (`liveviewjs/node`, `liveviewjs/bun`, `liveviewjs/workerd`)** are ideal when your app needs private secrets, database access, or shared multi-user server authority over the network (with automatic reconnection and form recovery for brief drops).
-- **Client-side WASM runtime (`liveviewjs/wasm`)** runs the exact same LiveViewJS engine completely inside a browser Web Worker (optionally paired with WASM SQLite for local persistence)—enabling static sites, offline-first tools, and zero-server interactive playgrounds like the live demos embedded throughout these docs.
+<LiveViewLoopDiagram />
+
+<RuntimeChoiceGrid />
 
 ## Example "Counter" LiveView
 
@@ -187,37 +191,35 @@ export const counterLiveView = createLiveView<
     return (
       <div>
         <h1>Count is: {ctx.count}</h1>
-        <button type="button" phx-click="decrement">-</button>
-        <button type="button" phx-click="increment">+</button>
+        <button type="button" phx-click="decrement">
+          -
+        </button>
+        <button type="button" phx-click="increment">
+          +
+        </button>
       </div>
     );
   },
 });
 ```
 
-Try the interactive Counter LiveView right here (powered by `liveviewjs/wasm` in your browser, with a **TSX Source** tab to inspect the full code):
+Try it live below (running via `liveviewjs/wasm` in your browser, with a **Source** tab to inspect the code):
 
 > Interactive LiveView Demo: [Open /examples/counter/](https://www.liveviewjs.com/examples/counter/)
 
-Even though it uses familiar TSX syntax, every render executes inside the LiveView engine:
-- The initial HTML request (or pre-rendered static page) returns full HTML immediately
-- The browser automatically upgrades to a persistent WebSocket (or `MessagePort` Worker channel)
-- `phx-click` events travel to the LiveView handler and invoke `handleEvent`
-- LiveViewJS diffs only the changed dynamic values and patches the DOM in place
-
-Ready to try it? Jump into [Project Setup](../02-quick-starts/project-setup.md) or explore [Packages & Runtimes](runtimes.md).
+Ready to build? Jump into [Project Setup](../02-quick-starts/project-setup.md) or explore [Packages & Runtimes](runtimes.md).
 
 ## Built-In Capabilities
 
-- **Single package across runtimes**: Run the same LiveViews on Node.js (`liveviewjs/node`), Bun (`liveviewjs/bun`), Cloudflare Workers & Durable Objects (`liveviewjs/workerd`), and zero-server browser Web Workers (`liveviewjs/wasm`).
-- **Typed TSX & static hoisting**: First-class TypeScript JSX (`jsxImportSource: "liveviewjs"`) with compile-time static extraction via `liveviewjs/vite`.
-- **Real-time PubSub**: Broadcast updates across connected clients using in-process PubSub, `BroadcastChannel`, Redis, or Durable Objects.
-- **Forms, uploads, streams, and async**: Built-in Zod form validation and recovery, chunked/external file uploads, O(1) memory DOM streams, and `AbortSignal`-driven async assigns.
-- **Client interoperability**: Instant DOM transitions with `JS` commands and strongly typed client hooks via `defineHooks`.
+- **One package, four runtimes:** Node.js (`liveviewjs/node`), Bun (`liveviewjs/bun`), Cloudflare Workers & Durable Objects (`liveviewjs/workerd`), and browser Web Workers (`liveviewjs/wasm`).
+- **Typed TSX & static hoisting:** Compile-time static extraction via `liveviewjs/vite`.
+- **Real-time PubSub:** In-process PubSub, `BroadcastChannel`, Redis, or Durable Objects.
+- **Forms, uploads, streams & async:** Zod validation with recovery, chunked uploads, O(1) DOM streams, and `AbortSignal` async assigns.
+- **Client interop:** Zero-latency `JS` commands and typed client hooks via `defineHooks`.
 
-## LiveViewJS and Phoenix LiveView
+## Protocol Compatibility
 
-LiveViewJS brings the LiveView programming model and battle-tested browser client interoperability to TypeScript and JavaScript ecosystems across Node.js, Bun, Cloudflare Workers, and WASM. For protocol compatibility details and the verified capability matrix, see [Protocol & Compatibility](../13-misc/protocol-and-compatibility.md).
+LiveViewJS speaks the official Phoenix LiveView wire protocol and ships with the official `phoenix_live_view` client JS. See [Protocol & Compatibility](../13-misc/protocol-and-compatibility.md) for the verified matrix.
 
 ---
 Source: https://www.liveviewjs.com/llms/overview/runtimes.md
@@ -337,7 +339,9 @@ import { createWasmSocketTransport } from "liveviewjs/wasm";
 
 const worker = new Worker("/assets/worker.js", { type: "module" });
 const transport = createWasmSocketTransport({ worker });
-const csrfToken = document.querySelector("meta[name='csrf-token']")?.getAttribute("content");
+const csrfToken = document
+  .querySelector("meta[name='csrf-token']")
+  ?.getAttribute("content");
 
 const liveSocket = new LiveSocket("/live", Socket, {
   transport,
@@ -467,9 +471,15 @@ export const indexLiveView = createLiveView<CounterContext, CounterEvents>({
           Current count: <strong id="count">{ctx.count}</strong>
         </p>
         <div>
-          <button type="button" phx-click="decrement">-1</button>
-          <button type="button" phx-click="increment">+1</button>
-          <button type="button" phx-click="reset">Reset</button>
+          <button type="button" phx-click="decrement">
+            -1
+          </button>
+          <button type="button" phx-click="increment">
+            +1
+          </button>
+          <button type="button" phx-click="reset">
+            Reset
+          </button>
         </div>
       </section>
     );
@@ -503,9 +513,16 @@ export const handler = createLiveViewHandler({
         <meta charset="utf-8" />
         <meta name="csrf-token" content="${csrf}" />
         <title>${title.title}</title>
-        <script defer phx-track-static type="module" src="/assets/client.js"></script>
+        <script
+          defer
+          phx-track-static
+          type="module"
+          src="/assets/client.js"
+        ></script>
       </head>
-      <body>${safe(content)}</body>
+      <body>
+        ${safe(content)}
+      </body>
     </html>`,
 });
 ```
@@ -550,9 +567,7 @@ type CounterContext = {
   items: string[];
 };
 
-type CounterEvents =
-  | { type: "step"; delta?: string }
-  | { type: "add-item" };
+type CounterEvents = { type: "step"; delta?: string } | { type: "add-item" };
 
 function StatusBadge({ label }: { label: string }) {
   return <span className="badge">{label}</span>;
@@ -650,9 +665,11 @@ import { Link } from "liveviewjs";
 
 <nav>
   <Link patch="/items?tab=details">Patch current LiveView</Link>
-  <Link navigate="/settings" replace>Navigate to another LiveView</Link>
+  <Link navigate="/settings" replace>
+    Navigate to another LiveView
+  </Link>
   <Link href="https://liveviewjs.com">Standard HTTP link</Link>
-</nav>
+</nav>;
 ```
 
 ## Server-Initiated Patch & Navigation
@@ -685,7 +702,13 @@ LiveViewJS provides typed form bindings, nested bracket parameter decoding, `_un
 Define your Zod schema once with `createFormFactory(schema, { as })`. It returns a plain, `structuredClone`-safe `LiveForm<T>` via `.empty()`, `.validate(event)`, and `.submit(event)`—automatically unwrapping namespaced payloads, stripping `_target`/`_csrf_token`/`_unused_*`, hiding errors on untouched fields during `phx-change`, and revealing all errors on `phx-submit`:
 
 ```tsx
-import { createFormFactory, createLiveView, Form, Input, LiveForm } from "liveviewjs";
+import {
+  createFormFactory,
+  createLiveView,
+  Form,
+  Input,
+  LiveForm,
+} from "liveviewjs";
 import { z } from "zod";
 
 const contactSchema = z.object({
@@ -747,22 +770,36 @@ When you want complete control over markup and styling while keeping typed field
 ```tsx
 import { bindInputs, ErrorTag, Form } from "liveviewjs";
 
-render(ctx, meta) {
-  const input = bindInputs(ctx.form);
-  return (
-    <Form id="profile-form" for={ctx.form} csrfToken={meta.csrfToken} phx-change="validate" phx-submit="save">
-      <label htmlFor="profile-name">Name</label>
-      <input type="text" {...input("name", { id: "profile-name" })} />
-      <ErrorTag for={ctx.form} name="name" id="error-name" class="error" />
+const view = {
+  render(ctx, meta) {
+    const input = bindInputs(ctx.form);
+    return (
+      <Form
+        id="profile-form"
+        for={ctx.form}
+        csrfToken={meta.csrfToken}
+        phx-change="validate"
+        phx-submit="save"
+      >
+        <label htmlFor="profile-name">Name</label>
+        <input type="text" {...input("name", { id: "profile-name" })} />
+        <ErrorTag for={ctx.form} name="name" id="error-name" class="error" />
 
-      <label htmlFor="profile-email">Email</label>
-      <input type="email" {...input("email", { id: "profile-email" })} />
-      <ErrorTag for={ctx.form} name="email" id="error-email" class="error" alwaysRender />
+        <label htmlFor="profile-email">Email</label>
+        <input type="email" {...input("email", { id: "profile-email" })} />
+        <ErrorTag
+          for={ctx.form}
+          name="email"
+          id="error-email"
+          class="error"
+          alwaysRender
+        />
 
-      <button type="submit">Save</button>
-    </Form>
-  );
-}
+        <button type="submit">Save</button>
+      </Form>
+    );
+  },
+};
 ```
 
 Passing `{ id: "profile-name" }` into `input("name", overrides)` merges overrides before JSX spread so compiled templates never emit duplicate attributes.
@@ -834,10 +871,13 @@ export const documentsLiveView = createLiveView<
     if (event.type === "cancel") {
       await socket.cancelUpload("documents", event.ref);
     } else if (event.type === "save") {
-      const results = await socket.consumeUploadedEntries("documents", async (meta, entry) => {
-        const bytes = await meta.readBytes();
-        return `${entry.name} (${bytes.byteLength} bytes)`;
-      });
+      const results = await socket.consumeUploadedEntries(
+        "documents",
+        async (meta, entry) => {
+          const bytes = await meta.readBytes();
+          return `${entry.name} (${bytes.byteLength} bytes)`;
+        }
+      );
       socket.assign({ saved: [...socket.context.saved, ...results] });
     }
   },
@@ -853,8 +893,12 @@ export const documentsLiveView = createLiveView<
         ))}
         {upload.entries.map((entry) => (
           <div id={`entry-${entry.ref}`}>
-            {entry.type.startsWith("image/") ? <LiveImgPreview entry={entry} width={64} /> : null}
-            <span>{entry.name} ({entry.progress}%)</span>
+            {entry.type.startsWith("image/") ? (
+              <LiveImgPreview entry={entry} width={64} />
+            ) : null}
+            <span>
+              {entry.name} ({entry.progress}%)
+            </span>
             {uploadErrors(upload, entry).map((err) => (
               <p className="invalid-feedback">{uploadErrorToString(err)}</p>
             ))}
@@ -984,7 +1028,10 @@ Try subscribing, sending self messages, and broadcasting below (use **Open stand
 Broadcast from any LiveView or backend service using `pubSub.broadcast(topic, data)`:
 
 ```ts
-await pubSub.broadcast("room:lobby", { type: "room_msg", text: "Hello everyone" });
+await pubSub.broadcast("room:lobby", {
+  type: "room_msg",
+  text: "Hello everyone",
+});
 ```
 
 To plug in any distributed broker, implement `PubSubAdapter` and wrap it with `createDistributedPubSub`:
@@ -1042,7 +1089,9 @@ const hooks = defineHooks({
   },
 });
 
-const csrfToken = document.querySelector("meta[name='csrf-token']")?.getAttribute("content");
+const csrfToken = document
+  .querySelector("meta[name='csrf-token']")
+  ?.getAttribute("content");
 const liveSocket = new LiveSocket("/live", Socket, {
   params: { _csrf_token: csrfToken },
   hooks,
@@ -1083,7 +1132,9 @@ export const hookLiveView = createLiveView<
         <div id="hook-el" phx-hook="TelemetryHook">
           Pings: {ctx.pings}
         </div>
-        <button type="button" phx-click="notify">Notify hook</button>
+        <button type="button" phx-click="notify">
+          Notify hook
+        </button>
       </main>
     );
   },
@@ -1133,21 +1184,32 @@ const openPanel = JS.show({ to: "#panel" })
   .setAttribute(["aria-expanded", "true"], { to: "#panel" })
   .focus({ to: "#panel-input" });
 
-const toggleCard = JS.toggleClass("highlighted", { to: { closest: ".card" } })
-  .toggleAttribute(["data-state", "open", "closed"], { to: { closest: ".card" } });
+const toggleCard = JS.toggleClass("highlighted", {
+  to: { closest: ".card" },
+}).toggleAttribute(["data-state", "open", "closed"], {
+  to: { closest: ".card" },
+});
 
-const saveOptimistic = JS.push("save", { value: { mode: "fast" } })
-  .addClass("is-active", { to: "#panel" });
+const saveOptimistic = JS.push("save", { value: { mode: "fast" } }).addClass(
+  "is-active",
+  { to: "#panel" }
+);
 
 export const drawerLiveView = createLiveView({
   render() {
     return (
       <div class="card" data-state="closed">
-        <button type="button" phx-click={openPanel}>Open panel</button>
-        <button type="button" phx-click={toggleCard}>Toggle card</button>
+        <button type="button" phx-click={openPanel}>
+          Open panel
+        </button>
+        <button type="button" phx-click={toggleCard}>
+          Toggle card
+        </button>
         <section id="panel" style="display: none;" aria-expanded="false">
           <input id="panel-input" type="text" />
-          <button type="button" phx-click={saveOptimistic}>Save</button>
+          <button type="button" phx-click={saveOptimistic}>
+            Save
+          </button>
         </section>
       </div>
     );
@@ -1191,7 +1253,7 @@ export const handler = createLiveViewHandler({
   signingSecret: process.env.SESSION_SECRET ?? "change-me-in-production",
   allowedOrigins: true, // enforces same-origin WebSocket upgrades when Origin header is present
   cookieOptions: {
-    secure: "auto",     // sets Secure automatically on HTTPS / x-forwarded-proto: https
+    secure: "auto", // sets Secure automatically on HTTPS / x-forwarded-proto: https
     sameSite: "lax",
   },
   maxWsMessageBytes: 256 * 1024,
@@ -1273,8 +1335,8 @@ interface Env {
   LIVEVIEW_ROOM: WorkerdDurableObjectNamespace;
 }
 
-export const LiveViewRoom = createWorkerdDurableObjectClass<Env>(
-  (_state, env) => createAppHandler(env?.SESSION_SECRET ?? "dev-secret")
+export const LiveViewRoom = createWorkerdDurableObjectClass<Env>((_state, env) =>
+  createAppHandler(env?.SESSION_SECRET ?? "dev-secret")
 );
 
 export default {
@@ -1370,11 +1432,7 @@ Files matching `*.test.*`, `*.spec.*`, `*.d.ts`, or starting with `_` (except `_
 `createModuleMapRouter` has zero filesystem dependencies, so the exact same router works in Node.js, Bun, and Cloudflare Workers:
 
 ```tsx
-import {
-  createModuleMapRouter,
-  Link,
-  type LayoutComponent,
-} from "liveviewjs";
+import { createModuleMapRouter, Link, type LayoutComponent } from "liveviewjs";
 import * as rootLayout from "./routes/_layout";
 import * as homePage from "./routes/index";
 import * as docsLayout from "./routes/docs/_layout";
@@ -1513,12 +1571,11 @@ Use plain TypeScript function components (`LiveViewFC<Props>`) for reusable mark
 ```tsx
 import { JSXChild, LiveViewFC } from "liveviewjs";
 
-const Panel: LiveViewFC<{ title: string; header?: JSXChild; footer?: JSXChild }> = ({
-  title,
-  header,
-  footer,
-  children,
-}) => (
+const Panel: LiveViewFC<{
+  title: string;
+  header?: JSXChild;
+  footer?: JSXChild;
+}> = ({ title, header, footer, children }) => (
   <section class="panel">
     <header class="panel-header">
       <h2>{title}</h2>
@@ -1551,7 +1608,12 @@ Create a stateful component with `createLiveComponent<TContext, TEvents, TInfos>
 ```tsx
 import { createLiveComponent, createLiveView } from "liveviewjs";
 
-type CardContext = { cardId: string; title: string; clicks: number; note: string };
+type CardContext = {
+  cardId: string;
+  title: string;
+  clicks: number;
+  note: string;
+};
 type CardEvents = { type: "bump" } | { type: "notify" };
 type ParentInfo = { type: "card_notified"; cardId: string; clicks: number };
 
@@ -1593,7 +1655,11 @@ const CounterCard = createLiveComponent<CardContext, CardEvents, ParentInfo>({
   },
 });
 
-export const CardsLiveView = createLiveView<{ lastEvent: string }, never, ParentInfo>({
+export const CardsLiveView = createLiveView<
+  { lastEvent: string },
+  never,
+  ParentInfo
+>({
   mount(socket) {
     socket.assign({ lastEvent: "none" });
   },
@@ -1602,7 +1668,10 @@ export const CardsLiveView = createLiveView<{ lastEvent: string }, never, Parent
       const summary = `${info.cardId}:${info.clicks}`;
       socket.assign({ lastEvent: summary });
       // Push updated assigns directly to another mounted stateful component
-      await socket.sendUpdate(CounterCard, { id: "beta", note: `synced:${summary}` });
+      await socket.sendUpdate(CounterCard, {
+        id: "beta",
+        note: `synced:${summary}`,
+      });
     }
   },
   async render(ctx, meta) {
@@ -1665,7 +1734,11 @@ export const feedLiveView = createLiveView({
   },
   handleEvent(event, socket) {
     if (event.type === "prepend") {
-      socket.streamInsert("items", { id: 3, label: "Gamma" }, { at: 0, limit: 20 });
+      socket.streamInsert(
+        "items",
+        { id: 3, label: "Gamma" },
+        { at: 0, limit: 20 }
+      );
     } else if (event.type === "delete") {
       socket.streamDeleteByDomId("items", event.dom_id);
     } else if (event.type === "reset") {
@@ -1698,6 +1771,8 @@ Try prepending, deleting, and resetting stream items live below:
 ---
 Source: https://www.liveviewjs.com/llms/misc/async-operations.md
 ---
+
+import { AsyncStateDiagram } from "@site/src/components/DocsVisuals";
 
 # Async Operations & `AsyncResult`
 
@@ -1742,7 +1817,8 @@ export const profileLiveView = createLiveView<
         <AsyncResult
           of={ctx.profile}
           loading={<span>Loading profile...</span>}
-          failed={(err) => <span>Error: {err}</span>}>
+          failed={(err) => <span>Error: {err}</span>}
+        >
           {(profile, { reloading }) => (
             <p aria-busy={reloading}>
               <strong>{profile.name}</strong> — {profile.role}
@@ -1765,7 +1841,9 @@ Try `assignAsync`, `startAsync`, and cancellation live below:
 
 ## Plain-Data Discriminated Union: `AsyncResult<T, E>`
 
-`AsyncResult<T, E>` is a 100% plain-data, `structuredClone`-safe discriminated union over `status`:
+<AsyncStateDiagram />
+
+`AsyncResult<T, E>` is a plain-data, `structuredClone`-safe discriminated union over `status`:
 
 | `status` | `ok` | `reloading` | `error` | `result` | Meaning |
 | --- | --- | --- | --- | --- | --- |
@@ -1775,9 +1853,9 @@ Try `assignAsync`, `startAsync`, and cancellation live below:
 | `"reloading"` | `true` | `true` | `null` | `T` | Reload in flight with prior `result` preserved (`AsyncResult.loading(prev)`) |
 | `"failed"` | `false` \| `true` | `false` | `string` | `undefined` \| `T` | Failed initial load or failed reload (`AsyncResult.failed(reason)` / `AsyncResult.failed(prev, reason)`) |
 
-- **Compile-time narrowing**: checking `res.ok`, `res.status === "reloading"`, or `res.status === "failed"` narrows `res.result: T` and `res.error: string` automatically.
-- **Clean error text & `structuredClone` safety**: `error` is always a formatted `string` (extracting `.message` from `Error` instances instead of `"Error: ..."`), and `failed` is normalized via `toCloneableFailure` so non-cloneable errors (such as errors carrying closure properties) never throw `DataCloneError` inside `socket.context`.
-- **Companion helpers**: `AsyncResult.idle()`, `AsyncResult.loading(prev?, state?)`, `AsyncResult.ok(prev?, value)`, `AsyncResult.failed(prev?, reason)`, and `AsyncResult.cancel(prev)`.
+- **Compile-time narrowing:** Checking `res.ok`, `res.status === "reloading"`, or `res.status === "failed"` narrows `res.result: T` and `res.error: string` automatically.
+- **Clone-safe errors:** `error` is always a formatted `string` normalized via `toCloneableFailure` so non-cloneable errors never throw `DataCloneError`.
+- **Companion helpers:** `AsyncResult.idle()`, `AsyncResult.loading(prev?, state?)`, `AsyncResult.ok(prev?, value)`, `AsyncResult.failed(prev?, reason)`, and `AsyncResult.cancel(prev)`.
 
 ## `<AsyncResult>` Reload & Failure Semantics
 
@@ -1840,7 +1918,12 @@ Add the `phx-track-static` attribute to your `<link>` and `<script>` tags:
 ```html
 <head>
   <link rel="stylesheet" phx-track-static href="/assets/app-9f8e7d.css" />
-  <script defer phx-track-static type="text/javascript" src="/assets/app-1a2b3c.js"></script>
+  <script
+    defer
+    phx-track-static
+    type="text/javascript"
+    src="/assets/app-1a2b3c.js"
+  ></script>
 </head>
 ```
 
@@ -1852,12 +1935,18 @@ Pass a static manifest object (or a dynamic function returning the latest manife
 
 ```ts
 // Node (Express)
-const liveServer = new NodeExpressLiveViewServer(routes, pageTemplate, signingSecret, titleOptions, {
-  staticManifest: {
-    "assets/app.js": "assets/app-1a2b3c.js",
-    "assets/app.css": "assets/app-9f8e7d.css",
-  },
-});
+const liveServer = new NodeExpressLiveViewServer(
+  routes,
+  pageTemplate,
+  signingSecret,
+  titleOptions,
+  {
+    staticManifest: {
+      "assets/app.js": "assets/app-1a2b3c.js",
+      "assets/app.css": "assets/app-9f8e7d.css",
+    },
+  }
+);
 
 // Web / Bun / Cloudflare workerd
 const handler = createLiveViewHandler({

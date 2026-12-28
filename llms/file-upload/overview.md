@@ -30,10 +30,13 @@ export const documentsLiveView = createLiveView<
     if (event.type === "cancel") {
       await socket.cancelUpload("documents", event.ref);
     } else if (event.type === "save") {
-      const results = await socket.consumeUploadedEntries("documents", async (meta, entry) => {
-        const bytes = await meta.readBytes();
-        return `${entry.name} (${bytes.byteLength} bytes)`;
-      });
+      const results = await socket.consumeUploadedEntries(
+        "documents",
+        async (meta, entry) => {
+          const bytes = await meta.readBytes();
+          return `${entry.name} (${bytes.byteLength} bytes)`;
+        }
+      );
       socket.assign({ saved: [...socket.context.saved, ...results] });
     }
   },
@@ -49,8 +52,12 @@ export const documentsLiveView = createLiveView<
         ))}
         {upload.entries.map((entry) => (
           <div id={`entry-${entry.ref}`}>
-            {entry.type.startsWith("image/") ? <LiveImgPreview entry={entry} width={64} /> : null}
-            <span>{entry.name} ({entry.progress}%)</span>
+            {entry.type.startsWith("image/") ? (
+              <LiveImgPreview entry={entry} width={64} />
+            ) : null}
+            <span>
+              {entry.name} ({entry.progress}%)
+            </span>
             {uploadErrors(upload, entry).map((err) => (
               <p className="invalid-feedback">{uploadErrorToString(err)}</p>
             ))}

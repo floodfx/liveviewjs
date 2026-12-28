@@ -23,9 +23,15 @@ export const rtCounterLiveView = createLiveView<
   },
   async handleEvent(event, socket) {
     if (event.type === "increment") {
-      await pubSub.broadcast("counter", { type: "counter", count: socket.context.count + 1 });
+      await pubSub.broadcast("counter", {
+        type: "counter",
+        count: socket.context.count + 1,
+      });
     } else if (event.type === "decrement") {
-      await pubSub.broadcast("counter", { type: "counter", count: socket.context.count - 1 });
+      await pubSub.broadcast("counter", {
+        type: "counter",
+        count: socket.context.count - 1,
+      });
     } else if (event.type === "leave") {
       await socket.unsubscribe("counter");
     }

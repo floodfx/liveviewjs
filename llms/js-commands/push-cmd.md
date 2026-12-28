@@ -16,25 +16,29 @@ new JS().push(event: string, options?: PushOptions)
 
 Examples
 
-```html
-//... in your render function of a LiveView
+```tsx
+// In your LiveView render() function:
 
-// push increment event to server
-<button phx-click="${new JS().push("increment")}">+</button>
+// Push increment event to server
+<button phx-click={new JS().push("increment")}>+</button>
 
-// push decrement event to server
-<button phx-click="${new JS().push("decrement")}">-</button>
+// Push decrement event to server
+<button phx-click={new JS().push("decrement")}>-</button>
 
-// push increment event to server with a payload then hide the button
-<button phx-click="${new JS().push("increment", value: {foo: "bar"}).hide()}">
+// Push increment with a payload, then hide the button
+<button
+  phx-click={new JS().push("increment", { value: { foo: "bar" } }).hide()}
+>
   Increment then hide
 </button>
 
-// hide the button then push increment event
-<button phx-click="${new JS().hide().push("increment")}">Hide then Increment</button>
+// Hide the button, then push increment event
+<button phx-click={new JS().hide().push("increment")}>
+  Hide then Increment
+</button>
 
-// push incremenet and show page loading indicator
-<button phx-click="${new JS().push("increment", { page_loading: true })}">
+// Push increment and show page loading indicator
+<button phx-click={new JS().push("increment", { page_loading: true })}>
   Page Loading Push
 </button>
 ```

@@ -21,9 +21,11 @@ import { Link } from "liveviewjs";
 
 <nav>
   <Link patch="/items?tab=details">Patch current LiveView</Link>
-  <Link navigate="/settings" replace>Navigate to another LiveView</Link>
+  <Link navigate="/settings" replace>
+    Navigate to another LiveView
+  </Link>
   <Link href="https://liveviewjs.com">Standard HTTP link</Link>
-</nav>
+</nav>;
 ```
 
 ## Server-Initiated Patch & Navigation
