@@ -219,14 +219,8 @@ export const tsxVolumeLiveView = createLiveView<VolumeContext, VolumeEvents>({
         id="tsx-volume"
         phx-window-keydown="key-control"
         className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="mb-1">Volume Equalizer</h1>
-            <p className="m-0 text-sm text-slate-600">
-              Window keyboard controls via <code className="text-xs">phx-window-keydown</code> and a
-              zero-JS server-rendered SVG equalizer meter.
-            </p>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="m-0">Volume</h1>
           <span
             id="volume-status-badge"
             className={
@@ -241,23 +235,13 @@ export const tsxVolumeLiveView = createLiveView<VolumeContext, VolumeEvents>({
         </div>
 
         <div className="mt-5 rounded-xl border border-slate-200 bg-slate-950 p-5 text-white">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <SpeakerIcon volume={ctx.volume} muted={ctx.muted} />
-              <div>
-                <output
-                  id="volume-readout"
-                  className="block font-mono text-3xl font-bold tracking-tight text-white">
-                  {effectiveVolume}%
-                </output>
-                <span id="volume-last-action" className="text-xs text-slate-400">
-                  {ctx.lastAction}
-                </span>
-              </div>
-            </div>
-            <span className="rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1 font-mono text-xs text-slate-300">
-              {ctx.muted ? "AUDIO MUTED" : "OUTPUT ACTIVE"}
-            </span>
+          <div className="mb-4 flex items-center gap-3">
+            <SpeakerIcon volume={ctx.volume} muted={ctx.muted} />
+            <output
+              id="volume-readout"
+              className="block font-mono text-3xl font-bold tracking-tight text-white">
+              {effectiveVolume}%
+            </output>
           </div>
 
           <svg
@@ -286,9 +270,8 @@ export const tsxVolumeLiveView = createLiveView<VolumeContext, VolumeEvents>({
         </div>
 
         <form phx-change="set-volume" className="mt-4">
-          <label htmlFor="volume-slider" className="mb-1.5 flex items-center justify-between">
-            <span>Fine Level Control</span>
-            <span className="font-mono text-xs text-slate-500">{effectiveVolume} / 100</span>
+          <label htmlFor="volume-slider" className="sr-only">
+            Volume level
           </label>
           <input
             id="volume-slider"
@@ -337,45 +320,11 @@ export const tsxVolumeLiveView = createLiveView<VolumeContext, VolumeEvents>({
             {ctx.muted ? "Unmute" : "Mute"}
           </button>
           <button type="button" id="vol-reset-btn" phx-click="reset">
-            Reset (0%)
+            0%
           </button>
           <button type="button" id="vol-max-btn" phx-click="set-level" phx-value-level="100">
-            Max (100%)
+            100%
           </button>
-        </div>
-
-        <div className="mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600">
-          <span className="font-semibold text-slate-800">Keyboard shortcuts:</span>
-          <span>
-            <kbd className="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-800">
-              ↑
-            </kbd>{" "}
-            +10%
-          </span>
-          <span>
-            <kbd className="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-800">
-              ↓
-            </kbd>{" "}
-            -10%
-          </span>
-          <span>
-            <kbd className="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-800">
-              M
-            </kbd>{" "}
-            Mute / Unmute
-          </span>
-          <span>
-            <kbd className="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-800">
-              0
-            </kbd>{" "}
-            Reset
-          </span>
-          <span>
-            <kbd className="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-800">
-              1–9
-            </kbd>{" "}
-            10%–90%
-          </span>
         </div>
       </section>
     );

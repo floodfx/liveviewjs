@@ -195,15 +195,10 @@ export const tsxChecklistLiveView = createLiveView<ChecklistContext, ChecklistEv
       <section
         id="tsx-checklist"
         className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="mb-1">TSX Checklist</h1>
-            <p className="m-0 text-sm text-slate-600">
-              Full CRUD list with keyed diffing, inline editing, Zod validation, and filter tabs.
-            </p>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="m-0">Checklist</h1>
           <span className="inline-flex items-center rounded-full border border-brand/25 bg-teal-50 px-3 py-1 font-mono text-xs font-semibold text-brand-dark">
-            {progressPct}% complete
+            {progressPct}%
           </span>
         </div>
 
@@ -225,7 +220,7 @@ export const tsxChecklistLiveView = createLiveView<ChecklistContext, ChecklistEv
               type="text"
               name="label"
               value={draft}
-              placeholder="Add a new checklist task..."
+              placeholder="Add a task..."
               aria-label="New task description"
               autocomplete="off"
             />
@@ -236,7 +231,7 @@ export const tsxChecklistLiveView = createLiveView<ChecklistContext, ChecklistEv
             )}
           </div>
           <button id="checklist-add-btn" type="submit" className="shrink-0">
-            Add task
+            Add
           </button>
         </form>
 
@@ -289,9 +284,7 @@ export const tsxChecklistLiveView = createLiveView<ChecklistContext, ChecklistEv
         <ul className="my-4 flex list-none flex-col gap-2 p-0">
           {visibleItems.length === 0 ? (
             <li className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-center text-sm text-slate-500">
-              {ctx.items.length === 0
-                ? "No tasks yet. Add your first task above!"
-                : `No ${filter} tasks right now.`}
+              {ctx.items.length === 0 ? "No tasks" : `No ${filter} tasks`}
             </li>
           ) : (
             visibleItems.map((item) => {

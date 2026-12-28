@@ -11,249 +11,92 @@ import {
 export interface GalleryCard {
   path: string;
   title: string;
-  summary: string;
-  badge?: string;
+  label: string;
 }
 
 export interface ShowcaseAppCard extends GalleryCard {
   category: string;
-  highlights: readonly string[];
 }
 
 export interface PatternGroup {
   id: string;
   title: string;
-  description: string;
   cards: readonly GalleryCard[];
 }
 
-/**
- * Tier 1 Flagship Showcase Apps — end-to-end real-time applications built with LiveViewJS.
- */
 export const SHOWCASE_APPS: readonly ShowcaseAppCard[] = [
-  {
-    path: "/showcase/agent-chat",
-    title: "AI Agent Chat Studio",
-    category: "AI & Streaming",
-    summary:
-      "Streaming LLM assistant with human-in-the-loop tool approvals, cancellation, Instant Demo, OpenRouter BYOK, and WebGPU mode.",
-    highlights: ["startAsync", "Tool Approval", "PubSub"],
-  },
+  { path: "/showcase/agent-chat", title: "Agent Chat", label: "Streaming", category: "Streaming" },
   {
     path: "/showcase/presence-room",
-    title: "Multiplayer Presence Arena",
+    title: "Presence Arena",
+    label: "Multiplayer",
     category: "Multiplayer",
-    summary:
-      "Live presence roster, typing indicators, workspace cards, reactions, and one-click + Add Client View peer iframes.",
-    highlights: ["PubSub", "Presence Diffs", "Multi-Client"],
   },
-  {
-    path: "/showcase/hacker-news",
-    title: "HackerNews Live",
-    category: "Live Feed",
-    summary:
-      "Real-time Firebase HN feed with URL-synced tabs, keyed rank movement diffs, inline search, and lazy comment threads.",
-    highlights: ["Keyed km Diffs", "assignAsync", "pushPatch"],
-  },
+  { path: "/showcase/hacker-news", title: "HackerNews", label: "Live feed", category: "Live feed" },
   {
     path: "/showcase/live-dashboard",
     title: "Wikipedia Firehose",
-    category: "Telemetry",
-    summary:
-      "Live Wikimedia EventStreams SSE ingestion with O(1) bounded DOM streams, bot filter, pause/resume, and SVG sparkline.",
-    highlights: ["Streams", "Live SSE", "SVG Telemetry"],
+    label: "Streams",
+    category: "Streams",
   },
-  {
-    path: "/showcase/shop",
-    title: "Shopify Storefront",
-    category: "E-Commerce",
-    summary:
-      "Live mock.shop GraphQL storefront with collection filters, quick-view variants, slide-over cart drawer, and Zod checkout.",
-    highlights: ["GraphQL", "assignAsync", "Zod Checkout"],
-  },
-  {
-    path: "/showcase/sqlite-studio",
-    title: "SQLite Query Notebook",
-    category: "Data Tools",
-    summary:
-      "Interactive SQL editor running real SQLite WASM in the browser with preset queries, inline row editing, charts, and CSV upload.",
-    highlights: ["SQLite WASM", "CSV Uploads", "Keyed Rows"],
-  },
-  {
-    path: "/showcase/todos",
-    title: "TodoMVC",
-    category: "Productivity",
-    summary:
-      "Classic TodoMVC with URL-synced filter tabs, keyed priority sorting, inline editing, and OPFS SQLite WASM persistence.",
-    highlights: ["SQLite OPFS", "Keyed Sort", "pushPatch"],
-  },
+  { path: "/showcase/shop", title: "Storefront", label: "GraphQL", category: "GraphQL" },
+  { path: "/showcase/sqlite-studio", title: "SQLite Studio", label: "SQLite", category: "SQLite" },
+  { path: "/showcase/todos", title: "TodoMVC", label: "OPFS", category: "OPFS" },
 ];
 
 export const PATTERN_GROUPS: readonly PatternGroup[] = [
   {
     id: "reactivity",
-    title: "Core Reactivity & Interactive Widgets",
-    description: "Server-driven state, keyboard events, timers, CRUD lists, and LiveComponents.",
+    title: "Reactivity",
     cards: [
-      {
-        path: "/counter",
-        title: "Counter",
-        summary: "Reactive assigns, typed events, and internal info messages.",
-        badge: "State",
-      },
-      {
-        path: "/checklist",
-        title: "Checklist",
-        summary:
-          "Full CRUD task list with add, toggle, inline edit, delete, filter tabs, and clear completed.",
-        badge: "CRUD",
-      },
-      {
-        path: "/volume",
-        title: "Volume Control",
-        summary:
-          "Segmented level meter with phx-window-keydown ArrowUp/ArrowDown/Mute shortcuts and presets.",
-        badge: "Keyboard",
-      },
-      {
-        path: "/countdown",
-        title: "Countdown Timer",
-        summary:
-          "Server-driven 1s interval ticks, start/pause/reset controls, presets, and clean unmount.",
-        badge: "Timers",
-      },
-      {
-        path: "/components",
-        title: "LiveComponents",
-        summary:
-          "Stateless TSX components plus stateful LiveComponents with preload and sendUpdate.",
-        badge: "Components",
-      },
+      { path: "/counter", title: "Counter", label: "State" },
+      { path: "/checklist", title: "Checklist", label: "CRUD" },
+      { path: "/volume", title: "Volume", label: "Keyboard" },
+      { path: "/countdown", title: "Countdown", label: "Timer" },
+      { path: "/components", title: "LiveComponents", label: "Components" },
     ],
   },
   {
     id: "forms-search",
-    title: "Forms, Search & Generators",
-    description: "Typed Zod validation, repeating field arrays, debounced search, and live SVG.",
+    title: "Forms & Search",
     cards: [
-      {
-        path: "/forms",
-        title: "Form Validation",
-        summary: "Typed Zod form validation, error tags, and automatic form recovery.",
-        badge: "Zod",
-      },
-      {
-        path: "/dynamic-form",
-        title: "Dynamic Invoice Form",
-        summary:
-          "Add/remove repeating line items with per-row validation, live subtotal/tax calculation, and JSON preview.",
-        badge: "Nested Form",
-      },
-      {
-        path: "/autocomplete",
-        title: "Airport Autocomplete",
-        summary:
-          "Server-side debounced search across 60+ airports with ARIA combobox keyboard navigation.",
-        badge: "Debounce",
-      },
-      {
-        path: "/qr-code",
-        title: "Live QR Code",
-        summary:
-          "Pure-TypeScript SVG QR matrix encoder with real-time input, ECC levels, colors, and SVG download.",
-        badge: "Live SVG",
-      },
+      { path: "/forms", title: "Contact Form", label: "Zod" },
+      { path: "/dynamic-form", title: "Invoice Builder", label: "Nested form" },
+      { path: "/autocomplete", title: "Airports", label: "Typeahead" },
+      { path: "/qr-code", title: "QR Code", label: "SVG" },
     ],
   },
   {
     id: "data-routing",
-    title: "Data, Navigation & Layouts",
-    description: "URL-synced sorting, keyed km diffs, live patching, flash banners, and layouts.",
+    title: "Data & Routing",
     cards: [
-      {
-        path: "/table",
-        title: "Sortable & Filterable Table",
-        summary:
-          "URL-synced pushPatch sorting, category/search filters, pagination, and keyed km row diffs.",
-        badge: "Keyed km",
-      },
-      {
-        path: "/navigation",
-        title: "Navigation & Flash",
-        summary: "In-place patch, live navigate, page title updates, and flash banners.",
-        badge: "Navigation",
-      },
+      { path: "/table", title: "Services Table", label: "URL sort" },
+      { path: "/navigation", title: "Workspace", label: "Navigation" },
       {
         path: "/router-layouts/guides/quickstart?mode=compact",
-        title: "Typed Routing & Layouts",
-        summary: "File-convention dynamic parameters inside cascading _layout.tsx shells.",
-        badge: "Routing",
+        title: "Docs Shell",
+        label: "Layouts",
       },
-      {
-        path: "/streams",
-        title: "Streams",
-        summary: "O(1) server-memory DOM streams with prepend, append, delete, and reset.",
-        badge: "Streams",
-      },
+      { path: "/streams", title: "Activity Stream", label: "Streams" },
     ],
   },
   {
     id: "realtime-interop",
-    title: "Async, JS Commands & Client Hooks",
-    description: "Non-blocking async assigns, instant JS transitions, and bidirectional hooks.",
+    title: "Async & Interop",
     cards: [
-      {
-        path: "/async",
-        title: "Async Operations",
-        summary: "Non-blocking assignAsync, startAsync, cancellation, and <AsyncResult>.",
-        badge: "Async",
-      },
-      {
-        path: "/js-commands",
-        title: "JS Commands",
-        summary:
-          "Instant client-side DOM transitions, focus management, and server push composition.",
-        badge: "JS API",
-      },
-      {
-        path: "/hooks",
-        title: "Client Hooks",
-        summary: "Strongly typed defineHooks(), server pushEvent(), and hook lifecycle interop.",
-        badge: "Hooks",
-      },
-      {
-        path: "/map",
-        title: "Interactive Map Hook",
-        summary:
-          "Bidirectional SVG world map hook with server-synced pin drops, pan/zoom, and sidebar selection.",
-        badge: "Map Hook",
-      },
+      { path: "/async", title: "Async Profile", label: "Async" },
+      { path: "/js-commands", title: "Drawer", label: "JS commands" },
+      { path: "/hooks", title: "Telemetry Hook", label: "Hooks" },
+      { path: "/map", title: "World Map", label: "Canvas" },
     ],
   },
   {
     id: "production",
-    title: "Uploads, PubSub & Production",
-    description: "Binary chunked uploads, multi-client PubSub, and stale static asset detection.",
+    title: "Production",
     cards: [
-      {
-        path: "/uploads",
-        title: "File Uploads",
-        summary:
-          "Chunked uploads with <LiveFileInput>, <LiveImgPreview>, and SQLite WASM persistence.",
-        badge: "Uploads",
-      },
-      {
-        path: "/pubsub",
-        title: "PubSub",
-        summary: "Multi-client broadcasts, self-messaging, and topic unsubscribe.",
-        badge: "PubSub",
-      },
-      {
-        path: "/static-tracking",
-        title: "Tracked Static Assets",
-        summary: "Detect stale client assets across reconnects with staticChanged().",
-        badge: "Deploy",
-      },
+      { path: "/uploads", title: "File Uploads", label: "Uploads" },
+      { path: "/pubsub", title: "PubSub Room", label: "PubSub" },
+      { path: "/static-tracking", title: "Static Assets", label: "Deploy" },
     ],
   },
 ];
@@ -306,16 +149,18 @@ export function createGalleryLayout(options: CreateGalleryLayoutOptions = {}): L
                 <span class="font-semibold">LiveView</span>
                 <span class="font-thin">JS</span>
               </span>
-              <span class="hidden border-l border-slate-700 pl-3 text-xs font-medium tracking-wide text-slate-300 sm:inline">
-                TSX Examples Gallery
+              <span class="hidden border-l border-slate-700 pl-3 text-xs font-medium tracking-wide text-slate-400 sm:inline">
+                Examples
               </span>
             </Link>
-            <span class="rounded-full border border-slate-800 bg-slate-900 px-3 py-0.5 font-mono text-xs text-slate-300">
-              {pathname}
-            </span>
+            {relativePath !== "/" ? (
+              <span class="rounded-full border border-slate-800 bg-slate-900 px-2.5 py-0.5 font-mono text-xs text-slate-400">
+                {pathname}
+              </span>
+            ) : null}
           </div>
         </header>
-        <div class="gallery-content mx-auto my-7 max-w-5xl px-6">
+        <div class="gallery-content mx-auto my-8 max-w-5xl px-6">
           {sourceEntry ? (
             <div
               id="gallery-view-tabs"
@@ -324,7 +169,7 @@ export function createGalleryLayout(options: CreateGalleryLayoutOptions = {}): L
               <div
                 role="tablist"
                 aria-label="Demo view mode"
-                class="inline-flex rounded-lg border border-slate-200 bg-slate-200/70 p-1">
+                class="inline-flex rounded-lg border border-slate-200/80 bg-slate-200/60 p-0.5">
                 <button
                   id="tab-live-demo"
                   type="button"
@@ -332,7 +177,7 @@ export function createGalleryLayout(options: CreateGalleryLayoutOptions = {}): L
                   aria-selected="true"
                   data-gallery-tab="live"
                   class="gallery-tab is-active rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">
-                  Live Demo
+                  Live
                 </button>
                 <button
                   id="tab-tsx-source"
@@ -341,7 +186,7 @@ export function createGalleryLayout(options: CreateGalleryLayoutOptions = {}): L
                   aria-selected="false"
                   data-gallery-tab="source"
                   class="gallery-tab rounded-md border-0 bg-transparent px-3 py-1 text-xs font-semibold text-slate-700 shadow-none">
-                  TSX Source ({sourceEntry.filename})
+                  Source
                 </button>
               </div>
               <a
@@ -361,14 +206,9 @@ export function createGalleryLayout(options: CreateGalleryLayoutOptions = {}): L
               phx-update="ignore"
               class="gallery-source-panel overflow-hidden rounded-2xl border border-slate-800 bg-[#0d1117] text-slate-100 shadow-sm">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-[#161b22] px-4 py-2.5">
-                <div class="flex items-center gap-2.5">
-                  <span class="font-mono text-xs font-semibold text-brand">
-                    {sourceEntry.filename}
-                  </span>
-                  <span class="rounded-full border border-slate-700/80 bg-slate-800/80 px-2 py-0.5 font-mono text-[11px] text-slate-400">
-                    TSX LiveView
-                  </span>
-                </div>
+                <span class="font-mono text-xs font-semibold text-brand">
+                  {sourceEntry.filename}
+                </span>
                 <button
                   id="copy-tsx-btn"
                   type="button"
@@ -398,104 +238,60 @@ export function createGalleryIndexLiveView(basePath: string = "") {
   const normalizedBase = normalizeBasePath(basePath);
   return createLiveView({
     mount(socket) {
-      socket.pageTitle("Examples Gallery");
+      socket.pageTitle("Examples");
     },
     render() {
       return (
-        <main id="gallery-index" class="space-y-8">
-          <section class="rounded-2xl border border-slate-200/90 bg-white px-6 py-6 shadow-xs">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h1 class="mb-1.5 text-2xl font-bold tracking-tight text-slate-900">
-                  <span class="text-brand">LiveViewJS</span> Examples Gallery
-                </h1>
-                <p class="m-0 text-sm text-slate-600">
-                  Explore interactive server-rendered TSX LiveViews with build-time syntax
-                  highlighting and zero-host WASM support.
-                </p>
-              </div>
-              <span class="inline-flex items-center rounded-full border border-brand/25 bg-teal-50 px-3 py-1 font-mono text-xs font-semibold text-brand-dark">
-                {SHOWCASE_APPS.length + GALLERY_CARDS.length} Live Demos
-              </span>
-            </div>
-          </section>
+        <main id="gallery-index" class="space-y-10">
+          <div class="flex items-baseline justify-between gap-4">
+            <h1 class="m-0 text-3xl font-bold tracking-tight text-slate-900">Examples</h1>
+          </div>
 
           {SHOWCASE_APPS.length > 0 ? (
-            <section id="gallery-showcase-section" class="space-y-4">
-              <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200/80 pb-2">
-                <div>
-                  <h2 class="mb-0.5 text-lg font-semibold text-slate-900">
-                    Flagship Showcase Apps
-                  </h2>
-                  <p class="m-0 text-sm text-slate-600">
-                    End-to-end real-time applications combining LiveComponents, streams, async
-                    assigns, SQLite WASM, and PubSub.
-                  </p>
-                </div>
-                <span class="rounded-full bg-teal-50 px-2.5 py-0.5 font-mono text-xs font-semibold text-brand-dark">
-                  {SHOWCASE_APPS.length} Flagship Apps
-                </span>
-              </div>
+            <section id="gallery-showcase-section" class="space-y-3">
+              <h2 class="m-0 text-xs font-semibold tracking-wider text-slate-400 uppercase">
+                Showcase
+              </h2>
               <div
                 id="gallery-showcase-grid"
-                class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {SHOWCASE_APPS.map((app) => (
-                  <article class="gallery-showcase-card group flex flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-5 shadow-xs transition hover:-translate-y-0.5 hover:border-brand hover:shadow-md">
-                    <div>
-                      <div class="mb-2 flex items-center justify-between gap-2">
-                        <span class="rounded-full border border-brand/20 bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold text-brand-dark">
-                          {app.category}
-                        </span>
-                      </div>
-                      <h3 class="mb-1.5 text-base font-semibold">
-                        <Link
-                          navigate={withBasePath(normalizedBase, app.path)}
-                          class="text-slate-900 no-underline transition group-hover:text-brand-dark group-hover:underline">
-                          {app.title}
-                        </Link>
-                      </h3>
-                      <p class="m-0 text-sm leading-relaxed text-slate-600">{app.summary}</p>
-                    </div>
-                    {app.highlights.length > 0 ? (
-                      <div class="mt-4 flex flex-wrap gap-1.5 pt-3 border-t border-slate-100">
-                        {app.highlights.map((tag) => (
-                          <span class="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-600 transition group-hover:bg-teal-50/80 group-hover:text-brand-dark">
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    ) : null}
+                  <article class="gallery-showcase-card group rounded-xl border border-slate-200/90 bg-white transition hover:border-brand hover:shadow-sm">
+                    <Link
+                      navigate={withBasePath(normalizedBase, app.path)}
+                      class="flex items-center justify-between gap-3 px-4 py-3.5 text-slate-900 no-underline">
+                      <span class="truncate text-sm font-semibold text-slate-900 transition group-hover:text-brand-dark">
+                        {app.title}
+                      </span>
+                      <span class="shrink-0 whitespace-nowrap rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-medium text-brand-dark">
+                        {app.label}
+                      </span>
+                    </Link>
                   </article>
                 ))}
               </div>
             </section>
           ) : null}
 
-          <section id="gallery-grid" class="space-y-7">
+          <section id="gallery-grid" class="space-y-8">
             {PATTERN_GROUPS.map((group) => (
               <div id={`pattern-group-${group.id}`} class="space-y-3">
-                <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200/80 pb-2">
-                  <h2 class="mb-0 text-base font-semibold text-slate-900">{group.title}</h2>
-                  <p class="m-0 text-xs text-slate-500">{group.description}</p>
-                </div>
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <h2 class="m-0 text-xs font-semibold tracking-wider text-slate-400 uppercase">
+                  {group.title}
+                </h2>
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {group.cards.map((card) => (
-                    <article class="gallery-card group rounded-xl border border-slate-200/90 bg-white p-5 shadow-xs transition hover:-translate-y-0.5 hover:border-brand hover:shadow-md">
-                      <div class="mb-2 flex items-center justify-between gap-2">
-                        <h3 class="m-0 text-base font-semibold">
-                          <Link
-                            navigate={withBasePath(normalizedBase, card.path)}
-                            class="text-brand-dark no-underline transition group-hover:text-brand group-hover:underline">
-                            {card.title}
-                          </Link>
-                        </h3>
-                        {card.badge ? (
-                          <span class="shrink-0 whitespace-nowrap rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-600 transition group-hover:bg-teal-50 group-hover:text-brand-dark">
-                            {card.badge}
-                          </span>
-                        ) : null}
-                      </div>
-                      <p class="m-0 text-sm leading-relaxed text-slate-600">{card.summary}</p>
+                    <article class="gallery-card group rounded-xl border border-slate-200/90 bg-white transition hover:border-brand hover:shadow-sm">
+                      <Link
+                        navigate={withBasePath(normalizedBase, card.path)}
+                        class="flex items-center justify-between gap-3 px-4 py-3.5 text-slate-900 no-underline">
+                        <span class="truncate text-sm font-semibold text-slate-900 transition group-hover:text-brand-dark">
+                          {card.title}
+                        </span>
+                        <span class="shrink-0 whitespace-nowrap text-xs font-medium text-slate-400 transition group-hover:text-brand-dark">
+                          {card.label}
+                        </span>
+                      </Link>
                     </article>
                   ))}
                 </div>
@@ -533,7 +329,7 @@ export function createWorkspaceSummaryLiveView(basePath: string = "") {
           <Link
             navigate={navigationHref}
             class="inline-flex items-center text-sm font-medium text-brand-dark hover:text-brand hover:underline">
-            Back to Navigation Demo
+            Back to Workspace
           </Link>
         </main>
       );
