@@ -202,3 +202,115 @@ test("canonicalizeLeaveTeardown strips phx_close and empty ok phx_reply frames m
     ["server-to-client", "REF_3", "phx_reply"],
   ]);
 });
+
+test("canonicalizes JSON object key order in phx-*/data-* JS command attributes, wire diffs, and control.click", () => {
+  const orderA = normalizeTrace({
+    schemaVersion: 1,
+    scenarioId: "client.js.navigation",
+    capabilityId: "client.js-commands",
+    metadata: { seed: 182 },
+    http: {
+      request: { url: "http://127.0.0.1:4102/js" },
+      response: {
+        status: 200,
+        html: '<div data-run-cmd="[[&quot;set_attr&quot;,{&quot;to&quot;:&quot;#a&quot;,&quot;attr&quot;:[&quot;data-x&quot;,&quot;1&quot;]}]]"></div><button phx-click="[[&quot;dispatch&quot;,{&quot;to&quot;:&quot;#d&quot;,&quot;event&quot;:&quot;ev&quot;,&quot;detail&quot;:{&quot;b&quot;:2,&quot;a&quot;:1},&quot;blocking&quot;:true}]]">Go</button>',
+      },
+      cookies: [],
+    },
+    webSocket: {
+      url: "ws://127.0.0.1:4102/live/websocket?_csrf_token=csrf1",
+      events: [
+        {
+          direction: "server-to-client",
+          encoding: "text",
+          payload: [
+            "1",
+            "1",
+            "lv:phx-v1",
+            "phx_reply",
+            {
+              status: "ok",
+              response: {
+                rendered: {
+                  0: ' phx-click="[[&quot;dispatch&quot;,{&quot;to&quot;:&quot;#d&quot;,&quot;event&quot;:&quot;ev&quot;,&quot;detail&quot;:{&quot;b&quot;:2,&quot;a&quot;:1},&quot;blocking&quot;:true}]]"',
+                },
+              },
+            },
+          ],
+        },
+      ],
+    },
+    domCheckpoints: [
+      {
+        name: "before-connection",
+        dom: '<button phx-click="[[&quot;dispatch&quot;,{&quot;to&quot;:&quot;#d&quot;,&quot;event&quot;:&quot;ev&quot;,&quot;detail&quot;:{&quot;b&quot;:2,&quot;a&quot;:1},&quot;blocking&quot;:true}]]">Go</button>',
+        outcome: {
+          controls: [
+            {
+              id: "go",
+              click: '[["dispatch",{"to":"#d","event":"ev","detail":{"b":2,"a":1},"blocking":true}]]',
+            },
+          ],
+        },
+      },
+    ],
+  });
+
+  const orderB = normalizeTrace({
+    schemaVersion: 1,
+    scenarioId: "client.js.navigation",
+    capabilityId: "client.js-commands",
+    metadata: { seed: 182 },
+    http: {
+      request: { url: "http://127.0.0.1:4102/js" },
+      response: {
+        status: 200,
+        html: '<div data-run-cmd="[[&quot;set_attr&quot;,{&quot;attr&quot;:[&quot;data-x&quot;,&quot;1&quot;],&quot;to&quot;:&quot;#a&quot;}]]"></div><button phx-click="[[&quot;dispatch&quot;,{&quot;blocking&quot;:true,&quot;detail&quot;:{&quot;a&quot;:1,&quot;b&quot;:2},&quot;event&quot;:&quot;ev&quot;,&quot;to&quot;:&quot;#d&quot;}]]">Go</button>',
+      },
+      cookies: [],
+    },
+    webSocket: {
+      url: "ws://127.0.0.1:4102/live/websocket?_csrf_token=csrf1",
+      events: [
+        {
+          direction: "server-to-client",
+          encoding: "text",
+          payload: [
+            "1",
+            "1",
+            "lv:phx-v1",
+            "phx_reply",
+            {
+              status: "ok",
+              response: {
+                rendered: {
+                  0: ' phx-click="[[&quot;dispatch&quot;,{&quot;blocking&quot;:true,&quot;detail&quot;:{&quot;a&quot;:1,&quot;b&quot;:2},&quot;event&quot;:&quot;ev&quot;,&quot;to&quot;:&quot;#d&quot;}]]"',
+                },
+              },
+            },
+          ],
+        },
+      ],
+    },
+    domCheckpoints: [
+      {
+        name: "before-connection",
+        dom: '<button phx-click="[[&quot;dispatch&quot;,{&quot;blocking&quot;:true,&quot;detail&quot;:{&quot;a&quot;:1,&quot;b&quot;:2},&quot;event&quot;:&quot;ev&quot;,&quot;to&quot;:&quot;#d&quot;}]]">Go</button>',
+        outcome: {
+          controls: [
+            {
+              id: "go",
+              click: '[["dispatch",{"blocking":true,"detail":{"a":1,"b":2},"event":"ev","to":"#d"}]]',
+            },
+          ],
+        },
+      },
+    ],
+  });
+
+  assert.deepEqual(orderA, orderB);
+  assert.equal(
+    orderA.domCheckpoints[0].outcome.controls[0].click,
+    '[["dispatch",{"blocking":true,"detail":{"a":1,"b":2},"event":"ev","to":"#d"}]]',
+  );
+});

@@ -53,6 +53,30 @@ function canonicalize(value) {
   return value;
 }
 
+function canonicalizeJsCommandJson(text) {
+  if (typeof text !== "string" || !text.startsWith("[[")) return text;
+  try {
+    return JSON.stringify(canonicalize(JSON.parse(text)));
+  } catch {
+    return text;
+  }
+}
+
+function canonicalizeHtmlJsAttributes(value) {
+  return value.replace(
+    /((?:phx-[a-z-]+|data-[a-z0-9-]+)=")(\[\[[^"]+\]\])(")/g,
+    (match, before, encodedJson, after) => {
+      const decoded = encodedJson.replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+      try {
+        const canonical = JSON.stringify(canonicalize(JSON.parse(decoded)));
+        return `${before}${canonical.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}${after}`;
+      } catch {
+        return match;
+      }
+    },
+  );
+}
+
 export function normalizeTrace(raw) {
   const csrf = symbolTable("CSRF");
   const sessions = symbolTable("SESSION");
@@ -80,12 +104,14 @@ export function normalizeTrace(raw) {
   }
 
   function normalizeHtml(value) {
-    return normalizeUrl(value)
-      .replace(/(<meta[^>]+name="csrf-token"[^>]+content=")([^"]+)(")/g, (_all, before, token, after) => `${before}${csrf(token)}${after}`)
-      .replace(/(data-phx-session=")([^"]+)(")/g, (_all, before, token, after) => `${before}${sessions(token)}${after}`)
-      .replace(/(data-phx-static=")([^"]*)(")/g, (_all, before, token, after) => `${before}${statics(token)}${after}`)
-      .replace(/((?:id|data-phx-root-id|data-phx-view|data-phx-upload-ref|phx-drop-target)=")(phx-[^"]+)(")/g, (_all, before, token, after) => `${before}${views(token)}${after}`)
-      .replace(/(data-phx-id="[mc]\d+-)(phx-[^"]+)(")/g, (_all, before, token, after) => `${before}${views(token)}${after}`);
+    return canonicalizeHtmlJsAttributes(
+      normalizeUrl(value)
+        .replace(/(<meta[^>]+name="csrf-token"[^>]+content=")([^"]+)(")/g, (_all, before, token, after) => `${before}${csrf(token)}${after}`)
+        .replace(/(data-phx-session=")([^"]+)(")/g, (_all, before, token, after) => `${before}${sessions(token)}${after}`)
+        .replace(/(data-phx-static=")([^"]*)(")/g, (_all, before, token, after) => `${before}${statics(token)}${after}`)
+        .replace(/((?:id|data-phx-root-id|data-phx-view|data-phx-upload-ref|phx-drop-target)=")(phx-[^"]+)(")/g, (_all, before, token, after) => `${before}${views(token)}${after}`)
+        .replace(/(data-phx-id="[mc]\d+-)(phx-[^"]+)(")/g, (_all, before, token, after) => `${before}${views(token)}${after}`),
+    );
   }
 
   function normalizeCookieHeader(value) {
@@ -106,14 +132,17 @@ export function normalizeTrace(raw) {
     if (key === "webSocketUrl") return normalizeWebSocketUrl(value);
     if (key === "url" || key === "redirect") return normalizeUrl(value);
     if (key === "html" || key === "dom") return normalizeHtml(value);
+    if (key === "click" && value.startsWith("[[")) return normalizeUrl(canonicalizeJsCommandJson(value));
     if (/^lv:phx-/.test(value)) return `lv:${views(value.slice(3))}`;
     if (/^phx-[A-Za-z0-9_-]+$/.test(value)) return views(value);
-    return normalizeUrl(value)
-      .replace(
-        /((?:id|data-phx-root-id|data-phx-view|data-phx-upload-ref|phx-drop-target)=")(phx-[A-Za-z0-9_-]+)(")/g,
-        (_all, before, token, after) => `${before}${views(token)}${after}`,
-      )
-      .replace(/((?:^|&)_csrf_token=)([^&]*)/g, (_all, prefix, token) => `${prefix}${csrf(decodeURIComponent(token))}`);
+    return canonicalizeHtmlJsAttributes(
+      normalizeUrl(value)
+        .replace(
+          /((?:id|data-phx-root-id|data-phx-view|data-phx-upload-ref|phx-drop-target)=")(phx-[A-Za-z0-9_-]+)(")/g,
+          (_all, before, token, after) => `${before}${views(token)}${after}`,
+        )
+        .replace(/((?:^|&)_csrf_token=)([^&]*)/g, (_all, prefix, token) => `${prefix}${csrf(decodeURIComponent(token))}`),
+    );
   }
 
   function normalizeObjectKey(key) {
