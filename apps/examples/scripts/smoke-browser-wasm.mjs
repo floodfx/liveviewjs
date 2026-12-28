@@ -334,9 +334,6 @@ try {
 
   await page.getByRole("button", { name: "+1" }).click();
   await page.locator("#count", { hasText: "1" }).waitFor({ timeout: 5_000 });
-  await page
-    .locator("#tsx-counter .badge-synced", { hasText: "synced" })
-    .waitFor({ timeout: 5_000 });
   await page.getByRole("button", { name: "+5" }).click();
   await page.locator("#count", { hasText: "6" }).waitFor({ timeout: 5_000 });
 
@@ -987,7 +984,18 @@ try {
     .locator("#sql-editor-textarea")
     .fill("SELECT region, COUNT(*) AS cnt FROM services GROUP BY region ORDER BY cnt DESC");
   await page.locator("#run-sql-btn").click();
-  await page.locator("#sql-results-table", { hasText: "us-east-1" }).waitFor({ timeout: 5_000 });
+  await page.locator("#sql-results-table thead", { hasText: "cnt" }).waitFor({ timeout: 5_000 });
+  assert.equal(
+    await page.locator("#sql-results-table tbody tr").count(),
+    4,
+    "GROUP BY region query must return 4 region rows"
+  );
+  await page.locator("#sql-notice-banner", { hasText: "Executed (4 rows" }).waitFor({ timeout: 5_000 });
+  await page.locator("#preset-recent-incidents").click();
+  await page.locator("#sql-notice-banner", { hasText: "Executed (6 rows" }).waitFor({ timeout: 5_000 });
+  await page.locator("#sql-editor-textarea").fill("SELECT nope FROM missing_table");
+  await page.locator("#run-sql-btn").click();
+  await page.locator("#sql-error-banner", { hasText: "no such table" }).waitFor({ timeout: 5_000 });
   {
     const events = await normalizeRouteEvents("wasm.gallery.showcase.sqlite-studio");
     assertInitialJoinAndReply(events, "wasm.gallery.showcase.sqlite-studio");

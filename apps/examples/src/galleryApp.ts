@@ -275,12 +275,6 @@ export function createGalleryHtmlPageTemplate(
           .badge {
             @apply inline-flex items-center rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-700;
           }
-          .badge-idle {
-            @apply bg-slate-200 text-slate-700;
-          }
-          .badge-synced {
-            @apply bg-teal-50 text-brand-dark ring-1 ring-inset ring-brand/25;
-          }
           .history-entry {
             @apply inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs text-slate-700;
           }

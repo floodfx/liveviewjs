@@ -30,7 +30,7 @@ execFileSync(process.execPath, [resolve(pkgRoot, "build.mjs")], {
 const mod = await import(pathToFileURL(resolve(pkgRoot, "dist/liveviewjs-examples.mjs")).href);
 
 const counterTemplate = await mod.tsxCounterLiveView.render(
-  { count: 5, history: [0, 5], status: "synced" },
+  { count: 5, history: [0, 5] },
   {
     csrfToken: "test",
     url: new URL("http://localhost/tsx-counter"),
@@ -45,10 +45,7 @@ assert.ok(
   "tsxCounterLiveView must render HtmlSafeString"
 );
 const counterHtml = counterTemplate.toString();
-assert.ok(
-  counterHtml.includes('<span class="badge badge-synced">synced</span>'),
-  "renders StatusBadge component"
-);
+assert.ok(!counterHtml.includes("badge-synced"), "Counter should not render idle/synced badge");
 assert.ok(counterHtml.includes('<output id="count">5</output>'), "renders dynamic count");
 assert.ok(
   counterHtml.includes('<li class="history-entry">0</li><li class="history-entry">5</li>'),
@@ -525,7 +522,19 @@ assert.ok(
     }
   }
 
-  // Interactive server-only checks on pure-TS showcase apps (sqliteStudio + todos)
+  // Interactive server-only checks on pure-TS showcase apps (sqliteStudio + todos + counter)
+  const counterInteractive = await mountTestLiveView(mod.tsxCounterLiveView, {
+    url: "http://localhost/counter",
+  });
+  try {
+    await counterInteractive.click('button[phx-value-delta="5"]');
+    assert.ok(counterInteractive.html().includes('<output id="count">5</output>'), "counter +5");
+    await counterInteractive.click('button[phx-click="reset"]');
+    assert.ok(counterInteractive.html().includes('<output id="count">0</output>'), "counter reset");
+  } finally {
+    await counterInteractive.close();
+  }
+
   const sqliteView = await mountTestLiveView(mod.createSqliteStudioLiveView(), {
     url: "http://localhost/showcase/sqlite-studio",
   });
@@ -535,9 +544,31 @@ assert.ok(
       "sqliteStudio renders seeded services table"
     );
     await sqliteView.submit("#sql-editor-form", {
+      query: { sql: "SELECT id, name FROM services LIMIT 2" },
+    });
+    assert.ok(
+      sqliteView.html().includes("Executed (2 rows"),
+      "sqliteStudio executes LIMIT 2 query and shows confirmation"
+    );
+    await sqliteView.submit("#sql-editor-form", {
       query: { sql: "SELECT COUNT(*) AS total FROM services" },
     });
-    assert.ok(sqliteView.html().includes("8"), "sqliteStudio executes COUNT(*) query");
+    assert.ok(
+      sqliteView.html().includes("Executed (1 row"),
+      "sqliteStudio executes COUNT(*) query"
+    );
+    await sqliteView.click("#preset-recent-incidents");
+    assert.ok(
+      sqliteView.html().includes("Executed (6 rows"),
+      "sqliteStudio runs recent-incidents preset"
+    );
+    await sqliteView.submit("#sql-editor-form", {
+      query: { sql: "SELECT nope FROM missing_table" },
+    });
+    assert.ok(
+      sqliteView.html().includes('id="sql-error-banner"'),
+      "sqliteStudio renders error banner for invalid SQL"
+    );
   } finally {
     await sqliteView.close();
   }
