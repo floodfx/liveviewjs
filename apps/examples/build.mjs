@@ -46,6 +46,7 @@ export const TSX_ROUTE_SOURCE_FILES = {
   "/dynamic-form": "tsx/dynamicForm.tsx",
   "/map": "tsx/mapHook.tsx",
   "/components": "tsx/components.tsx",
+  "/ui-components": "tsx/uiComponents.tsx",
   "/forms": "tsx/formValidation.tsx",
   "/navigation": "tsx/navigation.tsx",
   "/streams": "tsx/streams.tsx",

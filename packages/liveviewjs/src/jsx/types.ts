@@ -82,6 +82,7 @@ export interface HTMLAttributes extends PhxAttributes {
   disabled?: boolean;
   checked?: boolean;
   selected?: boolean;
+  label?: string;
   readonly?: boolean;
   readOnly?: boolean;
   required?: boolean;

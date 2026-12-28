@@ -1,0 +1,89 @@
+/*
+ * LiveViewJS UI Tailwind v4 theme tokens (OKLCH CSS custom properties).
+ * Copied into your project by `npx liveviewjs add theme` (or `--all`).
+ *
+ * Customize `--primary`, `--radius`, or any semantic token below to re-theme
+ * every component at once (compatible with standard Tailwind v4 token themes).
+ */
+@custom-variant dark (&:is(.dark *, [data-theme="dark"] *));
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.585 0.106 197);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.968 0.007 247.896);
+  --secondary-foreground: oklch(0.208 0.042 265.755);
+  --muted: oklch(0.968 0.007 247.896);
+  --muted-foreground: oklch(0.554 0.046 257.417);
+  --accent: oklch(0.968 0.007 247.896);
+  --accent-foreground: oklch(0.208 0.042 265.755);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.922 0.008 255);
+  --input: oklch(0.922 0.008 255);
+  --ring: oklch(0.585 0.106 197);
+}
+
+.dark,
+[data-theme="dark"] {
+  --background: oklch(0.145 0.015 260);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.195 0.018 260);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.195 0.018 260);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.75 0.12 196);
+  --primary-foreground: oklch(0.17 0.03 210);
+  --secondary: oklch(0.265 0.02 260);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.265 0.02 260);
+  --muted-foreground: oklch(0.708 0.02 255);
+  --accent: oklch(0.265 0.02 260);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.75 0.12 196);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}

@@ -55,6 +55,7 @@ import {
   createTsxUploadsLiveView,
   type UploadsStore,
 } from "./liveviews/tsx/uploads";
+import { tsxUiComponentsLiveView } from "./liveviews/tsx/uiComponents";
 import { tsxVolumeLiveView } from "./liveviews/tsx/volume";
 
 export const WASM_GALLERY_SIGNING_SECRET = "liveviewjs-examples-wasm-gallery-secret";
@@ -78,6 +79,7 @@ export const STATIC_PRE_RENDER_ROUTES: readonly string[] = [
   "/dynamic-form",
   "/map",
   "/components",
+  "/ui-components",
   "/forms",
   "/navigation",
   "/workspace",
@@ -150,6 +152,7 @@ export function createGalleryRouter(options: CreateGalleryRouterOptions = {}) {
       "dynamic-form.tsx": { default: tsxDynamicFormLiveView },
       "map.tsx": { default: tsxMapHookLiveView },
       "components.tsx": { default: tsxComponentsLiveView },
+      "ui-components.tsx": { default: tsxUiComponentsLiveView },
       "forms.tsx": { default: tsxFormValidationLiveView },
       "navigation.tsx": { default: navigationView },
       "workspace.tsx": { default: navigationView },
@@ -233,11 +236,37 @@ export function createGalleryHtmlPageTemplate(
         </script>
         <script src="${tailwindSrc}"></script>
         <style type="text/tailwindcss">
+          @custom-variant dark (&:is(.dark *, [data-theme="dark"] *));
           @theme {
             --color-brand: #0cafba;
             --color-brand-dark: #09909a;
             --color-brand-light: rgba(12, 175, 186, 0.12);
             --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+          }
+          @theme inline {
+            --color-background: var(--background);
+            --color-foreground: var(--foreground);
+            --color-card: var(--card);
+            --color-card-foreground: var(--card-foreground);
+            --color-popover: var(--popover);
+            --color-popover-foreground: var(--popover-foreground);
+            --color-primary: var(--primary);
+            --color-primary-foreground: var(--primary-foreground);
+            --color-secondary: var(--secondary);
+            --color-secondary-foreground: var(--secondary-foreground);
+            --color-muted: var(--muted);
+            --color-muted-foreground: var(--muted-foreground);
+            --color-accent: var(--accent);
+            --color-accent-foreground: var(--accent-foreground);
+            --color-destructive: var(--destructive);
+            --color-destructive-foreground: var(--destructive-foreground);
+            --color-border: var(--border);
+            --color-input: var(--input);
+            --color-ring: var(--ring);
+            --radius-sm: calc(var(--radius) - 4px);
+            --radius-md: calc(var(--radius) - 2px);
+            --radius-lg: var(--radius);
+            --radius-xl: calc(var(--radius) + 4px);
           }
           @layer base {
             :root {
@@ -245,6 +274,53 @@ export function createGalleryHtmlPageTemplate(
               --color-brand-dark: #09909a;
               --color-brand-light: rgba(12, 175, 186, 0.12);
               --font-display: "LibreFranklin", system-ui, -apple-system, sans-serif;
+              /* LiveViewJS UI Tailwind v4 OKLCH tokens */
+              --radius: 0.625rem;
+              --background: oklch(1 0 0);
+              --foreground: oklch(0.145 0 0);
+              --card: oklch(1 0 0);
+              --card-foreground: oklch(0.145 0 0);
+              --popover: oklch(1 0 0);
+              --popover-foreground: oklch(0.145 0 0);
+              --primary: oklch(0.585 0.106 197);
+              --primary-foreground: oklch(0.99 0 0);
+              --secondary: oklch(0.968 0.007 247.896);
+              --secondary-foreground: oklch(0.208 0.042 265.755);
+              --muted: oklch(0.968 0.007 247.896);
+              --muted-foreground: oklch(0.554 0.046 257.417);
+              --accent: oklch(0.968 0.007 247.896);
+              --accent-foreground: oklch(0.208 0.042 265.755);
+              --destructive: oklch(0.577 0.245 27.325);
+              --destructive-foreground: oklch(0.985 0 0);
+              --border: oklch(0.922 0.008 255);
+              --input: oklch(0.922 0.008 255);
+              --ring: oklch(0.585 0.106 197);
+            }
+            .dark,
+            [data-theme="dark"] {
+              --background: oklch(0.145 0.015 260);
+              --foreground: oklch(0.985 0 0);
+              --card: oklch(0.195 0.018 260);
+              --card-foreground: oklch(0.985 0 0);
+              --popover: oklch(0.195 0.018 260);
+              --popover-foreground: oklch(0.985 0 0);
+              --primary: oklch(0.75 0.12 196);
+              --primary-foreground: oklch(0.17 0.03 210);
+              --secondary: oklch(0.265 0.02 260);
+              --secondary-foreground: oklch(0.985 0 0);
+              --muted: oklch(0.265 0.02 260);
+              --muted-foreground: oklch(0.708 0.02 255);
+              --accent: oklch(0.265 0.02 260);
+              --accent-foreground: oklch(0.985 0 0);
+              --destructive: oklch(0.704 0.191 22.216);
+              --destructive-foreground: oklch(0.985 0 0);
+              --border: oklch(1 0 0 / 12%);
+              --input: oklch(1 0 0 / 16%);
+              --ring: oklch(0.75 0.12 196);
+            }
+            [data-slot] {
+              border-color: var(--border);
+              outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
             }
             body {
               @apply bg-slate-50 text-slate-900 antialiased;
@@ -258,17 +334,17 @@ export function createGalleryHtmlPageTemplate(
             h3 {
               @apply font-display text-base font-semibold text-slate-900 mb-1;
             }
-            button {
+            button:not([data-slot]) {
               @apply inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-800 shadow-xs transition hover:border-slate-400 hover:bg-slate-50 active:bg-slate-100 cursor-pointer;
             }
-            button[type="submit"] {
+            button[type="submit"]:not([data-slot]) {
               @apply border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark;
             }
-            input[type="text"],
-            input[type="email"] {
+            input[type="text"]:not([data-slot]),
+            input[type="email"]:not([data-slot]) {
               @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25;
             }
-            label {
+            label:not([data-slot]) {
               @apply block text-sm font-medium text-slate-700 mb-1;
             }
           }

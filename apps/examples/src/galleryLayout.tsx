@@ -137,30 +137,38 @@ export function createGalleryLayout(options: CreateGalleryLayoutOptions = {}): L
         <header
           class={
             isServerEmbed
-              ? "gallery-header hidden sticky top-0 z-20 border-b border-slate-800/90 bg-slate-950/95 px-6 py-3 text-white backdrop-blur"
-              : "gallery-header sticky top-0 z-20 border-b border-slate-800/90 bg-slate-950/95 px-6 py-3 text-white backdrop-blur"
+              ? "gallery-header hidden sticky top-0 z-20 border-b border-slate-800/90 bg-slate-950/95 px-4 py-3 text-white backdrop-blur sm:px-6"
+              : "gallery-header sticky top-0 z-20 border-b border-slate-800/90 bg-slate-950/95 px-4 py-3 text-white backdrop-blur sm:px-6"
           }>
           <div class="mx-auto flex max-w-5xl items-center justify-between gap-4">
-            <Link
-              id="gallery-home-link"
-              navigate={homeHref}
-              class="flex items-center gap-3 text-white no-underline transition hover:opacity-90">
-              <span class="font-display text-xl tracking-wide text-brand">
-                <span class="font-semibold">LiveView</span>
-                <span class="font-thin">JS</span>
-              </span>
-              <span class="hidden border-l border-slate-700 pl-3 text-xs font-medium tracking-wide text-slate-400 sm:inline">
-                Examples
-              </span>
-            </Link>
+            <div class="flex items-center gap-4">
+              <Link
+                id="gallery-home-link"
+                navigate={homeHref}
+                class="flex items-center gap-3 text-white no-underline transition hover:opacity-90">
+                <span class="font-display text-xl tracking-wide text-brand">
+                  <span class="font-semibold">LiveView</span>
+                  <span class="font-thin">JS</span>
+                </span>
+                <span class="hidden border-l border-slate-700 pl-3 text-xs font-medium tracking-wide text-slate-400 sm:inline">
+                  Examples
+                </span>
+              </Link>
+              <Link
+                id="gallery-components-nav"
+                navigate={withBasePath(normalizedBase, "/ui-components")}
+                class="border-l border-slate-700 pl-4 text-xs font-medium text-slate-300 no-underline transition hover:text-white">
+                Components
+              </Link>
+            </div>
             {relativePath !== "/" ? (
-              <span class="rounded-full border border-slate-800 bg-slate-900 px-2.5 py-0.5 font-mono text-xs text-slate-400">
+              <span class="hidden rounded-full border border-slate-800 bg-slate-900 px-2.5 py-0.5 font-mono text-xs text-slate-400 sm:inline-flex">
                 {pathname}
               </span>
             ) : null}
           </div>
         </header>
-        <div class="gallery-content mx-auto my-8 max-w-5xl px-6">
+        <div class="gallery-content mx-auto my-5 max-w-5xl px-4 sm:my-8 sm:px-6">
           {sourceEntry ? (
             <div
               id="gallery-view-tabs"
@@ -246,6 +254,34 @@ export function createGalleryIndexLiveView(basePath: string = "") {
           <div class="flex items-baseline justify-between gap-4">
             <h1 class="m-0 text-3xl font-bold tracking-tight text-slate-900">Examples</h1>
           </div>
+
+          <section id="gallery-components-section" class="space-y-3">
+            <h2 class="m-0 text-xs font-semibold tracking-wider text-slate-400 uppercase">
+              UI Components
+            </h2>
+            <article
+              id="gallery-components-card"
+              class="gallery-components-card group rounded-xl border border-slate-200/90 bg-white transition hover:border-brand hover:shadow-sm">
+              <Link
+                navigate={withBasePath(normalizedBase, "/ui-components")}
+                class="flex flex-col gap-3 px-5 py-4 text-slate-900 no-underline sm:flex-row sm:items-center sm:justify-between">
+                <div class="min-w-0 space-y-1">
+                  <div class="text-base font-semibold text-slate-900 transition group-hover:text-brand-dark">
+                    UI Components
+                  </div>
+                  <p class="m-0 text-sm text-slate-500">
+                    19 copy-in TSX components ·{" "}
+                    <code class="whitespace-nowrap rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-700">
+                      npx liveviewjs add
+                    </code>
+                  </p>
+                </div>
+                <span class="inline-flex w-fit shrink-0 whitespace-nowrap rounded-full bg-teal-50 px-3 py-1 text-xs font-medium text-brand-dark transition group-hover:bg-teal-100">
+                  19 components →
+                </span>
+              </Link>
+            </article>
+          </section>
 
           {SHOWCASE_APPS.length > 0 ? (
             <section id="gallery-showcase-section" class="space-y-3">

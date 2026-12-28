@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { readFile, rm, writeFile } from "node:fs/promises";
+import { chmod, cp, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
@@ -112,6 +112,26 @@ for (const [format, ext] of [
 }
 
 await Promise.all(buildJobs);
+
+// Build executable `npx liveviewjs` CLI and copy UI component templates
+await build({
+  entryPoints: [resolve(pkgRoot, "src/cli/index.ts")],
+  outfile: resolve(distDir, "cli.mjs"),
+  bundle: true,
+  format: "esm",
+  platform: "node",
+  target: "es2022",
+  external: EXTERNAL_PACKAGES,
+  banner: {
+    js: "#!/usr/bin/env node",
+  },
+});
+await chmod(resolve(distDir, "cli.mjs"), 0o755);
+
+const uiTemplatesSrc = resolve(pkgRoot, "templates/ui");
+if (existsSync(uiTemplatesSrc)) {
+  await cp(uiTemplatesSrc, resolve(distDir, "templates/ui"), { recursive: true });
+}
 
 const tscBin = resolve(pkgRoot, "../../node_modules/.bin/tsc");
 execFileSync(tscBin, ["-p", resolve(pkgRoot, "tsconfig.build.json")], {
