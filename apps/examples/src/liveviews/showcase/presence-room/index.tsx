@@ -34,7 +34,7 @@ export function createPresenceRoomLiveView(pubSub: PubSub = defaultPresencePubSu
 
   return createLiveView<PresenceRoomContext, PresenceRoomEvents, PresenceRoomInfos>({
     async mount(socket) {
-      socket.pageTitle("Multiplayer Presence Arena");
+      socket.pageTitle("Presence");
 
       const isEmbed = socket.url.searchParams.get("embed") === "1";
       const rawPeer = socket.url.searchParams.get("peer");

@@ -74,7 +74,7 @@ export function createAgentChatLiveView(pubSub: PubSub = defaultAgentPubSub) {
 
   return createLiveView<AgentChatContext, AgentChatEvents, AgentChatInfos>({
     async mount(socket) {
-      socket.pageTitle("AI Agent Chat Studio");
+      socket.pageTitle("Agent Chat");
       socket.assign(createInitialAgentContext(socket.id));
       socket.stream<AgentMessage>("messages", [createWelcomeMessage()]);
       await socket.allowUpload("context_files", {
@@ -349,8 +349,8 @@ export function createAgentChatLiveView(pubSub: PubSub = defaultAgentPubSub) {
           <div
             id="agent-messages-scroll"
             phx-hook="AgentAutoScrollHook"
-            class="max-h-[520px] min-h-[300px] overflow-y-auto bg-slate-50/60 px-5 py-5">
-            <div id="agent-messages" phx-update="stream" class="flex flex-col gap-4">
+            class="max-h-[520px] min-h-[320px] overflow-y-auto bg-slate-50/40 px-5 py-5">
+            <div id="agent-messages" phx-update="stream" class="flex flex-col gap-3.5">
               {meta.streams.messages.map(([domId, msg]: [string, AgentMessage]) => (
                 <AgentMessageBubble domId={domId} msg={msg} />
               ))}
