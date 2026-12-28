@@ -1,22 +1,11 @@
-export * from "./liveviews/autoComplete";
-export * from "./liveviews/books";
+// Intentional `html` tagged template literal (TTL) interop & doc-referenced examples
 export * from "./liveviews/counter";
 export * from "./liveviews/counter/realtime";
-export * from "./liveviews/dashboard";
-export * from "./liveviews/decarbonize";
-export * from "./liveviews/fetch";
 export * from "./liveviews/hello/helloName";
 export * from "./liveviews/hello/helloToggleEmoji";
 export * from "./liveviews/jsCommands";
-export * from "./liveviews/liveNav";
-export * from "./liveviews/liveSearch";
-export * from "./liveviews/pagination";
-export * from "./liveviews/photos";
-export * from "./liveviews/prints";
-export * from "./liveviews/servers";
-export * from "./liveviews/sorting";
-export * from "./liveviews/volume";
-export * from "./liveviews/volunteers";
+
+// Active TSX examples
 export * from "./liveviews/tsx/counterTsx";
 export * from "./liveviews/tsx/checklistTsx";
 export * from "./liveviews/tsx/componentsTsx";
@@ -30,4 +19,3 @@ export * from "./liveviews/tsx/uploadsTsx";
 export * from "./liveviews/tsx/pubSubTsx";
 export * from "./liveviews/tsx/staticTrackingTsx";
 export * from "./liveviews/tsx/routerLayoutsTsx";
-export * from "./routeDetails";
