@@ -223,14 +223,15 @@
       "status": "partial",
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.html#module-streams",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/164",
-      "summary": "Phoenix 1.2.18 stream lifecycle (streamConfigure, stream, streamInsert with at/limit/updateOnly, streamDelete, streamDeleteByDomId, reset, and post-render server memory pruning) is verified differentially across Node, Bun, and workerd.",
+      "summary": "Phoenix 1.2.18 stream lifecycle (streamConfigure, stream, streamInsert with at/limit/updateOnly, streamDelete, streamDeleteByDomId, reset, socket.streamAsync integration, and post-render server memory pruning) is verified differentially across Node, Bun, and workerd.",
       "gaps": [
-        "Add streamAsync integration and component-scoped stream browser fixtures"
+        "Add component-scoped stream browser fixtures"
       ],
       "evidence": {
         "types": [
           "packages/liveviewjs/src/server/stream/liveStream.ts#LiveStream",
-          "packages/liveviewjs/src/server/socket/liveSocket.ts#streamInsert"
+          "packages/liveviewjs/src/server/socket/liveSocket.ts#streamInsert",
+          "packages/liveviewjs/src/server/socket/liveSocket.ts#streamAsync"
         ],
         "conformance": [
           "compatibility/fixtures/phoenix-live-view/1.2.18/collections.streams.lifecycle.json#collections.streams.lifecycle",
@@ -239,7 +240,8 @@
         "integration": [
           "compatibility/phoenix/test/liveview_oracle_web/live/collections_streams_live_test.exs#supports stream mount",
           "compatibility/liveviewjs/src/streamsLifecycleLive.tsx#streamsLifecycleLiveView",
-          "packages/liveviewjs/src/server/stream/liveStream.test.ts#prunes memory after every render"
+          "packages/liveviewjs/src/server/stream/liveStream.test.ts#prunes memory after every render",
+          "packages/liveviewjs/src/server/async/async.test.tsx#LiveView socket.streamAsync"
         ],
         "browser": [
           "compatibility/fixtures/phoenix-live-view/1.2.18/collections.streams.lifecycle.json#after-reset",
@@ -266,17 +268,17 @@
       "id": "async.operations",
       "area": "Async",
       "title": "Async assigns, tasks, streams, and cancellation",
-      "status": "partial",
+      "status": "supported",
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.html#module-async-operations",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/165",
-      "summary": "Typed AsyncResult<T, E>, declarative TSX <AsyncResult>, socket.assignAsync (single & multi-key, reset, SSR loading without spawning), socket.startAsync/handleAsync, socket.cancelAsync, AbortSignal replacement, and disconnect cleanup are verified differentially against Phoenix 1.2.18 across Node, Bun, and workerd.",
-      "gaps": [
-        "Add streamAsync helper combining streams with AsyncResult loading/failed states"
-      ],
+      "summary": "Typed AsyncResult<T, E>, declarative TSX <AsyncResult>, socket.assignAsync (single & multi-key, reset, SSR loading without spawning), socket.streamAsync (combining LiveStreams with AsyncResult loading/ok/failed states and reset/at/limit), socket.startAsync/handleAsync, socket.cancelAsync, AbortSignal replacement, and disconnect cleanup are verified differentially against Phoenix 1.2.18 across Node, Bun, and workerd.",
+      "gaps": [],
       "evidence": {
         "types": [
           "packages/liveviewjs/src/server/async/asyncResult.ts#AsyncResult",
-          "packages/liveviewjs/src/server/socket/liveSocket.ts#assignAsync"
+          "packages/liveviewjs/src/server/socket/liveSocket.ts#assignAsync",
+          "packages/liveviewjs/src/server/socket/liveSocket.ts#streamAsync",
+          "packages/liveviewjs/src/server/async/asyncManager.ts#StreamAsyncOptions"
         ],
         "conformance": [
           "compatibility/fixtures/phoenix-live-view/1.2.18/async.operations.lifecycle.json#async.operations.lifecycle",
@@ -285,7 +287,8 @@
         "integration": [
           "compatibility/phoenix/test/liveview_oracle_web/live/async_operations_live_test.exs#supports assign_async",
           "compatibility/liveviewjs/src/asyncOperationsLive.tsx#asyncOperationsLiveView",
-          "packages/liveviewjs/src/server/async/async.test.tsx#aborts AbortSignal on replacement, cancelAsync, and WebSocket disconnect"
+          "packages/liveviewjs/src/server/async/async.test.tsx#aborts AbortSignal on replacement, cancelAsync, and WebSocket disconnect",
+          "packages/liveviewjs/src/server/async/async.test.tsx#LiveView socket.streamAsync"
         ],
         "browser": [
           "compatibility/fixtures/phoenix-live-view/1.2.18/async.operations.lifecycle.json#after-assign-async-failed",
@@ -315,7 +318,7 @@
       "status": "partial",
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/form-bindings.html",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/187",
-      "summary": "Nested Plug/Phoenix bracket form decoding, _unused_* untouched-field tracking, strict CSRF validation, plain-data LiveForm / createFormFactory / toForm / bindInputs, typed TSX <Form> / <Input> / <ErrorTag> / <CsrfInput />, LiveViewChangeset visibleErrors/fieldError helpers, phx-auto-recover reconnect recovery, phx-debounce (blur and timed), and phx-throttle are verified differentially against Phoenix 1.2.18 across Node, Bun, and workerd.",
+      "summary": "Nested Plug/Phoenix bracket form decoding, _unused_* untouched-field tracking, strict CSRF validation, plain-data LiveForm / createFormFactory / toForm / bindInputs, typed TSX <Form> / <Input> / <Select> / <Textarea> / <Checkbox> / <ErrorTag> / <CsrfInput />, LiveViewChangeset visibleErrors/fieldError helpers, phx-auto-recover reconnect recovery, phx-debounce (blur and timed), and phx-throttle are verified differentially against Phoenix 1.2.18 across Node, Bun, and workerd.",
       "gaps": [
         "Add differential browser scenario for phx-trigger-action expected-unload submission"
       ],
@@ -325,6 +328,9 @@
           "packages/liveviewjs/src/server/changeset/changeset.ts#visibleErrors",
           "packages/liveviewjs/src/server/changeset/form.ts#createFormFactory",
           "packages/liveviewjs/src/jsx/form.tsx#Input",
+          "packages/liveviewjs/src/jsx/form.tsx#Select",
+          "packages/liveviewjs/src/jsx/form.tsx#Textarea",
+          "packages/liveviewjs/src/jsx/form.tsx#Checkbox",
           "packages/liveviewjs/src/jsx/helpers.ts#CsrfInput"
         ],
         "conformance": [

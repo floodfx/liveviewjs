@@ -177,6 +177,7 @@ export type {
   AsyncStatus,
 } from "./server/async/asyncResult";
 export {
+  applyStreamAsyncCompletion,
   AsyncTaskManager,
   buildAssignAsyncLoadingPatch,
   buildAssignAsyncSettledPatch,
@@ -186,6 +187,8 @@ export type {
   AsyncOutcome,
   AsyncSettleHandler,
   AsyncTaskCompletion,
+  StreamAsyncOptions,
+  StreamAsyncPayload,
   UnwrapAsyncResult,
 } from "./server/async/asyncManager";
 
@@ -246,8 +249,17 @@ export type { MimeSource } from "./server/mime";
 // JSX Components, Helpers & Types
 export { __jsxAttr, __jsxChild, __jsxComponent, __jsxSpread, CsrfInput, Link } from "./jsx/helpers";
 export type { CsrfInputProps, FunctionComponent, LinkProps, LiveViewFC } from "./jsx/helpers";
-export { ErrorTag, Form, Input } from "./jsx/form";
-export type { ErrorTagProps, FormProps, InputProps } from "./jsx/form";
+export { Checkbox, ErrorTag, Form, Input, Select, Textarea } from "./jsx/form";
+export type {
+  CheckboxProps,
+  ErrorTagProps,
+  FormProps,
+  InputProps,
+  SelectOption,
+  SelectOptions,
+  SelectProps,
+  TextareaProps,
+} from "./jsx/form";
 export { LiveFileInput, LiveImgPreview } from "./jsx/upload";
 export type { LiveFileInputProps, LiveImgPreviewProps } from "./jsx/upload";
 export type { HTMLAttributes, IntrinsicElementsMap, JSXChild, PhxAttributes, PhxEventAttr } from "./jsx/types";
