@@ -76,13 +76,11 @@ export const tsxCounterCardComponent = createLiveComponent<
     return (
       <article
         id={`card-${ctx.cardId}`}
-        class="rounded-xl border border-slate-200 bg-slate-50 p-5 shadow-xs"
-      >
+        class="rounded-xl border border-slate-200 bg-slate-50 p-5 shadow-xs">
         <h3>{ctx.title}</h3>
         <output
           id={`clicks-${ctx.cardId}`}
-          class="my-3 block font-mono text-4xl font-extrabold tracking-tight text-slate-900"
-        >
+          class="my-3 block font-mono text-4xl font-extrabold tracking-tight text-slate-900">
           {ctx.clicks}
         </output>
         <p class="mb-3 text-sm text-slate-600" id={`note-${ctx.cardId}`}>
@@ -106,7 +104,11 @@ export type TsxComponentsContext = {
   betaNote: string;
 };
 
-export const tsxComponentsLiveView = createLiveView<TsxComponentsContext, never, ComponentsDemoInfo>({
+export const tsxComponentsLiveView = createLiveView<
+  TsxComponentsContext,
+  never,
+  ComponentsDemoInfo
+>({
   mount(socket) {
     socket.assign({
       lastEvent: "none",
@@ -129,12 +131,15 @@ export const tsxComponentsLiveView = createLiveView<TsxComponentsContext, never,
       { id: "beta", cardId: "beta", title: "Beta", note: ctx.betaNote },
     ]);
     return (
-      <main id="tsx-components-demo" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <main
+        id="tsx-components-demo"
+        class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <Panel
           title="LiveComponent + TSX Composition"
           header={<span class="badge">{ctx.lastEvent}</span>}
-          footer={<small>Stateful LiveComponents with isolated diffs and parent-child messaging</small>}
-        >
+          footer={
+            <small>Stateful LiveComponents with isolated diffs and parent-child messaging</small>
+          }>
           <div class="grid gap-4 sm:grid-cols-2">{cards}</div>
         </Panel>
       </main>

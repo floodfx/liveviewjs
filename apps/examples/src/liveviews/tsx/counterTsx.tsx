@@ -6,9 +6,7 @@ export interface TsxCounterContext {
   status: "idle" | "synced";
 }
 
-export type TsxCounterEvents =
-  | { type: "step"; delta?: string }
-  | { type: "reset" };
+export type TsxCounterEvents = { type: "step"; delta?: string } | { type: "reset" };
 
 export type TsxCounterInfos = { type: "synced"; count: number };
 
@@ -53,10 +51,18 @@ export const tsxCounterLiveView = createLiveView<
         <StatusBadge status={ctx.status} />
         <output id="count">{ctx.count}</output>
         <div className="my-4 flex flex-wrap gap-2">
-          <button type="button" phx-click="step" phx-value-delta="-1">-1</button>
-          <button type="button" phx-click="step" phx-value-delta="1">+1</button>
-          <button type="button" phx-click="step" phx-value-delta="5">+5</button>
-          <button type="button" phx-click="reset">Reset</button>
+          <button type="button" phx-click="step" phx-value-delta="-1">
+            -1
+          </button>
+          <button type="button" phx-click="step" phx-value-delta="1">
+            +1
+          </button>
+          <button type="button" phx-click="step" phx-value-delta="5">
+            +5
+          </button>
+          <button type="button" phx-click="reset">
+            Reset
+          </button>
         </div>
         <ul id="history" className="mt-4 flex list-none flex-wrap gap-2 p-0">
           {ctx.history.map((entry) => (

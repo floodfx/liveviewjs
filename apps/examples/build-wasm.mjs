@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 import { liveViewEsbuildPlugin } from "liveviewjs/vite";
 import { renderStaticRoutes } from "liveviewjs/wasm";
-import { loadTsxSourcesMap } from "./build.mjs";
+import { copyLibreFranklinFonts, loadTsxSourcesMap } from "./build.mjs";
 
 const pkgRoot = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
@@ -43,6 +43,7 @@ export async function buildWasmGallery(options = {}) {
     await Promise.all([
       copyFile(tailwindBrowserBundle, resolve(assetsDir, "tailwind.js")),
       copyFile(sqliteWasmBinary, resolve(assetsDir, "sqlite3.wasm")),
+      copyLibreFranklinFonts(resolve(assetsDir, "fonts"), pkgRoot),
       writeFile(resolve(assetsDir, "demo-theme-v1.css"), "/* demo theme v1 (stale) */\n", "utf8"),
       writeFile(resolve(assetsDir, "demo-theme-v2.css"), "/* demo theme v2 (latest) */\n", "utf8"),
       build({
