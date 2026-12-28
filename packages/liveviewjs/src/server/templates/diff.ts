@@ -1,4 +1,51 @@
-import type { Parts } from "./htmlSafeString";
+import { getComprehensionKeys, Parts, setComprehensionKeys } from "./htmlSafeString";
+
+export function comprehensionKeysEqual(
+  a: readonly (string | number)[] | undefined,
+  b: readonly (string | number)[] | undefined
+): boolean {
+  if (a === b) return true;
+  if (!a || !b || a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) return false;
+  }
+  return true;
+}
+
+/**
+ * Deep structural equality for `Parts` trees that also compares non-enumerable
+ * keyed comprehension key lists (`COMPREHENSION_KEYS`).
+ */
+export function partsEqual(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (a === null || b === null || typeof a !== "object" || typeof b !== "object") {
+    return false;
+  }
+  const aIsArray = Array.isArray(a);
+  const bIsArray = Array.isArray(b);
+  if (aIsArray || bIsArray) {
+    if (!aIsArray || !bIsArray || a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) {
+      if (!partsEqual(a[i], b[i])) return false;
+    }
+    return true;
+  }
+  const objA = a as Parts;
+  const objB = b as Parts;
+  if (!comprehensionKeysEqual(getComprehensionKeys(objA), getComprehensionKeys(objB))) {
+    return false;
+  }
+  const keysA = Object.keys(objA);
+  const keysB = Object.keys(objB);
+  if (keysA.length !== keysB.length) return false;
+  for (let i = 0; i < keysA.length; i++) {
+    const k = keysA[i];
+    if (!(k in objB) || !partsEqual(objA[k], objB[k])) {
+      return false;
+    }
+  }
+  return true;
+}
 
 // returns a Parts tree that only contains the differences between
 // the oldParts tree and the newParts tree
@@ -17,9 +64,8 @@ export function deepDiff(oldParts: Parts, newParts: Parts): Parts {
     return out;
   }
 
-  // ok to use JSON stringify here since Parts is ordered
-  if (JSON.stringify(oldParts) === JSON.stringify(newParts)) {
-    // same parts so no diff thus return empty diff
+  if (partsEqual(oldParts, newParts)) {
+    // same parts (including comprehension keys) so no diff thus return empty diff
     return diff;
   }
 
@@ -32,7 +78,12 @@ export function deepDiff(oldParts: Parts, newParts: Parts): Parts {
     // Switching from a comprehension with explicit `s` to a LiveComponent array `{ d }`
     // (which has implicit `s: ["", ""]`) must send `s: ["", ""]` so the client replaces old `s`.
     if (Array.isArray(newParts.d) && newParts.s === undefined && Array.isArray(oldParts.s)) {
-      return { ...newParts, s: ["", ""] };
+      const out: Parts = { ...newParts, s: ["", ""] };
+      const compKeys = getComprehensionKeys(newParts);
+      if (compKeys !== undefined) {
+        setComprehensionKeys(out, compKeys);
+      }
+      return out;
     }
     diff = newParts;
     return diff;
@@ -71,8 +122,13 @@ export function deepDiff(oldParts: Parts, newParts: Parts): Parts {
         diff = newParts;
         break;
       }
-      if (diffArrays(oldD, newD)) {
+      const oldCompKeys = getComprehensionKeys(oldParts);
+      const newCompKeys = getComprehensionKeys(newParts);
+      if (diffArrays(oldD, newD) || !comprehensionKeysEqual(oldCompKeys, newCompKeys)) {
         diff[key] = newD;
+        if (newCompKeys !== undefined) {
+          setComprehensionKeys(diff, newCompKeys);
+        }
       }
     } else if (oldParts[key] !== undefined) {
       // if oldParts[key] is present it can only be a string or Parts object

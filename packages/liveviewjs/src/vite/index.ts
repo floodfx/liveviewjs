@@ -330,20 +330,41 @@ export function compileTsxToLiveView(
     return "";
   }
 
+  function extractKeyExpression(attributes: AstNode[]): string | undefined {
+    for (const attr of attributes) {
+      if (attr.type !== "JSXAttribute") continue;
+      if (getJsxTagNameText(attr.name as AstNode, source) !== "key") continue;
+      const value = attr.value as AstNode | null;
+      if (value === null) return undefined;
+      if (value.type === "StringLiteral") {
+        return JSON.stringify(String(value.value));
+      }
+      if (value.type === "JSXExpressionContainer") {
+        const expr = value.expression as AstNode;
+        if (expr.type !== "JSXEmptyExpression") {
+          return transformExpressionText(expr);
+        }
+      }
+    }
+    return undefined;
+  }
+
   function compileJsxRoot(node: AstNode): string {
+    let keyExpr: string | undefined;
     if (node.type === "JSXElement") {
       const opening = node.openingElement as AstNode;
       const nameNode = opening.name as AstNode;
+      const attributes = (opening.attributes as AstNode[]) ?? [];
       if (isComponentTagName(nameNode)) {
-        const attributes = (opening.attributes as AstNode[]) ?? [];
         const children = opening.selfClosing ? undefined : ((node.children as AstNode[]) ?? []);
         return compileComponentCall(nameNode, attributes, children);
       }
+      keyExpr = extractKeyExpression(attributes);
     }
 
     usedHelpers.add("html");
     const body = compileNodeIntoTemplate(node);
-    return `html\`${body}\``;
+    return keyExpr !== undefined ? `html\`${body}\`.withKey(${keyExpr})` : `html\`${body}\``;
   }
 
   walkForJsx(ast.program, (jsxNode) => {

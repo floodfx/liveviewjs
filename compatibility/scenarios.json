@@ -775,6 +775,55 @@
           "waitForText": "deferred-note|phoenix"
         }
       ]
+    },
+    {
+      "id": "rendering.keyed.moves",
+      "capabilityId": "rendering.diff-and-statics",
+      "path": "/scenarios/rendering.keyed.moves",
+      "actions": [
+        {
+          "type": "click",
+          "selector": "#reverse-items",
+          "checkpoint": "after-reverse-items",
+          "waitForSelector": "[data-oracle-state='step']",
+          "waitForText": "reversed"
+        },
+        {
+          "type": "click",
+          "selector": "#move-top-update",
+          "checkpoint": "after-move-top-update",
+          "waitForSelector": "[data-oracle-state='step']",
+          "waitForText": "moved-top-updated"
+        },
+        {
+          "type": "click",
+          "selector": "#prepend-item",
+          "checkpoint": "after-prepend-item",
+          "waitForSelector": "[data-oracle-state='step']",
+          "waitForText": "prepended"
+        },
+        {
+          "type": "click",
+          "selector": "#delete-second",
+          "checkpoint": "after-delete-second",
+          "waitForSelector": "[data-oracle-state='step']",
+          "waitForText": "deleted-second"
+        },
+        {
+          "type": "click",
+          "selector": "#clear-items",
+          "checkpoint": "after-clear-items",
+          "waitForSelector": "[data-oracle-state='step']",
+          "waitForText": "cleared"
+        },
+        {
+          "type": "click",
+          "selector": "#refill-items",
+          "checkpoint": "after-refill-items",
+          "waitForSelector": "[data-oracle-state='step']",
+          "waitForText": "refilled"
+        }
+      ]
     }
   ]
 }

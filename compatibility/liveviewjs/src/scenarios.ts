@@ -24,6 +24,7 @@ import {
   navigationHistoryPopstateLiveView,
 } from "./navigationHistoryPopstateLive";
 import { navigationDestinationLiveView, navigationPatchRedirectLiveView } from "./navigationLive";
+import { renderingKeyedMovesLiveView } from "./renderingKeyedMovesLive";
 import { renderingStaticsLiveView } from "./renderingStaticsLive";
 import { routingParamsLayoutsRouter } from "./routingParamsLayoutsLive";
 import { streamsLifecycleLiveView } from "./streamsLifecycleLive";
@@ -68,6 +69,7 @@ export const routes: LiveViewRouterInput = mergeRouters(
   {
     "/scenarios/protocol.lifecycle.basic": lifecycleLiveView,
     "/scenarios/rendering.statics.comprehensions": renderingStaticsLiveView,
+    "/scenarios/rendering.keyed.moves": renderingKeyedMovesLiveView,
     "/scenarios/lifecycle.callbacks.core": lifecycleCallbacksLiveView,
     "/scenarios/components.stateful.lifecycle": componentsStatefulLiveView,
     "/scenarios/forms.validation.recovery": formsValidationLiveView,

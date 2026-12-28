@@ -21,7 +21,7 @@
       "status": "supported",
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.html",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/182",
-      "summary": "The pinned Phoenix LiveView 1.2.18 browser client passes all 20 differential protocol scenarios (join, diffs, components & nested teardown, forms & debounce/throttle, reconnect recovery, navigation & history popstate, streams, async, JS commands & JS navigation/exec, hooks & pushEventTo, root/component binary/external uploads, PubSub, tracked statics, and typed routing/layouts) across Node 24, Bun 1.3.11, and Cloudflare workerd.",
+      "summary": "The pinned Phoenix LiveView 1.2.18 browser client passes all 21 differential protocol scenarios (join, diffs & keyed comprehension moves, components & nested teardown, forms & debounce/throttle, reconnect recovery, navigation & history popstate, streams, async, JS commands & JS navigation/exec, hooks & pushEventTo, root/component binary/external uploads, PubSub, tracked statics, and typed routing/layouts) across Node 24, Bun 1.3.11, and Cloudflare workerd.",
       "gaps": [],
       "evidence": {
         "types": [
@@ -168,13 +168,11 @@
       "id": "rendering.diff-and-statics",
       "area": "Rendering",
       "title": "Diff rendering, comprehensions, and template statics",
-      "status": "partial",
+      "status": "supported",
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.Engine.html",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/177",
-      "summary": "Signed data-phx-static tokens, shared template pools (p), root tracking (r: 1), keyed comprehensions (k/kc), LiveComponent sibling statics deduplication, and compile-time TSX static hoisting are verified differentially against Phoenix 1.2.18 across Node, Bun, and workerd.",
-      "gaps": [
-        "Add keyed comprehension reorder/move (km) diffing"
-      ],
+      "summary": "Signed data-phx-static tokens, shared template pools (p), root tracking (r: 1), keyed comprehensions with reorder/move diffing (k/kc/km), LiveComponent sibling statics deduplication, and compile-time TSX static hoisting are verified differentially against Phoenix 1.2.18 across Node, Bun, and workerd.",
+      "gaps": [],
       "evidence": {
         "types": [
           "packages/liveviewjs/src/server/templates/htmlSafeString.ts#encodeTemplateStatics",
@@ -182,16 +180,23 @@
         ],
         "conformance": [
           "compatibility/fixtures/phoenix-live-view/1.2.18/rendering.statics.comprehensions.json#rendering.statics.comprehensions",
-          "compatibility/fixtures/liveviewjs/1.2.18/rendering.statics.comprehensions.json#rendering.statics.comprehensions"
+          "compatibility/fixtures/liveviewjs/1.2.18/rendering.statics.comprehensions.json#rendering.statics.comprehensions",
+          "compatibility/fixtures/phoenix-live-view/1.2.18/rendering.keyed.moves.json#rendering.keyed.moves",
+          "compatibility/fixtures/liveviewjs/1.2.18/rendering.keyed.moves.json#rendering.keyed.moves"
         ],
         "integration": [
           "compatibility/phoenix/test/liveview_oracle_web/live/rendering_statics_live_test.exs#shared badge templates",
           "compatibility/liveviewjs/src/renderingStaticsLive.tsx#renderingStaticsLiveView",
+          "compatibility/phoenix/test/liveview_oracle_web/live/rendering_keyed_moves_live_test.exs#supports keyed comprehension reorder",
+          "compatibility/liveviewjs/src/renderingKeyedMovesLive.tsx#renderingKeyedMovesLiveView",
+          "packages/liveviewjs/src/server/templates/diff.property.test.tsx#Keyed comprehension moves",
           "packages/liveviewjs/src/server/socket/ws/wsHandler.test.ts#empty-to-non-empty comprehensions"
         ],
         "browser": [
           "compatibility/fixtures/phoenix-live-view/1.2.18/rendering.statics.comprehensions.json#after-toggle-details",
-          "compatibility/fixtures/liveviewjs/1.2.18/rendering.statics.comprehensions.json#after-toggle-details"
+          "compatibility/fixtures/liveviewjs/1.2.18/rendering.statics.comprehensions.json#after-toggle-details",
+          "compatibility/fixtures/phoenix-live-view/1.2.18/rendering.keyed.moves.json#after-refill-items",
+          "compatibility/fixtures/liveviewjs/1.2.18/rendering.keyed.moves.json#after-refill-items"
         ],
         "runtimes": [
           "compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening",
@@ -660,7 +665,7 @@
       "status": "supported",
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.Socket.html",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/160",
-      "summary": "Production-hardened subpath adapters (liveviewjs/web, liveviewjs/node, liveviewjs/bun, liveviewjs/workerd) with WebSocket Origin 403 enforcement, Secure cookie auto-detection, WS payload size guards, and Cloudflare Durable Object helpers pass all 20 differential scenarios across Node 24, Bun 1.3.11, and Cloudflare workerd.",
+      "summary": "Production-hardened subpath adapters (liveviewjs/web, liveviewjs/node, liveviewjs/bun, liveviewjs/workerd) with WebSocket Origin 403 enforcement, Secure cookie auto-detection, WS payload size guards, and Cloudflare Durable Object helpers pass all 21 differential scenarios across Node 24, Bun 1.3.11, and Cloudflare workerd.",
       "gaps": [],
       "evidence": {
         "types": [
@@ -758,7 +763,7 @@
       "status": "partial",
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveViewTest.html",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/184",
-      "summary": "Hermetic Playwright differential recording verifies all 20 scenarios against Phoenix 1.2.18 across Node 24, Bun 1.3.11, and Cloudflare workerd on Chromium with strict runtime hygiene, complemented by the apps/examples Playwright smoke suite; Firefox and WebKit browser coverage remain.",
+      "summary": "Hermetic Playwright differential recording verifies all 21 scenarios against Phoenix 1.2.18 across Node 24, Bun 1.3.11, and Cloudflare workerd on Chromium with strict runtime hygiene, complemented by the apps/examples Playwright smoke suite; Firefox and WebKit browser coverage remain.",
       "gaps": [
         "Expand browser matrix to Firefox and WebKit beyond Chromium"
       ],
