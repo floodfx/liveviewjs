@@ -16,9 +16,9 @@ const TAX_RATE = 0.0825;
 
 export const SORT_OPTIONS: readonly { key: SortKey; label: string }[] = [
   { key: "featured", label: "Featured" },
-  { key: "price-asc", label: "Price: Low \u2192 High" },
-  { key: "price-desc", label: "Price: High \u2192 Low" },
-  { key: "title-asc", label: "Title A\u2013Z" },
+  { key: "price-asc", label: "Price \u2191" },
+  { key: "price-desc", label: "Price \u2193" },
+  { key: "title-asc", label: "A\u2013Z" },
 ];
 
 export const SHIPPING_METHODS: Record<
@@ -67,7 +67,7 @@ const checkoutSchema = z.object({
   deliveryNotes: z.string().max(240, "Delivery notes must be 240 characters or fewer"),
   acceptDemoTerms: checkboxBoolean.refine(
     (val) => val === true,
-    "Please acknowledge this is a demo checkout (no real payment)"
+    "Confirm demo checkout to continue"
   ),
 });
 

@@ -34,7 +34,7 @@ export type {
 export function createLiveDashboardLiveView(_basePath: string = "") {
   return createLiveView<LiveDashboardContext, LiveDashboardEvents, LiveDashboardInfos>({
     mount(socket) {
-      socket.pageTitle("Wikipedia Real-Time Firehose");
+      socket.pageTitle("Wikimedia Live");
       socket.streamConfigure<WikiEditItem>("edits", {
         domId: (item) => `wiki-edit-${item.id}`,
       });
@@ -151,7 +151,7 @@ export function createLiveDashboardLiveView(_basePath: string = "") {
 
     render(ctx, meta) {
       return (
-        <main id="showcase-live-dashboard" class="space-y-5">
+        <main id="showcase-live-dashboard" class="space-y-4">
           <DashboardHeader ctx={ctx} />
           {ctx.apiError ? <DashboardErrorBanner apiError={ctx.apiError} /> : null}
           <DashboardKpiGrid ctx={ctx} />

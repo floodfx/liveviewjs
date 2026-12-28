@@ -87,7 +87,7 @@ export function createHackerNewsLiveView(basePath: string = "") {
 
   return createLiveView<HackerNewsContext, HackerNewsEvents, HackerNewsInfos>({
     mount(socket) {
-      socket.pageTitle("HackerNews Live");
+      socket.pageTitle("HN Live");
       socket.assign({
         feed: "top",
         searchQuery: "",
@@ -118,7 +118,7 @@ export function createHackerNewsLiveView(basePath: string = "") {
       const feedChanged = feed !== socket.context.feed;
       const tabLabel = HN_FEED_TABS.find((t) => t.id === feed)?.label ?? "Top";
 
-      socket.pageTitle(`HackerNews Live · ${tabLabel}`);
+      socket.pageTitle(`HN Live · ${tabLabel}`);
       socket.assign({ feed, searchQuery });
 
       if (socket.connected && (feedChanged || socket.context.stories.length === 0)) {
@@ -239,8 +239,8 @@ export function createHackerNewsLiveView(basePath: string = "") {
           : null;
 
       return (
-        <main id="showcase-hacker-news" class="space-y-5">
-          <HackerNewsHeader ctx={ctx} visibleCount={visibleStories.length} />
+        <main id="showcase-hacker-news" class="space-y-4">
+          <HackerNewsHeader ctx={ctx} />
           {ctx.apiError ? <HackerNewsErrorBanner apiError={ctx.apiError} /> : null}
           <HackerNewsStoryList
             visibleStories={visibleStories}

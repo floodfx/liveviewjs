@@ -49,7 +49,7 @@ export function createShopLiveView(basePath: string = "") {
 
   return createLiveView<ShopContext, ShopEvents>({
     mount(socket) {
-      socket.pageTitle("Shopify Storefront");
+      socket.pageTitle("Studio Shop");
       socket.assign({
         catalog: AsyncResult.loading<ShopCatalogData>(),
         collection: "",
@@ -85,7 +85,7 @@ export function createShopLiveView(basePath: string = "") {
         ...(shouldFetch ? { loadedFetchKey: fetchKey } : {}),
       });
 
-      const titleParts = ["Shopify Storefront"];
+      const titleParts = ["Studio Shop"];
       if (collection) {
         titleParts.push(collection.charAt(0).toUpperCase() + collection.slice(1));
       }
@@ -287,7 +287,7 @@ export function createShopLiveView(basePath: string = "") {
         ctx.collection.length > 0 || ctx.q.trim().length > 0 || ctx.sort !== "featured";
 
       return (
-        <main id="showcase-shop" class="space-y-6">
+        <main id="showcase-shop" class="space-y-5">
           <ShopHeader
             totals={totals}
             routePath={routePath}
@@ -308,7 +308,6 @@ export function createShopLiveView(basePath: string = "") {
                 products={sortedProducts}
                 activeCollectionTitle={data.activeCollectionTitle}
                 q={ctx.q}
-                sort={ctx.sort}
                 reloading={reloading}
               />
             )}

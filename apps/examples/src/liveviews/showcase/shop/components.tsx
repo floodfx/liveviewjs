@@ -1,5 +1,4 @@
 import { Checkbox, Form, Input, JS, Link, LiveForm, Select, Textarea } from "liveviewjs";
-import { MOCK_SHOP_API_URL } from "./api";
 import {
   buildShopHref,
   formatMoney,
@@ -91,64 +90,11 @@ export function ShopFiltersBar({
   hasActiveFilters,
 }: ShopFiltersBarProps) {
   return (
-    <div class="space-y-4 px-6 py-4">
-      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <form
-          id="shop-search-form"
-          phx-change="search"
-          phx-submit="search"
-          class="relative flex-1 md:max-w-md">
-          <label for="shop-search-input" class="sr-only">
-            Search products
-          </label>
-          <input
-            id="shop-search-input"
-            type="search"
-            name="q"
-            value={q}
-            phx-debounce="200"
-            autocomplete="off"
-            placeholder="Search hoodies, sneakers, sunnies, cotton..."
-            class="block w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3.5 py-2 text-sm text-slate-900 shadow-xs transition placeholder:text-slate-400 focus:border-brand focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/25"
-          />
-        </form>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Sort:</span>
-          <div
-            id="shop-sort-controls"
-            role="group"
-            aria-label="Sort products"
-            class="inline-flex flex-wrap gap-1.5">
-            {SORT_OPTIONS.map((opt) => {
-              const active = sort === opt.key;
-              return (
-                <Link
-                  id={`shop-sort-${opt.key}`}
-                  patch={buildShopHref(routePath, {
-                    collection,
-                    q,
-                    sort: opt.key,
-                    embed: embedParam,
-                  })}
-                  class={
-                    active
-                      ? "rounded-lg border border-brand bg-brand px-3 py-1.5 text-xs font-semibold text-white no-underline shadow-xs"
-                      : "rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 no-underline transition hover:border-brand hover:text-brand-dark"
-                  }>
-                  {opt.label}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* Collection Filter Pills */}
+    <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
       <nav
         id="shop-collection-pills"
         aria-label="Filter by collection"
-        class="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+        class="flex flex-wrap items-center gap-1.5">
         <Link
           id="shop-collection-all"
           patch={buildShopHref(routePath, {
@@ -159,10 +105,10 @@ export function ShopFiltersBar({
           })}
           class={
             collection === ""
-              ? "rounded-full border border-brand bg-teal-50 px-3.5 py-1 text-xs font-semibold text-brand-dark no-underline ring-1 ring-brand/20"
-              : "rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1 text-xs font-medium text-slate-600 no-underline transition hover:border-brand/50 hover:bg-teal-50/50 hover:text-brand-dark"
+              ? "rounded-full border border-brand bg-teal-50 px-3 py-1 text-xs font-semibold text-brand-dark no-underline ring-1 ring-brand/20"
+              : "rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600 no-underline transition hover:border-brand/50 hover:bg-teal-50/50 hover:text-brand-dark"
           }>
-          All Products
+          All
         </Link>
         {collections.map((col) => {
           const active = collection === col.handle;
@@ -178,8 +124,8 @@ export function ShopFiltersBar({
               })}
               class={
                 active
-                  ? "rounded-full border border-brand bg-teal-50 px-3.5 py-1 text-xs font-semibold text-brand-dark no-underline ring-1 ring-brand/20"
-                  : "rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1 text-xs font-medium text-slate-600 no-underline transition hover:border-brand/50 hover:bg-teal-50/50 hover:text-brand-dark"
+                  ? "rounded-full border border-brand bg-teal-50 px-3 py-1 text-xs font-semibold text-brand-dark no-underline ring-1 ring-brand/20"
+                  : "rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600 no-underline transition hover:border-brand/50 hover:bg-teal-50/50 hover:text-brand-dark"
               }>
               {col.title}
             </Link>
@@ -190,11 +136,38 @@ export function ShopFiltersBar({
             id="shop-clear-filters-btn"
             type="button"
             phx-click="clear-filters"
-            class="ml-auto rounded-full border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 hover:border-slate-300 hover:text-slate-900">
-            Reset filters
+            class="rounded-full border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-500 hover:border-slate-300 hover:text-slate-900">
+            Reset
           </button>
         ) : null}
       </nav>
+
+      <div
+        id="shop-sort-controls"
+        role="group"
+        aria-label="Sort products"
+        class="inline-flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-slate-100/80 p-0.5">
+        {SORT_OPTIONS.map((opt) => {
+          const active = sort === opt.key;
+          return (
+            <Link
+              id={`shop-sort-${opt.key}`}
+              patch={buildShopHref(routePath, {
+                collection,
+                q,
+                sort: opt.key,
+                embed: embedParam,
+              })}
+              class={
+                active
+                  ? "rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-brand-dark no-underline shadow-xs ring-1 ring-brand/25"
+                  : "rounded-md px-2.5 py-1 text-xs font-medium text-slate-600 no-underline transition hover:bg-white/60 hover:text-slate-900"
+              }>
+              {opt.label}
+            </Link>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -214,42 +187,43 @@ export function ShopHeader({
   hasActiveFilters,
 }: ShopHeaderProps) {
   return (
-    <section class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
-      <div class="border-b border-slate-200/80 bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 px-6 py-5 text-white">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-          <div class="space-y-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="inline-flex items-center gap-1.5 rounded-full border border-brand/40 bg-brand/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-brand">
-                <span class="h-1.5 w-1.5 rounded-full bg-brand"></span>
-                mock.shop GraphQL
-              </span>
-              <span class="rounded-full border border-slate-700 bg-slate-800/80 px-2.5 py-0.5 font-mono text-[11px] text-slate-300">
-                Zero-Auth Storefront
-              </span>
-            </div>
-            <h1 class="m-0 font-display text-2xl font-bold tracking-tight text-white">
-              LiveViewJS <span class="text-brand">Catalog Storefront</span>
-            </h1>
-            <p class="m-0 max-w-2xl text-sm text-slate-300">
-              Real-time Shopify Storefront GraphQL catalog with debounced URL-synced search,
-              keyed-move (<code class="font-mono text-xs text-brand">km</code>) sorting, variant
-              quick-view, and instant JS-command cart drawer.
-            </p>
-          </div>
+    <header class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
+        <h1 class="m-0 font-display text-xl font-bold tracking-tight text-slate-900">
+          Studio <span class="text-brand">Shop</span>
+        </h1>
+
+        <div class="flex flex-1 flex-wrap items-center justify-end gap-2.5">
+          <form
+            id="shop-search-form"
+            phx-change="search"
+            phx-submit="search"
+            class="relative min-w-[200px] flex-1 sm:max-w-xs">
+            <label for="shop-search-input" class="sr-only">
+              Search products
+            </label>
+            <input
+              id="shop-search-input"
+              type="search"
+              name="q"
+              value={q}
+              phx-debounce="200"
+              autocomplete="off"
+              placeholder="Search apparel..."
+              class="block w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-1.5 text-sm text-slate-900 shadow-xs transition placeholder:text-slate-400 focus:border-brand focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/25"
+            />
+          </form>
 
           <button
             id="shop-open-cart-btn"
             type="button"
             phx-click={openCartDrawerCmd}
-            class="inline-flex items-center gap-3 rounded-xl border border-brand/50 bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:border-brand-dark hover:bg-brand-dark">
-            <span>Cart</span>
-            <span
-              id="shop-cart-badge"
-              class="inline-flex min-w-6 items-center justify-center rounded-full bg-slate-950/30 px-2 py-0.5 font-mono text-xs font-bold text-white">
-              {totals.itemCount}
+            class="inline-flex items-center gap-2 rounded-lg border border-brand bg-brand px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:border-brand-dark hover:bg-brand-dark">
+            <span>
+              Cart (<span id="shop-cart-badge">{totals.itemCount}</span>)
             </span>
             {totals.itemCount > 0 ? (
-              <span class="border-l border-white/25 pl-2.5 font-mono text-xs font-medium text-white/95">
+              <span class="border-l border-white/25 pl-2 font-mono text-xs font-medium text-white/95">
                 {formatMoney(totals.subtotal, totals.currencyCode)}
               </span>
             ) : null}
@@ -266,7 +240,7 @@ export function ShopHeader({
         collections={collections}
         hasActiveFilters={hasActiveFilters}
       />
-    </section>
+    </header>
   );
 }
 
@@ -275,14 +249,8 @@ export function ShopLoadingState() {
     <section
       id="shop-loading-state"
       aria-busy="true"
-      class="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs">
-      <div class="flex items-center justify-between">
-        <p class="m-0 text-sm font-medium text-slate-600">
-          Loading live catalog from{" "}
-          <code class="font-mono text-xs text-brand-dark">mock.shop/api</code>...
-        </p>
-        <span class="h-2.5 w-2.5 animate-pulse rounded-full bg-brand"></span>
-      </div>
+      aria-label="Loading products"
+      class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
       <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {[1, 2, 3, 4, 5, 6].map((n) => (
           <div key={n} class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-4">
@@ -301,25 +269,17 @@ export function ShopErrorBanner({ error }: { error: string }) {
     <section
       id="shop-api-error-banner"
       role="alert"
-      class="rounded-2xl border border-rose-200 bg-rose-50/90 p-6 shadow-xs">
+      class="rounded-xl border border-rose-200 bg-rose-50 px-5 py-4 shadow-xs">
       <div class="flex flex-wrap items-center justify-between gap-4">
-        <div class="space-y-1">
-          <h2 class="m-0 font-display text-base font-bold text-rose-950">
-            Live API unavailable &mdash; check connection
-          </h2>
-          <p class="m-0 text-sm text-rose-800">
-            Could not load products from{" "}
-            <code class="rounded bg-rose-100 px-1.5 py-0.5 font-mono text-xs">
-              {MOCK_SHOP_API_URL}
-            </code>
-            : {error}
-          </p>
+        <div class="space-y-0.5">
+          <h2 class="m-0 font-display text-sm font-bold text-rose-950">Live API unavailable</h2>
+          <p class="m-0 font-mono text-xs text-rose-800">{error}</p>
         </div>
         <button
           id="shop-retry-btn"
           type="button"
           phx-click="retry-catalog"
-          class="rounded-lg border-rose-300 bg-white px-4 py-2 text-sm font-semibold text-rose-900 shadow-xs hover:border-rose-400 hover:bg-rose-100">
+          class="rounded-lg border-rose-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-rose-900 shadow-xs hover:border-rose-400 hover:bg-rose-100">
           Retry
         </button>
       </div>
@@ -331,7 +291,6 @@ export interface ShopProductGridProps {
   products: readonly ShopProduct[];
   activeCollectionTitle: string | null;
   q: string;
-  sort: SortKey;
   reloading: boolean;
 }
 
@@ -339,58 +298,47 @@ export function ShopProductGrid({
   products,
   activeCollectionTitle,
   q,
-  sort,
   reloading,
 }: ShopProductGridProps) {
   return (
-    <section class="space-y-4">
+    <section class="space-y-3.5">
       <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-        <p id="shop-results-meta" class="m-0 text-sm text-slate-600">
-          Showing <strong class="font-semibold text-slate-900">{products.length}</strong>{" "}
-          {products.length === 1 ? "product" : "products"}
+        <p id="shop-results-meta" class="m-0 text-xs text-slate-500">
+          <strong class="font-semibold text-slate-800">{products.length}</strong>{" "}
+          {products.length === 1 ? "item" : "items"}
           {activeCollectionTitle ? (
             <>
-              {" "}
-              in <strong class="text-brand-dark">{activeCollectionTitle}</strong>
+              {" · "}
+              <strong class="text-slate-700">{activeCollectionTitle}</strong>
             </>
           ) : null}
           {q.trim() ? (
             <>
-              {" "}
-              matching{" "}
-              <code class="rounded bg-slate-200/70 px-1.5 py-0.5 font-mono text-xs text-slate-800">
-                {q.trim()}
-              </code>
+              {" · "}
+              <span class="font-mono text-slate-700">&ldquo;{q.trim()}&rdquo;</span>
             </>
           ) : null}
         </p>
-        <div class="flex items-center gap-2 text-xs text-slate-500">
-          {reloading ? (
-            <span
-              id="shop-reloading-indicator"
-              class="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-2.5 py-0.5 font-medium text-brand-dark">
-              <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-brand"></span>
-              Syncing catalog...
-            </span>
-          ) : (
-            <span class="font-mono text-[11px] text-slate-400">keyed grid ({sort})</span>
-          )}
-        </div>
+        {reloading ? (
+          <span
+            id="shop-reloading-indicator"
+            class="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-medium text-brand-dark">
+            <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-brand"></span>
+            Updating...
+          </span>
+        ) : null}
       </div>
 
       {products.length === 0 ? (
         <div
           id="shop-empty-results"
           class="rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center shadow-xs">
-          <h2 class="mb-1 text-base font-semibold text-slate-900">No matching products found</h2>
-          <p class="mx-auto mb-4 max-w-md text-sm text-slate-600">
-            Try clearing your search query or switching to another collection.
-          </p>
+          <h2 class="mb-3 text-sm font-semibold text-slate-900">No matching products</h2>
           <button
             type="button"
             phx-click="clear-filters"
-            class="border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark">
-            Show All Products
+            class="border-brand bg-brand px-4 py-1.5 text-xs text-white hover:border-brand-dark hover:bg-brand-dark">
+            Show All
           </button>
         </div>
       ) : (
@@ -426,39 +374,35 @@ export function ShopProductGrid({
                   <span
                     class={
                       inStock
-                        ? "absolute top-3 left-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 shadow-xs backdrop-blur-xs"
-                        : "absolute top-3 left-3 rounded-full bg-rose-50/95 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 shadow-xs"
+                        ? "absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-medium text-emerald-700 shadow-xs backdrop-blur-xs"
+                        : "absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-rose-50/95 px-2 py-0.5 text-[11px] font-medium text-rose-700 shadow-xs"
                     }>
+                    <span
+                      class={
+                        inStock
+                          ? "h-1.5 w-1.5 rounded-full bg-emerald-500"
+                          : "h-1.5 w-1.5 rounded-full bg-rose-500"
+                      }
+                    />
                     {inStock ? "In Stock" : "Sold Out"}
                   </span>
-                  {product.variants.length > 1 ? (
-                    <span class="absolute right-3 bottom-3 rounded-full bg-slate-950/75 px-2.5 py-0.5 font-mono text-[11px] font-medium text-white backdrop-blur-xs">
-                      {product.variants.length} variants
-                    </span>
-                  ) : null}
                 </button>
 
-                <div class="flex flex-1 flex-col gap-3 p-4">
+                <div class="flex flex-1 flex-col gap-2.5 p-4">
                   <div class="flex items-start justify-between gap-2">
-                    <h2 class="m-0 font-display text-base leading-snug font-semibold text-slate-900">
+                    <h2 class="m-0 font-display text-sm leading-snug font-semibold text-slate-900">
                       <button
                         type="button"
                         phx-click="open-product"
                         phx-value-product_id={product.id}
-                        class="border-0 bg-transparent p-0 text-left font-display text-base font-semibold text-slate-900 shadow-none hover:bg-transparent hover:text-brand-dark">
+                        class="border-0 bg-transparent p-0 text-left font-display text-sm font-semibold text-slate-900 shadow-none hover:bg-transparent hover:text-brand-dark">
                         {product.title}
                       </button>
                     </h2>
-                    <span class="shrink-0 font-mono text-sm font-bold text-brand-dark">
+                    <span class="shrink-0 font-mono text-sm font-bold text-slate-900">
                       {formatProductPrice(product)}
                     </span>
                   </div>
-
-                  {product.description ? (
-                    <p class="m-0 line-clamp-2 text-xs leading-relaxed text-slate-600">
-                      {product.description}
-                    </p>
-                  ) : null}
 
                   {colorOption && colorOption.values.length > 0 ? (
                     <div class="flex flex-wrap items-center gap-1.5">
@@ -481,12 +425,12 @@ export function ShopProductGrid({
                     </div>
                   ) : null}
 
-                  <div class="mt-auto flex items-center gap-2 pt-2">
+                  <div class="mt-auto flex items-center gap-2 pt-1.5">
                     <button
                       type="button"
                       phx-click="open-product"
                       phx-value-product_id={product.id}
-                      class="flex-1 rounded-lg border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-brand hover:text-brand-dark">
+                      class="flex-1 rounded-lg border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-brand hover:text-brand-dark">
                       Quick View
                     </button>
                     {defaultVariant && defaultVariant.availableForSale ? (
@@ -713,14 +657,13 @@ export function ShopOrderConfirmation({ order }: { order: DemoOrderSummary }) {
       <div class="flex items-start justify-between gap-2">
         <div>
           <span class="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-800">
-            Demo Order Confirmed
+            Order Confirmed
           </span>
           <h3 class="mt-1.5 mb-0.5 font-display text-base font-bold text-emerald-950">
-            Thank you, {order.fullName}!
+            Thank you, {order.fullName}
           </h3>
           <p class="m-0 text-xs text-emerald-900/80">
-            Order <strong class="font-mono">{order.orderNumber}</strong> placed at {order.placedAt}.
-            No real payment was charged.
+            Order <strong class="font-mono">{order.orderNumber}</strong> &middot; {order.placedAt}
           </p>
         </div>
       </div>
@@ -759,7 +702,7 @@ export function ShopOrderConfirmation({ order }: { order: DemoOrderSummary }) {
       </ul>
 
       <div class="flex items-center justify-between border-t border-emerald-200/80 pt-2.5 text-sm font-bold text-emerald-950">
-        <span>Demo Total Paid</span>
+        <span>Total</span>
         <span class="font-mono">{formatMoney(order.total, order.currencyCode)}</span>
       </div>
 
@@ -785,12 +728,7 @@ export interface ShopCheckoutFormProps {
 export function ShopCheckoutForm({ checkoutForm, csrfToken, totals }: ShopCheckoutFormProps) {
   return (
     <section class="space-y-3 border-t border-slate-200 pt-4">
-      <div class="flex items-center justify-between">
-        <h3 class="m-0 font-display text-sm font-bold text-slate-900">Demo Checkout</h3>
-        <span class="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-600">
-          Zod Validated &middot; No Payment
-        </span>
-      </div>
+      <h3 class="m-0 font-display text-sm font-bold text-slate-900">Demo checkout</h3>
 
       <Form
         id="shop-checkout-form"
@@ -838,7 +776,7 @@ export function ShopCheckoutForm({ checkoutForm, csrfToken, totals }: ShopChecko
         <Checkbox
           for={checkoutForm}
           name="acceptDemoTerms"
-          label="I understand this is a demo checkout — no real payment is processed."
+          label="Demo checkout"
           wrapperClass="flex flex-wrap items-start gap-2.5 pt-1"
           labelClass="order-2 mb-0 flex-1 cursor-pointer text-xs leading-snug font-medium text-slate-700"
           errorClass="invalid-feedback order-3 w-full"
@@ -848,7 +786,7 @@ export function ShopCheckoutForm({ checkoutForm, csrfToken, totals }: ShopChecko
           id="shop-place-order-btn"
           type="submit"
           class="mt-1 w-full rounded-xl border-brand bg-brand py-2.5 text-sm font-semibold text-white shadow-xs hover:border-brand-dark hover:bg-brand-dark">
-          Place Demo Order &middot; {formatMoney(totals.total, totals.currencyCode)}
+          Place Order &middot; {formatMoney(totals.total, totals.currencyCode)}
         </button>
       </Form>
     </section>
@@ -914,10 +852,7 @@ export function ShopCartDrawer({
               id="shop-cart-empty"
               class="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-10 text-center">
               <p class="mb-1 text-sm font-semibold text-slate-800">Your cart is empty</p>
-              <p class="m-0 text-xs text-slate-500">
-                Add any item from the live Shopify catalog to test server-computed totals and demo
-                checkout validation.
-              </p>
+              <p class="m-0 text-xs text-slate-500">Add items from the catalog to get started.</p>
             </div>
           ) : null}
 
