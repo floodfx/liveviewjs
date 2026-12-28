@@ -15,7 +15,17 @@ jobs:
   roadmap-contract:
     name: ci / static
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -33,6 +43,13 @@ jobs:
         run: npm run dist
       - name: Run workspace tests
         run: npm test
+      - name: Verify packaged tarballs and subpath exports
+        run: node scripts/verify-pack.mjs
+      - name: Run RedisPubSub integration tests
+        env:
+          NODE_OPTIONS: --experimental-vm-modules
+          REDIS_URL: redis://127.0.0.1:6379
+        run: npm -w liveviewjs exec -- jest --coverage=false src/node/redisPubSub.integration.test.ts
       - name: Validate changesets
         run: npx changeset status --since=HEAD
       - name: Verify roadmap and compatibility contract
