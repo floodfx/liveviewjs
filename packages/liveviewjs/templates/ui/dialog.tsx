@@ -107,6 +107,18 @@ export interface DialogProps {
 /**
  * Accessible Dialog powered by LiveViewJS `JS` commands (zero roundtrip
  * open/close, focus push/pop, Escape key, and overlay click-away).
+ *
+ * @example
+ * ```tsx
+ * <Button phx-click={showDialog("confirm-dialog")}>Open</Button>
+ * <Dialog
+ *   id="confirm-dialog"
+ *   title="Delete snapshot?"
+ *   footer={<Button variant="outline" phx-click={hideDialog("confirm-dialog")}>Cancel</Button>}
+ * >
+ *   <p>This action cannot be undone.</p>
+ * </Dialog>
+ * ```
  */
 export function Dialog(props: DialogProps) {
   const {

@@ -5,6 +5,21 @@ export interface CardProps extends HTMLAttributes {
   children?: JSXChild;
 }
 
+/**
+ * Surface container composed with `CardHeader`, `CardTitle`, `CardDescription`,
+ * `CardAction`, `CardContent`, and `CardFooter`.
+ *
+ * @example
+ * ```tsx
+ * <Card>
+ *   <CardHeader>
+ *     <CardTitle>Deployments</CardTitle>
+ *     <CardDescription>Production edge status.</CardDescription>
+ *   </CardHeader>
+ *   <CardContent>All regions healthy.</CardContent>
+ * </Card>
+ * ```
+ */
 export function Card(props: CardProps) {
   const { class: classAttr, className, children, ...rest } = props;
   return (

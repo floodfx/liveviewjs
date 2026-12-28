@@ -57,6 +57,16 @@ export function buttonVariants(options?: {
   return cn(BASE_CLASSES, VARIANT_CLASSES[variant], SIZE_CLASSES[size], options?.className);
 }
 
+/**
+ * Action button with variants, sizes, and optional loading spinner.
+ *
+ * @example
+ * ```tsx
+ * <Button phx-click="save">Save</Button>
+ * <Button variant="outline" size="sm">Cancel</Button>
+ * <Button loading>Saving</Button>
+ * ```
+ */
 export function Button(props: ButtonProps) {
   const {
     variant = "default",

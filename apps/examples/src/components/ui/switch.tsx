@@ -14,6 +14,11 @@ export interface SwitchProps extends HTMLAttributes {
 /**
  * Accessible Switch toggle (`role="switch"`, `aria-checked`, `data-state`,
  * `data-size`).
+ *
+ * @example
+ * ```tsx
+ * <Switch id="alerts" checked={ctx.alerts} label="Deploy alerts" phx-click="toggle-alerts" />
+ * ```
  */
 export function Switch(props: SwitchProps) {
   const {

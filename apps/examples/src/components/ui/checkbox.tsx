@@ -16,6 +16,11 @@ export interface CheckboxProps extends HTMLAttributes {
  * Accessible Checkbox built on a native `<input type="checkbox">` so it works
  * seamlessly in `<form phx-change / phx-submit>`, with keyboard navigation,
  * and with standalone `phx-click`.
+ *
+ * @example
+ * ```tsx
+ * <Checkbox id="terms" name="terms" checked={ctx.accepted} label="Accept terms" phx-click="toggle-terms" />
+ * ```
  */
 export function Checkbox(props: CheckboxProps) {
   const {

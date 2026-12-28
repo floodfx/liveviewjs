@@ -23,6 +23,17 @@ export function alertVariants(options?: { variant?: AlertVariant; className?: st
   return cn(BASE_CLASSES, VARIANT_CLASSES[variant], options?.className);
 }
 
+/**
+ * Callout banner supporting `default` and `destructive` variants.
+ *
+ * @example
+ * ```tsx
+ * <Alert>
+ *   <AlertTitle>Heads up</AlertTitle>
+ *   <AlertDescription><p>Tokens live in theme.css.</p></AlertDescription>
+ * </Alert>
+ * ```
+ */
 export function Alert(props: AlertProps) {
   const { variant = "default", class: classAttr, className, children, ...rest } = props;
   return (
@@ -76,6 +87,12 @@ export interface FlashGroupProps {
 /**
  * Dismissible FlashGroup built on Alert with instant `JS.hide` dismissal
  * and server `lv:clear-flash` (or custom `clearEvent`).
+ *
+ * @example
+ * ```tsx
+ * <FlashGroup flash={ctx.flash} />
+ * <FlashGroup flash={ctx.flash} clearEvent="clear-flash" />
+ * ```
  */
 export function FlashGroup(props: FlashGroupProps) {
   const { flash = {}, clearEvent = "lv:clear-flash", class: classAttr } = props;

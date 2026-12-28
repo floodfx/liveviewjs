@@ -33,6 +33,16 @@ export function badgeVariants(options?: { variant?: BadgeVariant; className?: st
   return cn(BASE_CLASSES, VARIANT_CLASSES[variant], options?.className);
 }
 
+/**
+ * Status or label pill badge.
+ *
+ * @example
+ * ```tsx
+ * <Badge>Active</Badge>
+ * <Badge variant="secondary">Draft</Badge>
+ * <Badge variant="destructive">Failed</Badge>
+ * ```
+ */
 export function Badge(props: BadgeProps) {
   const { variant = "default", class: classAttr, className, children, ...rest } = props;
   return (

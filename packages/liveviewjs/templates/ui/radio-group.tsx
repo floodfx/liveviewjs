@@ -32,6 +32,16 @@ export interface RadioGroupItemProps extends HTMLAttributes {
 /**
  * Accessible RadioGroupItem backed by a native `<input type="radio">` so form
  * submission, arrow-key navigation, and `phx-change` work out of the box.
+ *
+ * @example
+ * ```tsx
+ * <form phx-change="select-runtime">
+ *   <RadioGroup aria-label="Runtime">
+ *     <RadioGroupItem id="rt-node" name="runtime" value="node" checked={ctx.runtime === "node"} label="Node.js" />
+ *     <RadioGroupItem id="rt-bun" name="runtime" value="bun" checked={ctx.runtime === "bun"} label="Bun" />
+ *   </RadioGroup>
+ * </form>
+ * ```
  */
 export function RadioGroupItem(props: RadioGroupItemProps) {
   const {

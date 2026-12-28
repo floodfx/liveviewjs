@@ -9,6 +9,21 @@ export interface TabsProps extends HTMLAttributes {
   children?: JSXChild;
 }
 
+/**
+ * Responsive Tabs container paired with `TabsList`, `TabsTrigger`, and `TabsContent`.
+ *
+ * @example
+ * ```tsx
+ * <Tabs id="settings-tabs">
+ *   <TabsList>
+ *     <TabsTrigger active={ctx.tab === "account"} phx-click="set-tab" phx-value-tab="account">Account</TabsTrigger>
+ *     <TabsTrigger active={ctx.tab === "security"} phx-click="set-tab" phx-value-tab="security">Security</TabsTrigger>
+ *   </TabsList>
+ *   <TabsContent active={ctx.tab === "account"}>Account settings</TabsContent>
+ *   <TabsContent active={ctx.tab === "security"}>Security settings</TabsContent>
+ * </Tabs>
+ * ```
+ */
 export function Tabs(props: TabsProps) {
   const { orientation = "horizontal", class: classAttr, className, children, ...rest } = props;
   return (

@@ -9,10 +9,12 @@ const buildDir = resolve(scriptsDir, "../build");
 const llmsTxtPath = resolve(buildDir, "llms.txt");
 const llmsFullPath = resolve(buildDir, "llms-full.txt");
 const llmsMirrorDir = resolve(buildDir, "llms");
+const uiRegistryPath = resolve(buildDir, "ui-registry.json");
 
 assert.ok(existsSync(llmsTxtPath), "build/llms.txt must exist");
 assert.ok(existsSync(llmsFullPath), "build/llms-full.txt must exist");
 assert.ok(existsSync(llmsMirrorDir), "build/llms/ raw .md mirror directory must exist");
+assert.ok(existsSync(uiRegistryPath), "build/ui-registry.json must exist");
 
 const llmsTxt = readFileSync(llmsTxtPath, "utf8");
 const llmsTxtBytes = Buffer.byteLength(llmsTxt, "utf8");
@@ -20,6 +22,21 @@ assert.ok(llmsTxtBytes < 4096, `build/llms.txt must be < 4096 bytes (got ${llmsT
 assert.ok(llmsTxt.includes("liveviewjs/web"), "build/llms.txt must list subpath exports");
 assert.ok(llmsTxt.includes("liveviewjs/wasm"), "build/llms.txt must list liveviewjs/wasm subpath export");
 assert.ok(llmsTxt.includes("useState"), "build/llms.txt must include anti-hallucination guardrail");
+assert.ok(llmsTxt.includes("ui-components.md"), "build/llms.txt must link ui-components.md");
+assert.ok(llmsTxt.includes("ui-registry.json"), "build/llms.txt must link ui-registry.json");
+
+const uiRegistry = JSON.parse(readFileSync(uiRegistryPath, "utf8"));
+assert.ok(
+  Array.isArray(uiRegistry.components) && uiRegistry.components.length >= 21,
+  "build/ui-registry.json must contain >= 21 components"
+);
+const dialogEntry = uiRegistry.components.find((c) => c.name === "dialog");
+assert.ok(dialogEntry?.exports?.includes("showDialog"), "ui-registry.json dialog entry must list exports");
+assert.ok(dialogEntry?.usage?.includes("showDialog("), "ui-registry.json dialog entry must include usage");
+assert.ok(
+  existsSync(resolve(llmsMirrorDir, "misc/ui-components.md")),
+  "build/llms/misc/ui-components.md must exist"
+);
 
 const llmsFull = readFileSync(llmsFullPath, "utf8");
 assert.ok(llmsFull.includes("Anti-Hallucination Guardrails"), "build/llms-full.txt must include guardrails");

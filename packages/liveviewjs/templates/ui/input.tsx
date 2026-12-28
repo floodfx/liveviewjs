@@ -65,6 +65,17 @@ export interface TextFieldProps extends InputProps {
   error?: string | null;
 }
 
+/**
+ * Labeled input field with description and server-side error display.
+ * Pair with `<form novalidate phx-change="validate" phx-submit="submit">`.
+ *
+ * @example
+ * ```tsx
+ * <form novalidate phx-change="validate" phx-submit="save">
+ *   <TextField id="email" name="email" type="email" label="Email" value={ctx.email} error={ctx.error} />
+ * </form>
+ * ```
+ */
 export function TextField(props: TextFieldProps) {
   const { id, name, label, description, error, required = false, ...rest } = props;
   return (

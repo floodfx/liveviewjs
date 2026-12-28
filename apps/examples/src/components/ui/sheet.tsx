@@ -126,6 +126,20 @@ export interface SheetProps {
 
 /**
  * Slide-over Sheet / Drawer powered by LiveViewJS `JS` commands.
+ * Supports all four sides: `"top" | "right" | "bottom" | "left"`.
+ *
+ * @example
+ * ```tsx
+ * <Button phx-click={showSheet("nav-sheet", "left")}>Open Left</Button>
+ * <Sheet
+ *   id="nav-sheet"
+ *   side="left"
+ *   title="Navigation"
+ *   footer={<Button variant="outline" phx-click={hideSheet("nav-sheet", "left")}>Close</Button>}
+ * >
+ *   <p>Sheet content.</p>
+ * </Sheet>
+ * ```
  */
 export function Sheet(props: SheetProps) {
   const {

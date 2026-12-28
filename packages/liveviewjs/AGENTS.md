@@ -128,3 +128,33 @@ export const handler = createLiveViewHandler({
 });
 ```
 Serve `handler` with `serveNode(handler)` (`liveviewjs/node`), `serveBun(handler)` (`liveviewjs/bun`), `createWorkerdHandler(handler)` / `createWorkerdDurableObjectClass(...)` (`liveviewjs/workerd`), or run entirely client-side inside a browser Web Worker with `createWasmWorkerHost({ handler })` + `createWasmSocketTransport({ worker })` + `renderStaticRoutes(...)` (`liveviewjs/wasm`).
+
+## UI Components (`npx liveviewjs add`)
+
+LiveViewJS ships 19 copy-into-project TSX UI components styled with Tailwind v4 semantic CSS tokens (`theme.css`) and zero client-side React dependencies.
+
+```bash
+npx liveviewjs list --json                        # Discover all components, exports, aliases, usage
+npx liveviewjs info dialog --json                 # Inspect one component before installing
+npx liveviewjs add button input dialog --dry-run  # Preview files (auto-includes cn.ts, theme.css, index.ts)
+npx liveviewjs add --all --dir src/components/ui  # Install all components into your project
+```
+
+- **Owned files**: `add` copies TSX source files into `app/components/ui/` (or `src/components/ui/`), auto-includes `cn.ts` and `theme.css`, and keeps `index.ts` synced across incremental `add` calls. Import `theme.css` in your stylesheet or HTML template.
+- **UI Anti-Hallucination Guardrails**:
+  - **NEVER install React/Radix UI libraries** (`@radix-ui/*`, `lucide-react`, `shadcn`). Use `npx liveviewjs add <names...>`.
+  - Use `showDialog(id)` / `hideDialog(id)` and `showSheet(id, side)` / `hideSheet(id, side)` (`"top" | "right" | "bottom" | "left"`) for zero-roundtrip overlays instead of client boolean state.
+  - Pair `TextField`, `TextareaField`, and `SelectField` with `<form novalidate phx-change="validate" phx-submit="save">` for server-side validation.
+  - Pass `dropdownId={id}` to `DropdownMenuItem` so selecting an item closes the menu automatically.
+
+```tsx
+import { Button, Dialog, TextField, hideDialog, showDialog } from "../components/ui";
+
+<Button phx-click={showDialog("invite-dialog")}>Invite</Button>
+<Dialog id="invite-dialog" title="Invite teammate">
+  <form novalidate phx-change="validate" phx-submit="invite" class="grid gap-3">
+    <TextField id="email" name="email" type="email" label="Email" value={ctx.email} error={ctx.error} />
+    <Button type="submit" phx-click={hideDialog("invite-dialog")}>Send</Button>
+  </form>
+</Dialog>
+```

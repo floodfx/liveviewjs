@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -174,6 +175,7 @@ const curatedSlugs = [
   "misc/streams",
   "misc/async-operations",
   "misc/static-change-tracking",
+  "misc/ui-components",
   "misc/migration-v0.10-to-v1",
   "misc/protocol-and-compatibility",
 ];
@@ -207,6 +209,7 @@ const llmsTxt = `# LiveViewJS
 
 ## Full Reference & Offline Agent Guides
 - [Complete Documentation Bundle (llms-full.txt)](${siteUrl}/llms-full.txt)
+- [UI Component Registry (JSON)](${siteUrl}/ui-registry.json) — \`npx liveviewjs list --json\`, \`info <name>\`, \`add <names...>\`
 - Offline npm guide: \`./node_modules/liveviewjs/AGENTS.md\`
 - Installable agent skill: \`skills/liveviewjs/SKILL.md\`
 
@@ -252,6 +255,29 @@ ${stripFrontmatter(protocolDocRaw)}
 `;
 
 writeFileSync(resolve(staticDir, "llms-full.txt"), llmsFullTxt, "utf8");
+
+// 5. Emit static ui-registry.json from the built liveviewjs CLI
+const cliPath = resolve(repoRoot, "packages/liveviewjs/dist/cli.mjs");
+assert.ok(
+  existsSync(cliPath),
+  `Missing built CLI at ${cliPath}. Run "npm --prefix packages/liveviewjs run dist" first.`
+);
+const liveviewjsPkg = JSON.parse(
+  readFileSync(resolve(repoRoot, "packages/liveviewjs/package.json"), "utf8")
+);
+const registryOutput = JSON.parse(
+  execFileSync(process.execPath, [cliPath, "list", "--json"], { encoding: "utf8" })
+);
+const uiRegistryPayload = {
+  version: liveviewjsPkg.version,
+  installCommand: "npx liveviewjs add <name...>",
+  components: registryOutput.components,
+};
+writeFileSync(
+  resolve(staticDir, "ui-registry.json"),
+  `${JSON.stringify(uiRegistryPayload, null, 2)}\n`,
+  "utf8"
+);
 
 // Refresh live GitHub star seed for static SSR (falls back cleanly when offline)
 const repoMetaDir = resolve(siteRoot, "src/generated");

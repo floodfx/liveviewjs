@@ -48,6 +48,17 @@ export interface TextareaFieldProps extends TextareaProps {
   showCount?: boolean;
 }
 
+/**
+ * Labeled multi-line textarea field with optional character counter and server error.
+ * Pair with `<form novalidate phx-change="...">` for server-driven validation.
+ *
+ * @example
+ * ```tsx
+ * <form novalidate phx-change="update-notes">
+ *   <TextareaField id="notes" name="notes" label="Notes" value={ctx.notes} maxLength={140} showCount error={ctx.error} />
+ * </form>
+ * ```
+ */
 export function TextareaField(props: TextareaFieldProps) {
   const {
     id,

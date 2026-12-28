@@ -48,6 +48,15 @@ export function AvatarFallback(props: HTMLAttributes & { children?: JSXChild }) 
   );
 }
 
+/**
+ * Circular avatar supporting image `src`, automatic initials fallback, or custom children.
+ *
+ * @example
+ * ```tsx
+ * <Avatar src="/avatars/ada.jpg" alt="Ada Lovelace" size="default" />
+ * <Avatar alt="Barbara Liskov" fallback="BL" size="lg" />
+ * ```
+ */
 export function Avatar(props: AvatarProps) {
   const {
     src,

@@ -6,7 +6,8 @@ description: >
   LiveComponents, TSX templates (`jsxImportSource: "liveviewjs"`), typed routes and cascading
   `_layout.tsx`, Zod forms (`createFormFactory`/`<Form>`/`<Input>`/`<ErrorTag>`), streams
   (`socket.stream`), async assigns (`socket.assignAsync`/`<AsyncResult>`), client `JS` commands,
-  `defineHooks`, chunked/external uploads (`<LiveFileInput>`), PubSub, or `serveNode`/`serveBun`/
+  `defineHooks`, chunked/external uploads (`<LiveFileInput>`), PubSub, copy-in core UI components
+  (`npx liveviewjs add`), or `serveNode`/`serveBun`/
   `createWorkerdHandler`/`createWorkerdDurableObjectClass`/`createWasmWorkerHost`/`createWasmSocketTransport` runtime handlers.
 ---
 
@@ -113,6 +114,22 @@ socket.streamInsert("events", nextItem, { at: 0, limit: 50 });
 await socket.allowUpload("docs", { accept: [".pdf", "image/*"], max_entries: 3, auto_upload: true });
 // <LiveFileInput upload={meta.uploads.docs} />
 ```
+
+## Core UI Components (`npx liveviewjs add`)
+
+LiveViewJS ships 19 copy-into-project TSX UI components styled with Tailwind v4 CSS tokens (`theme.css`):
+
+```bash
+npx liveviewjs list --json                        # Discover all components, exports, aliases, usage
+npx liveviewjs info dialog --json                 # Inspect exports & usage snippet before installing
+npx liveviewjs add button input dialog --dry-run  # Preview files (auto-includes cn.ts, theme.css, index.ts)
+npx liveviewjs add --all --dir src/components/ui  # Copy all components and sync barrel index.ts
+```
+
+- **Never install React/Radix UI packages** (`@radix-ui/*`, `lucide-react`, `shadcn`). Use `npx liveviewjs add` and import the copied TSX files from `app/components/ui` (or `src/components/ui`), and import `theme.css` in your stylesheet/HTML template.
+- **Overlays**: Use `showDialog(id)` / `hideDialog(id)` and `showSheet(id, side)` / `hideSheet(id, side)` (`"top" | "right" | "bottom" | "left"`).
+- **Forms**: Pair `TextField`, `TextareaField`, and `SelectField` with `<form novalidate phx-change="validate" phx-submit="save">`.
+- **Menus**: Pass `dropdownId={id}` to `DropdownMenuItem` so selecting an item closes the menu.
 
 ## Runtime Entrypoints
 

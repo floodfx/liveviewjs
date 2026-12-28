@@ -7,6 +7,14 @@ export interface LabelProps extends HTMLAttributes {
   children?: JSXChild;
 }
 
+/**
+ * Accessible form label with optional required indicator.
+ *
+ * @example
+ * ```tsx
+ * <Label for="email" required>Email</Label>
+ * ```
+ */
 export function Label(props: LabelProps) {
   const { required = false, class: classAttr, className, children, ...rest } = props;
   return (

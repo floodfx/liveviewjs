@@ -1,7 +1,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { resolveRegistryItems, UI_REGISTRY } from "./registry";
+import { findRegistryItem, resolveRegistryItems, UI_REGISTRY } from "./registry";
 
 export interface CliIo {
   stdout: (msg: string) => void;
@@ -13,6 +13,8 @@ export interface AddComponentsResult {
   overwritten: string[];
   skipped: string[];
   targetDir: string;
+  dryRun: boolean;
+  nextSteps: string[];
 }
 
 const DEFAULT_IO: CliIo = {
@@ -88,9 +90,11 @@ export function addUiComponents(options: {
   cwd?: string;
   dir?: string;
   overwrite?: boolean;
+  dryRun?: boolean;
   templatesDir?: string;
 }): AddComponentsResult {
   const cwd = options.cwd ?? process.cwd();
+  const dryRun = Boolean(options.dryRun);
   const templatesDir = options.templatesDir ?? resolveUiTemplatesDir();
   const requested = options.all ? UI_REGISTRY.map((item) => item.name) : options.names;
   const { items, unknown } = resolveRegistryItems(requested);
@@ -105,11 +109,14 @@ export function addUiComponents(options: {
   }
 
   const targetDir = resolve(cwd, options.dir ?? detectDefaultTargetDir(cwd));
-  mkdirSync(targetDir, { recursive: true });
+  if (!dryRun) {
+    mkdirSync(targetDir, { recursive: true });
+  }
 
   const created: string[] = [];
   const overwritten: string[] = [];
   const skipped: string[] = [];
+  const plannedFiles = new Set<string>();
 
   for (const item of items) {
     const srcPath = join(templatesDir, item.file);
@@ -117,12 +124,15 @@ export function addUiComponents(options: {
     if (!existsSync(srcPath)) {
       throw new Error(`Missing template file for "${item.name}": ${srcPath}`);
     }
+    plannedFiles.add(item.file);
     const alreadyExists = existsSync(destPath);
     if (alreadyExists && !options.overwrite) {
       skipped.push(item.file);
       continue;
     }
-    copyFileSync(srcPath, destPath);
+    if (!dryRun) {
+      copyFileSync(srcPath, destPath);
+    }
     if (alreadyExists) {
       overwritten.push(item.file);
     } else {
@@ -130,23 +140,50 @@ export function addUiComponents(options: {
     }
   }
 
-  if (options.all) {
+  // Keep barrel index.ts synced for both incremental `add` and `add --all`
+  const barrelItems = UI_REGISTRY.filter(
+    (item) =>
+      item.exportBarrel &&
+      (plannedFiles.has(item.file) || existsSync(join(targetDir, item.file)))
+  );
+  if (barrelItems.length > 0) {
     const barrelPath = join(targetDir, "index.ts");
-    const barrelLines = UI_REGISTRY.filter((item) => item.exportBarrel).map(
+    const barrelLines = barrelItems.map(
       (item) => `export * from "./${item.file.replace(/\.(tsx|ts)$/, "")}";`
     );
     const barrelContent = `${barrelLines.join("\n")}\n`;
     const barrelExists = existsSync(barrelPath);
-    if (!barrelExists || options.overwrite) {
-      writeFileSync(barrelPath, barrelContent, "utf8");
-      if (barrelExists) overwritten.push("index.ts");
-      else created.push("index.ts");
+    const currentContent = barrelExists ? readFileSync(barrelPath, "utf8") : undefined;
+
+    if (!barrelExists) {
+      if (!dryRun) {
+        writeFileSync(barrelPath, barrelContent, "utf8");
+      }
+      created.push("index.ts");
+    } else if (currentContent !== barrelContent) {
+      if (!dryRun) {
+        writeFileSync(barrelPath, barrelContent, "utf8");
+      }
+      overwritten.push("index.ts");
     } else {
       skipped.push("index.ts");
     }
   }
 
-  return { created, overwritten, skipped, targetDir };
+  const relDir = relative(cwd, targetDir) || ".";
+  const nextSteps: string[] = [];
+  if (plannedFiles.has("theme.css") || existsSync(join(targetDir, "theme.css"))) {
+    nextSteps.push(
+      `Import "${relDir}/theme.css" in your app stylesheet or HTML template for Tailwind v4 theme tokens.`
+    );
+  }
+  if (barrelItems.length > 0) {
+    nextSteps.push(
+      `Import components from "${relDir}" (e.g. import { Button } from "${relDir}").`
+    );
+  }
+
+  return { created, overwritten, skipped, targetDir, dryRun, nextSteps };
 }
 
 function printHelp(io: CliIo): void {
@@ -155,20 +192,33 @@ function printHelp(io: CliIo): void {
       "Usage: liveviewjs <command> [options]",
       "",
       "Commands:",
-      "  add <components...>   Copy LiveViewJS TSX UI components into your project",
-      "  list                  List all available UI components",
+      "  list [--json]                   List all available UI components",
+      "  info <component> [--json]       Show exports, dependencies, and TSX usage snippet",
+      "  add <components...> [options]   Copy LiveViewJS TSX UI components into your project",
       "",
       "Options for `add`:",
-      "  --all                 Copy all components, cn.ts, theme.css, and index.ts",
-      "  --dir <path>          Destination directory (default: app/components/ui or src/components/ui)",
-      "  --overwrite           Overwrite existing files",
+      "  --all                           Copy all components, cn.ts, theme.css, and index.ts",
+      "  --dir <path>                    Destination directory (default: app/components/ui or src/components/ui)",
+      "  --overwrite                     Overwrite existing files",
+      "  --dry-run                       Preview files that would be created/updated without writing",
+      "  --json                          Output structured JSON",
       "",
       "Examples:",
-      "  npx liveviewjs list",
+      "  npx liveviewjs list --json",
+      "  npx liveviewjs info dialog",
       "  npx liveviewjs add button modal tabs",
       "  npx liveviewjs add --all --dir src/components/ui",
     ].join("\n")
   );
+}
+
+function emitError(io: CliIo, json: boolean, message: string): number {
+  if (json) {
+    io.stderr(JSON.stringify({ error: message }, null, 2));
+  } else {
+    io.stderr(`Error: ${message}`);
+  }
+  return 1;
 }
 
 export function runCli(argv: string[], options?: { cwd?: string; io?: CliIo }): number {
@@ -187,19 +237,92 @@ export function runCli(argv: string[], options?: { cwd?: string; io?: CliIo }): 
   }
 
   if (command === "list") {
+    let json = false;
+    for (const arg of rest) {
+      if (arg === "--json") {
+        json = true;
+      } else if (arg === "-h" || arg === "--help") {
+        printHelp(io);
+        return 0;
+      } else {
+        return emitError(io, json, `Unknown option "${arg}".`);
+      }
+    }
+
+    if (json) {
+      io.stdout(JSON.stringify({ components: UI_REGISTRY }, null, 2));
+      return 0;
+    }
+
     io.stdout("Available LiveViewJS UI components:\n");
     const maxLen = Math.max(...UI_REGISTRY.map((item) => item.name.length));
     for (const item of UI_REGISTRY) {
       const pad = " ".repeat(maxLen - item.name.length + 2);
       io.stdout(`  ${item.name}${pad}${item.description}`);
     }
-    io.stdout("\nInstall with: npx liveviewjs add <name...>  or  npx liveviewjs add --all");
+    io.stdout(
+      "\nInspect with: npx liveviewjs info <name>  |  Install with: npx liveviewjs add <name...>  or  --all"
+    );
+    return 0;
+  }
+
+  if (command === "info") {
+    let json = false;
+    const names: string[] = [];
+    for (const arg of rest) {
+      if (arg === "--json") {
+        json = true;
+      } else if (arg === "-h" || arg === "--help") {
+        printHelp(io);
+        return 0;
+      } else if (arg.startsWith("-")) {
+        return emitError(io, json, `Unknown option "${arg}".`);
+      } else {
+        names.push(arg);
+      }
+    }
+
+    if (names.length !== 1) {
+      return emitError(io, json, 'Usage: liveviewjs info <component> [--json]');
+    }
+
+    const item = findRegistryItem(names[0]);
+    if (!item) {
+      const validNames = UI_REGISTRY.map((entry) => entry.name).join(", ");
+      return emitError(
+        io,
+        json,
+        `Unknown component "${names[0]}". Available components: ${validNames}`
+      );
+    }
+
+    const installCommand = `npx liveviewjs add ${item.name}`;
+    if (json) {
+      io.stdout(JSON.stringify({ ...item, installCommand }, null, 2));
+      return 0;
+    }
+
+    const lines = [
+      `${item.name} (${item.file})`,
+      item.description,
+      "",
+      ...(item.aliases?.length ? [`Aliases:      ${item.aliases.join(", ")}`] : []),
+      `Install:      ${installCommand}`,
+      `Dependencies: ${item.dependencies.length > 0 ? item.dependencies.join(", ") : "none"}`,
+      `Exports:      ${item.exports.length > 0 ? item.exports.join(", ") : "none (CSS tokens)"}`,
+      "",
+      "Usage:",
+      item.usage,
+    ];
+    io.stdout(lines.join("\n"));
     return 0;
   }
 
   if (command === "add") {
     let all = false;
     let overwrite = false;
+    let dryRun = false;
+    let json = false;
     let dir: string | undefined;
     const names: string[] = [];
 
@@ -209,44 +332,71 @@ export function runCli(argv: string[], options?: { cwd?: string; io?: CliIo }): 
         all = true;
       } else if (arg === "--overwrite" || arg === "-f") {
         overwrite = true;
+      } else if (arg === "--dry-run") {
+        dryRun = true;
+      } else if (arg === "--json") {
+        json = true;
       } else if (arg === "--dir" || arg === "-d") {
         dir = rest[++i];
         if (!dir) {
-          io.stderr("Error: --dir requires a path argument.");
-          return 1;
+          return emitError(io, json, "--dir requires a path argument.");
         }
       } else if (arg === "-h" || arg === "--help") {
         printHelp(io);
         return 0;
       } else if (arg.startsWith("-")) {
-        io.stderr(`Error: Unknown option "${arg}".`);
-        return 1;
+        return emitError(io, json, `Unknown option "${arg}".`);
       } else {
         names.push(arg);
       }
     }
 
     try {
-      const result = addUiComponents({ names, all, cwd, dir, overwrite });
+      const result = addUiComponents({ names, all, cwd, dir, overwrite, dryRun });
       const relDir = relative(cwd, result.targetDir) || ".";
+      if (json) {
+        io.stdout(
+          JSON.stringify(
+            {
+              targetDir: relDir,
+              dryRun: result.dryRun,
+              created: result.created,
+              overwritten: result.overwritten,
+              skipped: result.skipped,
+              nextSteps: result.nextSteps,
+            },
+            null,
+            2
+          )
+        );
+        return 0;
+      }
+
+      const prefix = result.dryRun ? "[dry-run] " : "";
       if (result.created.length > 0) {
-        io.stdout(`Created in ${relDir}/: ${result.created.join(", ")}`);
+        io.stdout(`${prefix}Created in ${relDir}/: ${result.created.join(", ")}`);
       }
       if (result.overwritten.length > 0) {
-        io.stdout(`Overwritten in ${relDir}/: ${result.overwritten.join(", ")}`);
+        io.stdout(`${prefix}Overwritten in ${relDir}/: ${result.overwritten.join(", ")}`);
       }
       if (result.skipped.length > 0) {
-        io.stdout(`Skipped existing in ${relDir}/ (pass --overwrite to replace): ${result.skipped.join(", ")}`);
+        io.stdout(
+          `${prefix}Skipped existing in ${relDir}/ (pass --overwrite to replace): ${result.skipped.join(", ")}`
+        );
+      }
+      if (result.created.length > 0 && result.nextSteps.length > 0) {
+        io.stdout("\nNext steps:");
+        for (const step of result.nextSteps) {
+          io.stdout(`  - ${step}`);
+        }
       }
       return 0;
     } catch (err) {
-      io.stderr(`Error: ${err instanceof Error ? err.message : String(err)}`);
-      return 1;
+      return emitError(io, json, err instanceof Error ? err.message : String(err));
     }
   }
 
-  io.stderr(`Error: Unknown command "${command}". Run "liveviewjs --help" for usage.`);
-  return 1;
+  return emitError(io, false, `Unknown command "${command}". Run "liveviewjs --help" for usage.`);
 }
 
 // Run when invoked directly as a CLI binary

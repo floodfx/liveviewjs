@@ -25,6 +25,15 @@ export interface AccordionItemProps {
 
 /**
  * Collapsible Accordion with zero-roundtrip `JS.toggle` + chevron rotation.
+ *
+ * @example
+ * ```tsx
+ * <Accordion id="faq">
+ *   <AccordionItem id="faq-1" title="Why copy components?" defaultOpen>
+ *     You own the TSX and Tailwind classes directly.
+ *   </AccordionItem>
+ * </Accordion>
+ * ```
  */
 export function AccordionItem(props: AccordionItemProps) {
   const { id, title, defaultOpen = false, class: classAttr, children } = props;

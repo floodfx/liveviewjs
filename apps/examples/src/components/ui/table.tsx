@@ -5,6 +5,23 @@ export interface TableElementProps extends HTMLAttributes {
   children?: JSXChild;
 }
 
+/**
+ * Horizontally scrollable Table wrapper compatible with keyed LiveView diffs.
+ *
+ * @example
+ * ```tsx
+ * <Table>
+ *   <TableHeader>
+ *     <TableRow><TableHead>Name</TableHead><TableHead>Role</TableHead></TableRow>
+ *   </TableHeader>
+ *   <TableBody>
+ *     {ctx.members.map((m) => (
+ *       <TableRow key={m.id}><TableCell>{m.name}</TableCell><TableCell>{m.role}</TableCell></TableRow>
+ *     ))}
+ *   </TableBody>
+ * </Table>
+ * ```
+ */
 export function Table(props: TableElementProps) {
   const { class: classAttr, className, children, ...rest } = props;
   return (

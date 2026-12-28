@@ -119,6 +119,16 @@ export interface SelectFieldProps extends SelectProps {
   error?: string | null;
 }
 
+/**
+ * Labeled native `<select>` field supporting flat `options` or grouped `groups`.
+ *
+ * @example
+ * ```tsx
+ * <form phx-change="select-region">
+ *   <SelectField id="region" name="region" label="Region" value={ctx.region} options={OPTIONS} />
+ * </form>
+ * ```
+ */
 export function SelectField(props: SelectFieldProps) {
   const { id, name, label, description, error, required = false, ...rest } = props;
   return (

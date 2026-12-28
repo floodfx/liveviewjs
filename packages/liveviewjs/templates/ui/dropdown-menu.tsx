@@ -28,6 +28,17 @@ export interface DropdownMenuProps {
 
 /**
  * DropdownMenu powered by LiveViewJS `JS.toggle`, `phx-click-away`, and Escape.
+ * Pass `dropdownId={id}` to `DropdownMenuItem` so selecting an item closes the menu.
+ *
+ * @example
+ * ```tsx
+ * <DropdownMenu id="actions-menu" label="Actions">
+ *   <DropdownMenuLabel>Workspace</DropdownMenuLabel>
+ *   <DropdownMenuSeparator />
+ *   <DropdownMenuItem dropdownId="actions-menu" phx-click="duplicate">Duplicate</DropdownMenuItem>
+ *   <DropdownMenuItem dropdownId="actions-menu" variant="destructive" phx-click="archive">Archive</DropdownMenuItem>
+ * </DropdownMenu>
+ * ```
  */
 export function DropdownMenu(props: DropdownMenuProps) {
   const { id, label, align = "left", class: classAttr, children } = props;

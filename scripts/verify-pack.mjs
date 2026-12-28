@@ -445,6 +445,28 @@ try {
     );
   }
 
+  const listJson = JSON.parse(execFileSync(lvCliBin, ["list", "--json"], { cwd: consumerDir, encoding: "utf8" }));
+  assert.ok(
+    Array.isArray(listJson.components) && listJson.components.length >= 21,
+    `[liveviewjs list --json] expected >= 21 components`,
+  );
+
+  const infoJson = JSON.parse(
+    execFileSync(lvCliBin, ["info", "dialog", "--json"], { cwd: consumerDir, encoding: "utf8" }),
+  );
+  assert.equal(infoJson.name, "dialog");
+  assert.ok(infoJson.exports.includes("showDialog"));
+
+  const dryRunDir = join(consumerDir, "ui-dry-run");
+  const dryRunJson = JSON.parse(
+    execFileSync(lvCliBin, ["add", "button", "--dir", "ui-dry-run", "--dry-run", "--json"], {
+      cwd: consumerDir,
+      encoding: "utf8",
+    }),
+  );
+  assert.equal(dryRunJson.dryRun, true);
+  assert.ok(!existsSync(dryRunDir), "[liveviewjs add --dry-run] must not create target directory");
+
   const uiOutDir = join(consumerDir, "ui-smoke");
   execFileSync(lvCliBin, ["add", "--all", "--dir", "ui-smoke"], {
     cwd: consumerDir,
