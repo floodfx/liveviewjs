@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-28T02:11:06.468Z",
+  "generatedAt": "2026-12-28T02:17:52.824Z",
   "command": "npm run bench",
   "liveviewjsVersion": "1.1.0",
   "protocolVersion": "1.2.18",
@@ -47,66 +47,66 @@
     "node": {
       "runtime": "node",
       "version": "v24.12.0",
-      "elapsedMs": 4900.8,
+      "elapsedMs": 3876.4,
       "ssr": {
         "counterTsx": {
           "runs": 5,
           "iterationsPerRun": 5000,
-          "rendersPerSec": 6769410,
+          "rendersPerSec": 6914593,
           "meanMs": 0.0001,
-          "meanUs": 0.15,
+          "meanUs": 0.14,
           "htmlBytes": 291
         },
         "dataTable200Tsx": {
           "runs": 5,
           "iterationsPerRun": 300,
-          "rendersPerSec": 5184,
-          "meanMs": 0.1929,
-          "meanUs": 192.89,
+          "rendersPerSec": 5113,
+          "meanMs": 0.1956,
+          "meanUs": 195.57,
           "htmlBytes": 28048
         },
         "counterFullHttpSsr": {
           "runs": 5,
           "iterationsPerRun": 400,
-          "rendersPerSec": 14842,
-          "meanMs": 0.0674,
-          "meanUs": 67.38,
+          "rendersPerSec": 14867,
+          "meanMs": 0.0673,
+          "meanUs": 67.26,
           "htmlBytes": 893
         }
       },
       "eventToDiff": {
         "counterStep": {
           "samples": 5000,
-          "meanMs": 0.0092,
-          "p50Ms": 0.0083,
-          "p95Ms": 0.0115,
-          "p99Ms": 0.0169,
-          "meanUs": 9.2,
-          "p50Us": 8.3,
-          "p95Us": 11.5,
-          "p99Us": 16.9
+          "meanMs": 0.0083,
+          "p50Ms": 0.0073,
+          "p95Ms": 0.0108,
+          "p99Ms": 0.0156,
+          "meanUs": 8.3,
+          "p50Us": 7.3,
+          "p95Us": 10.8,
+          "p99Us": 15.6
         },
         "singleRowUpdate200": {
           "samples": 1500,
-          "meanMs": 1.9654,
-          "p50Ms": 1.934,
-          "p95Ms": 2.1593,
-          "p99Ms": 2.2929,
-          "meanUs": 1965.4,
-          "p50Us": 1934,
-          "p95Us": 2159.3,
-          "p99Us": 2292.9
+          "meanMs": 1.5117,
+          "p50Ms": 1.4748,
+          "p95Ms": 1.7037,
+          "p99Ms": 1.8189,
+          "meanUs": 1511.7,
+          "p50Us": 1474.8,
+          "p95Us": 1703.7,
+          "p99Us": 1818.9
         },
         "sortAndFilter200": {
           "samples": 300,
-          "meanMs": 2.3897,
-          "p50Ms": 2.3564,
-          "p95Ms": 2.5757,
-          "p99Ms": 2.726,
-          "meanUs": 2389.7,
-          "p50Us": 2356.4,
-          "p95Us": 2575.7,
-          "p99Us": 2726
+          "meanMs": 1.5062,
+          "p50Ms": 1.4781,
+          "p95Ms": 1.7093,
+          "p99Ms": 1.841,
+          "meanUs": 1506.2,
+          "p50Us": 1478.1,
+          "p95Us": 1709.3,
+          "p99Us": 1841
         }
       },
       "wirePayload": {
@@ -126,11 +126,11 @@
           "sampleFrame": "[\"1\",\"1601\",\"lv:phx-bench-view\",\"phx_reply\",{\"status\":\"ok\",\"response\":{\"diff\":{\"3\":{\"k\":{\"42\":{\"5\":\"5666\",\"6\":\"35\"},\"kc\":200}}}}}]"
         },
         "sortAndFilter200": {
-          "diffFrameBytes": 23668,
+          "diffFrameBytes": 1925,
           "jsonRowsBytes": 20567,
           "fullHtmlBytes": 28048,
-          "vsJsonReductionPct": -15.08,
-          "vsHtmlReductionPct": 15.62
+          "vsJsonReductionPct": 90.64,
+          "vsHtmlReductionPct": 93.14
         }
       },
       "gcExposed": true,
@@ -139,40 +139,40 @@
         "eventsPerSocket": 5,
         "gcExposed": true,
         "baseline": {
-          "rssBytes": 91701248,
-          "heapUsedBytes": 10357992
+          "rssBytes": 88473600,
+          "heapUsedBytes": 10337504
         },
         "idleConnected": {
-          "rssDeltaBytes": 25214976,
-          "heapUsedDeltaBytes": 5776088,
-          "rssKbPerSocket": 24.62,
-          "heapUsedKbPerSocket": 5.64,
-          "rssMbPer1kSockets": 24.05,
-          "heapUsedMbPer1kSockets": 5.51
+          "rssDeltaBytes": 21839872,
+          "heapUsedDeltaBytes": 5789976,
+          "rssKbPerSocket": 21.33,
+          "heapUsedKbPerSocket": 5.65,
+          "rssMbPer1kSockets": 20.83,
+          "heapUsedMbPer1kSockets": 5.52
         },
         "activeAfterEvents": {
-          "rssDeltaBytes": 39092224,
-          "heapUsedDeltaBytes": 5435504,
-          "rssKbPerSocket": 38.18,
-          "heapUsedKbPerSocket": 5.31,
-          "rssMbPer1kSockets": 37.28,
-          "heapUsedMbPer1kSockets": 5.18
+          "rssDeltaBytes": 36405248,
+          "heapUsedDeltaBytes": 5451320,
+          "rssKbPerSocket": 35.55,
+          "heapUsedKbPerSocket": 5.32,
+          "rssMbPer1kSockets": 34.72,
+          "heapUsedMbPer1kSockets": 5.2
         },
         "afterClose": {
-          "rssDeltaBytes": 39157760,
-          "heapUsedDeltaBytes": 272848
+          "rssDeltaBytes": 36716544,
+          "heapUsedDeltaBytes": 275160
         }
       }
     },
     "bun": {
       "runtime": "bun",
       "version": "1.3.11",
-      "elapsedMs": 5866,
+      "elapsedMs": 4593.6,
       "ssr": {
         "counterTsx": {
           "runs": 5,
           "iterationsPerRun": 5000,
-          "rendersPerSec": 5739924,
+          "rendersPerSec": 5780404,
           "meanMs": 0.0002,
           "meanUs": 0.17,
           "htmlBytes": 291
@@ -180,53 +180,53 @@
         "dataTable200Tsx": {
           "runs": 5,
           "iterationsPerRun": 300,
-          "rendersPerSec": 4337,
-          "meanMs": 0.2306,
-          "meanUs": 230.56,
+          "rendersPerSec": 4365,
+          "meanMs": 0.2291,
+          "meanUs": 229.07,
           "htmlBytes": 28048
         },
         "counterFullHttpSsr": {
           "runs": 5,
           "iterationsPerRun": 400,
-          "rendersPerSec": 26395,
-          "meanMs": 0.0379,
-          "meanUs": 37.89,
+          "rendersPerSec": 26056,
+          "meanMs": 0.0384,
+          "meanUs": 38.38,
           "htmlBytes": 893
         }
       },
       "eventToDiff": {
         "counterStep": {
           "samples": 5000,
-          "meanMs": 0.0092,
-          "p50Ms": 0.0078,
-          "p95Ms": 0.013,
-          "p99Ms": 0.0205,
-          "meanUs": 9.2,
-          "p50Us": 7.8,
-          "p95Us": 13,
-          "p99Us": 20.5
+          "meanMs": 0.0075,
+          "p50Ms": 0.0061,
+          "p95Ms": 0.0109,
+          "p99Ms": 0.0165,
+          "meanUs": 7.5,
+          "p50Us": 6.1,
+          "p95Us": 10.9,
+          "p99Us": 16.5
         },
         "singleRowUpdate200": {
           "samples": 1500,
-          "meanMs": 2.4369,
-          "p50Ms": 2.3728,
-          "p95Ms": 2.6342,
-          "p99Ms": 3.0963,
-          "meanUs": 2436.9,
-          "p50Us": 2372.8,
-          "p95Us": 2634.2,
-          "p99Us": 3096.3
+          "meanMs": 1.923,
+          "p50Ms": 1.8826,
+          "p95Ms": 2.093,
+          "p99Ms": 2.5976,
+          "meanUs": 1923,
+          "p50Us": 1882.6,
+          "p95Us": 2093,
+          "p99Us": 2597.6
         },
         "sortAndFilter200": {
           "samples": 300,
-          "meanMs": 3.3241,
-          "p50Ms": 3.2608,
-          "p95Ms": 3.8911,
-          "p99Ms": 4.3966,
-          "meanUs": 3324.1,
-          "p50Us": 3260.8,
-          "p95Us": 3891.1,
-          "p99Us": 4396.6
+          "meanMs": 1.986,
+          "p50Ms": 1.9424,
+          "p95Ms": 2.1251,
+          "p99Ms": 2.823,
+          "meanUs": 1986,
+          "p50Us": 1942.4,
+          "p95Us": 2125.1,
+          "p99Us": 2823
         }
       },
       "wirePayload": {
@@ -246,11 +246,11 @@
           "sampleFrame": "[\"1\",\"1601\",\"lv:phx-bench-view\",\"phx_reply\",{\"status\":\"ok\",\"response\":{\"diff\":{\"3\":{\"k\":{\"42\":{\"5\":\"5666\",\"6\":\"35\"},\"kc\":200}}}}}]"
         },
         "sortAndFilter200": {
-          "diffFrameBytes": 23668,
+          "diffFrameBytes": 1925,
           "jsonRowsBytes": 20567,
           "fullHtmlBytes": 28048,
-          "vsJsonReductionPct": -15.08,
-          "vsHtmlReductionPct": 15.62
+          "vsJsonReductionPct": 90.64,
+          "vsHtmlReductionPct": 93.14
         }
       },
       "gcExposed": true,
@@ -259,28 +259,28 @@
         "eventsPerSocket": 5,
         "gcExposed": true,
         "baseline": {
-          "rssBytes": 81133568,
-          "heapUsedBytes": 6641171
+          "rssBytes": 80822272,
+          "heapUsedBytes": 6688371
         },
         "idleConnected": {
-          "rssDeltaBytes": 28655616,
-          "heapUsedDeltaBytes": 5010755,
-          "rssKbPerSocket": 27.98,
-          "heapUsedKbPerSocket": 4.89,
-          "rssMbPer1kSockets": 27.33,
+          "rssDeltaBytes": 28770304,
+          "heapUsedDeltaBytes": 5016040,
+          "rssKbPerSocket": 28.1,
+          "heapUsedKbPerSocket": 4.9,
+          "rssMbPer1kSockets": 27.44,
           "heapUsedMbPer1kSockets": 4.78
         },
         "activeAfterEvents": {
-          "rssDeltaBytes": 51789824,
-          "heapUsedDeltaBytes": 4732060,
-          "rssKbPerSocket": 50.58,
-          "heapUsedKbPerSocket": 4.62,
-          "rssMbPer1kSockets": 49.39,
-          "heapUsedMbPer1kSockets": 4.51
+          "rssDeltaBytes": 53280768,
+          "heapUsedDeltaBytes": 4756297,
+          "rssKbPerSocket": 52.03,
+          "heapUsedKbPerSocket": 4.64,
+          "rssMbPer1kSockets": 50.81,
+          "heapUsedMbPer1kSockets": 4.54
         },
         "afterClose": {
-          "rssDeltaBytes": 52297728,
-          "heapUsedDeltaBytes": 735317
+          "rssDeltaBytes": 53854208,
+          "heapUsedDeltaBytes": 4906608
         }
       }
     }

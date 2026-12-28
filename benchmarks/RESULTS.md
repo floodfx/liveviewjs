@@ -5,7 +5,7 @@
 ## Environment & Reproduction
 
 - **Command**: `npm run bench`
-- **Generated**: `2026-12-28T02:11:06.468Z`
+- **Generated**: `2026-12-28T02:17:52.824Z`
 - **LiveViewJS**: `v1.1.0` (Phoenix LiveView wire protocol `1.2.18`)
 - **Machine**: Apple M1 Pro (10 cores, 32 GB RAM)
 - **OS**: `darwin 23.6.0 (arm64)`
@@ -18,9 +18,9 @@ Warmed up before timing; averaged across 5 runs on a deterministic fixed dataset
 
 | Workload | Output Size | Node renders/sec | Node mean (ms) | Bun renders/sec | Bun mean (ms) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Counter TSX template | 291 B | 6,769,410 | 0.0001 | 5,739,924 | 0.0002 |
-| 200-row keyed data-table TSX | 28,048 B | 5,184 | 0.1929 | 4,337 | 0.2306 |
-| Counter full HTTP SSR (mount + HMAC session + HTML doc) | 893 B | 14,842 | 0.0674 | 26,395 | 0.0379 |
+| Counter TSX template | 291 B | 6,914,593 | 0.0001 | 5,780,404 | 0.0002 |
+| 200-row keyed data-table TSX | 28,048 B | 5,113 | 0.1956 | 4,365 | 0.2291 |
+| Counter full HTTP SSR (mount + HMAC session + HTML doc) | 893 B | 14,867 | 0.0673 | 26,056 | 0.0384 |
 
 ## 2. Event → Diff Latency (In-Memory `WsHandler`)
 
@@ -28,9 +28,9 @@ End-to-end `Phx.parse` → `handleEvent` → `render` → `deepDiff` → `JSON.s
 
 | Event Workload | Node p50 (µs) | Node p95 (µs) | Node p99 (µs) | Bun p50 (µs) | Bun p95 (µs) | Bun p99 (µs) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Counter step (`inc`) | 8.3 | 11.5 | 16.9 | 7.8 | 13 | 20.5 |
-| 200-row table — single-row update | 1934 | 2159.3 | 2292.9 | 2372.8 | 2634.2 | 3096.3 |
-| 200-row table — full sort + filter | 2356.4 | 2575.7 | 2726 | 3260.8 | 3891.1 | 4396.6 |
+| Counter step (`inc`) | 7.3 | 10.8 | 15.6 | 6.1 | 10.9 | 16.5 |
+| 200-row table — single-row update | 1474.8 | 1703.7 | 1818.9 | 1882.6 | 2093 | 2597.6 |
+| 200-row table — full sort + filter | 1478.1 | 1709.3 | 1841 | 1942.4 | 2125.1 | 2823 |
 
 ## 3. Wire Payload Size (UTF-8 Bytes)
 
@@ -40,7 +40,7 @@ Exact serialized UTF-8 byte counts of the full LiveViewJS WebSocket `phx_reply` 
 | --- | ---: | ---: | ---: | ---: |
 | Counter step | **93 B** | 14 B | 291 B | 68.04% |
 | 200-row table — single-row update | **130 B** | 20,567 B | 28,048 B | **99.54%** (99.37% vs. JSON) |
-| 200-row table — full sort + filter | **23,668 B** | 20,567 B | 28,048 B | 15.62% |
+| 200-row table — full sort + filter | **1,925 B** | 20,567 B | 28,048 B | 93.14% |
 
 Actual 200-row single-row LiveViewJS WS diff frame sent on the wire:
 
@@ -59,6 +59,6 @@ Measured via `process.memoryUsage()` after warmup and explicit GC (`--expose-gc`
 
 | Phase | Node RSS Δ | Node Heap Δ | Node Heap/Socket | Bun RSS Δ | Bun Heap Δ | Bun Heap/Socket |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1,000 idle connected sockets | 24.05 MB | 5.51 MB | 5.64 KB | 27.33 MB | 4.78 MB | 4.89 KB |
-| After 5,000 events (5/socket) | 37.28 MB | 5.18 MB | 5.31 KB | 49.39 MB | 4.51 MB | 4.62 KB |
+| 1,000 idle connected sockets | 20.83 MB | 5.52 MB | 5.65 KB | 27.44 MB | 4.78 MB | 4.9 KB |
+| After 5,000 events (5/socket) | 34.72 MB | 5.2 MB | 5.32 KB | 50.81 MB | 4.54 MB | 4.64 KB |
 
