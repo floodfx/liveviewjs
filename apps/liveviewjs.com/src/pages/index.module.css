@@ -17,6 +17,7 @@
   --lv-shadow-md: 0 14px 32px -18px rgba(15, 23, 42, 0.18);
   --lv-bar-track: #e2e8f0;
   --lv-bar-muted: #94a3b8;
+  --lv-row-hover: rgba(15, 23, 42, 0.035);
 
   background-color: var(--lv-bg);
   color: var(--lv-text);
@@ -36,12 +37,13 @@
   --lv-accent: #0cafba;
   --lv-accent-text: #38dce8;
   --lv-accent-bright: #22d3ee;
-  --lv-accent-soft: rgba(12, 175, 186, 0.14);
-  --lv-accent-border: rgba(12, 175, 186, 0.42);
+  --lv-accent-soft: rgba(12, 175, 186, 0.15);
+  --lv-accent-border: rgba(12, 175, 186, 0.44);
   --lv-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
   --lv-shadow-md: 0 18px 40px -20px rgba(0, 0, 0, 0.65);
   --lv-bar-track: #1e293b;
   --lv-bar-muted: #64748b;
+  --lv-row-hover: rgba(248, 250, 252, 0.04);
 }
 
 .container {
@@ -80,7 +82,7 @@
 .heroGrid {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
   gap: 3rem;
   align-items: center;
 }
@@ -90,13 +92,13 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 1.4rem;
+  gap: 1.35rem;
 }
 
 .heroTitle {
   margin: 0;
   font-family: "LibreFranklin", system-ui, -apple-system, sans-serif;
-  font-size: clamp(2.5rem, 4.4vw, 3.75rem);
+  font-size: clamp(2.5rem, 4.3vw, 3.65rem);
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.03em;
@@ -105,17 +107,98 @@
 }
 
 .heroTitleAccent {
-  color: #2fd6e2;
+  color: #0cafba;
 }
 
 .heroSubtitle {
   margin: 0;
-  font-size: clamp(1.06rem, 1.5vw, 1.2rem);
+  max-inline-size: 42ch;
+  font-size: clamp(1.04rem, 1.45vw, 1.16rem);
   line-height: 1.5;
   color: #cbd5e1;
+  text-wrap: balance;
 }
 
-/* Copyable terminal command pill */
+/* Terminal / Agent Install Switcher */
+.installSwitcher {
+  inline-size: min(100%, 510px);
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.92);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  overflow: clip;
+  text-align: start;
+}
+
+.installSwitcherCta {
+  inline-size: min(100%, 560px);
+  background: rgba(11, 18, 32, 0.94);
+  border-color: rgba(12, 175, 186, 0.42);
+}
+
+.installTabList {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0 0.75rem;
+  border-block-end: 1px solid rgba(148, 163, 184, 0.16);
+  background: rgba(11, 18, 32, 0.72);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.installTabList::-webkit-scrollbar {
+  display: none;
+}
+
+.installTab {
+  position: relative;
+  flex: none;
+  min-block-size: 34px;
+  padding: 0.4rem 0.65rem;
+  border: 0;
+  background: transparent;
+  color: #94a3b8;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 140ms ease;
+}
+
+.installTab:hover {
+  color: #e2e8f0;
+}
+
+.installTab:focus-visible {
+  outline: 2px solid #2fd6e2;
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+.installTab[aria-selected="true"] {
+  color: #ffffff;
+}
+
+.installTab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.25rem;
+  inset-block-end: 0;
+  border-block-end: 2px solid #0cafba;
+}
+
+.installBody {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-block-size: 52px;
+  padding: 0.55rem 0.6rem 0.55rem 0.9rem;
+}
+
+/* Legacy pill classes preserved for CopyCommandPill */
 .commandPill {
   display: inline-flex;
   align-items: center;
@@ -134,6 +217,7 @@
 }
 
 .commandPrompt {
+  flex-shrink: 0;
   color: #2fd6e2;
   font-family: var(--ifm-font-family-monospace);
   font-size: 0.92rem;
@@ -142,16 +226,24 @@
 }
 
 .commandText {
+  flex: 1 1 auto;
   min-inline-size: 0;
   background: transparent;
   border: 0;
   padding: 0;
   color: #f8fafc;
   font-family: var(--ifm-font-family-monospace);
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 500;
   white-space: nowrap;
   overflow-x: auto;
+}
+
+.commandTextAgent {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 0.81rem;
+  line-height: 1.42;
 }
 
 .copyControl {
@@ -224,7 +316,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.85rem 1rem;
-  margin-block-start: 0.25rem;
+  margin-block-start: 0.15rem;
 }
 
 .primaryButton {
@@ -424,7 +516,7 @@
 }
 
 .sectionHeader {
-  margin-block-end: 2rem;
+  margin-block-end: 1.75rem;
 }
 
 .sectionHeaderRow {
@@ -469,7 +561,570 @@
 }
 
 /* ==========================================================================
-   2. Code Comparison
+   2. Bun-Style Interactive Benchmarks Suite
+   ========================================================================== */
+
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-block-end: 1.35rem;
+}
+
+.kpiCard {
+  min-inline-size: 0;
+  padding: 1.2rem 1.25rem;
+  border-radius: 14px;
+  border: 1px solid var(--lv-border);
+  background: var(--lv-surface);
+  box-shadow: var(--lv-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.kpiValue {
+  font-family: "LibreFranklin", system-ui, -apple-system, sans-serif;
+  font-size: clamp(1.75rem, 2.5vw, 2.2rem);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: var(--lv-accent-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.kpiLabel {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--lv-text);
+}
+
+.kpiDetail {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.75rem;
+  color: var(--lv-text-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.benchCard {
+  border-radius: 16px;
+  border: 1px solid var(--lv-border);
+  background: var(--lv-surface);
+  box-shadow: var(--lv-shadow-md);
+  overflow: clip;
+}
+
+.benchCardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0 1.25rem;
+  border-block-end: 1px solid var(--lv-border);
+  background: var(--lv-surface-muted);
+}
+
+.benchTabList {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-inline-size: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.benchTabList::-webkit-scrollbar {
+  display: none;
+}
+
+.benchTab {
+  position: relative;
+  flex: none;
+  min-block-size: 46px;
+  padding: 0.7rem 0.85rem;
+  border: 0;
+  background: transparent;
+  color: var(--lv-text-muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 140ms ease;
+}
+
+.benchTab:hover {
+  color: var(--lv-text);
+}
+
+.benchTab:focus-visible {
+  outline: 2px solid var(--lv-accent);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+.benchTab[aria-selected="true"] {
+  color: var(--lv-text);
+}
+
+.benchTab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.35rem;
+  inset-block-end: 0;
+  border-block-end: 2.5px solid var(--lv-accent-bright);
+}
+
+.benchHeaderAction {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.replayButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  min-block-size: 32px;
+  padding: 0.32rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--lv-accent-border);
+  background: var(--lv-accent-soft);
+  color: var(--lv-accent-text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.replayButton:hover {
+  background: rgba(12, 175, 186, 0.2);
+  border-color: var(--lv-accent-bright);
+}
+
+.replayButton:focus-visible {
+  outline: 2px solid var(--lv-accent);
+  outline-offset: 2px;
+}
+
+.replayIcon {
+  flex-shrink: 0;
+}
+
+.benchHeaderNote {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.75rem;
+  color: var(--lv-text-subtle);
+  white-space: nowrap;
+}
+
+.benchPanel {
+  padding: 1.5rem 1.5rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.benchHeadlineRow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.benchHeadline {
+  margin: 0;
+  font-family: "LibreFranklin", system-ui, -apple-system, sans-serif;
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--lv-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.benchHeadlineAccent {
+  color: var(--lv-accent-text);
+}
+
+.benchSubcaption {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--lv-text-muted);
+}
+
+.raceBarList {
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+}
+
+.raceBarRow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.raceBarMeta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-block-size: 1.45rem;
+  font-size: 0.88rem;
+}
+
+.raceBarLabelGroup {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.barLabel {
+  color: var(--lv-text-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.barLabelAccent {
+  color: var(--lv-text);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.barSublabel {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.75rem;
+  color: var(--lv-text-subtle);
+  white-space: nowrap;
+}
+
+.stillDownloading {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.75rem;
+  font-style: italic;
+  color: var(--lv-text-subtle);
+  white-space: nowrap;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+.stillDownloading[data-active="true"] {
+  visibility: visible;
+  opacity: 1;
+}
+
+.raceBarValueGroup {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-family: var(--ifm-font-family-monospace);
+  font-variant-numeric: tabular-nums;
+}
+
+.barValue {
+  color: var(--lv-text-muted);
+  font-size: 0.86rem;
+  font-weight: 600;
+  min-inline-size: 7.5ch;
+  text-align: end;
+}
+
+.barValueAccent {
+  color: var(--lv-accent-text);
+  font-size: 0.88rem;
+  font-weight: 800;
+  min-inline-size: 7.5ch;
+  text-align: end;
+}
+
+.barPill,
+.barPillMuted {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.barPill {
+  border: 1px solid var(--lv-accent-border);
+  background: var(--lv-accent-soft);
+  color: var(--lv-accent-text);
+}
+
+.barPillMuted {
+  border: 1px solid var(--lv-border-strong);
+  background: var(--lv-surface-muted);
+  color: var(--lv-text-muted);
+}
+
+.raceBarTrack {
+  position: relative;
+  inline-size: 100%;
+  block-size: 14px;
+  border-radius: 7px;
+  background: var(--lv-bar-track);
+  overflow: clip;
+}
+
+.raceBarExtent {
+  block-size: 100%;
+  min-inline-size: 10px;
+}
+
+.raceBarFillAccent,
+.raceBarFillMuted {
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: 7px;
+  transform-origin: left center;
+}
+
+.raceBarFillAccent {
+  background: linear-gradient(90deg, #09909a, #0cafba);
+}
+
+.raceBarFillMuted {
+  background: var(--lv-bar-muted);
+}
+
+.rangeBarBase {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background: var(--lv-bar-muted);
+  border-start-start-radius: 7px;
+  border-end-start-radius: 7px;
+}
+
+.rangeBarSpan {
+  position: absolute;
+  inset-block: 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--lv-bar-muted),
+    var(--lv-bar-muted) 5px,
+    transparent 5px,
+    transparent 9px
+  );
+  opacity: 0.65;
+  border-start-end-radius: 7px;
+  border-end-end-radius: 7px;
+}
+
+/* Server Speed 2x2 Split Groups */
+.speedGroupsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.speedGroupCard {
+  min-inline-size: 0;
+  padding: 1rem 1.1rem;
+  border-radius: 12px;
+  border: 1px solid var(--lv-border);
+  background: var(--lv-bg-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.speedGroupHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.speedGroupTitle {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--lv-text);
+}
+
+.speedGroupUnit {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.72rem;
+  color: var(--lv-text-subtle);
+  white-space: nowrap;
+}
+
+.speedBarList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.speedBarRow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.speedBarMeta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+}
+
+.speedSubValue {
+  font-size: 0.74rem;
+  color: var(--lv-text-subtle);
+}
+
+.speedBarTrack {
+  inline-size: 100%;
+  block-size: 10px;
+  border-radius: 5px;
+  background: var(--lv-bar-track);
+  overflow: clip;
+}
+
+/* Compact Bun-Style Tabular Summary */
+.benchTableWrap {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--lv-border);
+  background: var(--lv-bg-subtle);
+}
+
+.benchTableWrap:focus-visible {
+  outline: 2px solid var(--lv-accent);
+  outline-offset: 2px;
+}
+
+.benchTable {
+  display: table;
+  inline-size: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.benchTable thead tr {
+  background: var(--lv-surface-muted);
+  border-block-end: 1px solid var(--lv-border);
+}
+
+.benchTable tbody tr {
+  background: transparent;
+  border-block-end: 1px solid var(--lv-border);
+  transition: background-color 120ms ease;
+}
+
+.benchTable tbody tr:last-child {
+  border-block-end: 0;
+}
+
+.benchTable tbody tr:hover {
+  background: var(--lv-row-hover);
+}
+
+.benchTrAccent {
+  background: var(--lv-accent-soft) !important;
+}
+
+.benchThLeft,
+.benchThRight {
+  padding: 0.55rem 0.85rem;
+  border: 0;
+  font-size: 0.73rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--lv-text-subtle);
+  white-space: nowrap;
+}
+
+.benchThLeft {
+  text-align: start;
+}
+
+.benchThRight {
+  text-align: end;
+}
+
+.benchTdLeft,
+.benchTdRight {
+  padding: 0.58rem 0.85rem;
+  border: 0;
+  white-space: nowrap;
+}
+
+.benchTdLeft {
+  text-align: start;
+  font-weight: 600;
+  color: var(--lv-text);
+}
+
+.benchTdRight {
+  text-align: end;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.8rem;
+  color: var(--lv-text-muted);
+}
+
+.benchTrAccent .benchTdLeft,
+.benchTrAccent .benchTdRight {
+  color: var(--lv-accent-text);
+  font-weight: 700;
+}
+
+.benchCardFooter {
+  padding: 0.85rem 1.5rem;
+  border-block-start: 1px solid var(--lv-border);
+  background: var(--lv-surface-muted);
+}
+
+.benchFooterMeta {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--lv-text-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.benchFooterCode {
+  padding: 0.08rem 0.35rem;
+  border-radius: 4px;
+  border: 1px solid var(--lv-border);
+  background: var(--lv-surface);
+  color: var(--lv-text);
+  font-size: 0.76rem;
+}
+
+.footnoteLink {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--lv-accent-text) !important;
+  text-decoration: none !important;
+}
+
+.footnoteLink:hover {
+  text-decoration: underline !important;
+}
+
+.footnoteLink:focus-visible {
+  outline: 2px solid var(--lv-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ==========================================================================
+   3. Code Comparison
    ========================================================================== */
 
 .comparisonGrid {
@@ -578,174 +1233,6 @@
   color: var(--lv-text);
   white-space: normal;
   overflow-wrap: anywhere;
-}
-
-/* ==========================================================================
-   3. Numbers & Wire Efficiency
-   ========================================================================== */
-
-.kpiGrid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1rem;
-  margin-block-end: 1.25rem;
-}
-
-.kpiCard {
-  min-inline-size: 0;
-  padding: 1.35rem 1.25rem;
-  border-radius: 14px;
-  border: 1px solid var(--lv-border);
-  background: var(--lv-surface);
-  box-shadow: var(--lv-shadow-sm);
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.kpiValue {
-  font-family: "LibreFranklin", system-ui, -apple-system, sans-serif;
-  font-size: clamp(1.75rem, 2.6vw, 2.25rem);
-  font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: -0.025em;
-  color: var(--lv-accent-text);
-  font-variant-numeric: tabular-nums;
-}
-
-.kpiLabel {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--lv-text-muted);
-}
-
-.chartsGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem;
-}
-
-.chartCard {
-  min-inline-size: 0;
-  padding: 1.35rem 1.4rem;
-  border-radius: 14px;
-  border: 1px solid var(--lv-border);
-  background: var(--lv-surface);
-  box-shadow: var(--lv-shadow-sm);
-}
-
-.chartTitle {
-  margin: 0 0 1.1rem;
-  font-size: 0.98rem;
-  font-weight: 700;
-  color: var(--lv-text);
-}
-
-.barList {
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-}
-
-.barRow {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.barMeta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem;
-  font-size: 0.86rem;
-}
-
-.barLabel {
-  color: var(--lv-text-muted);
-  font-weight: 500;
-}
-
-.barLabelAccent {
-  color: var(--lv-text);
-  font-weight: 700;
-}
-
-.barValueGroup {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.barValue {
-  color: var(--lv-text-muted);
-  font-weight: 600;
-}
-
-.barValueAccent {
-  color: var(--lv-accent-text);
-  font-weight: 800;
-}
-
-.barPill {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.1rem 0.48rem;
-  border-radius: 999px;
-  border: 1px solid var(--lv-accent-border);
-  background: var(--lv-accent-soft);
-  color: var(--lv-accent-text);
-  font-size: 0.72rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.barTrack {
-  inline-size: 100%;
-  block-size: 10px;
-  border-radius: 999px;
-  background: var(--lv-bar-track);
-  overflow: clip;
-}
-
-.barFillMuted {
-  block-size: 100%;
-  border-radius: 999px;
-  background: var(--lv-bar-muted);
-}
-
-.barFillAccent {
-  block-size: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #09909a, #0cafba);
-}
-
-.benchFootnote {
-  margin: 1.15rem 0 0;
-  font-size: 0.82rem;
-  line-height: 1.5;
-  color: var(--lv-text-subtle);
-  font-variant-numeric: tabular-nums;
-}
-
-.footnoteLink {
-  font-family: var(--ifm-font-family-monospace);
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--lv-accent-text) !important;
-  text-decoration: none !important;
-}
-
-.footnoteLink:hover {
-  text-decoration: underline !important;
-}
-
-.footnoteLink:focus-visible {
-  outline: 2px solid var(--lv-accent);
-  outline-offset: 2px;
-  border-radius: 4px;
 }
 
 /* ==========================================================================
@@ -931,7 +1418,9 @@
 }
 
 .bottomCtaCommand {
-  max-inline-size: 100%;
+  inline-size: 100%;
+  display: flex;
+  justify-content: center;
 }
 
 .bottomCtaButtons {
@@ -942,7 +1431,7 @@
 }
 
 /* ==========================================================================
-   Motion (Opt-in Spatial Transitions)
+   Motion (Opt-in Spatial Transitions — Modern Web Guidance)
    ========================================================================== */
 
 @media (prefers-reduced-motion: no-preference) {
@@ -971,6 +1460,24 @@
   .showcaseCard:hover .showcaseArrowAccent {
     transform: translateX(3px);
   }
+
+  .raceBarFillAccent,
+  .raceBarFillMuted {
+    will-change: transform;
+  }
+
+  .replayButton[data-replaying="true"] .replayIcon {
+    animation: lvReplaySpin 900ms linear infinite;
+  }
+}
+
+@keyframes lvReplaySpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
 }
 
 /* ==========================================================================
@@ -992,7 +1499,7 @@
 
   .heroGrid,
   .comparisonGrid,
-  .chartsGrid {
+  .speedGroupsGrid {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1022,7 +1529,42 @@
   }
 
   .kpiCard {
-    padding: 1.05rem 0.95rem;
+    padding: 1rem 0.95rem;
+  }
+
+  .benchCardHeader {
+    padding-inline: 0.75rem;
+  }
+
+  .benchTabList {
+    mask-image: linear-gradient(to right, #000 84%, transparent 100%);
+    padding-inline-end: 1.25rem;
+  }
+
+  .benchTab {
+    padding-inline: 0.55rem;
+    font-size: 0.8rem;
+  }
+
+  .benchHeaderNote {
+    display: none;
+  }
+
+  .benchPanel {
+    padding: 1.15rem 1rem 1rem;
+  }
+
+  .benchCardFooter {
+    padding: 0.75rem 1rem;
+  }
+
+  .raceBarMeta {
+    flex-wrap: wrap;
+    row-gap: 0.2rem;
+  }
+
+  .stillDownloading:not([data-active="true"]) {
+    display: none;
   }
 
   .showcaseCard,
@@ -1036,9 +1578,14 @@
     overflow-x: auto;
   }
 
+  .installSwitcher,
+  .installSwitcherCta,
   .commandPill {
     inline-size: 100%;
-    justify-content: space-between;
+  }
+
+  .installBody {
+    align-items: flex-start;
   }
 
   .heroCtas,
@@ -1063,23 +1610,28 @@
   .primaryButton,
   .ghostButton,
   .copyButton,
+  .replayButton,
   .codeCard,
   .kpiCard,
-  .chartCard,
+  .benchCard,
+  .speedGroupCard,
   .showcaseCard,
   .runtimePill {
     border: 1px solid CanvasText;
   }
 
-  .previewTab[aria-selected="true"]::after {
+  .previewTab[aria-selected="true"]::after,
+  .installTab[aria-selected="true"]::after,
+  .benchTab[aria-selected="true"]::after {
     border-block-end-color: Highlight;
   }
 
-  .barFillAccent {
+  .raceBarFillAccent {
     background: Highlight;
   }
 
-  .barFillMuted {
+  .raceBarFillMuted,
+  .rangeBarBase {
     background: GrayText;
   }
 }

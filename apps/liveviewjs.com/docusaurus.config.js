@@ -6,7 +6,7 @@ const { themes: prismThemes } = require("prism-react-renderer");
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: "LiveViewJS",
-  tagline: "Real-time LiveView apps in TypeScript & TSX for Node.js, Bun, Cloudflare Workers, and WASM",
+  tagline: "Real-time LiveView apps in TypeScript for Node.js, Bun, Cloudflare Workers, and WASM",
   url: "https://www.liveviewjs.com",
   baseUrl: "/",
   onBrokenLinks: "throw",
@@ -17,6 +17,16 @@ const config = {
   },
   favicon: "img/favicon.ico",
   trailingSlash: false,
+  headTags: [
+    {
+      tagName: "link",
+      attributes: {
+        rel: "alternate",
+        type: "text/plain",
+        href: "/llms.txt",
+      },
+    },
+  ],
 
   // GitHub pages deployment config.
   // If you aren't using GitHub pages, you don't need these.
@@ -104,7 +114,7 @@ const config = {
                 to: "/docs/quick-starts/project-setup",
               },
               {
-                label: "TSX Playground",
+                label: "Playground",
                 to: "/playground",
               },
               {
