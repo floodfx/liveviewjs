@@ -55,6 +55,7 @@ import {
   createTsxUploadsLiveView,
   type UploadsStore,
 } from "./liveviews/tsx/uploads";
+import { tsxAiComponentsLiveView } from "./liveviews/tsx/aiComponents";
 import { tsxUiComponentsLiveView } from "./liveviews/tsx/uiComponents";
 import { tsxVolumeLiveView } from "./liveviews/tsx/volume";
 
@@ -80,6 +81,7 @@ export const STATIC_PRE_RENDER_ROUTES: readonly string[] = [
   "/map",
   "/components",
   "/ui-components",
+  "/ai-components",
   "/forms",
   "/navigation",
   "/workspace",
@@ -153,6 +155,7 @@ export function createGalleryRouter(options: CreateGalleryRouterOptions = {}) {
       "map.tsx": { default: tsxMapHookLiveView },
       "components.tsx": { default: tsxComponentsLiveView },
       "ui-components.tsx": { default: tsxUiComponentsLiveView },
+      "ai-components.tsx": { default: tsxAiComponentsLiveView },
       "forms.tsx": { default: tsxFormValidationLiveView },
       "navigation.tsx": { default: navigationView },
       "workspace.tsx": { default: navigationView },

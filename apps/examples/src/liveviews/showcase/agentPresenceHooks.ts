@@ -167,6 +167,14 @@ export const showcaseDemoHooks: HooksOptions = {
       }
 
       const loadEngine = async () => {
+        if (typeof window !== "undefined" && window.isSecureContext === false) {
+          this.pushEvent("webgpu-status", {
+            status: "unsupported",
+            progress: 0,
+            message: "WebGPU requires HTTPS or localhost",
+          });
+          return;
+        }
         const nav = (typeof navigator !== "undefined" ? navigator : undefined) as
           | NavigatorWithGpu
           | undefined;

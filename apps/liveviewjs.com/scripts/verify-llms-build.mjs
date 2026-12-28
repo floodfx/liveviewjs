@@ -27,15 +27,32 @@ assert.ok(llmsTxt.includes("ui-registry.json"), "build/llms.txt must link ui-reg
 
 const uiRegistry = JSON.parse(readFileSync(uiRegistryPath, "utf8"));
 assert.ok(
-  Array.isArray(uiRegistry.components) && uiRegistry.components.length >= 26,
-  "build/ui-registry.json must contain >= 26 components"
+  Array.isArray(uiRegistry.components) && uiRegistry.components.length >= 37,
+  "build/ui-registry.json must contain >= 37 components"
 );
 const dialogEntry = uiRegistry.components.find((c) => c.name === "dialog");
 assert.ok(dialogEntry?.exports?.includes("showDialog"), "ui-registry.json dialog entry must list exports");
 assert.ok(dialogEntry?.usage?.includes("showDialog("), "ui-registry.json dialog entry must include usage");
-for (const aiName of ["trace", "code-block", "reasoning", "tool", "confirmation"]) {
+for (const aiName of [
+  "conversation",
+  "message",
+  "prompt-input",
+  "suggestion",
+  "trace",
+  "code-block",
+  "reasoning",
+  "tool",
+  "confirmation",
+  "plan",
+  "queue",
+  "sources",
+  "context",
+  "checkpoint",
+  "artifact",
+  "shimmer",
+]) {
   assert.ok(
-    uiRegistry.components.some((c) => c.name === aiName),
+    uiRegistry.components.some((c) => c.name === aiName && c.category === "ai"),
     `build/ui-registry.json must include AI component "${aiName}"`
   );
 }

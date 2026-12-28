@@ -1,6 +1,9 @@
+export type UiRegistryCategory = "utility" | "core" | "ai";
+
 export interface UiRegistryItem {
   name: string;
   file: string;
+  category: UiRegistryCategory;
   description: string;
   aliases?: readonly string[];
   dependencies: string[];
@@ -20,12 +23,16 @@ export const UI_REGISTRY_ALIASES: Record<string, string> = {
   code: "code-block",
   thinking: "reasoning",
   approval: "confirmation",
+  prompt: "prompt-input",
+  suggestions: "suggestion",
+  citations: "sources",
 };
 
 export const UI_REGISTRY: readonly UiRegistryItem[] = [
   {
     name: "cn",
     file: "cn.ts",
+    category: "utility",
     description: "Zero-dependency class-name joiner helper",
     dependencies: [],
     exports: ["cn"],
@@ -37,6 +44,7 @@ const classes = cn("rounded-md border", isActive && "border-primary");`,
   {
     name: "theme",
     file: "theme.css",
+    category: "utility",
     description: "Tailwind v4 light/dark CSS custom properties",
     dependencies: [],
     exports: [],
@@ -48,6 +56,7 @@ const classes = cn("rounded-md border", isActive && "border-primary");`,
   {
     name: "button",
     file: "button.tsx",
+    category: "core",
     description: "Button with variants, sizes, and loading spinner",
     dependencies: ["cn"],
     exports: ["buttonVariants", "Button"],
@@ -61,6 +70,7 @@ const classes = cn("rounded-md border", isActive && "border-primary");`,
   {
     name: "badge",
     file: "badge.tsx",
+    category: "core",
     description: "Status and tag pill badges",
     dependencies: ["cn"],
     exports: ["badgeVariants", "Badge"],
@@ -75,6 +85,7 @@ const classes = cn("rounded-md border", isActive && "border-primary");`,
   {
     name: "card",
     file: "card.tsx",
+    category: "core",
     description: "Card container with Header, Title, Description, Action, Content, and Footer",
     dependencies: ["cn"],
     exports: [
@@ -112,6 +123,7 @@ const classes = cn("rounded-md border", isActive && "border-primary");`,
   {
     name: "alert",
     file: "alert.tsx",
+    category: "core",
     description: "Alert banners and FlashGroup with instant JS.hide dismiss",
     dependencies: ["cn"],
     exports: ["alertVariants", "Alert", "AlertTitle", "AlertDescription", "FlashGroup"],
@@ -127,6 +139,7 @@ const classes = cn("rounded-md border", isActive && "border-primary");`,
   {
     name: "label",
     file: "label.tsx",
+    category: "core",
     description: "Accessible form Label",
     dependencies: ["cn"],
     exports: ["Label"],
@@ -138,6 +151,7 @@ const classes = cn("rounded-md border", isActive && "border-primary");`,
   {
     name: "input",
     file: "input.tsx",
+    category: "core",
     description: "Text Input plus FieldDescription, FieldError, and TextField helpers",
     dependencies: ["cn", "label"],
     exports: ["Input", "FieldDescription", "FieldError", "TextField"],
@@ -160,6 +174,7 @@ const classes = cn("rounded-md border", isActive && "border-primary");`,
   {
     name: "checkbox",
     file: "checkbox.tsx",
+    category: "core",
     description: "Accessible Checkbox backed by native input[type='checkbox']",
     dependencies: ["cn", "label"],
     exports: ["Checkbox"],
@@ -178,6 +193,7 @@ const classes = cn("rounded-md border", isActive && "border-primary");`,
   {
     name: "radio-group",
     file: "radio-group.tsx",
+    category: "core",
     description: "RadioGroup and RadioGroupItem (alias: radio) for single-choice forms",
     aliases: ["radio"],
     dependencies: ["cn", "label"],
@@ -195,6 +211,7 @@ const classes = cn("rounded-md border", isActive && "border-primary");`,
   {
     name: "textarea",
     file: "textarea.tsx",
+    category: "core",
     description: "Multi-line Textarea and TextareaField with optional character count",
     dependencies: ["cn", "label", "input"],
     exports: ["Textarea", "TextareaField"],
@@ -216,6 +233,7 @@ const classes = cn("rounded-md border", isActive && "border-primary");`,
   {
     name: "select",
     file: "select.tsx",
+    category: "core",
     description: "Styled native Select and SelectField with options and optgroup support",
     dependencies: ["cn", "label", "input"],
     exports: ["Select", "SelectField"],
@@ -238,6 +256,7 @@ const classes = cn("rounded-md border", isActive && "border-primary");`,
   {
     name: "dialog",
     file: "dialog.tsx",
+    category: "core",
     description: "Accessible Dialog (alias: modal) with JS transitions, focus restore, and Escape",
     aliases: ["modal"],
     dependencies: ["cn"],
@@ -277,6 +296,7 @@ import { Button, Dialog, hideDialog, showDialog } from "../components/ui";
   {
     name: "sheet",
     file: "sheet.tsx",
+    category: "core",
     description: "Slide-over Sheet (alias: drawer) supporting top, right, bottom, and left sides",
     aliases: ["drawer"],
     dependencies: ["cn"],
@@ -308,6 +328,7 @@ import { Button, Dialog, hideDialog, showDialog } from "../components/ui";
   {
     name: "tabs",
     file: "tabs.tsx",
+    category: "core",
     description: "Responsive Tabs, TabsList, TabsTrigger, and TabsContent",
     dependencies: ["cn"],
     exports: [
@@ -334,6 +355,7 @@ import { Button, Dialog, hideDialog, showDialog } from "../components/ui";
   {
     name: "accordion",
     file: "accordion.tsx",
+    category: "core",
     description: "Zero-roundtrip collapsible Accordion powered by JS.toggle",
     dependencies: ["cn"],
     exports: ["Accordion", "AccordionItem"],
@@ -352,6 +374,7 @@ import { Button, Dialog, hideDialog, showDialog } from "../components/ui";
   {
     name: "dropdown-menu",
     file: "dropdown-menu.tsx",
+    category: "core",
     description: "DropdownMenu (alias: dropdown) with JS.toggle, phx-click-away, and Escape",
     aliases: ["dropdown"],
     dependencies: ["cn", "button"],
@@ -386,6 +409,7 @@ import { Button, Dialog, hideDialog, showDialog } from "../components/ui";
   {
     name: "switch",
     file: "switch.tsx",
+    category: "core",
     description: "Accessible Switch toggle with data-state and size variants",
     dependencies: ["cn", "label"],
     exports: ["Switch"],
@@ -403,6 +427,7 @@ import { Button, Dialog, hideDialog, showDialog } from "../components/ui";
   {
     name: "table",
     file: "table.tsx",
+    category: "core",
     description: "Responsive Table primitives compatible with keyed diffs",
     dependencies: ["cn"],
     exports: [
@@ -438,6 +463,7 @@ import { Button, Dialog, hideDialog, showDialog } from "../components/ui";
   {
     name: "avatar",
     file: "avatar.tsx",
+    category: "core",
     description: "Avatar with AvatarImage, AvatarFallback, and size variants",
     dependencies: ["cn"],
     exports: ["AvatarImage", "AvatarFallback", "Avatar"],
@@ -451,6 +477,7 @@ import { Button, Dialog, hideDialog, showDialog } from "../components/ui";
   {
     name: "skeleton",
     file: "skeleton.tsx",
+    category: "core",
     description: "Animated pulse loading placeholder",
     dependencies: ["cn"],
     exports: ["Skeleton"],
@@ -463,8 +490,83 @@ import { Button, Dialog, hideDialog, showDialog } from "../components/ui";
     exportBarrel: true,
   },
   {
+    name: "conversation",
+    file: "conversation.tsx",
+    category: "ai",
+    description: "Scrollable conversation shell with empty state and scroll button",
+    dependencies: ["cn"],
+    exports: [
+      "Conversation",
+      "ConversationContent",
+      "ConversationEmptyState",
+      "ConversationScrollButton",
+    ],
+    usage: `import { Conversation, ConversationContent, Message, MessageContent } from "../components/ui";
+
+<Conversation>
+  <ConversationContent>
+    <Message role="user"><MessageContent>Hello!</MessageContent></Message>
+    <Message role="assistant"><MessageContent>How can I help?</MessageContent></Message>
+  </ConversationContent>
+</Conversation>`,
+    exportBarrel: true,
+  },
+  {
+    name: "message",
+    file: "message.tsx",
+    category: "ai",
+    description: "User, assistant, and system turn wrappers with action toolbar",
+    dependencies: ["cn"],
+    exports: ["Message", "MessageContent", "MessageActions", "MessageAction"],
+    usage: `import { Message, MessageAction, MessageActions, MessageContent } from "../components/ui";
+
+<Message role="assistant">
+  <MessageContent>APAC revenue dipped 6.8% QoQ.</MessageContent>
+  <MessageActions>
+    <MessageAction phx-click="retry">Retry</MessageAction>
+  </MessageActions>
+</Message>`,
+    exportBarrel: true,
+  },
+  {
+    name: "prompt-input",
+    file: "prompt-input.tsx",
+    category: "ai",
+    description: "Multi-line prompt composer with toolbar and send/stop button (alias: prompt)",
+    aliases: ["prompt"],
+    dependencies: ["cn", "button"],
+    exports: ["PromptInput", "PromptInputTextarea", "PromptInputToolbar", "PromptInputSubmit"],
+    usage: `import { PromptInput, PromptInputSubmit, PromptInputTextarea, PromptInputToolbar } from "../components/ui";
+
+<PromptInput phx-change="draft" phx-submit="send">
+  <PromptInputTextarea name="prompt" value={ctx.draft} placeholder="Ask anything..." />
+  <PromptInputToolbar>
+    <span class="text-xs text-muted-foreground">Ready</span>
+    <PromptInputSubmit status={ctx.streaming ? "streaming" : "ready"} stopEvent="stop" />
+  </PromptInputToolbar>
+</PromptInput>`,
+    exportBarrel: true,
+  },
+  {
+    name: "suggestion",
+    file: "suggestion.tsx",
+    category: "ai",
+    description: "Quick-reply and follow-up prompt suggestion pills (alias: suggestions)",
+    aliases: ["suggestions"],
+    dependencies: ["cn"],
+    exports: ["Suggestions", "Suggestion"],
+    usage: `import { Suggestion, Suggestions } from "../components/ui";
+
+<Suggestions>
+  <Suggestion prompt="Summarize errors" phx-click="quick-prompt">Summarize errors</Suggestion>
+  <Suggestion prompt="Audit slow queries" phx-click="quick-prompt">Audit slow queries</Suggestion>
+</Suggestions>`,
+    exportBarrel: true,
+  },
+  {
     name: "trace",
     file: "trace.tsx",
+    category: "ai",
     description: "Quiet collapsible timeline rows for agent steps and tool activity",
     dependencies: ["cn"],
     exports: [
@@ -478,7 +580,7 @@ import { Button, Dialog, hideDialog, showDialog } from "../components/ui";
       "TraceCollapsibleContent",
       "TraceCollapsible",
     ],
-    usage: `import { Trace, TraceDescription, TraceIcon, TraceLine, TraceStatus, TraceTitle } from "../components/ui";
+    usage: `import { Trace, TraceDescription, TraceLine, TraceStatus, TraceTitle } from "../components/ui";
 
 <Trace>
   <TraceLine>
@@ -492,6 +594,7 @@ import { Button, Dialog, hideDialog, showDialog } from "../components/ui";
   {
     name: "code-block",
     file: "code-block.tsx",
+    category: "ai",
     description: "Mobile-safe scrollable code and tool output container (alias: code)",
     aliases: ["code"],
     dependencies: ["cn"],
@@ -506,6 +609,7 @@ import { Button, Dialog, hideDialog, showDialog } from "../components/ui";
   {
     name: "reasoning",
     file: "reasoning.tsx",
+    category: "ai",
     description: "Collapsible chain-of-thought trace row (alias: thinking)",
     aliases: ["thinking"],
     dependencies: ["cn", "trace"],
@@ -518,6 +622,7 @@ import { Button, Dialog, hideDialog, showDialog } from "../components/ui";
   {
     name: "tool",
     file: "tool.tsx",
+    category: "ai",
     description: "Collapsible tool-call trace row with status icon, input, and output",
     dependencies: ["cn", "trace", "code-block"],
     exports: ["Tool", "ToolInput", "ToolOutput"],
@@ -534,6 +639,7 @@ import { Button, Dialog, hideDialog, showDialog } from "../components/ui";
   {
     name: "confirmation",
     file: "confirmation.tsx",
+    category: "ai",
     description: "Inline human-in-the-loop approval prompt (alias: approval)",
     aliases: ["approval"],
     dependencies: ["cn", "button", "trace"],
@@ -555,6 +661,125 @@ import { Button, Dialog, hideDialog, showDialog } from "../components/ui";
 >
   <CodeBlock language="sql" size="sm" variant="dark" wrap>{"SELECT * FROM orders LIMIT 5;"}</CodeBlock>
 </Confirmation>`,
+    exportBarrel: true,
+  },
+  {
+    name: "plan",
+    file: "plan.tsx",
+    category: "ai",
+    description: "Multi-step agent plan card with pending/active/completed/failed steps",
+    dependencies: ["cn"],
+    exports: ["Plan", "PlanHeader", "PlanTitle", "PlanDescription", "PlanStep"],
+    usage: `import { Plan, PlanDescription, PlanHeader, PlanStep, PlanTitle } from "../components/ui";
+
+<Plan>
+  <PlanHeader>
+    <PlanTitle>Deploy checklist</PlanTitle>
+    <PlanDescription>1 / 3 complete</PlanDescription>
+  </PlanHeader>
+  <PlanStep status="completed" title="Run typecheck" />
+  <PlanStep status="in_progress" title="Apply migration" />
+  <PlanStep status="pending" title="Verify health" />
+</Plan>`,
+    exportBarrel: true,
+  },
+  {
+    name: "queue",
+    file: "queue.tsx",
+    category: "ai",
+    description: "Collapsible pending and completed background task queue",
+    dependencies: ["cn"],
+    exports: ["Queue", "QueueSection", "QueueItem"],
+    usage: `import { Queue, QueueItem, QueueSection } from "../components/ui";
+
+<Queue>
+  <QueueSection id="q-active" title="Active" count={2} defaultOpen>
+    <QueueItem status="running" title="Indexing docs" />
+    <QueueItem status="pending" title="Running checks" />
+  </QueueSection>
+</Queue>`,
+    exportBarrel: true,
+  },
+  {
+    name: "sources",
+    file: "sources.tsx",
+    category: "ai",
+    description: "Collapsible citation and grounding source links (alias: citations)",
+    aliases: ["citations"],
+    dependencies: ["cn", "trace"],
+    exports: ["SourceItem", "Sources"],
+    usage: `import { SourceItem, Sources } from "../components/ui";
+
+<Sources id="sources-1" count={2}>
+  <SourceItem title="LiveViewJS Routing" href="/docs/routing" domain="liveviewjs.com" />
+  <SourceItem title="JS Commands" href="/docs/js-commands" domain="liveviewjs.com" />
+</Sources>`,
+    exportBarrel: true,
+  },
+  {
+    name: "context",
+    file: "context.tsx",
+    category: "ai",
+    description: "Compact context-window token usage meter with collapsible breakdown",
+    dependencies: ["cn"],
+    exports: ["Context"],
+    usage: `import { Context } from "../components/ui";
+
+<Context id="ctx-meter" usedTokens={82000} maxTokens={128000} inputTokens={68000} outputTokens={14000} />`,
+    exportBarrel: true,
+  },
+  {
+    name: "checkpoint",
+    file: "checkpoint.tsx",
+    category: "ai",
+    description: "Timeline divider marking a saved state snapshot with optional restore",
+    dependencies: ["cn", "button"],
+    exports: ["Checkpoint"],
+    usage: `import { Checkpoint } from "../components/ui";
+
+<Checkpoint label="Before schema migration" timestamp="14:02" restoreEvent="restore" />`,
+    exportBarrel: true,
+  },
+  {
+    name: "artifact",
+    file: "artifact.tsx",
+    category: "ai",
+    description: "Framed output card for generated code, SQL, documents, or previews",
+    dependencies: ["cn"],
+    exports: [
+      "Artifact",
+      "ArtifactHeader",
+      "ArtifactTitle",
+      "ArtifactDescription",
+      "ArtifactActions",
+      "ArtifactContent",
+    ],
+    usage: `import { Artifact, ArtifactActions, ArtifactContent, ArtifactDescription, ArtifactHeader, ArtifactTitle, Button, CodeBlock } from "../components/ui";
+
+<Artifact>
+  <ArtifactHeader>
+    <div>
+      <ArtifactTitle>revenue_q4.sql</ArtifactTitle>
+      <ArtifactDescription>Read-only aggregation query</ArtifactDescription>
+    </div>
+    <ArtifactActions><Button size="xs" variant="outline">Run</Button></ArtifactActions>
+  </ArtifactHeader>
+  <ArtifactContent>
+    <CodeBlock language="sql" size="sm" variant="dark" wrap>{"SELECT * FROM orders;"}</CodeBlock>
+  </ArtifactContent>
+</Artifact>`,
+    exportBarrel: true,
+  },
+  {
+    name: "shimmer",
+    file: "shimmer.tsx",
+    category: "ai",
+    description: "Zero-JS animated shimmer text for active generation states",
+    dependencies: ["cn"],
+    exports: ["Shimmer"],
+    usage: `import { Shimmer } from "../components/ui";
+
+<Shimmer>Searching documentation...</Shimmer>`,
     exportBarrel: true,
   },
 ] as const;

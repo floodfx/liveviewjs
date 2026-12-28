@@ -266,6 +266,35 @@ describe("liveviewjs CLI (`npx liveviewjs add`)", () => {
     expect(barrel).toContain('export * from "./confirmation";');
   });
 
+  it("groups list output and installs all 16 AI components via add --ai", () => {
+    const listOut: string[] = [];
+    expect(
+      runCli(["list"], {
+        cwd: tempDir,
+        io: { stdout: (m) => listOut.push(m), stderr: () => {} },
+      })
+    ).toBe(0);
+    const listText = listOut.join("\n");
+    expect(listText).toContain("Core UI Components");
+    expect(listText).toContain("AI & Agent Components");
+
+    expect(
+      runCli(["add", "--ai", "--dir", "ai-ui"], {
+        cwd: tempDir,
+        io: { stdout: () => {}, stderr: () => {} },
+      })
+    ).toBe(0);
+    const aiItems = UI_REGISTRY.filter((item) => item.category === "ai");
+    expect(aiItems.length).toBe(16);
+    const aiDir = join(tempDir, "ai-ui");
+    for (const item of aiItems) {
+      expect(existsSync(join(aiDir, item.file))).toBe(true);
+    }
+    expect(existsSync(join(aiDir, "button.tsx"))).toBe(true);
+    expect(existsSync(join(aiDir, "theme.css"))).toBe(true);
+    expect(existsSync(join(aiDir, "index.ts"))).toBe(true);
+  });
+
   it("copies all components, theme.css, and barrel index.ts with --all", () => {
     const out: string[] = [];
     const code = runCli(["add", "--all", "--dir", "ui"], {

@@ -87,6 +87,8 @@ function detectDefaultTargetDir(cwd: string): string {
 export function addUiComponents(options: {
   names: string[];
   all?: boolean;
+  core?: boolean;
+  ai?: boolean;
   cwd?: string;
   dir?: string;
   overwrite?: boolean;
@@ -96,7 +98,17 @@ export function addUiComponents(options: {
   const cwd = options.cwd ?? process.cwd();
   const dryRun = Boolean(options.dryRun);
   const templatesDir = options.templatesDir ?? resolveUiTemplatesDir();
-  const requested = options.all ? UI_REGISTRY.map((item) => item.name) : options.names;
+  const requested = options.all
+    ? UI_REGISTRY.map((item) => item.name)
+    : [
+        ...(options.core
+          ? UI_REGISTRY.filter((item) => item.category === "core").map((item) => item.name)
+          : []),
+        ...(options.ai
+          ? UI_REGISTRY.filter((item) => item.category === "ai").map((item) => item.name)
+          : []),
+        ...options.names,
+      ];
   const { items, unknown } = resolveRegistryItems(requested);
 
   if (unknown.length > 0) {
@@ -197,6 +209,8 @@ function printHelp(io: CliIo): void {
       "  add <components...> [options]   Copy LiveViewJS TSX UI components into your project",
       "",
       "Options for `add`:",
+      "  --core                          Copy all 19 core UI components (+ cn.ts, theme.css, index.ts)",
+      "  --ai                            Copy all 16 AI & agent UI components (+ deps, theme.css, index.ts)",
       "  --all                           Copy all components, cn.ts, theme.css, and index.ts",
       "  --dir <path>                    Destination directory (default: app/components/ui or src/components/ui)",
       "  --overwrite                     Overwrite existing files",
@@ -206,6 +220,8 @@ function printHelp(io: CliIo): void {
       "Examples:",
       "  npx liveviewjs list --json",
       "  npx liveviewjs info dialog",
+      "  npx liveviewjs add --core",
+      "  npx liveviewjs add --ai",
       "  npx liveviewjs add button modal tabs",
       "  npx liveviewjs add --all --dir src/components/ui",
     ].join("\n")
@@ -256,12 +272,21 @@ export function runCli(argv: string[], options?: { cwd?: string; io?: CliIo }): 
 
     io.stdout("Available LiveViewJS UI components:\n");
     const maxLen = Math.max(...UI_REGISTRY.map((item) => item.name.length));
-    for (const item of UI_REGISTRY) {
-      const pad = " ".repeat(maxLen - item.name.length + 2);
-      io.stdout(`  ${item.name}${pad}${item.description}`);
+    const sections = [
+      { category: "core", heading: "Core UI Components (npx liveviewjs add --core):" },
+      { category: "ai", heading: "AI & Agent Components (npx liveviewjs add --ai):" },
+      { category: "utility", heading: "Utilities:" },
+    ] as const;
+    for (const section of sections) {
+      io.stdout(section.heading);
+      for (const item of UI_REGISTRY.filter((entry) => entry.category === section.category)) {
+        const pad = " ".repeat(maxLen - item.name.length + 2);
+        io.stdout(`  ${item.name}${pad}${item.description}`);
+      }
+      io.stdout("");
     }
     io.stdout(
-      "\nInspect with: npx liveviewjs info <name>  |  Install with: npx liveviewjs add <name...>  or  --all"
+      "Inspect with: npx liveviewjs info <name>  |  Install with: npx liveviewjs add <name...>, --core, --ai, or --all"
     );
     return 0;
   }
@@ -320,6 +345,8 @@ export function runCli(argv: string[], options?: { cwd?: string; io?: CliIo }): 
 
   if (command === "add") {
     let all = false;
+    let core = false;
+    let ai = false;
     let overwrite = false;
     let dryRun = false;
     let json = false;
@@ -330,6 +357,10 @@ export function runCli(argv: string[], options?: { cwd?: string; io?: CliIo }): 
       const arg = rest[i];
       if (arg === "--all" || arg === "-a") {
         all = true;
+      } else if (arg === "--core") {
+        core = true;
+      } else if (arg === "--ai") {
+        ai = true;
       } else if (arg === "--overwrite" || arg === "-f") {
         overwrite = true;
       } else if (arg === "--dry-run") {
@@ -352,7 +383,7 @@ export function runCli(argv: string[], options?: { cwd?: string; io?: CliIo }): 
     }
 
     try {
-      const result = addUiComponents({ names, all, cwd, dir, overwrite, dryRun });
+      const result = addUiComponents({ names, all, core, ai, cwd, dir, overwrite, dryRun });
       const relDir = relative(cwd, result.targetDir) || ".";
       if (json) {
         io.stdout(
