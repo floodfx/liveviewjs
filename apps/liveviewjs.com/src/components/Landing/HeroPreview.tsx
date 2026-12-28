@@ -8,8 +8,6 @@ interface HeroDemoItem {
   label: string;
   path: string;
   title: string;
-  badge: string;
-  fileLabel: string;
 }
 
 const HERO_DEMOS: readonly HeroDemoItem[] = [
@@ -17,25 +15,19 @@ const HERO_DEMOS: readonly HeroDemoItem[] = [
     id: "counter",
     label: "Counter",
     path: "/counter",
-    title: "LiveViewJS Counter live WASM preview",
-    badge: "93 B diff · live WASM",
-    fileLabel: "counter.tsx",
+    title: "LiveViewJS Counter live preview",
   },
   {
     id: "qr-code",
     label: "QR Code",
     path: "/qr-code",
-    title: "LiveViewJS Live SVG QR Code WASM preview",
-    badge: "Live SVG · live WASM",
-    fileLabel: "qrCode.tsx",
+    title: "LiveViewJS QR Code live preview",
   },
   {
     id: "table",
-    label: "Sortable Table",
+    label: "Table",
     path: "/table",
-    title: "LiveViewJS Sortable Table keyed diff WASM preview",
-    badge: "Keyed km · live WASM",
-    fileLabel: "sortableTable.tsx",
+    title: "LiveViewJS Table live preview",
   },
 ];
 
@@ -71,7 +63,7 @@ export default function HeroPreview(): JSX.Element {
         <div
           className={styles.previewTabs}
           role="tablist"
-          aria-label="Interactive WASM previews"
+          aria-label="Live previews"
           onKeyDown={handleKeyDown}
         >
           {HERO_DEMOS.map((demo, index) => {
@@ -95,10 +87,14 @@ export default function HeroPreview(): JSX.Element {
             );
           })}
         </div>
-        <span className={styles.previewBadge}>
-          <span className={styles.liveDot} aria-hidden="true" />
-          {activeDemo.badge}
-        </span>
+        <Link
+          className={styles.previewOpenLink}
+          to={`pathname:///examples${activeDemo.path}/`}
+          target="_self"
+          aria-label={`Open ${activeDemo.label} demo`}
+        >
+          Open ↗
+        </Link>
       </div>
 
       <div
@@ -110,23 +106,10 @@ export default function HeroPreview(): JSX.Element {
           key={activeDemo.id}
           path={activeDemo.path}
           title={activeDemo.title}
-          height={355}
+          height={360}
           loading="eager"
           bare
         />
-      </div>
-
-      <div className={styles.previewFooter}>
-        <span className={styles.previewFooterMeta}>
-          Running <code>{activeDemo.fileLabel}</code> in a local Web Worker · Zero backend
-        </span>
-        <Link
-          className={styles.previewFooterLink}
-          to="pathname:///examples/"
-          target="_self"
-        >
-          All 27 demos →
-        </Link>
       </div>
     </div>
   );

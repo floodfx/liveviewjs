@@ -4,143 +4,110 @@ import styles from "../../pages/index.module.css";
 
 interface ShowcaseItem {
   title: string;
-  category: string;
+  label: string;
   href: string;
-  summary: string;
-  tags: readonly string[];
+  featured?: boolean;
 }
 
-const FLAGSHIP_APPS: readonly ShowcaseItem[] = [
+const SHOWCASE_ITEMS: readonly ShowcaseItem[] = [
   {
-    title: "AI Agent Chat Studio",
-    category: "AI & Streaming",
+    title: "Agent Chat",
+    label: "Streaming",
     href: "pathname:///examples/showcase/agent-chat/",
-    summary:
-      "Streaming LLM assistant with human-in-the-loop tool approvals, cancellation, BYOK, and WebGPU mode.",
-    tags: ["startAsync", "Tool Approval", "PubSub"],
   },
   {
-    title: "Multiplayer Presence Arena",
-    category: "Multiplayer",
+    title: "Presence",
+    label: "Multiplayer",
     href: "pathname:///examples/showcase/presence-room/",
-    summary:
-      "Live presence roster, typing indicators, workspace cards, reactions, and peer client views.",
-    tags: ["PubSub", "Presence", "Multi-Client"],
   },
   {
-    title: "HackerNews Live",
-    category: "Live Feed",
+    title: "HackerNews",
+    label: "Live feed",
     href: "pathname:///examples/showcase/hacker-news/",
-    summary:
-      "Real-time Firebase HN feed with URL-synced tabs, keyed rank movement diffs, and lazy comments.",
-    tags: ["Keyed km", "assignAsync", "pushPatch"],
   },
   {
-    title: "Wikipedia Firehose",
-    category: "Telemetry",
+    title: "Wikimedia",
+    label: "Firehose",
     href: "pathname:///examples/showcase/live-dashboard/",
-    summary:
-      "Live Wikimedia SSE stream with O(1) bounded DOM streams, bot filter, pause/resume, and SVG sparkline.",
-    tags: ["Streams", "Live SSE", "SVG"],
   },
   {
-    title: "Shopify Storefront",
-    category: "E-Commerce",
+    title: "Storefront",
+    label: "Shopify",
     href: "pathname:///examples/showcase/shop/",
-    summary:
-      "Live mock.shop GraphQL storefront with collection filters, quick-view variants, cart drawer, and Zod checkout.",
-    tags: ["GraphQL", "assignAsync", "Zod"],
   },
   {
-    title: "SQLite Query Notebook",
-    category: "Data Tools",
+    title: "SQLite",
+    label: "Notebook",
     href: "pathname:///examples/showcase/sqlite-studio/",
-    summary:
-      "Interactive SQL editor running real SQLite WASM in-browser with preset queries, charts, and CSV uploads.",
-    tags: ["SQLite WASM", "CSV Uploads", "Keyed Rows"],
   },
   {
-    title: "Classic TodoMVC",
-    category: "Productivity",
+    title: "TodoMVC",
+    label: "Tasks",
     href: "pathname:///examples/showcase/todos/",
-    summary:
-      "URL-synced filter tabs, keyed priority sorting, inline editing, and OPFS SQLite WASM persistence.",
-    tags: ["SQLite OPFS", "Keyed Sort", "pushPatch"],
+  },
+  {
+    title: "+20 Patterns",
+    label: "Gallery",
+    href: "pathname:///examples/",
+    featured: true,
   },
 ];
 
 export default function ShowcaseSection(): JSX.Element {
   return (
-    <section
-      className={`${styles.section} ${styles.sectionSubtle}`}
-      aria-labelledby="flagship-apps"
-    >
+    <section className={`${styles.section} ${styles.sectionSubtle}`}>
       <div className={styles.container}>
         <div className={styles.sectionHeaderRow}>
-          <div className={styles.sectionHeader}>
-            <span className={styles.eyebrow}>7 Flagship Showcase Apps</span>
-            <h2 id="flagship-apps" className={styles.sectionTitle}>
-              Real applications — live in your browser right now.
-            </h2>
-            <p className={styles.sectionSubtitle}>
-              Every showcase below runs the full LiveViewJS engine inside a browser Web Worker via{" "}
-              <code>liveviewjs/wasm</code> — complete with syntax-highlighted TSX source tabs.
-            </p>
-          </div>
+          <h2 id="examples" className={styles.sectionTitle}>
+            Examples
+          </h2>
           <Link
             className={styles.headerActionLink}
             to="pathname:///examples/"
             target="_self"
           >
-            Browse all 20 interactive TSX patterns →
+            View all 27 →
           </Link>
         </div>
 
-        <div className={styles.showcaseGrid}>
-          {FLAGSHIP_APPS.map((app) => (
-            <Link
-              key={app.href}
-              to={app.href}
-              target="_self"
-              className={styles.showcaseCard}
-            >
-              <div className={styles.showcaseTop}>
-                <span className={styles.showcaseCategory}>{app.category}</span>
-                <span className={styles.showcaseArrow} aria-hidden="true">
+        <ul className={styles.showcaseGrid} role="list">
+          {SHOWCASE_ITEMS.map((item) => (
+            <li key={item.title} className={styles.showcaseListItem}>
+              <Link
+                to={item.href}
+                target="_self"
+                className={
+                  item.featured
+                    ? `${styles.showcaseCard} ${styles.showcaseCardMore}`
+                    : styles.showcaseCard
+                }
+              >
+                <div className={styles.showcaseCardBody}>
+                  <h3 className={styles.showcaseTitle}>{item.title}</h3>
+                  <span
+                    className={
+                      item.featured
+                        ? styles.showcaseLabelAccent
+                        : styles.showcaseLabel
+                    }
+                  >
+                    {item.label}
+                  </span>
+                </div>
+                <span
+                  className={
+                    item.featured
+                      ? styles.showcaseArrowAccent
+                      : styles.showcaseArrow
+                  }
+                  aria-hidden="true"
+                >
                   →
                 </span>
-              </div>
-              <h3 className={styles.showcaseTitle}>{app.title}</h3>
-              <p className={styles.showcaseSummary}>{app.summary}</p>
-              <div className={styles.showcaseTags}>
-                {app.tags.map((tag) => (
-                  <span key={tag} className={styles.showcaseTag}>
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </Link>
+              </Link>
+            </li>
           ))}
-
-          <Link
-            to="pathname:///examples/"
-            target="_self"
-            className={`${styles.showcaseCard} ${styles.showcaseCardMore}`}
-          >
-            <div className={styles.showcaseTop}>
-              <span className={styles.showcaseCategoryAccent}>Pattern Library</span>
-              <span className={styles.showcaseArrowAccent} aria-hidden="true">
-                →
-              </span>
-            </div>
-            <h3 className={styles.showcaseTitle}>+ 20 Interactive TSX Patterns</h3>
-            <p className={styles.showcaseSummary}>
-              Explore Forms &amp; Zod, Streams, Async, JS Commands, Client Hooks, Chunked Uploads,
-              PubSub, QR Codes, Maps, and Typed Routing — all interactive in WASM.
-            </p>
-            <span className={styles.showcaseMoreCta}>Open Examples Gallery →</span>
-          </Link>
-        </div>
+        </ul>
       </div>
     </section>
   );
