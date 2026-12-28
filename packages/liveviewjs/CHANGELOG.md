@@ -1,5 +1,15 @@
 # liveviewjs
 
+## 1.2.0
+
+### Minor Changes
+
+- 77911b2: Add zero-dependency `liveviewjs/test` in-memory test harness (`mountTestLiveView` + CSS selector matcher), full Phoenix LiveView `1.2.18` keyed comprehension move (`k`/`kc`/`km`) diffing, `socket.streamAsync()`, typed `<Select>`/`<Textarea>`/`<Checkbox>` TSX form helpers, reproducible `npm run bench` suite, and deterministic async diff-run canonicalization in the compatibility recorder.
+
+### Patch Changes
+
+- c0bdd54: Remove dead pre-`WsHandler` v0.2 socket code, modularize `WsHandler` with typed `WsSocketHost`, enforce zero-Node core purity, fix 4 `fast-check`-discovered diff/comprehension bugs and 4 `WsHandler` concurrency/leak/error-boundary bugs, add nested stateful `LiveComponent` and component-scoped upload support, and expand differential Phoenix `1.2.18` verification to 20 scenarios across Node, Bun, and Cloudflare `workerd`.
+
 ## 1.1.0
 
 ### Minor Changes
