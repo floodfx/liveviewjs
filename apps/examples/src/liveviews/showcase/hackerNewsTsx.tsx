@@ -733,14 +733,22 @@ export function createHackerNewsLiveView(basePath: string = "") {
         const story = socket.context.stories.find((s) => s.id === storyId);
         if (!story) return;
         socket.assign({ activeStoryId: story.id });
-        socket.assignAsync("comments", async (signal) => fetchCommentTree(story, signal), {
-          reset: true,
-        });
+        socket.assignAsync(
+          "comments",
+          async (signal) => ({
+            comments: await fetchCommentTree(story, signal),
+          }),
+          {
+            reset: true,
+          }
+        );
       } else if (event.type === "refresh-comments") {
         const activeId = socket.context.activeStoryId;
         const story = socket.context.stories.find((s) => s.id === activeId);
         if (!story) return;
-        socket.assignAsync("comments", async (signal) => fetchCommentTree(story, signal));
+        socket.assignAsync("comments", async (signal) => ({
+          comments: await fetchCommentTree(story, signal),
+        }));
       } else if (event.type === "close-comments") {
         socket.cancelAsync("comments");
         socket.assign({

@@ -204,7 +204,11 @@ export function createPresenceRoomLiveView(pubSub: PubSub = defaultPresencePubSu
         Number.isFinite(peerIndex) && peerIndex >= 0 ? peerIndex % PEER_PRESETS.length : 0;
       const preset = PEER_PRESETS[presetIdx];
       const peerLabel = rawPeer ? `Peer ${rawPeer}` : "Host";
-      const userId = `user-${socket.id.slice(-6)}`;
+      // Static-WASM tabs/iframes share the same pre-rendered socket.id, so generate a
+      // unique per-connection userId on connected mount to prevent presence key collisions.
+      const userId = socket.connected
+        ? `${rawPeer ? `peer-${rawPeer}` : "host"}-${Math.random().toString(36).slice(2, 8)}`
+        : `user-${socket.id.slice(-6)}`;
 
       const initialMeta: RoomUserMeta = {
         userId,
