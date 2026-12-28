@@ -47,7 +47,7 @@ export default function LiveExample({
           width: "100%",
           height: resolvedHeight,
           border: "0",
-          background: "#f8fafc",
+          background: "#090d14",
         }}
       />
     );
@@ -57,11 +57,11 @@ export default function LiveExample({
     <div
       style={{
         margin: "1.25rem 0 1.5rem",
-        borderRadius: "12px",
-        border: "1px solid var(--ifm-color-emphasis-300, #d1d5db)",
+        borderRadius: "4px",
+        border: "1px solid rgba(148, 163, 184, 0.18)",
         overflow: "hidden",
-        background: "#f3f4f6",
-        boxShadow: "0 1px 3px rgba(15, 23, 42, 0.08)",
+        background: "#0d131d",
+        boxShadow: "none",
       }}
     >
       <iframe
@@ -73,8 +73,7 @@ export default function LiveExample({
           width: "100%",
           height: resolvedHeight,
           border: "0",
-          borderRadius: "10px",
-          background: "#f3f4f6",
+          background: "#090d14",
         }}
       />
     </div>

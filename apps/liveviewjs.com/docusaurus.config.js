@@ -1,7 +1,7 @@
 // @ts-check
 // Note: type annotations allow type checking and IDEs autocompletion
 
-const { themes: prismThemes } = require("prism-react-renderer");
+const prismEditorialTheme = require("./src/prismEditorialTheme");
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
@@ -67,6 +67,11 @@ const config = {
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
+      colorMode: {
+        defaultMode: "dark",
+        disableSwitch: true,
+        respectPrefersColorScheme: false,
+      },
       navbar: {
         title: "LiveViewJS",
         logo: {
@@ -127,10 +132,6 @@ const config = {
             title: "Community",
             items: [
               {
-                label: "Stack Overflow",
-                href: "https://stackoverflow.com/questions/tagged/liveviewjs",
-              },
-              {
                 label: "Twitter",
                 href: "https://twitter.com/liveviewjs",
               },
@@ -153,8 +154,8 @@ const config = {
         copyright: `Copyright © ${new Date().getFullYear()} Donnie Flood`,
       },
       prism: {
-        theme: prismThemes.github,
-        darkTheme: prismThemes.dracula,
+        theme: prismEditorialTheme,
+        darkTheme: prismEditorialTheme,
       },
     }),
   plugins: [
