@@ -8,7 +8,7 @@ export interface TableElementProps extends HTMLAttributes {
 export function Table(props: TableElementProps) {
   const { class: classAttr, className, children, ...rest } = props;
   return (
-    <div data-slot="table-container" class="relative w-full overflow-x-auto">
+    <div data-slot="table-container" class="relative w-full min-w-0 overflow-x-auto">
       <table
         data-slot="table"
         class={cn("w-full caption-bottom text-sm", classAttr, className)}

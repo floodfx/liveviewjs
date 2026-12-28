@@ -417,8 +417,8 @@ function ComponentSpecimen(props: ComponentSpecimenProps) {
       id={props.id}
       class={
         props.class
-          ? `flex flex-col rounded-xl border border-border bg-card text-card-foreground shadow-2xs ${props.class}`
-          : "flex flex-col rounded-xl border border-border bg-card text-card-foreground shadow-2xs"
+          ? `flex min-w-0 flex-col rounded-xl border border-border bg-card text-card-foreground shadow-2xs ${props.class}`
+          : "flex min-w-0 flex-col rounded-xl border border-border bg-card text-card-foreground shadow-2xs"
       }
     >
       <div class="flex flex-wrap items-center justify-between gap-2 rounded-t-xl border-b border-border bg-muted/40 px-4 py-3">
@@ -440,11 +440,11 @@ function ComponentSpecimen(props: ComponentSpecimenProps) {
           </Button>
         </div>
       </div>
-      <div class="flex flex-1 flex-col justify-center p-4 sm:p-5">{props.children}</div>
+      <div class="flex min-w-0 flex-1 flex-col justify-center p-4 sm:p-5">{props.children}</div>
       <div
         id={codePanelId}
         style="display: none"
-        class="rounded-b-xl border-t border-border bg-muted/30 p-3 sm:p-4"
+        class="min-w-0 rounded-b-xl border-t border-border bg-muted/30 p-3 sm:p-4"
       >
         <pre class="m-0 overflow-x-auto rounded-lg border border-border bg-slate-950 p-3 font-mono text-xs leading-relaxed text-slate-100">
           <code>{props.code}</code>
@@ -687,7 +687,7 @@ export const tsxUiComponentsLiveView = createLiveView<UiComponentsContext, UiCom
           ))}
         </nav>
 
-        <div class="grid gap-4 md:grid-cols-2">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
           {show("inputs") ? (
             <ComponentSpecimen
               id="specimen-button"
