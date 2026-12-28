@@ -265,9 +265,6 @@ try {
 
   await page.getByRole("button", { name: "+1" }).click();
   await page.locator("#count", { hasText: "1" }).waitFor({ timeout: 5_000 });
-  await page
-    .locator("#tsx-counter .badge-synced", { hasText: "synced" })
-    .waitFor({ timeout: 5_000 });
   await page.getByRole("button", { name: "+5" }).click();
   await page.locator("#count", { hasText: "6" }).waitFor({ timeout: 5_000 });
   page.off("framenavigated", onFrameNav);
@@ -275,22 +272,22 @@ try {
   assert.equal(counterNavigations, 0, "Counter clicks must not trigger full-page reloads");
 
   const counterLayout = await page.evaluate(() => {
-    const badge = document.querySelector("#tsx-counter .badge");
+    const title = document.querySelector("#tsx-counter h1");
     const count = document.querySelector("#count");
-    if (!badge || !count) return null;
-    const badgeRect = badge.getBoundingClientRect();
+    if (!title || !count) return null;
+    const titleRect = title.getBoundingClientRect();
     const countRect = count.getBoundingClientRect();
     return {
       countDisplay: getComputedStyle(count).display,
-      badgeBottom: badgeRect.bottom,
+      titleBottom: titleRect.bottom,
       countTop: countRect.top,
     };
   });
-  assert.ok(counterLayout, "Expected .badge and #count elements on /counter");
+  assert.ok(counterLayout, "Expected h1 and #count elements on /counter");
   assert.equal(counterLayout.countDisplay, "block", "#count must render with display: block");
   assert.ok(
-    counterLayout.countTop >= counterLayout.badgeBottom,
-    `Expected #count (${counterLayout.countTop}) to sit below .badge (${counterLayout.badgeBottom})`
+    counterLayout.countTop >= counterLayout.titleBottom,
+    `Expected #count (${counterLayout.countTop}) to sit below h1 (${counterLayout.titleBottom})`
   );
 
   {
@@ -316,12 +313,6 @@ try {
         f.payload[4]?.response?.diff !== undefined,
       step1.index + 1
     );
-    const syncedDiff = expectFrameInOrder(
-      events,
-      "counter server info diff (synced)",
-      (f) => isTextEvent(f, "server-to-client", "diff") && jsonContains(f.payload[4], '"synced"'),
-      step1.index + 1
-    );
     const step5 = expectFrameInOrder(
       events,
       "counter +5 event",
@@ -331,7 +322,7 @@ try {
         f.payload[4]?.event === "step" &&
         f.payload[4]?.value?.delta === "5" &&
         f.payload[4]?.value?.value === "",
-      Math.max(step1Reply.index, syncedDiff.index) + 1
+      step1Reply.index + 1
     );
     expectFrameInOrder(
       events,
@@ -1485,7 +1476,18 @@ try {
     .locator("#sql-editor-textarea")
     .fill("SELECT region, COUNT(*) AS cnt FROM services GROUP BY region ORDER BY cnt DESC");
   await page.locator("#run-sql-btn").click();
-  await page.locator("#sql-results-table", { hasText: "us-east-1" }).waitFor({ timeout: 5_000 });
+  await page.locator("#sql-results-table thead", { hasText: "cnt" }).waitFor({ timeout: 5_000 });
+  assert.equal(
+    await page.locator("#sql-results-table tbody tr").count(),
+    4,
+    "GROUP BY region query must return 4 region rows"
+  );
+  await page.locator("#sql-notice-banner", { hasText: "Executed (4 rows" }).waitFor({ timeout: 5_000 });
+  await page.locator("#preset-recent-incidents").click();
+  await page.locator("#sql-notice-banner", { hasText: "Executed (6 rows" }).waitFor({ timeout: 5_000 });
+  await page.locator("#sql-editor-textarea").fill("SELECT nope FROM missing_table");
+  await page.locator("#run-sql-btn").click();
+  await page.locator("#sql-error-banner", { hasText: "no such table" }).waitFor({ timeout: 5_000 });
   {
     const events = normalizeRouteEvents("gallery.showcase.sqlite-studio");
     assertInitialJoinAndReply(events, "gallery.showcase.sqlite-studio");

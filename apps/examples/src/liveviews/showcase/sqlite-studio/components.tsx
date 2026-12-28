@@ -485,7 +485,10 @@ export function SqlEditorSection({
           />
         </div>
         <div class="flex items-center justify-end border-t border-slate-800/90 bg-slate-900/80 px-3 py-2">
-          <button id="run-sql-btn" type="submit" class="px-3 py-1 text-xs font-semibold">
+          <button
+            id="run-sql-btn"
+            type="submit"
+            class="min-h-[38px] px-4 py-1.5 text-sm font-semibold sm:min-h-0 sm:px-3 sm:py-1 sm:text-xs">
             Run Query
           </button>
         </div>

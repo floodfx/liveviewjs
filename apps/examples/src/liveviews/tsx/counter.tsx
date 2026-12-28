@@ -3,27 +3,15 @@ import { createLiveView } from "liveviewjs";
 export interface TsxCounterContext {
   count: number;
   history: number[];
-  status: "idle" | "synced";
 }
 
 export type TsxCounterEvents = { type: "step"; delta?: string } | { type: "reset" };
 
-export type TsxCounterInfos = { type: "synced"; count: number };
-
-function StatusBadge({ status }: { status: TsxCounterContext["status"] }) {
-  return <span className={`badge badge-${status}`}>{status}</span>;
-}
-
-export const tsxCounterLiveView = createLiveView<
-  TsxCounterContext,
-  TsxCounterEvents,
-  TsxCounterInfos
->({
+export const tsxCounterLiveView = createLiveView<TsxCounterContext, TsxCounterEvents>({
   mount(socket) {
     socket.assign({
       count: 0,
       history: [0],
-      status: "idle",
     });
   },
   handleEvent(event, socket) {
@@ -34,23 +22,14 @@ export const tsxCounterLiveView = createLiveView<
         count: next,
         history: [...socket.context.history, next],
       });
-      socket.sendInfo({ type: "synced", count: next });
     } else if (event.type === "reset") {
-      socket.assign({ count: 0, history: [0], status: "idle" });
-    }
-  },
-  handleInfo(info, socket) {
-    if (info.type === "synced") {
-      socket.assign({ status: "synced" });
+      socket.assign({ count: 0, history: [0] });
     }
   },
   render(ctx) {
     return (
       <main id="tsx-counter" className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="flex items-center justify-between gap-3">
-          <h1 className="m-0">Counter</h1>
-          <StatusBadge status={ctx.status} />
-        </div>
+        <h1 className="m-0 text-center">Counter</h1>
         <div className="mt-4 flex flex-col items-center">
           <output id="count">{ctx.count}</output>
           <div className="my-4 flex flex-wrap justify-center gap-2">

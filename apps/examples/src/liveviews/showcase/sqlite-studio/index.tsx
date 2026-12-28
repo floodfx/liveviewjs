@@ -61,11 +61,16 @@ export function createSqliteStudioLiveView(
       context: SqliteStudioContext;
       assign: (patch: Partial<SqliteStudioContext>) => void;
     },
-    extraNotice?: string | null
+    extraNotice?: string | null,
+    isUserRun = false
   ) {
     try {
       const result = await backend.execute(sql);
       const tables = await backend.listTables();
+      const rowCount = result.rows.length;
+      const runNotice = isUserRun
+        ? `Executed (${rowCount} ${rowCount === 1 ? "row" : "rows"} in ${result.durationMs} ms)`
+        : null;
       socket.assign({
         tables,
         queryForm: sqlEditorForm.empty({ sql }),
@@ -79,7 +84,7 @@ export function createSqliteStudioLiveView(
         sortDir: "asc",
         chartMetric: undefined,
         sqlError: null,
-        notice: extraNotice ?? result.message ?? null,
+        notice: extraNotice ?? result.message ?? runNotice,
         ...CLEAR_EDIT_STATE,
       });
     } catch (err) {
@@ -140,13 +145,13 @@ export function createSqliteStudioLiveView(
             socket.assign({ queryForm: form, sqlError: form.errors.sql ?? "Invalid SQL input." });
             return;
           }
-          await runQueryAndAssign(form.result.sql, null, socket);
+          await runQueryAndAssign(form.result.sql, null, socket, null, true);
           return;
         }
 
         case "run-preset": {
           const preset = SQL_PRESET_QUERIES.find((p) => p.id === event.id);
-          if (preset) await runQueryAndAssign(preset.sql, preset.id, socket);
+          if (preset) await runQueryAndAssign(preset.sql, preset.id, socket, null, true);
           return;
         }
 
