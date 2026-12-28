@@ -12,9 +12,9 @@ import type {
 } from "./types";
 
 export const QUICK_PROMPTS = [
-  "Analyze Q4 revenue anomalies by region",
-  "Audit slowest SQLite queries and indexes",
-  "Summarize attached context & recommend next steps",
+  "Q4 revenue anomalies",
+  "Audit slow SQLite queries",
+  "Summarize attached file",
 ] as const;
 
 export function nowTimeLabel(): string {
@@ -70,13 +70,8 @@ export function createWelcomeMessage(): AgentMessage {
     id: "msg-welcome",
     role: "assistant",
     mode: "demo",
-    content:
-      "Welcome to the LiveViewJS Agent Chat Studio. Try Instant Demo (0ms) for a deterministic multi-step reasoning trace, SQLite tool-call approval gate, and AbortSignal mid-stream Stop — or switch to OpenRouter (BYOK) or Local WebGPU.",
-    thinkingSteps: [
-      "Initialized O(1) LiveView stream `messages` for zero-retention message rendering.",
-      "Configured `<LiveFileInput>` for optional UTF-8 context attachments and PubSub activity notices.",
-      "Ready for Instant Demo, OpenRouter SSE streaming, or on-demand WebGPU inference.",
-    ],
+    content: "How can I help?",
+    thinkingSteps: [],
     status: "complete",
     timestamp: nowTimeLabel(),
   };
@@ -87,8 +82,8 @@ export function createResetMessage(id: string, mode: AgentMode): AgentMessage {
     id,
     role: "assistant",
     mode,
-    content: "Conversation stream reset. Send a prompt to begin a fresh agent turn.",
-    thinkingSteps: ["Stream reset with `{ reset: true }` — DOM pruned cleanly."],
+    content: "How can I help?",
+    thinkingSteps: [],
     status: "complete",
     timestamp: nowTimeLabel(),
   };
@@ -137,8 +132,8 @@ export function createWebGpuNotReadyMessage(id: string, webGpuStatus: WebGpuStat
     content:
       webGpuStatus === "unsupported"
         ? "WebGPU unavailable in this browser"
-        : "Click 'Load SmolLM2-360M (WebGPU)' above to initialize the local browser model first.",
-    thinkingSteps: [`WebGPU engine state is "${webGpuStatus}" — no remote fallback used.`],
+        : "Load the WebGPU model above first.",
+    thinkingSteps: [],
     status: "error",
     timestamp: nowTimeLabel(),
   };
@@ -192,7 +187,7 @@ export function buildDeterministicPlan(
     const toolCall: AgentToolCall = {
       id: makeShortId("tool"),
       name: "sqlite_query",
-      description: "Inspect slow query telemetry in local SQLite read-only replica",
+      description: "",
       sql,
       status: "awaiting_approval",
     };
@@ -254,7 +249,7 @@ export function buildDeterministicPlan(
   const toolCall: AgentToolCall = {
     id: makeShortId("tool"),
     name: "sqlite_query",
-    description: "Run read-only SQLite aggregation across Q4 regional metrics",
+    description: "",
     sql,
     status: "awaiting_approval",
   };
@@ -483,7 +478,7 @@ export function createInitialAgentContext(socketId: string): AgentChatContext {
     lastPrompt: null,
     webGpuStatus: "idle",
     webGpuProgress: 0,
-    webGpuMessage: "Click Load SmolLM2-360M to check WebGPU availability and load locally.",
+    webGpuMessage: "",
     attachedFiles: [],
     activityNotices: [],
     turnCount: 0,
