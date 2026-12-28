@@ -1,3 +1,4 @@
+import type { StreamOptions } from "../stream/liveStream";
 import { AsyncResult, formatAsyncError, toCloneableFailure } from "./asyncResult";
 
 export type AsyncOutcome<T = unknown> =
@@ -17,6 +18,67 @@ export interface AssignAsyncOptions {
   reset?: boolean | string[];
 }
 
+/**
+ * Resolved value accepted by `socket.streamAsync(name, fn, opts?)`.
+ * Return either a plain item array `T[]` or an object containing `items` plus
+ * per-batch stream overrides (`at`, `limit`, `reset`, `updateOnly`).
+ */
+export type StreamAsyncPayload<T = any> =
+  | T[]
+  | {
+      items: T[];
+      at?: number;
+      limit?: number;
+      reset?: boolean;
+      updateOnly?: boolean;
+    };
+
+/**
+ * Options for `socket.streamAsync(name, fn, opts?)`, mirroring Phoenix LiveView 1.2.18 `stream_async/4`.
+ * @example
+ * ```tsx
+ * socket.streamAsync(
+ *   "messages",
+ *   async ({ signal }) => fetchMessages(channelId, { signal }),
+ *   { reset: true, at: 0, limit: 50, domId: (msg) => `msg-${msg.id}` }
+ * );
+ * ```
+ */
+export interface StreamAsyncOptions<T = any> {
+  /**
+   * When `true`, clears prior `ok` `AsyncResult` state while loading AND resets the stream
+   * on the client when the async task resolves (unless overridden by the resolved payload's `reset`).
+   * Defaults to `false`.
+   */
+  reset?: boolean;
+  /**
+   * Index at which to insert resolved items on the client (`-1` appends, `0` prepends).
+   */
+  at?: number;
+  /**
+   * Maximum number of items to retain in the DOM on the client.
+   * Positive limits prune from the end; negative limits prune from the start.
+   */
+  limit?: number;
+  /**
+   * When `true`, only updates items that already exist in the client DOM without inserting new ones.
+   */
+  updateOnly?: boolean;
+  /**
+   * Custom DOM ID generator (used when creating the stream if not already configured via `streamConfigure`).
+   */
+  domId?: (item: T) => string;
+  /**
+   * Context key where the `AsyncResult<true>` lifecycle state is stored.
+   * Defaults to the stream `name`, while stream entries live in `meta.streams[name]`.
+   */
+  assignKey?: string;
+  /**
+   * Optional error callback invoked when the async task rejects (not invoked when aborted/cancelled).
+   */
+  onError?: (reason: unknown, message: string) => void | Promise<void>;
+}
+
 export type UnwrapAsyncResult<V> = 0 extends 1 & V
   ? any
   : [V] extends [AsyncResult<any, any>]
@@ -26,20 +88,28 @@ export type UnwrapAsyncResult<V> = 0 extends 1 & V
     : V;
 
 export interface AsyncTaskCompletion {
-  kind: "assign" | "start";
+  kind: "assign" | "start" | "stream";
   name: string;
   keys?: string[];
   outcome: AsyncOutcome<any>;
   onSettle?: AsyncSettleHandler<any, any>;
+  streamOptions?: StreamAsyncOptions<any>;
 }
 
 interface ActiveTask {
   id: number;
-  kind: "assign" | "start";
+  kind: "assign" | "start" | "stream";
   name: string;
   keys: string[];
   controller: AbortController;
   onSettle?: AsyncSettleHandler<any, any>;
+  streamOptions?: StreamAsyncOptions<any>;
+}
+
+export interface StreamAsyncTargetSocket {
+  readonly context: Record<string, any>;
+  assign(patch: Record<string, any>): void;
+  stream<T = any>(name: string, items: Iterable<T>, options?: StreamOptions<T>): void;
 }
 
 /**
@@ -133,7 +203,94 @@ export function buildAssignAsyncSettledPatch(
 }
 
 /**
- * Manages in-flight async tasks (`assignAsync` & `startAsync`) for a connected
+ * Applies a settled `streamAsync` completion onto the target socket:
+ * - On success, inserts resolved items into stream `completion.name` (applying `at`, `limit`,
+ *   `reset`, `updateOnly`, `domId`) and transitions the companion `AsyncResult` assign to `ok(true)`
+ *   so both changes flush in the same render diff.
+ * - On failure (or invalid payload), invokes `streamOptions.onError` if provided and transitions
+ *   the companion `AsyncResult` assign to `failed(prev, reason)`.
+ */
+export async function applyStreamAsyncCompletion(
+  socket: StreamAsyncTargetSocket,
+  completion: AsyncTaskCompletion
+): Promise<void> {
+  const assignKey = completion.keys?.[0] ?? completion.name;
+  const streamOpts = completion.streamOptions;
+  const currentContext = socket.context as Record<string, any>;
+  const existing = AsyncResult.isAsyncResult(currentContext[assignKey])
+    ? currentContext[assignKey]
+    : AsyncResult.loading();
+
+  const reportError = async (reason: unknown, message: string) => {
+    if (streamOpts?.onError) {
+      try {
+        await streamOpts.onError(reason, message);
+      } catch (callbackErr) {
+        console.error(`Error in streamAsync("${completion.name}") onError callback`, callbackErr);
+      }
+    }
+  };
+
+  if (completion.outcome.ok) {
+    const raw = completion.outcome.result;
+    let items: any[];
+    let resolvedAt = streamOpts?.at;
+    let resolvedLimit = streamOpts?.limit;
+    let resolvedReset = streamOpts?.reset;
+    let resolvedUpdateOnly = streamOpts?.updateOnly;
+
+    if (Array.isArray(raw)) {
+      items = raw;
+    } else if (
+      raw !== null &&
+      typeof raw === "object" &&
+      Array.isArray((raw as { items?: unknown }).items)
+    ) {
+      const payload = raw as {
+        items: any[];
+        at?: number;
+        limit?: number;
+        reset?: boolean;
+        updateOnly?: boolean;
+      };
+      items = payload.items;
+      if (payload.at !== undefined) resolvedAt = payload.at;
+      if (payload.limit !== undefined) resolvedLimit = payload.limit;
+      if (payload.reset !== undefined) resolvedReset = payload.reset;
+      if (payload.updateOnly !== undefined) resolvedUpdateOnly = payload.updateOnly;
+    } else {
+      const err = new Error(
+        `Expected streamAsync("${completion.name}") to resolve to an array or { items: T[], ... }`
+      );
+      await reportError(err, err.message);
+      socket.assign({ [assignKey]: AsyncResult.failed(existing, err) });
+      return;
+    }
+
+    const finalStreamOpts: StreamOptions<any> = {};
+    if (resolvedAt !== undefined) finalStreamOpts.at = resolvedAt;
+    if (resolvedLimit !== undefined) finalStreamOpts.limit = resolvedLimit;
+    if (resolvedReset !== undefined) finalStreamOpts.reset = resolvedReset;
+    if (resolvedUpdateOnly !== undefined) finalStreamOpts.updateOnly = resolvedUpdateOnly;
+    if (streamOpts?.domId !== undefined) finalStreamOpts.domId = streamOpts.domId;
+
+    try {
+      socket.stream(completion.name, items, finalStreamOpts);
+      socket.assign({ [assignKey]: AsyncResult.ok(existing, true) });
+    } catch (err) {
+      const cloneableErr = toCloneableFailure(err);
+      const message = formatAsyncError(err);
+      await reportError(cloneableErr, message);
+      socket.assign({ [assignKey]: AsyncResult.failed(existing, cloneableErr) });
+    }
+  } else {
+    await reportError(completion.outcome.reason, completion.outcome.error);
+    socket.assign({ [assignKey]: AsyncResult.failed(existing, completion.outcome.reason) });
+  }
+}
+
+/**
+ * Manages in-flight async tasks (`assignAsync`, `startAsync`, and `streamAsync`) for a connected
  * LiveView or stateful LiveComponent with replacement, cancellation, stale
  * suppression, and disconnect abort cleanup.
  */
@@ -153,14 +310,17 @@ export class AsyncTaskManager {
 
   startAssign(keys: readonly string[], taskFn: (signal: AbortSignal) => Promise<any>): void {
     const taskKey = keys.join("\0");
-    // Abort any existing assign task that overlaps any of these keys
+    // Abort any existing assign/stream task that overlaps any of these keys
     for (const [existingKey, existingTask] of this.#tasks.entries()) {
-      if (existingTask.kind === "assign" && existingTask.keys.some((k) => keys.includes(k))) {
+      if (
+        (existingTask.kind === "assign" || existingTask.kind === "stream") &&
+        existingTask.keys.some((k) => keys.includes(k))
+      ) {
         this.#tasks.delete(existingKey);
         existingTask.controller.abort(new Error(`Replaced async task for "${keys.join(", ")}"`));
       }
     }
-    this.#launch(taskKey, "assign", [...keys], taskFn);
+    this.#launch(taskKey, taskKey, "assign", [...keys], taskFn);
   }
 
   startTask<T>(
@@ -173,19 +333,46 @@ export class AsyncTaskManager {
       this.#tasks.delete(name);
       existing.controller.abort(new Error(`Replaced async task "${name}"`));
     }
-    this.#launch(name, "start", [name], taskFn, onSettle);
+    this.#launch(name, name, "start", [name], taskFn, onSettle);
+  }
+
+  startStream<T>(
+    name: string,
+    assignKey: string,
+    taskFn: (ctx: { signal: AbortSignal }) => Promise<StreamAsyncPayload<T>>,
+    streamOptions?: StreamAsyncOptions<T>
+  ): void {
+    const taskKey = `stream\0${name}`;
+    for (const [existingKey, existingTask] of this.#tasks.entries()) {
+      if (
+        (existingTask.kind === "stream" && (existingTask.name === name || existingTask.keys.includes(assignKey))) ||
+        (existingTask.kind === "assign" && existingTask.keys.includes(assignKey))
+      ) {
+        this.#tasks.delete(existingKey);
+        existingTask.controller.abort(new Error(`Replaced async stream task "${name}"`));
+      }
+    }
+    this.#launch(
+      taskKey,
+      name,
+      "stream",
+      [assignKey],
+      (signal) => taskFn({ signal }),
+      undefined,
+      streamOptions
+    );
   }
 
   /**
    * Aborts any in-flight task matching `nameOrKey` and returns the affected assign keys
-   * (if it was an `assignAsync` task) so the caller can clear loading state.
+   * (for `assignAsync` and `streamAsync` tasks) so the caller can clear loading state.
    */
   cancel(nameOrKey: string): string[] {
     const affectedAssignKeys = new Set<string>();
     for (const [taskKey, task] of this.#tasks.entries()) {
       if (task.name === nameOrKey || task.keys.includes(nameOrKey)) {
         this.#tasks.delete(taskKey);
-        if (task.kind === "assign") {
+        if (task.kind === "assign" || task.kind === "stream") {
           for (const k of task.keys) affectedAssignKeys.add(k);
         }
         task.controller.abort(new Error(`Cancelled async task "${nameOrKey}"`));
@@ -205,16 +392,18 @@ export class AsyncTaskManager {
 
   #launch(
     taskKey: string,
-    kind: "assign" | "start",
+    name: string,
+    kind: "assign" | "start" | "stream",
     keys: string[],
     taskFn: (signal: AbortSignal) => Promise<any>,
-    onSettle?: AsyncSettleHandler<any, any>
+    onSettle?: AsyncSettleHandler<any, any>,
+    streamOptions?: StreamAsyncOptions<any>
   ): void {
     if (this.#disposed) return;
 
     const id = this.#nextId++;
     const controller = new AbortController();
-    const task: ActiveTask = { id, kind, name: taskKey, keys, controller, onSettle };
+    const task: ActiveTask = { id, kind, name, keys, controller, onSettle, streamOptions };
     this.#tasks.set(taskKey, task);
 
     const settle = (outcome: AsyncOutcome<any>) => {
@@ -226,10 +415,11 @@ export class AsyncTaskManager {
       this.#tasks.delete(taskKey);
       this.#onComplete({
         kind,
-        name: taskKey,
-        keys: kind === "assign" ? keys : undefined,
+        name,
+        keys: kind === "assign" || kind === "stream" ? keys : undefined,
         outcome,
         onSettle: current.onSettle,
+        streamOptions: current.streamOptions,
       });
     };
 

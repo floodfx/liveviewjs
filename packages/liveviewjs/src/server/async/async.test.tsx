@@ -971,3 +971,403 @@ describe("LiveView assignAsync, startAsync, cancelAsync, replacement & disconnec
     await handler.handleMsg(["1", "6", "lv:cc1", "phx_leave", {}]);
   });
 });
+
+describe("LiveView socket.streamAsync", () => {
+  interface Post {
+    id: number;
+    title: string;
+  }
+
+  it("initializes empty stream and AsyncResult.loading on disconnected HTTP SSR without invoking fn", async () => {
+    let fnCalled = false;
+
+    const lv = createLiveView<{ posts: AsyncResult<true> }>({
+      mount(socket) {
+        socket.streamAsync<Post>("posts", async () => {
+          fnCalled = true;
+          return [{ id: 1, title: "Should not run" }];
+        });
+      },
+      render(ctx, meta) {
+        return (
+          <section>
+            <AsyncResult of={ctx.posts} loading={<p>Loading stream SSR</p>}>
+              {() => <p>Loaded</p>}
+            </AsyncResult>
+            <ul id="posts" phx-update="stream">
+              {meta.streams.posts.map(([domId, post]: [string, Post]) => (
+                <li id={domId}>{post.title}</li>
+              ))}
+            </ul>
+          </section>
+        );
+      },
+    });
+
+    const serDe = new JsonSerDe();
+    const rendered = await handleHttpLiveView(
+      () => "ssr-stream-1",
+      () => "csrf-stream-1",
+      lv,
+      {
+        getSessionData: () => ({}),
+        getRequestUrl: () => new URL("http://localhost:4000/stream-async"),
+        getRequestPath: () => "/stream-async",
+        onRedirect: () => {},
+        getSerDe: () => serDe,
+      },
+      (_title, _csrf, content) => html`<html><body>${content}</body></html>`,
+      {}
+    );
+
+    expect(rendered).toContain("Loading stream SSR");
+    expect(rendered).toContain('phx-update="stream"');
+    expect(fnCalled).toBe(false);
+  });
+
+  it("transitions loading -> ok(true) and flushes stream inserts, reset, limit, at, custom domId, and assignKey in the same diff", async () => {
+    const lv = createLiveView<
+      { feedState: AsyncResult<true> },
+      { type: "load" } | { type: "prepend-limit" } | { type: "reset-payload" }
+    >({
+      mount(socket) {
+        socket.assign({ feedState: AsyncResult.idle<true>() });
+      },
+      handleEvent(event, socket) {
+        if (event.type === "load") {
+          socket.streamAsync<Post>(
+            "posts",
+            async () => [
+              { id: 1, title: "First" },
+              { id: 2, title: "Second" },
+            ],
+            {
+              assignKey: "feedState",
+              domId: (post) => `post-${post.id}`,
+              reset: true,
+            }
+          );
+        } else if (event.type === "prepend-limit") {
+          socket.streamAsync<Post>(
+            "posts",
+            async () => [{ id: 3, title: "Newest" }],
+            {
+              assignKey: "feedState",
+              at: 0,
+              limit: 2,
+            }
+          );
+        } else if (event.type === "reset-payload") {
+          socket.streamAsync<Post>(
+            "posts",
+            async () => ({
+              items: [{ id: 9, title: "Fresh" }],
+              at: -1,
+              limit: 5,
+              reset: true,
+            }),
+            { assignKey: "feedState" }
+          );
+        }
+      },
+      render(ctx, meta) {
+        return (
+          <main>
+            <div id="status">
+              <AsyncResult of={ctx.feedState} idle="idle" loading="loading-posts">
+                {(_ok, { reloading }) => <>{reloading ? "reloading-posts" : "posts-ready"}</>}
+              </AsyncResult>
+            </div>
+            <ul id="posts" phx-update="stream">
+              {meta.streams.posts?.map(([domId, post]: [string, Post]) => (
+                <li id={domId}>{post.title}</li>
+              ))}
+            </ul>
+          </main>
+        );
+      },
+    });
+
+    const serDe = new JsonSerDe();
+    const session = await serDe.serialize({ _csrf_token: "csrf-sa1" });
+    const ws = new MockWsAdaptor();
+    const handler = new WsHandler(ws, {
+      serDe,
+      router: { "/stream-async": lv },
+      fileSysAdaptor: new MemoryFileSystemAdaptor(),
+      flashAdaptor: new SessionFlashAdaptor(),
+      pubSub: new SingleProcessPubSub(),
+    });
+
+    await handler.handleMsg([
+      "1",
+      "1",
+      "lv:sa1",
+      "phx_join",
+      { url: "http://localhost:4000/stream-async", params: { _csrf_token: "csrf-sa1", _mounts: 0 }, session, static: "" },
+    ]);
+    ws.sent = [];
+
+    // 1. loading -> ok(true) + stream inserts with custom domId + reset: true in the same diff
+    await handler.handleMsg(["1", "2", "lv:sa1", "event", { type: "click", event: "load", value: {} }]);
+    await flushMicrotasks();
+    const frames1 = ws.sent.map((m) => JSON.parse(m));
+    expect(frames1.length).toBe(2);
+    expect(frames1[0][3]).toBe("phx_reply");
+    expect(JSON.stringify(frames1[0][4])).toContain("loading-posts");
+
+    expect(frames1[1][3]).toBe("diff");
+    const diff1Str = JSON.stringify(frames1[1][4]);
+    expect(diff1Str).toContain("posts-ready");
+    expect(diff1Str).toContain("First");
+    expect(diff1Str).toContain("Second");
+    // Stream wire annotation carries custom domIds and reset flag (true) in the same diff flush
+    expect(frames1[1][4]["1"].stream).toEqual([
+      "0",
+      [
+        ["post-2", -1, null, false],
+        ["post-1", -1, null, false],
+      ],
+      [],
+      true,
+    ]);
+    ws.sent = [];
+
+    // 2. Reload (reset omitted -> reloading=true) with at: 0 and limit: 2
+    await handler.handleMsg(["1", "3", "lv:sa1", "event", { type: "click", event: "prepend-limit", value: {} }]);
+    await flushMicrotasks();
+    const frames2 = ws.sent.map((m) => JSON.parse(m));
+    expect(frames2.length).toBe(2);
+    expect(frames2[0][3]).toBe("phx_reply");
+    expect(JSON.stringify(frames2[0][4])).toContain("reloading-posts");
+    expect(frames2[1][3]).toBe("diff");
+    expect(JSON.stringify(frames2[1][4])).toContain("posts-ready");
+    expect(JSON.stringify(frames2[1][4])).toContain("Newest");
+    expect(frames2[1][4]["1"].stream).toEqual(["0", [["post-3", 0, 2, false]], []]);
+    ws.sent = [];
+
+    // 3. Resolved object payload overrides { items, at, limit, reset }
+    await handler.handleMsg(["1", "4", "lv:sa1", "event", { type: "click", event: "reset-payload", value: {} }]);
+    await flushMicrotasks();
+    const frames3 = ws.sent.map((m) => JSON.parse(m));
+    expect(frames3.length).toBe(2);
+    expect(frames3[1][3]).toBe("diff");
+    expect(JSON.stringify(frames3[1][4])).toContain("Fresh");
+    expect(frames3[1][4]["1"].stream).toEqual(["0", [["post-9", -1, 5, false]], [], true]);
+
+    await handler.handleMsg(["1", "5", "lv:sa1", "phx_leave", {}]);
+  });
+
+  it("transitions AsyncResult to failed on rejection and invokes onError (with stale preservation on reload)", async () => {
+    const errors: Array<{ reason: unknown; message: string }> = [];
+
+    const lv = createLiveView<
+      { posts: AsyncResult<true> },
+      { type: "fail-initial" } | { type: "load-ok" } | { type: "fail-reload" }
+    >({
+      mount(socket) {
+        socket.assign({ posts: AsyncResult.idle<true>() });
+      },
+      handleEvent(event, socket) {
+        if (event.type === "fail-initial") {
+          socket.streamAsync<Post>(
+            "posts",
+            async () => {
+              throw new Error("db_unreachable");
+            },
+            {
+              reset: true,
+              onError: (reason, message) => {
+                errors.push({ reason, message });
+              },
+            }
+          );
+        } else if (event.type === "load-ok") {
+          socket.streamAsync<Post>("posts", async () => [{ id: 1, title: "Hello" }]);
+        } else if (event.type === "fail-reload") {
+          socket.streamAsync<Post>(
+            "posts",
+            async () => {
+              throw new Error("reload_failed", { cause: { retry: () => {} } });
+            },
+            {
+              onError: (reason, message) => {
+                errors.push({ reason, message });
+              },
+            }
+          );
+        }
+      },
+      render(ctx) {
+        return (
+          <div id="box">
+            <AsyncResult
+              of={ctx.posts}
+              idle="idle"
+              loading="loading"
+              failed={(err, _raw, stale) => (stale ? `failed:${err}:stale` : `failed:${err}`)}
+            >
+              {() => <>ok</>}
+            </AsyncResult>
+          </div>
+        );
+      },
+    });
+
+    const serDe = new JsonSerDe();
+    const session = await serDe.serialize({ _csrf_token: "csrf-sa-err" });
+    const ws = new MockWsAdaptor();
+    const handler = new WsHandler(ws, {
+      serDe,
+      router: { "/stream-err": lv },
+      fileSysAdaptor: new MemoryFileSystemAdaptor(),
+      flashAdaptor: new SessionFlashAdaptor(),
+      pubSub: new SingleProcessPubSub(),
+    });
+
+    await handler.handleMsg([
+      "1",
+      "1",
+      "lv:sae1",
+      "phx_join",
+      { url: "http://localhost:4000/stream-err", params: { _csrf_token: "csrf-sa-err", _mounts: 0 }, session, static: "" },
+    ]);
+    ws.sent = [];
+
+    // 1. Initial load failure
+    await handler.handleMsg(["1", "2", "lv:sae1", "event", { type: "click", event: "fail-initial", value: {} }]);
+    await flushMicrotasks();
+    const frames1 = ws.sent.map((m) => JSON.parse(m));
+    expect(frames1[1][3]).toBe("diff");
+    expect(JSON.stringify(frames1[1][4])).toContain("failed:db_unreachable");
+    expect(JSON.stringify(frames1[1][4])).not.toContain(":stale");
+    expect(errors.length).toBe(1);
+    expect(errors[0].message).toBe("db_unreachable");
+    ws.sent = [];
+
+    // 2. Succeed then fail reload with uncloneable Error cause -> preserves stale ok=true
+    await handler.handleMsg(["1", "3", "lv:sae1", "event", { type: "click", event: "load-ok", value: {} }]);
+    await flushMicrotasks();
+    expect(ws.sent.join("\n")).toContain("ok");
+    ws.sent = [];
+
+    await handler.handleMsg(["1", "4", "lv:sae1", "event", { type: "click", event: "fail-reload", value: {} }]);
+    await flushMicrotasks();
+    const frames3 = ws.sent.map((m) => JSON.parse(m));
+    expect(frames3[1][3]).toBe("diff");
+    expect(JSON.stringify(frames3[1][4])).toContain("failed:reload_failed:stale");
+    expect(errors.length).toBe(2);
+    expect(errors[1].message).toBe("reload_failed");
+
+    await handler.handleMsg(["1", "5", "lv:sae1", "phx_leave", {}]);
+  });
+
+  it("aborts AbortSignal on cancelAsync, replacement, and disconnect without triggering onError or stale diffs", async () => {
+    const signals: AbortSignal[] = [];
+    const resolvers: Array<(items: Post[]) => void> = [];
+    const rejecters: Array<(err: unknown) => void> = [];
+    const onErrorCalls: string[] = [];
+
+    const lv = createLiveView<
+      { posts: AsyncResult<true> },
+      { type: "start" } | { type: "cancel" }
+    >({
+      mount(socket) {
+        socket.assign({ posts: AsyncResult.idle<true>() });
+      },
+      handleEvent(event, socket) {
+        if (event.type === "start") {
+          socket.streamAsync<Post>(
+            "posts",
+            ({ signal }) => {
+              signals.push(signal);
+              return new Promise<Post[]>((resolve, reject) => {
+                resolvers.push(resolve);
+                rejecters.push(reject);
+              });
+            },
+            {
+              reset: true,
+              onError: (_reason, msg) => {
+                onErrorCalls.push(msg);
+              },
+            }
+          );
+        } else if (event.type === "cancel") {
+          socket.cancelAsync("posts");
+        }
+      },
+      render(ctx, meta) {
+        return (
+          <main>
+            <span id="status">{ctx.posts.status}</span>
+            <ul id="posts" phx-update="stream">
+              {meta.streams.posts?.map(([domId, post]: [string, Post]) => (
+                <li id={domId}>{post.title}</li>
+              ))}
+            </ul>
+          </main>
+        );
+      },
+    });
+
+    const serDe = new JsonSerDe();
+    const session = await serDe.serialize({ _csrf_token: "csrf-sa-cancel" });
+    const ws = new MockWsAdaptor();
+    const handler = new WsHandler(ws, {
+      serDe,
+      router: { "/stream-cancel": lv },
+      fileSysAdaptor: new MemoryFileSystemAdaptor(),
+      flashAdaptor: new SessionFlashAdaptor(),
+      pubSub: new SingleProcessPubSub(),
+    });
+
+    await handler.handleMsg([
+      "1",
+      "1",
+      "lv:sac1",
+      "phx_join",
+      {
+        url: "http://localhost:4000/stream-cancel",
+        params: { _csrf_token: "csrf-sa-cancel", _mounts: 0 },
+        session,
+        static: "",
+      },
+    ]);
+    ws.sent = [];
+
+    // 1. Replacement aborts first signal and suppresses its late resolution
+    await handler.handleMsg(["1", "2", "lv:sac1", "event", { type: "click", event: "start", value: {} }]);
+    expect(signals[0].aborted).toBe(false);
+    await handler.handleMsg(["1", "3", "lv:sac1", "event", { type: "click", event: "start", value: {} }]);
+    expect(signals[0].aborted).toBe(true);
+    expect(signals[1].aborted).toBe(false);
+    ws.sent = [];
+    resolvers[0]([{ id: 1, title: "Stale" }]);
+    await flushMicrotasks();
+    expect(ws.sent.length).toBe(0);
+
+    // 2. cancelAsync aborts signal[1], clears loading -> idle, and suppresses subsequent AbortError rejection
+    await handler.handleMsg(["1", "4", "lv:sac1", "event", { type: "click", event: "cancel", value: {} }]);
+    expect(signals[1].aborted).toBe(true);
+    const cancelReply = JSON.parse(ws.sent.pop()!);
+    expect(JSON.stringify(cancelReply[4])).toContain("idle");
+    ws.sent = [];
+
+    rejecters[1](new DOMException("Aborted", "AbortError"));
+    await flushMicrotasks();
+    expect(ws.sent.length).toBe(0);
+    expect(onErrorCalls).toEqual([]);
+
+    // 3. Disconnect aborts in-flight streamAsync
+    await handler.handleMsg(["1", "5", "lv:sac1", "event", { type: "click", event: "start", value: {} }]);
+    expect(signals[2].aborted).toBe(false);
+    ws.sent = [];
+    ws.triggerClose();
+    expect(signals[2].aborted).toBe(true);
+    resolvers[2]([{ id: 2, title: "After disconnect" }]);
+    await flushMicrotasks();
+    expect(ws.sent.length).toBe(0);
+    expect(onErrorCalls).toEqual([]);
+  });
+});

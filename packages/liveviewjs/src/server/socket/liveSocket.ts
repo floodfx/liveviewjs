@@ -5,6 +5,8 @@ import {
   AsyncSettleHandler,
   AsyncTaskManager,
   buildAssignAsyncLoadingPatch,
+  StreamAsyncOptions,
+  StreamAsyncPayload,
   UnwrapAsyncResult,
 } from "../async";
 import { AnyLiveContext, AnyLiveEvent, AnyLiveInfo, AnyLivePushEvent, LiveComponent, LiveContext, LiveEvent, LiveInfo } from "../live";
@@ -360,8 +362,61 @@ export interface LiveViewSocket<TContext extends LiveContext = AnyLiveContext, T
     onSettle?: AsyncSettleHandler<T, LiveViewSocket<TContext, TInfos>>
   ): void;
   /**
-   * Cancels an in-flight `assignAsync` or `startAsync` task, aborting its `AbortSignal`,
-   * suppressing stale completions, and clearing loading state on matching `AsyncResult` assigns.
+   * Asynchronously populates or updates stream `name` while tracking loading, ok, and failed
+   * states on `socket.context[opts?.assignKey ?? name]` as an `AsyncResult<true>`.
+   *
+   * Mirrors Phoenix LiveView 1.2.18 `stream_async/4` ergonomics:
+   * - Synchronously ensures stream `name` exists (so `meta.streams[name]` is always safe to render)
+   *   and sets `socket.context[opts?.assignKey ?? name]` to `AsyncResult.loading` (preserving prior
+   *   `ok` state as `reloading` unless `opts.reset` is `true`).
+   * - Spawns `fn({ signal })` only when the WebSocket is connected (never during HTTP SSR).
+   * - On resolve, inserts items into stream `name` and transitions the `AsyncResult` to `ok(true)`
+   *   in the same diff flush.
+   * - On non-abort rejection, transitions the `AsyncResult` to `failed(prev, err)` and calls
+   *   `opts.onError` if provided.
+   * - Aborts `signal` on replacement, `socket.cancelAsync(name)`, or WebSocket disconnect.
+   *
+   * @example
+   * ```tsx
+   * mount(socket) {
+   *   socket.streamAsync(
+   *     "posts",
+   *     async ({ signal }) => {
+   *       const res = await fetch("/api/posts", { signal });
+   *       return (await res.json()) as Post[];
+   *     },
+   *     { limit: 25 }
+   *   );
+   * }
+   *
+   * render(ctx, meta) {
+   *   return (
+   *     <AsyncResult
+   *       of={ctx.posts}
+   *       loading={<p>Loading posts...</p>}
+   *       failed={(err) => <p>Failed: {err}</p>}
+   *     >
+   *       {() => (
+   *         <ul id="posts" phx-update="stream">
+   *           {meta.streams.posts.map(([domId, post]) => (
+   *             <li id={domId}>{post.title}</li>
+   *           ))}
+   *         </ul>
+   *       )}
+   *     </AsyncResult>
+   *   );
+   * }
+   * ```
+   */
+  streamAsync<T = any>(
+    name: string,
+    fn: (ctx: { signal: AbortSignal }) => Promise<StreamAsyncPayload<T>>,
+    opts?: StreamAsyncOptions<T>
+  ): void;
+  /**
+   * Cancels an in-flight `assignAsync`, `startAsync`, or `streamAsync` task, aborting its
+   * `AbortSignal`, suppressing stale completions, and clearing loading state on matching
+   * `AsyncResult` assigns.
    */
   cancelAsync(nameOrKey: string): void;
 }
@@ -555,6 +610,26 @@ abstract class BaseLiveViewSocket<TContext extends LiveContext = AnyLiveContext,
   ): void {
     if (this.connected && this._asyncManager) {
       this._asyncManager.startTask(name, taskFn, onSettle);
+    }
+  }
+
+  streamAsync<T = any>(
+    name: string,
+    fn: (ctx: { signal: AbortSignal }) => Promise<StreamAsyncPayload<T>>,
+    opts?: StreamAsyncOptions<T>
+  ): void {
+    const assignKey = opts?.assignKey ?? name;
+    if (!this._streams.getStream(name)) {
+      this._streams.stream(name, [], opts?.domId ? { domId: opts.domId } : undefined);
+    }
+    const patch = buildAssignAsyncLoadingPatch(
+      this.context as Record<string, any>,
+      [assignKey],
+      opts?.reset !== undefined ? { reset: opts.reset } : undefined
+    );
+    this.assign(patch as Partial<TContext>);
+    if (this.connected && this._asyncManager) {
+      this._asyncManager.startStream(name, assignKey, fn, opts);
     }
   }
 

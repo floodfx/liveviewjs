@@ -1,5 +1,5 @@
 import { WsAdaptor } from "../../adaptor";
-import { AsyncTaskCompletion, buildAssignAsyncSettledPatch } from "../../async";
+import { applyStreamAsyncCompletion, AsyncTaskCompletion, buildAssignAsyncSettledPatch } from "../../async";
 import { AnyLiveInfo, AnyLivePushEvent } from "../../live";
 import { Phx } from "../../protocol/phx";
 import { PhxReply } from "../../protocol/reply";
@@ -229,6 +229,8 @@ export class WsHandler {
                 completion.outcome
               );
               ctx.socket.assign(patch);
+            } else if (completion.kind === "stream") {
+              await applyStreamAsyncCompletion(ctx.socket, completion);
             } else if (completion.kind === "start") {
               if (completion.onSettle) {
                 await completion.onSettle(completion.outcome, ctx.socket);
