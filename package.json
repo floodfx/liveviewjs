@@ -22,6 +22,7 @@
     "format": "turbo run format",
     "test": "turbo run test",
     "dist": "turbo run dist",
+    "bench": "node benchmarks/run.mjs",
     "publish": "turbo run publish",
     "roadmap:write": "node scripts/validate-roadmap.mjs --write",
     "verify:roadmap": "node scripts/validate-roadmap.mjs --check",

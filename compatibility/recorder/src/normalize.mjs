@@ -295,6 +295,48 @@ export function normalizeTrace(raw) {
     });
   }
 
+  function canonicalizeAsyncDiffRuns(events) {
+    const isUnsolicitedDiff = (frame) =>
+      frame?.direction === "server-to-client" &&
+      Array.isArray(frame.payload) &&
+      frame.payload[1] === null &&
+      frame.payload[3] === "diff";
+
+    const result = [];
+    let index = 0;
+    while (index < events.length) {
+      if (!isUnsolicitedDiff(events[index])) {
+        result.push(events[index]);
+        index += 1;
+        continue;
+      }
+
+      const [joinRef, , topic] = events[index].payload;
+      let end = index + 1;
+      while (
+        end < events.length &&
+        isUnsolicitedDiff(events[end]) &&
+        events[end].payload[0] === joinRef &&
+        events[end].payload[2] === topic
+      ) {
+        end += 1;
+      }
+
+      if (end - index > 1) {
+        const run = events
+          .slice(index, end)
+          .map((frame) => ({ frame, key: JSON.stringify(canonicalize(frame)) }))
+          .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
+          .map(({ frame }) => frame);
+        result.push(...run);
+      } else {
+        result.push(events[index]);
+      }
+      index = end;
+    }
+    return result;
+  }
+
   return canonicalize({
     schemaVersion: raw.schemaVersion,
     scenarioId: raw.scenarioId,
@@ -303,7 +345,9 @@ export function normalizeTrace(raw) {
     http: normalizeValue(raw.http),
     webSocket: {
       url: normalizeString("webSocketUrl", raw.webSocket.url),
-      events: canonicalizeLeaveTeardown(canonicalizeUploadPipelining(raw.webSocket.events.map(normalizeFrame))),
+      events: canonicalizeAsyncDiffRuns(
+        canonicalizeLeaveTeardown(canonicalizeUploadPipelining(raw.webSocket.events.map(normalizeFrame))),
+      ),
     },
     domCheckpoints: raw.domCheckpoints.map((checkpoint) => normalizeValue(checkpoint)),
   });

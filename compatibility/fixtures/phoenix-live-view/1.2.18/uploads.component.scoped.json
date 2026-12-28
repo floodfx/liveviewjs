@@ -1159,6 +1159,19 @@
           "lv:VIEW_1",
           "diff",
           {
+            "1": "received:avatar.txt:28"
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          null,
+          "lv:VIEW_1",
+          "diff",
+          {
             "c": {
               "1": {
                 "0": "",
@@ -1177,19 +1190,6 @@
                 }
               }
             }
-          }
-        ]
-      },
-      {
-        "direction": "server-to-client",
-        "encoding": "text",
-        "payload": [
-          "JOIN_1",
-          null,
-          "lv:VIEW_1",
-          "diff",
-          {
-            "1": "received:avatar.txt:28"
           }
         ]
       },

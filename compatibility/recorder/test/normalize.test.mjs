@@ -314,3 +314,76 @@ test("canonicalizes JSON object key order in phx-*/data-* JS command attributes,
     '[["dispatch",{"blocking":true,"detail":{"a":1,"b":2},"event":"ev","to":"#d"}]]',
   );
 });
+
+test("canonicalizes contiguous unsolicited server-to-client diff runs sharing topic and joinRef", () => {
+  const componentCleanupDiff = {
+    direction: "server-to-client",
+    encoding: "text",
+    payload: ["1", null, "lv:phx-root1", "diff", { c: { 1: { 0: "", 1: "", 2: "" } } }],
+  };
+  const parentReceivedDiff = {
+    direction: "server-to-client",
+    encoding: "text",
+    payload: ["1", null, "lv:phx-root1", "diff", { 1: "received:avatar.txt:28" }],
+  };
+  const otherTopicDiff = {
+    direction: "server-to-client",
+    encoding: "text",
+    payload: ["1", null, "lv:phx-child2", "diff", { 0: "aaa-child" }],
+  };
+  const otherJoinDiff = {
+    direction: "server-to-client",
+    encoding: "text",
+    payload: ["2", null, "lv:phx-root1", "diff", { 0: "aaa-rejoin" }],
+  };
+  const replyFrame = {
+    direction: "server-to-client",
+    encoding: "text",
+    payload: ["1", "13", "lv:phx-root1", "phx_reply", { status: "ok", response: { diff: { 0: "saved" } } }],
+  };
+
+  const makeTrace = (events) =>
+    normalizeTrace({
+      schemaVersion: 1,
+      scenarioId: "uploads.component.scoped",
+      capabilityId: "uploads.lifecycle",
+      metadata: { seed: 182 },
+      http: { request: { url: "http://127.0.0.1:4102/uploads" }, response: { status: 200 }, cookies: [] },
+      webSocket: {
+        url: "ws://127.0.0.1:4102/live/websocket?_csrf_token=csrf1",
+        events,
+      },
+      domCheckpoints: [],
+    });
+
+  // Swapped order of events[28] <-> events[29] in uploads.component.scoped normalizes identically
+  const cleanupFirst = makeTrace([replyFrame, componentCleanupDiff, parentReceivedDiff]);
+  const parentFirst = makeTrace([replyFrame, parentReceivedDiff, componentCleanupDiff]);
+  assert.deepEqual(cleanupFirst, parentFirst);
+  assert.deepEqual(cleanupFirst.webSocket.events[1].payload[4], { 1: "received:avatar.txt:28" });
+  assert.deepEqual(cleanupFirst.webSocket.events[2].payload[4], { c: { 1: { 0: "", 1: "", 2: "" } } });
+
+  // Diffs separated by another frame, different topic, or different joinRef keep their relative order
+  const separated = makeTrace([
+    componentCleanupDiff,
+    replyFrame,
+    parentReceivedDiff,
+    otherTopicDiff,
+    otherJoinDiff,
+  ]);
+  assert.deepEqual(separated.webSocket.events[0].payload[4], { c: { 1: { 0: "", 1: "", 2: "" } } });
+  assert.equal(separated.webSocket.events[1].payload[3], "phx_reply");
+  assert.deepEqual(separated.webSocket.events[2].payload[4], { 1: "received:avatar.txt:28" });
+  assert.deepEqual(separated.webSocket.events[3].payload[4], { 0: "aaa-child" });
+  assert.deepEqual(separated.webSocket.events[4].payload[4], { 0: "aaa-rejoin" });
+
+  // A changed diff is never hidden
+  const alteredParentDiff = {
+    ...parentReceivedDiff,
+    payload: ["1", null, "lv:phx-root1", "diff", { 1: "received:avatar.txt:99" }],
+  };
+  assert.notDeepEqual(
+    cleanupFirst,
+    makeTrace([replyFrame, componentCleanupDiff, alteredParentDiff]),
+  );
+});
