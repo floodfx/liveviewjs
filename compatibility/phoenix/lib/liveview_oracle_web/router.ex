@@ -24,14 +24,22 @@ defmodule LiveViewOracleWeb.Router do
     live "/scenarios/forms.validation.recovery", FormsValidationLive
     live "/scenarios/navigation.patch.redirect", NavigationPatchRedirectLive
     live "/scenarios/navigation.destination", NavigationDestinationLive
+    live "/scenarios/navigation.history.popstate", NavigationHistoryPopstateLive
+    live "/scenarios/navigation.history.detail", NavigationHistoryDetailLive
     live "/scenarios/collections.streams.lifecycle", CollectionsStreamsLive
     live "/scenarios/async.operations.lifecycle", AsyncOperationsLive
     live "/scenarios/client.js.commands", ClientJsCommandsLive
+    live "/scenarios/client.js.navigation", ClientJsNavigationLive
+    live "/scenarios/client.js.navigation.dest", ClientJsNavigationDestLive
     live "/scenarios/client.hooks.lifecycle", ClientHooksLive
     live "/scenarios/uploads.lifecycle", UploadsLifecycleLive
     live "/scenarios/messaging.pubsub.broadcast", MessagingPubSubLive
     live "/scenarios/assets.static.tracking", AssetsStaticTrackingLive
     live "/scenarios/routing.params.layouts/:section/:slug", RoutingParamsLayoutsLive
+    live "/scenarios/uploads.component.scoped", UploadsComponentScopedLive
+    live "/scenarios/client.hooks.push_event_to", ClientHooksPushEventToLive
+    live "/scenarios/components.nested.teardown", ComponentsNestedTeardownLive
+    live "/scenarios/forms.debounce.throttle", FormsDebounceThrottleLive
   end
 
   # Other scopes may use custom stacks.

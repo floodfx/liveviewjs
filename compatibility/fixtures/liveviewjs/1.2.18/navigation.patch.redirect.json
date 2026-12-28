@@ -598,20 +598,6 @@
         "direction": "server-to-client",
         "encoding": "text",
         "payload": [
-          "JOIN_1",
-          "REF_7",
-          "lv:VIEW_1",
-          "phx_reply",
-          {
-            "response": {},
-            "status": "ok"
-          }
-        ]
-      },
-      {
-        "direction": "server-to-client",
-        "encoding": "text",
-        "payload": [
           "JOIN_2",
           "REF_8",
           "lv:VIEW_1",

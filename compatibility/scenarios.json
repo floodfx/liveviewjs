@@ -484,6 +484,297 @@
           "waitForText": "router"
         }
       ]
+    },
+    {
+      "id": "navigation.history.popstate",
+      "capabilityId": "navigation.patch-and-redirect",
+      "path": "/scenarios/navigation.history.popstate",
+      "actions": [
+        {
+          "type": "click",
+          "selector": "#patch-step-one",
+          "checkpoint": "after-patch-step-one",
+          "waitForSelector": "[data-oracle-state='step']",
+          "waitForText": "one"
+        },
+        {
+          "type": "click",
+          "selector": "#server-patch-two",
+          "checkpoint": "after-server-patch-two",
+          "waitForSelector": "[data-oracle-state='step']",
+          "waitForText": "two"
+        },
+        {
+          "type": "click",
+          "selector": "#navigate-detail",
+          "checkpoint": "after-navigate-detail",
+          "waitForSelector": "[data-oracle-state='from']",
+          "waitForText": "two"
+        },
+        {
+          "type": "goBack",
+          "checkpoint": "after-back-to-step-two",
+          "waitForLocation": "/scenarios/navigation.history.popstate?step=two",
+          "waitForSelector": "[data-oracle-state='step']",
+          "waitForText": "two"
+        },
+        {
+          "type": "goBack",
+          "checkpoint": "after-back-to-step-one",
+          "waitForLocation": "/scenarios/navigation.history.popstate?step=one",
+          "waitForSelector": "[data-oracle-state='step']",
+          "waitForText": "one"
+        },
+        {
+          "type": "goForward",
+          "checkpoint": "after-forward-to-step-two",
+          "waitForLocation": "/scenarios/navigation.history.popstate?step=two",
+          "waitForSelector": "[data-oracle-state='step']",
+          "waitForText": "two"
+        },
+        {
+          "type": "goForward",
+          "checkpoint": "after-forward-to-detail",
+          "waitForLocation": "/scenarios/navigation.history.detail?from=two",
+          "waitForSelector": "[data-oracle-state='from']",
+          "waitForText": "two"
+        }
+      ]
+    },
+    {
+      "id": "client.js.navigation",
+      "capabilityId": "client.js-commands",
+      "path": "/scenarios/client.js.navigation",
+      "actions": [
+        {
+          "type": "click",
+          "selector": "#run-exec",
+          "checkpoint": "after-js-exec",
+          "clientOnly": true,
+          "waitForSelector": "#exec-target",
+          "waitForAttr": "data-state",
+          "waitForValue": "executed",
+          "waitForClass": "exec-applied"
+        },
+        {
+          "type": "click",
+          "selector": "#run-blocking-dispatch",
+          "checkpoint": "after-blocking-dispatch-and-ignore-attrs",
+          "waitForSelector": "[data-oracle-state='syncStatus']",
+          "waitForText": "synced:after-dispatch"
+        },
+        {
+          "type": "click",
+          "selector": "#js-patch-tab",
+          "checkpoint": "after-js-patch",
+          "waitForSelector": "[data-oracle-state='tab']",
+          "waitForText": "patched"
+        },
+        {
+          "type": "click",
+          "selector": "#js-navigate-dest",
+          "checkpoint": "after-js-navigate",
+          "waitForSelector": "[data-oracle-state='via']",
+          "waitForText": "js"
+        }
+      ]
+    },
+    {
+      "id": "uploads.component.scoped",
+      "capabilityId": "uploads.lifecycle",
+      "path": "/scenarios/uploads.component.scoped",
+      "actions": [
+        {
+          "type": "setInputFiles",
+          "selector": "#component-upload-form input[type='file']",
+          "files": [
+            {
+              "name": "bad.exe",
+              "mimeType": "application/octet-stream",
+              "content": "nope"
+            }
+          ],
+          "checkpoint": "after-component-invalid-file",
+          "waitForSelector": "[data-oracle-state='componentErrors']",
+          "waitForText": "not_accepted"
+        },
+        {
+          "type": "click",
+          "selector": "#cancel-comp-0",
+          "checkpoint": "after-component-cancel-entry",
+          "waitForSelector": "[data-oracle-state='componentErrors']",
+          "waitForText": ""
+        },
+        {
+          "type": "setInputFiles",
+          "selector": "#component-upload-form input[type='file']",
+          "files": [
+            {
+              "name": "avatar.txt",
+              "mimeType": "text/plain",
+              "content": "Component upload payload ok!"
+            }
+          ],
+          "checkpoint": "after-component-auto-upload",
+          "waitForSelector": "[data-oracle-state='componentProgress']",
+          "waitForText": "avatar.txt:100"
+        },
+        {
+          "type": "click",
+          "selector": "#save-component-upload",
+          "checkpoint": "after-component-consume-and-notify",
+          "waitForSelector": "[data-oracle-state='parentSummary']",
+          "waitForText": "received:avatar.txt:28"
+        }
+      ]
+    },
+    {
+      "id": "client.hooks.push_event_to",
+      "capabilityId": "client.hooks",
+      "path": "/scenarios/client.hooks.push_event_to",
+      "actions": [
+        {
+          "type": "click",
+          "selector": "#component-hook-push-btn",
+          "checkpoint": "after-push-event-to-first",
+          "waitForSelector": "#hook-component-reply",
+          "waitForText": "comp-pong:1:1"
+        },
+        {
+          "type": "click",
+          "selector": "#component-hook-push-btn",
+          "checkpoint": "after-push-event-to-second",
+          "waitForSelector": "#hook-component-reply",
+          "waitForText": "comp-pong:2:3"
+        },
+        {
+          "type": "click",
+          "selector": "#parent-update-comp",
+          "checkpoint": "after-parent-update-component",
+          "waitForSelector": "[data-oracle-state='componentLabel']",
+          "waitForText": "updated:1"
+        }
+      ]
+    },
+    {
+      "id": "components.nested.teardown",
+      "capabilityId": "components.stateful-and-stateless",
+      "path": "/scenarios/components.nested.teardown",
+      "actions": [
+        {
+          "type": "click",
+          "selector": "#bump-outer",
+          "checkpoint": "after-bump-outer",
+          "waitForSelector": "[data-oracle-state='leafParentClicks']",
+          "waitForText": "1"
+        },
+        {
+          "type": "click",
+          "selector": "#bump-leaf",
+          "checkpoint": "after-bump-leaf",
+          "waitForSelector": "[data-oracle-state='leafClicks']",
+          "waitForText": "1"
+        },
+        {
+          "type": "click",
+          "selector": "#toggle-inner",
+          "checkpoint": "after-teardown-inner",
+          "waitForSelector": "[data-oracle-state='innerMounted']",
+          "waitForText": "false"
+        },
+        {
+          "type": "click",
+          "selector": "#ping-outer",
+          "checkpoint": "after-ping-outer-without-inner",
+          "waitForSelector": "[data-oracle-state='outerPings']",
+          "waitForText": "1"
+        },
+        {
+          "type": "click",
+          "selector": "#toggle-inner",
+          "checkpoint": "after-remount-inner",
+          "waitForSelector": "[data-oracle-state='leafClicks']",
+          "waitForText": "0"
+        },
+        {
+          "type": "click",
+          "selector": "#bump-leaf",
+          "checkpoint": "after-bump-remounted-leaf",
+          "waitForSelector": "[data-oracle-state='leafClicks']",
+          "waitForText": "1"
+        },
+        {
+          "type": "click",
+          "selector": "#toggle-outer",
+          "checkpoint": "after-teardown-outer-and-inner",
+          "waitForSelector": "[data-oracle-state='outerMounted']",
+          "waitForText": "false"
+        },
+        {
+          "type": "click",
+          "selector": "#parent-ping",
+          "checkpoint": "after-parent-ping-without-outer",
+          "waitForSelector": "[data-oracle-state='parentPings']",
+          "waitForText": "1"
+        },
+        {
+          "type": "click",
+          "selector": "#toggle-outer",
+          "checkpoint": "after-remount-outer-and-inner",
+          "waitForSelector": "[data-oracle-state='outerMounted']",
+          "waitForText": "true"
+        }
+      ]
+    },
+    {
+      "id": "forms.debounce.throttle",
+      "capabilityId": "forms.validation-and-recovery",
+      "path": "/scenarios/forms.debounce.throttle",
+      "actions": [
+        {
+          "type": "fill",
+          "selector": "#blur-note",
+          "value": "deferred-note",
+          "checkpoint": "after-fill-blur-note-before-blur",
+          "waitForSelector": "[data-oracle-state='blurNote']",
+          "waitForText": ""
+        },
+        {
+          "type": "click",
+          "selector": "#blur-anchor",
+          "checkpoint": "after-blur-note-commits",
+          "waitForSelector": "[data-oracle-state='blurNote']",
+          "waitForText": "deferred-note"
+        },
+        {
+          "type": "fill",
+          "selector": "#timed-query",
+          "value": "phoenix",
+          "checkpoint": "after-debounced-query",
+          "waitForSelector": "[data-oracle-state='query']",
+          "waitForText": "phoenix"
+        },
+        {
+          "type": "click",
+          "selector": "#throttle-ping",
+          "checkpoint": "after-first-throttle-click",
+          "waitForSelector": "[data-oracle-state='throttleCount']",
+          "waitForText": "1"
+        },
+        {
+          "type": "click",
+          "selector": "#throttle-ping",
+          "checkpoint": "after-suppressed-throttle-click",
+          "clientOnly": true
+        },
+        {
+          "type": "click",
+          "selector": "#submit-bindings",
+          "checkpoint": "after-submit-bindings",
+          "waitForSelector": "[data-oracle-state='submitted']",
+          "waitForText": "deferred-note|phoenix"
+        }
+      ]
     }
   ]
 }

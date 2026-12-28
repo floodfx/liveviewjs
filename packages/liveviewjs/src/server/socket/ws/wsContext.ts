@@ -113,6 +113,23 @@ export class WsHandlerContext {
     return reply;
   }
 
+  /**
+   * Resolves an upload config by its `ref` across both the LiveView and mounted stateful LiveComponents.
+   */
+  findUploadConfig(
+    ref: string,
+    cid?: number | null
+  ): { config: UploadConfig; cid?: number } | undefined {
+    if (cid !== undefined && cid !== null) {
+      return this.components.findUploadConfigByRef(ref, cid);
+    }
+    const viewConfig = Object.values(this.uploadConfigs).find((c) => c.ref === ref);
+    if (viewConfig) {
+      return { config: viewConfig };
+    }
+    return this.components.findUploadConfigByRef(ref);
+  }
+
   get liveView() {
     return this.#liveView;
   }

@@ -1,3 +1,4 @@
+import { FileSystemAdaptor } from "../../../server/adaptor";
 import {
   AnyLiveContext,
   AnyLiveEvent,
@@ -5,6 +6,8 @@ import {
   AnyLivePushEvent,
   hashLiveComponent,
   LiveComponent,
+  LiveComponentMeta,
+  LiveComponentUploadHost,
   LiveContext,
   LiveViewTemplate,
   WsLiveComponentSocket,
@@ -21,8 +24,9 @@ import {
   AsyncTaskManager,
   buildAssignAsyncSettledPatch,
 } from "../../../server/async";
-import { LiveStreamRegistry } from "../../../server/stream";
-import { Info } from "../liveSocket";
+import { LiveStream, LiveStreamRegistry } from "../../../server/stream";
+import { UploadConfig, UploadEntry } from "../../../server/upload";
+import { createConsumeUploadedEntriesMeta, Info } from "../liveSocket";
 
 /**
  * State kept for each `LiveComponent` instance.
@@ -80,6 +84,10 @@ export interface LiveComponentState<TContext extends LiveContext = AnyLiveContex
    * Component-scoped async task manager (aborted on CID destroy or parent disconnect).
    */
   asyncTasks: AsyncTaskManager;
+  /**
+   * Component-scoped upload configurations registered via `socket.allowUpload(...)`.
+   */
+  uploadConfigs: Record<string, UploadConfig>;
 }
 
 export interface ComponentDiffFlush {
@@ -167,6 +175,8 @@ export class LiveComponentsContext {
   #onPushEvent: (event: AnyLivePushEvent) => void;
   #onAsyncComplete?: (cid: number, completion: AsyncTaskCompletion) => void;
   #onReply?: (payload: Record<string, unknown>) => void;
+  #fileSystem?: FileSystemAdaptor;
+  #onCloseUploadChannel?: (entryRef: string) => void;
 
   constructor(
     joinId: string,
@@ -180,6 +190,47 @@ export class LiveComponentsContext {
     this.#onPushEvent = onPushEvent;
     this.#onAsyncComplete = onAsyncComplete;
     this.#onReply = onReply;
+  }
+
+  /**
+   * Configures file-system and upload-channel cleanup hooks for component-scoped uploads.
+   */
+  setUploadSupport(fileSystem: FileSystemAdaptor, onCloseUploadChannel: (entryRef: string) => void): void {
+    this.#fileSystem = fileSystem;
+    this.#onCloseUploadChannel = onCloseUploadChannel;
+  }
+
+  /**
+   * Finds a component-scoped upload config by its `ref` (and optional `cid`).
+   */
+  findUploadConfigByRef(
+    ref: string,
+    cid?: number | null
+  ): { config: UploadConfig; cid: number } | undefined {
+    if (cid !== undefined && cid !== null) {
+      const state = this.findState(cid);
+      if (!state) return undefined;
+      const config = Object.values(state.uploadConfigs).find((c) => c.ref === ref);
+      return config ? { config, cid: state.cid } : undefined;
+    }
+    for (const state of Object.values(this.#idToState)) {
+      const config = Object.values(state.uploadConfigs).find((c) => c.ref === ref);
+      if (config) {
+        return { config, cid: state.cid };
+      }
+    }
+    return undefined;
+  }
+
+  /**
+   * Returns all upload configs across all mounted stateful components (used for disconnect cleanup).
+   */
+  allUploadConfigs(): UploadConfig[] {
+    const configs: UploadConfig[] = [];
+    for (const state of Object.values(this.#idToState)) {
+      configs.push(...Object.values(state.uploadConfigs));
+    }
+    return configs;
   }
 
   /**
@@ -277,7 +328,13 @@ export class LiveComponentsContext {
         const asyncTasks = new AsyncTaskManager((completion) => {
           this.#onAsyncComplete?.(cid, completion);
         });
-        socket = this.newSocket(structuredClone(incomingAssigns) as TContext, streamRegistry, asyncTasks);
+        const uploadConfigs: Record<string, UploadConfig> = {};
+        socket = this.newSocket(
+          structuredClone(incomingAssigns) as TContext,
+          streamRegistry,
+          asyncTasks,
+          uploadConfigs
+        );
         await c.mount(socket);
 
         state = {
@@ -292,6 +349,7 @@ export class LiveComponentsContext {
           staticFingerprint: "",
           streams: streamRegistry,
           asyncTasks,
+          uploadConfigs,
         };
       } else {
         // Subsequent parent render: merge incoming parent props into existing context
@@ -299,11 +357,14 @@ export class LiveComponentsContext {
           ...structuredClone(state.context),
           ...structuredClone(incomingAssigns),
         } as TContext;
-        socket = this.newSocket(mergedContext, state.streams, state.asyncTasks);
+        socket = this.newSocket(mergedContext, state.streams, state.asyncTasks, state.uploadConfigs);
       }
 
       await c.update(socket, structuredClone(incomingAssigns) as Partial<TContext>);
-      const newView = await c.render({ ...socket.context }, { myself: state.cid, streams: state.streams.getStreamsObject() });
+      const newView = await c.render(
+        { ...socket.context },
+        this.createMeta(state.cid, state.streams.getStreamsObject(), state.uploadConfigs)
+      );
       let newParts = ensureComponentRoot(newView.partsTree(true));
       if (state.lastSentParts) {
         newParts = preserveEmptyComprehensions(state.lastSentParts, newParts);
@@ -329,10 +390,14 @@ export class LiveComponentsContext {
       console.warn(`a LiveComponent has a handleEvent method but no "id" attribute so it cannot be targeted.`);
     }
 
-    const socket = this.newSocket(structuredClone(incomingAssigns) as TContext);
+    const statelessUploads: Record<string, UploadConfig> = {};
+    const socket = this.newSocket(structuredClone(incomingAssigns) as TContext, undefined, undefined, statelessUploads);
     await c.mount(socket);
     await c.update(socket, structuredClone(incomingAssigns) as Partial<TContext>);
-    const rendered = c.render(socket.context, { myself: undefined, streams: socket.getStreams() });
+    const rendered = await c.render(
+      socket.context,
+      this.createMeta(undefined, socket.getStreams(), socket.uploadConfigs)
+    );
     socket.pruneStreams();
     return rendered;
   }
@@ -369,9 +434,12 @@ export class LiveComponentsContext {
       ...structuredClone(state.context),
       ...structuredClone(incomingAssigns),
     } as TContext;
-    const socket = this.newSocket(mergedContext, state.streams, state.asyncTasks);
+    const socket = this.newSocket(mergedContext, state.streams, state.asyncTasks, state.uploadConfigs);
     await c.update(socket, structuredClone(incomingAssigns) as Partial<TContext>);
-    const newView = await c.render({ ...socket.context }, { myself: state.cid, streams: state.streams.getStreamsObject() });
+    const newView = await c.render(
+      { ...socket.context },
+      this.createMeta(state.cid, state.streams.getStreamsObject(), state.uploadConfigs)
+    );
     let newParts = ensureComponentRoot(newView.partsTree(true));
     if (state.lastSentParts) {
       newParts = preserveEmptyComprehensions(state.lastSentParts, newParts);
@@ -406,7 +474,12 @@ export class LiveComponentsContext {
       throw new Error(`Could not find component for id:${id}, cid:${cid}`);
     }
 
-    const socket = this.newSocket(structuredClone(context) as LiveContext, state.streams, state.asyncTasks);
+    const socket = this.newSocket(
+      structuredClone(context) as LiveContext,
+      state.streams,
+      state.asyncTasks,
+      state.uploadConfigs
+    );
     if (!c.handleEvent) {
       // istanbul ignore next
       console.warn(`LiveComponent with cid:${cid} has not implemented handleEvent() method`);
@@ -414,7 +487,10 @@ export class LiveComponentsContext {
       await c.handleEvent(event, socket);
     }
 
-    const newView = await c.render(socket.context, { myself: cid, streams: state.streams.getStreamsObject() });
+    const newView = await c.render(
+      socket.context,
+      this.createMeta(cid, state.streams.getStreamsObject(), state.uploadConfigs)
+    );
     let newParts = ensureComponentRoot(newView.partsTree(true));
     const prevParts = state.lastSentParts ?? state.parts;
     newParts = preserveEmptyComprehensions(prevParts, newParts);
@@ -445,7 +521,12 @@ export class LiveComponentsContext {
       return { c: undefined, previousComponents: {} };
     }
 
-    const socket = this.newSocket(structuredClone(context) as LiveContext, state.streams, state.asyncTasks);
+    const socket = this.newSocket(
+      structuredClone(context) as LiveContext,
+      state.streams,
+      state.asyncTasks,
+      state.uploadConfigs
+    );
     if (completion.kind === "assign" && completion.keys) {
       const patch = buildAssignAsyncSettledPatch(socket.context, completion.keys, completion.outcome);
       socket.assign(patch);
@@ -457,7 +538,10 @@ export class LiveComponentsContext {
       }
     }
 
-    const newView = await c.render(socket.context, { myself: cid, streams: state.streams.getStreamsObject() });
+    const newView = await c.render(
+      socket.context,
+      this.createMeta(cid, state.streams.getStreamsObject(), state.uploadConfigs)
+    );
     let newParts = ensureComponentRoot(newView.partsTree(true));
     const prevParts = state.lastSentParts ?? state.parts;
     newParts = preserveEmptyComprehensions(prevParts, newParts);
@@ -465,6 +549,38 @@ export class LiveComponentsContext {
     this.saveState(id, {
       ...state,
       context: socket.context,
+      parts: newParts,
+      staticFingerprint: extractStaticFingerprint(newParts),
+      dirty: true,
+    });
+
+    return this.flushDiffs();
+  }
+
+  /**
+   * Re-renders a stateful component (e.g., after component-scoped `allow_upload` or `progress`)
+   * and flushes dirty component diffs.
+   */
+  async renderComponentDiff(cid: number): Promise<ComponentDiffFlush> {
+    const state = this.findState(cid);
+    if (state === undefined) {
+      return { c: undefined, previousComponents: {} };
+    }
+    const c = this.findComponent(state.id);
+    if (!c) {
+      return { c: undefined, previousComponents: {} };
+    }
+
+    const newView = await c.render(
+      { ...state.context },
+      this.createMeta(cid, state.streams.getStreamsObject(), state.uploadConfigs)
+    );
+    let newParts = ensureComponentRoot(newView.partsTree(true));
+    const prevParts = state.lastSentParts ?? state.parts;
+    newParts = preserveEmptyComprehensions(prevParts, newParts);
+
+    this.saveState(state.id, {
+      ...state,
       parts: newParts,
       staticFingerprint: extractStaticFingerprint(newParts),
       dirty: true,
@@ -500,6 +616,7 @@ export class LiveComponentsContext {
     const cParts: Parts = {};
     const previousComponents: Record<string, Parts> = {};
 
+    const previouslySentDirty: LiveComponentState[] = [];
     for (const lc of dirtyStates) {
       const key = `${lc.hash}:${lc.staticFingerprint}`;
       if (!lc.sent) {
@@ -514,6 +631,7 @@ export class LiveComponentsContext {
           batchByKey.set(key, lc.cid);
         }
       } else {
+        previouslySentDirty.push(lc);
         const prev = lc.lastSentParts ?? {};
         previousComponents[String(lc.cid)] = prev;
         const diff = deepDiff(prev, lc.parts);
@@ -525,6 +643,39 @@ export class LiveComponentsContext {
       lc.lastSentParts = stripStreamPayloadsForStorage(lc.parts, lc.lastSentParts);
       lc.sent = true;
       lc.dirty = false;
+    }
+
+    // Mirror Phoenix 1.2.18 nested LiveComponent diff semantics: when a re-rendered
+    // parent component contains a slot pointing to a dirty child CID, include that
+    // slot's CID in the parent component's diff.
+    const propagateChildCidSlots = (partsObj: Parts, diffObj: Parts): boolean => {
+      let mutated = false;
+      for (const [slotKey, slotVal] of Object.entries(partsObj)) {
+        if (slotKey === "s" || slotKey === "r" || slotKey === "p" || slotKey === "d" || slotKey === "stream") {
+          continue;
+        }
+        if (typeof slotVal === "number" && cParts[String(slotVal)] !== undefined) {
+          diffObj[slotKey] = slotVal;
+          mutated = true;
+        } else if (slotVal && typeof slotVal === "object" && !Array.isArray(slotVal)) {
+          const childTarget =
+            diffObj[slotKey] && typeof diffObj[slotKey] === "object" && !Array.isArray(diffObj[slotKey])
+              ? (diffObj[slotKey] as Parts)
+              : {};
+          if (propagateChildCidSlots(slotVal as Parts, childTarget)) {
+            diffObj[slotKey] = childTarget;
+            mutated = true;
+          }
+        }
+      }
+      return mutated;
+    };
+
+    for (const lc of previouslySentDirty) {
+      const existing = (cParts[String(lc.cid)] as Parts | undefined) ?? {};
+      if (propagateChildCidSlots(lc.parts, existing)) {
+        cParts[String(lc.cid)] = existing;
+      }
     }
 
     return {
@@ -560,6 +711,15 @@ export class LiveComponentsContext {
     for (const [id, state] of Object.entries(this.#idToState)) {
       if (cidSet.has(state.cid)) {
         state.asyncTasks.abortAll();
+        for (const config of Object.values(state.uploadConfigs)) {
+          for (const entry of config.entries) {
+            this.#onCloseUploadChannel?.(entry.ref);
+            const tempPath = entry.getTempFile();
+            if (tempPath) {
+              void this.#fileSystem?.deleteTempFile?.(tempPath);
+            }
+          }
+        }
         removed.push(state.cid);
         delete this.#idToState[id];
       }
@@ -589,10 +749,93 @@ export class LiveComponentsContext {
     this.#idToState[id] = state;
   }
 
+  private createMeta(
+    myself: number | undefined,
+    streams: Record<string, LiveStream<any>>,
+    uploads: Record<string, UploadConfig>
+  ): LiveComponentMeta {
+    return {
+      myself,
+      streams,
+      uploads,
+      live_component: async (liveComponent, params) => await this.load(liveComponent, params),
+      live_components: async (liveComponent, items) => await this.loadMany(liveComponent, items),
+    };
+  }
+
+  private createUploadHost(uploadConfigs: Record<string, UploadConfig>): LiveComponentUploadHost {
+    return {
+      allowUpload: (name, options) => {
+        uploadConfigs[name] = new UploadConfig(name, options);
+      },
+      cancelUpload: async (configName, ref) => {
+        const uploadConfig = uploadConfigs[configName];
+        if (uploadConfig) {
+          const removed = uploadConfig.removeEntry(ref);
+          this.#onCloseUploadChannel?.(ref);
+          const tempPath = removed?.getTempFile();
+          if (tempPath) {
+            await this.#fileSystem?.deleteTempFile?.(tempPath);
+          }
+        } else {
+          console.warn(`Upload config ${configName} not found for component cancelUpload`);
+        }
+      },
+      consumeUploadedEntries: async <T>(
+        configName: string,
+        fn: (meta: ReturnType<typeof createConsumeUploadedEntriesMeta>, entry: UploadEntry) => Promise<T>
+      ) => {
+        const uploadConfig = uploadConfigs[configName];
+        if (!uploadConfig) {
+          console.warn(`Upload config ${configName} not found for component consumeUploadedEntries`);
+          return [];
+        }
+        const inProgress = uploadConfig.entries.some((entry) => !entry.done);
+        if (inProgress) {
+          throw new Error("Cannot consume entries while uploads are still in progress");
+        }
+        if (!this.#fileSystem) {
+          throw new Error("FileSystemAdaptor not configured for component upload consumption");
+        }
+        const fileSystem = this.#fileSystem;
+        const entries = uploadConfig.consumeEntries();
+        return await Promise.all(
+          entries.map(async (entry) => {
+            const tempPath = entry.getTempFile();
+            try {
+              return await fn(createConsumeUploadedEntriesMeta(entry, fileSystem), entry);
+            } finally {
+              this.#onCloseUploadChannel?.(entry.ref);
+              if (tempPath) {
+                await fileSystem.deleteTempFile?.(tempPath);
+              }
+            }
+          })
+        );
+      },
+      uploadedEntries: async (configName) => {
+        const completed: UploadEntry[] = [];
+        const inProgress: UploadEntry[] = [];
+        const uploadConfig = uploadConfigs[configName];
+        if (uploadConfig) {
+          uploadConfig.entries.forEach((entry) => {
+            if (entry.done) {
+              completed.push(entry);
+            } else {
+              inProgress.push(entry);
+            }
+          });
+        }
+        return { completed, inProgress };
+      },
+    };
+  }
+
   private newSocket<TContext extends LiveContext = AnyLiveContext>(
     context: TContext,
     streamRegistry?: LiveStreamRegistry,
-    asyncTasks?: AsyncTaskManager
+    asyncTasks?: AsyncTaskManager,
+    uploadConfigs: Record<string, UploadConfig> = {}
   ) {
     return new WsLiveComponentSocket(
       this.#joinId,
@@ -602,7 +845,9 @@ export class LiveComponentsContext {
       (component, assigns) => this.sendUpdate(component, assigns),
       streamRegistry,
       asyncTasks,
-      (payload) => this.#onReply?.(payload)
+      (payload) => this.#onReply?.(payload),
+      uploadConfigs,
+      this.createUploadHost(uploadConfigs)
     );
   }
 

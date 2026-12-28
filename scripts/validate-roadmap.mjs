@@ -455,7 +455,7 @@ expect(Array.isArray(scenarios.scenarios) && scenarios.scenarios.length > 0, "sc
 const scenarioIds = new Set();
 for (const scenario of scenarios.scenarios ?? []) {
   const prefix = scenario.id ? `scenario ${scenario.id}` : "scenario <missing-id>";
-  expect(typeof scenario.id === "string" && /^[a-z0-9]+(?:[.-][a-z0-9]+)*$/.test(scenario.id), `${prefix} has an invalid id`);
+  expect(typeof scenario.id === "string" && /^[a-z0-9]+(?:[._-][a-z0-9]+)*$/.test(scenario.id), `${prefix} has an invalid id`);
   expect(!scenarioIds.has(scenario.id), `${prefix} has a duplicate id`);
   scenarioIds.add(scenario.id);
   expect(capabilityIds.has(scenario.capabilityId), `${prefix} references an unknown capability`);
@@ -463,7 +463,7 @@ for (const scenario of scenarios.scenarios ?? []) {
   expect(Array.isArray(scenario.actions), `${prefix} actions must be an array`);
   for (const action of scenario.actions ?? []) {
     expect(
-      new Set(["click", "fill", "setInputFiles", "openPeer", "peerClick", "closePeer", "reconnect"]).has(action.type),
+      new Set(["click", "fill", "setInputFiles", "openPeer", "peerClick", "closePeer", "reconnect", "goBack", "goForward"]).has(action.type),
       `${prefix} has unsupported action type ${action.type}`,
     );
     if (action.type === "click" || action.type === "fill" || action.type === "setInputFiles" || action.type === "peerClick") {
@@ -481,6 +481,9 @@ for (const scenario of scenarios.scenarios ?? []) {
     }
     if (action.waitForText !== undefined) {
       expect(typeof action.waitForText === "string", `${prefix} action waitForText must be a string`);
+    }
+    if (action.waitForLocation !== undefined) {
+      expect(typeof action.waitForLocation === "string" && action.waitForLocation.startsWith("/"), `${prefix} action waitForLocation must be an absolute path string`);
     }
   }
 }

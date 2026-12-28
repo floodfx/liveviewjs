@@ -151,17 +151,60 @@ export const handleHttpLiveView = async (
     await liveComponent.mount(lcSocket);
     await liveComponent.update(lcSocket, { ...incomingAssigns });
 
+    const componentMeta = {
+      myself: cid,
+      streams: lcSocket.getStreams(),
+      uploads: lcSocket.uploadConfigs,
+      live_component: async (
+        childComponent: LiveComponent<any, any, any>,
+        childParams?: Partial<any> & { id?: string | number }
+      ) => await renderOneComponent(childComponent, childParams, false),
+      live_components: async (
+        childComponent: LiveComponent<any, any, any>,
+        items: Array<Partial<any> & { id?: string | number }>
+      ) => await renderManyComponents(childComponent, items),
+    };
+
     if (cid !== undefined) {
-      const newView = await liveComponent.render(lcSocket.context, { myself: cid, streams: lcSocket.getStreams() });
+      const newView = await liveComponent.render(lcSocket.context, componentMeta);
       lcSocket.pruneStreams();
       return injectPhxComponentAttr(newView, cid);
     }
-    const statelessView = await liveComponent.render(lcSocket.context, {
-      myself: undefined,
-      streams: lcSocket.getStreams(),
-    });
+    const statelessView = await liveComponent.render(lcSocket.context, componentMeta);
     lcSocket.pruneStreams();
     return statelessView;
+  };
+
+  const renderManyComponents = async (
+    liveComponent: LiveComponent<any, any, any>,
+    items: Array<Partial<any> & { id?: string | number }>
+  ): Promise<LiveViewTemplate[]> => {
+    if (items.length === 0) return [];
+    const pids = items.map((item) => item.id);
+    const assignsList = items.map((item) => {
+      const copy = { ...item };
+      delete copy.id;
+      return copy;
+    });
+    let preloadedList = assignsList;
+    if (liveComponent.preload) {
+      const result = await liveComponent.preload(assignsList);
+      if (Array.isArray(result) && result.length === assignsList.length) {
+        preloadedList = assignsList.map((orig, idx) => ({ ...orig, ...result[idx] }));
+      }
+    }
+    const rendered: LiveViewTemplate[] = [];
+    for (let i = 0; i < preloadedList.length; i++) {
+      const pid = pids[i];
+      rendered.push(
+        await renderOneComponent(
+          liveComponent,
+          pid !== undefined ? { ...preloadedList[i], id: pid } : preloadedList[i],
+          true
+        )
+      );
+    }
+    return rendered;
   };
 
   const view = await liveView.render(liveViewSocket.context, {
@@ -170,32 +213,7 @@ export const handleHttpLiveView = async (
       return await renderOneComponent(liveComponent, params, false);
     },
     async live_components(liveComponent, items) {
-      if (items.length === 0) return [];
-      const pids = items.map((item) => item.id);
-      const assignsList = items.map((item) => {
-        const copy = { ...item };
-        delete copy.id;
-        return copy;
-      });
-      let preloadedList = assignsList;
-      if (liveComponent.preload) {
-        const result = await liveComponent.preload(assignsList);
-        if (Array.isArray(result) && result.length === assignsList.length) {
-          preloadedList = assignsList.map((orig, idx) => ({ ...orig, ...result[idx] }));
-        }
-      }
-      const rendered: LiveViewTemplate[] = [];
-      for (let i = 0; i < preloadedList.length; i++) {
-        const pid = pids[i];
-        rendered.push(
-          await renderOneComponent(
-            liveComponent,
-            pid !== undefined ? { ...preloadedList[i], id: pid } : preloadedList[i],
-            true
-          )
-        );
-      }
-      return rendered;
+      return await renderManyComponents(liveComponent, items);
     },
     url,
     uploads: liveViewSocket.uploadConfigs,

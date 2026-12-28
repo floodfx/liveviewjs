@@ -194,7 +194,7 @@ export async function handleEvent(
         const replacedEntries: UploadEntry[] = [];
         for (const [uploadRef, clientEntries] of Object.entries(pl.uploads)) {
           if (!Array.isArray(clientEntries)) continue;
-          const config = Object.values(ctx.uploadConfigs).find((c) => c.ref === uploadRef);
+          const config = ctx.findUploadConfig(uploadRef, cid)?.config;
           if (config) {
             const { replaced } = config.putEntries(clientEntries);
             if (replaced.length > 0) {
