@@ -84,7 +84,7 @@ export function normalizeTrace(raw) {
       .replace(/(<meta[^>]+name="csrf-token"[^>]+content=")([^"]+)(")/g, (_all, before, token, after) => `${before}${csrf(token)}${after}`)
       .replace(/(data-phx-session=")([^"]+)(")/g, (_all, before, token, after) => `${before}${sessions(token)}${after}`)
       .replace(/(data-phx-static=")([^"]*)(")/g, (_all, before, token, after) => `${before}${statics(token)}${after}`)
-      .replace(/((?:id|data-phx-root-id|data-phx-view|data-phx-upload-ref)=")(phx-[^"]+)(")/g, (_all, before, token, after) => `${before}${views(token)}${after}`)
+      .replace(/((?:id|data-phx-root-id|data-phx-view|data-phx-upload-ref|phx-drop-target)=")(phx-[^"]+)(")/g, (_all, before, token, after) => `${before}${views(token)}${after}`)
       .replace(/(data-phx-id="[mc]\d+-)(phx-[^"]+)(")/g, (_all, before, token, after) => `${before}${views(token)}${after}`);
   }
 
@@ -110,7 +110,7 @@ export function normalizeTrace(raw) {
     if (/^phx-[A-Za-z0-9_-]+$/.test(value)) return views(value);
     return normalizeUrl(value)
       .replace(
-        /((?:id|data-phx-root-id|data-phx-view|data-phx-upload-ref)=")(phx-[A-Za-z0-9_-]+)(")/g,
+        /((?:id|data-phx-root-id|data-phx-view|data-phx-upload-ref|phx-drop-target)=")(phx-[A-Za-z0-9_-]+)(")/g,
         (_all, before, token, after) => `${before}${views(token)}${after}`,
       )
       .replace(/((?:^|&)_csrf_token=)([^&]*)/g, (_all, prefix, token) => `${prefix}${csrf(decodeURIComponent(token))}`);
@@ -229,6 +229,43 @@ export function normalizeTrace(raw) {
     return ordered;
   }
 
+  function canonicalizeLeaveTeardown(events) {
+    const leaveRefs = new Set();
+    for (const frame of events) {
+      if (
+        frame.direction === "client-to-server" &&
+        Array.isArray(frame.payload) &&
+        frame.payload[3] === "phx_leave" &&
+        typeof frame.payload[1] === "string"
+      ) {
+        leaveRefs.add(frame.payload[1]);
+      }
+    }
+
+    return events.filter((frame) => {
+      if (frame.direction !== "server-to-client" || !Array.isArray(frame.payload)) {
+        return true;
+      }
+      const [, msgRef, , event, payload] = frame.payload;
+      if (event === "phx_close") {
+        return false;
+      }
+      if (
+        event === "phx_reply" &&
+        typeof msgRef === "string" &&
+        leaveRefs.has(msgRef) &&
+        payload?.status === "ok" &&
+        payload.response &&
+        typeof payload.response === "object" &&
+        !Array.isArray(payload.response) &&
+        Object.keys(payload.response).length === 0
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }
+
   return canonicalize({
     schemaVersion: raw.schemaVersion,
     scenarioId: raw.scenarioId,
@@ -237,7 +274,7 @@ export function normalizeTrace(raw) {
     http: normalizeValue(raw.http),
     webSocket: {
       url: normalizeString("webSocketUrl", raw.webSocket.url),
-      events: canonicalizeUploadPipelining(raw.webSocket.events.map(normalizeFrame)),
+      events: canonicalizeLeaveTeardown(canonicalizeUploadPipelining(raw.webSocket.events.map(normalizeFrame))),
     },
     domCheckpoints: raw.domCheckpoints.map((checkpoint) => normalizeValue(checkpoint)),
   });

@@ -6,7 +6,7 @@ Target Phoenix LiveView: **1.2.18**
 
 Compatibility status: **target**
 
-Last reviewed: **2026-12-26**
+Last reviewed: **2026-12-27**
 
 Status meanings:
 
@@ -19,21 +19,21 @@ Status meanings:
 | --- | --- | --- | --- | --- | --- |
 | `assets.static-change-tracking` | Deployment | [Tracked static assets and static_changed behavior](https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.html#static_changed?/1) | supported | [#42](https://github.com/floodfx/liveviewjs/issues/42) | — |
 | `async.operations` | Async | [Async assigns, tasks, streams, and cancellation](https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.html#module-async-operations) | partial | [#165](https://github.com/floodfx/liveviewjs/issues/165) | Add streamAsync helper combining streams with AsyncResult loading/failed states |
-| `client.hooks` | Client | [Client hooks and DOM patch interoperability](https://hexdocs.pm/phoenix_live_view/1.2.18/js-interop.html) | partial | [#187](https://github.com/floodfx/liveviewjs/issues/187) | Add differential browser fixture for pushEventTo targeting a stateful LiveComponent and beforeUpdate timing |
-| `client.js-commands` | Client | [Phoenix LiveView JS command parity](https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.JS.html) | partial | [#166](https://github.com/floodfx/liveviewjs/issues/166) | Add differential browser scenarios for JS.navigate, JS.patch, JS.exec, JS.ignoreAttributes, and blocking JS.dispatch transitions |
+| `client.hooks` | Client | [Client hooks and DOM patch interoperability](https://hexdocs.pm/phoenix_live_view/1.2.18/js-interop.html) | supported | [#187](https://github.com/floodfx/liveviewjs/issues/187) | — |
+| `client.js-commands` | Client | [Phoenix LiveView JS command parity](https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.JS.html) | supported | [#166](https://github.com/floodfx/liveviewjs/issues/166) | — |
 | `collections.streams` | Collections | [Streams and stream DOM semantics](https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.html#module-streams) | partial | [#164](https://github.com/floodfx/liveviewjs/issues/164) | Add streamAsync integration and component-scoped stream browser fixtures |
-| `components.stateful-and-stateless` | Components | [Stateful and stateless component composition](https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveComponent.html) | partial | [#187](https://github.com/floodfx/liveviewjs/issues/187) | Verify component-scoped file upload targeting differentially; Verify nested stateful LiveComponent inside stateful LiveComponent teardown |
+| `components.stateful-and-stateless` | Components | [Stateful and stateless component composition](https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveComponent.html) | supported | [#187](https://github.com/floodfx/liveviewjs/issues/187) | — |
 | `developer-experience.typed-api` | Developer Experience | [Idiomatic, strongly typed TypeScript and JavaScript APIs](https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.html) | partial | [#187](https://github.com/floodfx/liveviewjs/issues/187) | Eliminate remaining public any-based types in legacy socket and component APIs |
-| `forms.validation-and-recovery` | Forms | [Forms, validation, recovery, debounce, and throttle](https://hexdocs.pm/phoenix_live_view/1.2.18/form-bindings.html) | partial | [#187](https://github.com/floodfx/liveviewjs/issues/187) | Add differential browser scenarios for phx-debounce, phx-throttle, and phx-trigger-action |
+| `forms.validation-and-recovery` | Forms | [Forms, validation, recovery, debounce, and throttle](https://hexdocs.pm/phoenix_live_view/1.2.18/form-bindings.html) | partial | [#187](https://github.com/floodfx/liveviewjs/issues/187) | Add differential browser scenario for phx-trigger-action expected-unload submission |
 | `lifecycle.callbacks` | Lifecycle | [Mount, params, events, messages, connected state, and termination](https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.html#module-life-cycle) | supported | [#187](https://github.com/floodfx/liveviewjs/issues/187) | — |
 | `messaging.pubsub` | Messaging | [Server messages, PubSub, and distribution boundaries](https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.html#c:handle_info/2) | partial | [#187](https://github.com/floodfx/liveviewjs/issues/187) | Add live Redis integration test suite against a real Redis service container |
-| `navigation.patch-and-redirect` | Navigation | [Patch, redirect, flash, title, history, and reconnect behavior](https://hexdocs.pm/phoenix_live_view/1.2.18/live-navigation.html) | partial | [#187](https://github.com/floodfx/liveviewjs/issues/187) | Add differential browser history back/forward (popstate) and cross-layout HTTP redirect fallback scenarios |
+| `navigation.patch-and-redirect` | Navigation | [Patch, redirect, flash, title, history, and reconnect behavior](https://hexdocs.pm/phoenix_live_view/1.2.18/live-navigation.html) | partial | [#187](https://github.com/floodfx/liveviewjs/issues/187) | Add differential cross-layout HTTP redirect fallback scenario |
 | `protocol.client-interoperability` | Protocol | [Protocol and browser-client interoperability](https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.html) | supported | [#182](https://github.com/floodfx/liveviewjs/issues/182) | — |
 | `rendering.diff-and-statics` | Rendering | [Diff rendering, comprehensions, and template statics](https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.Engine.html) | partial | [#177](https://github.com/floodfx/liveviewjs/issues/177) | Add keyed comprehension reorder/move (km) diffing |
 | `routing.typed-params-and-layouts` | Routing | [Typed route params, layouts, and cross-runtime discovery](https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.Router.html) | supported | [#163](https://github.com/floodfx/liveviewjs/issues/163) | — |
 | `runtime.adapters` | Runtime | [Production adapters for Node, Bun, and Cloudflare workerd](https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.Socket.html) | supported | [#160](https://github.com/floodfx/liveviewjs/issues/160) | — |
 | `testing.browser-and-runtime` | Testing | [Black-box browser and cross-runtime verification](https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveViewTest.html) | partial | [#184](https://github.com/floodfx/liveviewjs/issues/184) | Expand browser matrix to Firefox and WebKit beyond Chromium |
-| `uploads.lifecycle` | Uploads | [Upload selection, progress, cancellation, and consumption](https://hexdocs.pm/phoenix_live_view/1.2.18/uploads.html) | partial | [#185](https://github.com/floodfx/liveviewjs/issues/185) | Add differential browser fixture for component-scoped (cid) uploads and drag-and-drop drop targets |
+| `uploads.lifecycle` | Uploads | [Upload selection, progress, cancellation, and consumption](https://hexdocs.pm/phoenix_live_view/1.2.18/uploads.html) | supported | [#185](https://github.com/floodfx/liveviewjs/issues/185) | — |
 
 The machine-readable source is
 [`compatibility/capabilities.json`](../../compatibility/capabilities.json).

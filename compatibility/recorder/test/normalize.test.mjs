@@ -106,3 +106,99 @@ test("URL-encoded _csrf_token inside event.value normalizes deterministically to
   assert.equal(normalized.webSocket.events[2].payload[4].value, "contact%5Bname%5D=Alice&_csrf_token=CSRF_1");
   assert.match(normalized.domCheckpoints[0].dom, /content="CSRF_1"/);
 });
+
+test("normalizes phx-drop-target attributes consistently in HTML and wire diff strings", () => {
+  const normalized = normalizeTrace({
+    schemaVersion: 1,
+    scenarioId: "uploads.component.scoped",
+    capabilityId: "uploads.lifecycle",
+    metadata: { seed: 182 },
+    http: {
+      request: { url: "http://127.0.0.1:4102/uploads" },
+      response: {
+        status: 200,
+        html: '<div id="phx-root1" data-phx-upload-ref="phx-up1" phx-drop-target="phx-up1"></div>',
+      },
+      cookies: [],
+    },
+    webSocket: {
+      url: "ws://127.0.0.1:4102/live/websocket?_csrf_token=csrf1",
+      events: [
+        {
+          direction: "server-to-client",
+          encoding: "text",
+          payload: [
+            "1",
+            "1",
+            "lv:phx-root1",
+            "phx_reply",
+            {
+              status: "ok",
+              response: {
+                rendered: {
+                  s: ['<div phx-drop-target="phx-up1"><input data-phx-upload-ref="phx-up1"/></div>'],
+                },
+              },
+            },
+          ],
+        },
+      ],
+    },
+    domCheckpoints: [
+      {
+        name: "after-connected-mount",
+        dom: '<div id="phx-root1" phx-drop-target="phx-up1"></div>',
+      },
+    ],
+  });
+
+  assert.match(normalized.http.response.html, /id="VIEW_1" data-phx-upload-ref="VIEW_2" phx-drop-target="VIEW_2"/);
+  assert.equal(
+    normalized.webSocket.events[0].payload[4].response.rendered.s[0],
+    '<div phx-drop-target="VIEW_2"><input data-phx-upload-ref="VIEW_2"/></div>',
+  );
+  assert.equal(
+    normalized.domCheckpoints[0].dom,
+    '<div id="VIEW_1" phx-drop-target="VIEW_2"></div>',
+  );
+});
+
+test("canonicalizeLeaveTeardown strips phx_close and empty ok phx_reply frames matching phx_leave", () => {
+  const normalized = normalizeTrace({
+    schemaVersion: 1,
+    scenarioId: "navigation.history.popstate",
+    capabilityId: "navigation.patch-and-redirect",
+    metadata: { seed: 182 },
+    http: { request: { url: "http://127.0.0.1:4102/nav" }, response: { status: 200 }, cookies: [] },
+    webSocket: {
+      url: "ws://127.0.0.1:4102/live/websocket?_csrf_token=csrf1",
+      events: [
+        { direction: "client-to-server", encoding: "text", payload: ["1", "1", "lv:phx-v1", "phx_join", {}] },
+        {
+          direction: "server-to-client",
+          encoding: "text",
+          payload: ["1", "1", "lv:phx-v1", "phx_reply", { status: "ok", response: { rendered: {} } }],
+        },
+        { direction: "client-to-server", encoding: "text", payload: ["1", "2", "lv:phx-v1", "phx_leave", {}] },
+        { direction: "client-to-server", encoding: "text", payload: ["2", "3", "lv:phx-v1", "phx_join", {}] },
+        { direction: "server-to-client", encoding: "text", payload: ["1", "1", "lv:phx-v1", "phx_close", {}] },
+        { direction: "server-to-client", encoding: "text", payload: ["1", "2", "lv:phx-v1", "phx_reply", { status: "ok", response: {} }] },
+        {
+          direction: "server-to-client",
+          encoding: "text",
+          payload: ["2", "3", "lv:phx-v1", "phx_reply", { status: "ok", response: { rendered: {} } }],
+        },
+      ],
+    },
+    domCheckpoints: [],
+  });
+
+  const events = normalized.webSocket.events.map((e) => [e.direction, e.payload[1], e.payload[3]]);
+  assert.deepEqual(events, [
+    ["client-to-server", "REF_1", "phx_join"],
+    ["server-to-client", "REF_1", "phx_reply"],
+    ["client-to-server", "REF_2", "phx_leave"],
+    ["client-to-server", "REF_3", "phx_join"],
+    ["server-to-client", "REF_3", "phx_reply"],
+  ]);
+});

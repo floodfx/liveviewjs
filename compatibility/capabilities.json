@@ -21,7 +21,7 @@
       "status": "supported",
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.html",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/182",
-      "summary": "The pinned Phoenix LiveView 1.2.18 browser client passes all 14 differential protocol scenarios (join, diffs, components, forms, reconnect recovery, navigation, streams, async, JS commands, hooks, binary/external uploads, PubSub, tracked statics, and typed routing/layouts) across Node 24, Bun 1.3.11, and Cloudflare workerd.",
+      "summary": "The pinned Phoenix LiveView 1.2.18 browser client passes all 20 differential protocol scenarios (join, diffs, components & nested teardown, forms & debounce/throttle, reconnect recovery, navigation & history popstate, streams, async, JS commands & JS navigation/exec, hooks & pushEventTo, root/component binary/external uploads, PubSub, tracked statics, and typed routing/layouts) across Node 24, Bun 1.3.11, and Cloudflare workerd.",
       "gaps": [],
       "evidence": {
         "types": [
@@ -112,14 +112,11 @@
       "id": "components.stateful-and-stateless",
       "area": "Components",
       "title": "Stateful and stateless component composition",
-      "status": "partial",
+      "status": "supported",
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveComponent.html",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/187",
-      "summary": "Stateful LiveComponents (preload, mount, update(socket, assigns), handleEvent, sendUpdate, sendParentInfo, sibling CID static sharing, data-phx-component, and cids_will_destroy) and stateless TSX LiveViewFC slot composition are verified differentially against Phoenix 1.2.18 across Node, Bun, and workerd.",
-      "gaps": [
-        "Verify component-scoped file upload targeting differentially",
-        "Verify nested stateful LiveComponent inside stateful LiveComponent teardown"
-      ],
+      "summary": "Stateful LiveComponents (preload, mount, update(socket, assigns), handleEvent, sendUpdate, sendParentInfo, sibling CID static sharing, data-phx-component, nested stateful LiveComponent teardown/remount, component-scoped upload targeting, and cids_will_destroy) and stateless TSX LiveViewFC slot composition are verified differentially against Phoenix 1.2.18 across Node, Bun, and workerd.",
+      "gaps": [],
       "evidence": {
         "types": [
           "packages/liveviewjs/src/server/live/liveComponent.ts#sendUpdate",
@@ -127,16 +124,28 @@
         ],
         "conformance": [
           "compatibility/fixtures/phoenix-live-view/1.2.18/components.stateful.lifecycle.json#components.stateful.lifecycle",
-          "compatibility/fixtures/liveviewjs/1.2.18/components.stateful.lifecycle.json#components.stateful.lifecycle"
+          "compatibility/fixtures/liveviewjs/1.2.18/components.stateful.lifecycle.json#components.stateful.lifecycle",
+          "compatibility/fixtures/phoenix-live-view/1.2.18/components.nested.teardown.json#components.nested.teardown",
+          "compatibility/fixtures/liveviewjs/1.2.18/components.nested.teardown.json#components.nested.teardown",
+          "compatibility/fixtures/phoenix-live-view/1.2.18/uploads.component.scoped.json#uploads.component.scoped",
+          "compatibility/fixtures/liveviewjs/1.2.18/uploads.component.scoped.json#uploads.component.scoped"
         ],
         "integration": [
           "compatibility/phoenix/test/liveview_oracle_web/live/components_stateful_live_test.exs#renders stateful live components",
           "compatibility/liveviewjs/src/componentsStatefulLive.tsx#componentsStatefulLiveView",
+          "compatibility/phoenix/test/liveview_oracle_web/live/components_nested_teardown_live_test.exs#handles nested stateful LiveComponent updates",
+          "compatibility/liveviewjs/src/componentsNestedTeardownLive.tsx#componentsNestedTeardownLiveView",
+          "compatibility/phoenix/test/liveview_oracle_web/live/uploads_component_scoped_live_test.exs#notifies parent from stateful LiveComponent",
+          "compatibility/liveviewjs/src/uploadsComponentScopedLive.tsx#uploadsComponentScopedLiveView",
           "packages/liveviewjs/src/server/socket/ws/wsHandler.test.ts#cids_will_destroy"
         ],
         "browser": [
           "compatibility/fixtures/phoenix-live-view/1.2.18/components.stateful.lifecycle.json#after-notify-alpha",
           "compatibility/fixtures/liveviewjs/1.2.18/components.stateful.lifecycle.json#after-notify-alpha",
+          "compatibility/fixtures/phoenix-live-view/1.2.18/components.nested.teardown.json#after-remount-outer-and-inner",
+          "compatibility/fixtures/liveviewjs/1.2.18/components.nested.teardown.json#after-remount-outer-and-inner",
+          "compatibility/fixtures/phoenix-live-view/1.2.18/uploads.component.scoped.json#after-component-consume-and-notify",
+          "compatibility/fixtures/liveviewjs/1.2.18/uploads.component.scoped.json#after-component-consume-and-notify",
           "apps/examples/scripts/smoke-browser.mjs#synced:alpha:1"
         ],
         "runtimes": [
@@ -301,9 +310,9 @@
       "status": "partial",
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/form-bindings.html",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/187",
-      "summary": "Nested Plug/Phoenix bracket form decoding, _unused_* untouched-field tracking, strict CSRF validation, plain-data LiveForm / createFormFactory / toForm / bindInputs, typed TSX <Form> / <Input> / <ErrorTag> / <CsrfInput />, LiveViewChangeset visibleErrors/fieldError helpers, and phx-auto-recover reconnect recovery are verified differentially against Phoenix 1.2.18 across Node, Bun, and workerd.",
+      "summary": "Nested Plug/Phoenix bracket form decoding, _unused_* untouched-field tracking, strict CSRF validation, plain-data LiveForm / createFormFactory / toForm / bindInputs, typed TSX <Form> / <Input> / <ErrorTag> / <CsrfInput />, LiveViewChangeset visibleErrors/fieldError helpers, phx-auto-recover reconnect recovery, phx-debounce (blur and timed), and phx-throttle are verified differentially against Phoenix 1.2.18 across Node, Bun, and workerd.",
       "gaps": [
-        "Add differential browser scenarios for phx-debounce, phx-throttle, and phx-trigger-action"
+        "Add differential browser scenario for phx-trigger-action expected-unload submission"
       ],
       "evidence": {
         "types": [
@@ -315,17 +324,23 @@
         ],
         "conformance": [
           "compatibility/fixtures/phoenix-live-view/1.2.18/forms.validation.recovery.json#forms.validation.recovery",
-          "compatibility/fixtures/liveviewjs/1.2.18/forms.validation.recovery.json#forms.validation.recovery"
+          "compatibility/fixtures/liveviewjs/1.2.18/forms.validation.recovery.json#forms.validation.recovery",
+          "compatibility/fixtures/phoenix-live-view/1.2.18/forms.debounce.throttle.json#forms.debounce.throttle",
+          "compatibility/fixtures/liveviewjs/1.2.18/forms.debounce.throttle.json#forms.debounce.throttle"
         ],
         "integration": [
           "compatibility/phoenix/test/liveview_oracle_web/live/forms_validation_live_test.exs#validates nested profile fields",
           "compatibility/liveviewjs/src/formsValidationLive.tsx#formsValidationLiveView",
+          "compatibility/phoenix/test/liveview_oracle_web/live/forms_debounce_throttle_live_test.exs#renders phx-debounce and phx-throttle bindings",
+          "compatibility/liveviewjs/src/formsDebounceThrottleLive.tsx#formsDebounceThrottleLiveView",
           "packages/liveviewjs/src/server/socket/ws/wsEventHandler.test.ts#decodeFormParams",
           "packages/liveviewjs/src/server/changeset/form.test.tsx#createFormFactory"
         ],
         "browser": [
           "compatibility/fixtures/phoenix-live-view/1.2.18/forms.validation.recovery.json#after-reconnect-recovery",
           "compatibility/fixtures/liveviewjs/1.2.18/forms.validation.recovery.json#after-reconnect-recovery",
+          "compatibility/fixtures/phoenix-live-view/1.2.18/forms.debounce.throttle.json#after-submit-bindings",
+          "compatibility/fixtures/liveviewjs/1.2.18/forms.debounce.throttle.json#after-submit-bindings",
           "apps/examples/scripts/smoke-browser.mjs#Grace Hopper"
         ],
         "runtimes": [
@@ -348,13 +363,11 @@
       "id": "uploads.lifecycle",
       "area": "Uploads",
       "title": "Upload selection, progress, cancellation, and consumption",
-      "status": "partial",
+      "status": "supported",
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/uploads.html",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/185",
-      "summary": "Phoenix 1.2.18 binary lvu:* chunk uploads, signed join tokens, file size limit enforcement, external presigned uploaders, standardized error codes (uploadErrors/uploadErrorToString), typed TSX <LiveFileInput /> and <LiveImgPreview />, cross-runtime MemoryFileSystemAdaptor and hardened NodeFileSystemAdaptor, cancellation, and deterministic temp cleanup are verified differentially across Node, Bun, and workerd.",
-      "gaps": [
-        "Add differential browser fixture for component-scoped (cid) uploads and drag-and-drop drop targets"
-      ],
+      "summary": "Phoenix 1.2.18 binary lvu:* chunk uploads, signed join tokens, file size limit enforcement, external presigned uploaders, component-scoped (cid) uploads with phx-drop-target drop zones, standardized error codes (uploadErrors/uploadErrorToString), typed TSX <LiveFileInput /> and <LiveImgPreview />, cross-runtime MemoryFileSystemAdaptor and hardened NodeFileSystemAdaptor, cancellation, and deterministic temp cleanup are verified differentially across Node, Bun, and workerd.",
+      "gaps": [],
       "evidence": {
         "types": [
           "packages/liveviewjs/src/server/upload/uploadConfig.ts#UploadErrorCode",
@@ -363,16 +376,22 @@
         ],
         "conformance": [
           "compatibility/fixtures/phoenix-live-view/1.2.18/uploads.lifecycle.json#uploads.lifecycle",
-          "compatibility/fixtures/liveviewjs/1.2.18/uploads.lifecycle.json#uploads.lifecycle"
+          "compatibility/fixtures/liveviewjs/1.2.18/uploads.lifecycle.json#uploads.lifecycle",
+          "compatibility/fixtures/phoenix-live-view/1.2.18/uploads.component.scoped.json#uploads.component.scoped",
+          "compatibility/fixtures/liveviewjs/1.2.18/uploads.component.scoped.json#uploads.component.scoped"
         ],
         "integration": [
           "compatibility/phoenix/test/liveview_oracle_web/live/uploads_lifecycle_live_test.exs#uploads multi-chunk binary file",
           "compatibility/liveviewjs/src/uploadsLifecycleLive.tsx#uploadsLifecycleLiveView",
+          "compatibility/phoenix/test/liveview_oracle_web/live/uploads_component_scoped_live_test.exs#notifies parent from stateful LiveComponent",
+          "compatibility/liveviewjs/src/uploadsComponentScopedLive.tsx#uploadsComponentScopedLiveView",
           "packages/liveviewjs/src/server/upload/uploadLifecycle.test.tsx#enforces signed lvu:* join tokens"
         ],
         "browser": [
           "compatibility/fixtures/phoenix-live-view/1.2.18/uploads.lifecycle.json#after-external-consume",
-          "compatibility/fixtures/liveviewjs/1.2.18/uploads.lifecycle.json#after-external-consume"
+          "compatibility/fixtures/liveviewjs/1.2.18/uploads.lifecycle.json#after-external-consume",
+          "compatibility/fixtures/phoenix-live-view/1.2.18/uploads.component.scoped.json#after-component-consume-and-notify",
+          "compatibility/fixtures/liveviewjs/1.2.18/uploads.component.scoped.json#after-component-consume-and-notify"
         ],
         "runtimes": [
           "compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening",
@@ -399,9 +418,9 @@
       "status": "partial",
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/live-navigation.html",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/187",
-      "summary": "Client and server live_patch, pushNavigate/pushRedirect with signed flash transfer over a single WebSocket, phx_leave replies, redirect(to), lv:clear-flash, pageTitle ({ t }), and typed TSX <Link> are verified differentially against Phoenix 1.2.18 across Node, Bun, and workerd.",
+      "summary": "Client and server live_patch, pushNavigate/pushRedirect with signed flash transfer over a single WebSocket, browser history back/forward (popstate) across patches and navigations, phx_leave replies, redirect(to), lv:clear-flash, pageTitle ({ t }), and typed TSX <Link> are verified differentially against Phoenix 1.2.18 across Node, Bun, and workerd.",
       "gaps": [
-        "Add differential browser history back/forward (popstate) and cross-layout HTTP redirect fallback scenarios"
+        "Add differential cross-layout HTTP redirect fallback scenario"
       ],
       "evidence": {
         "types": [
@@ -410,16 +429,22 @@
         ],
         "conformance": [
           "compatibility/fixtures/phoenix-live-view/1.2.18/navigation.patch.redirect.json#navigation.patch.redirect",
-          "compatibility/fixtures/liveviewjs/1.2.18/navigation.patch.redirect.json#navigation.patch.redirect"
+          "compatibility/fixtures/liveviewjs/1.2.18/navigation.patch.redirect.json#navigation.patch.redirect",
+          "compatibility/fixtures/phoenix-live-view/1.2.18/navigation.history.popstate.json#navigation.history.popstate",
+          "compatibility/fixtures/liveviewjs/1.2.18/navigation.history.popstate.json#navigation.history.popstate"
         ],
         "integration": [
           "compatibility/phoenix/test/liveview_oracle_web/live/navigation_live_test.exs#supports link patch",
           "compatibility/liveviewjs/src/navigationLive.tsx#navigationPatchRedirectLiveView",
+          "compatibility/phoenix/test/liveview_oracle_web/live/navigation_history_popstate_live_test.exs#supports link patch",
+          "compatibility/liveviewjs/src/navigationHistoryPopstateLive.tsx#navigationHistoryPopstateLiveView",
           "packages/liveviewjs/src/server/socket/ws/wsHandler.test.ts#signed flash transfer"
         ],
         "browser": [
           "compatibility/fixtures/phoenix-live-view/1.2.18/navigation.patch.redirect.json#after-navigate-destination",
-          "compatibility/fixtures/liveviewjs/1.2.18/navigation.patch.redirect.json#after-navigate-destination"
+          "compatibility/fixtures/liveviewjs/1.2.18/navigation.patch.redirect.json#after-navigate-destination",
+          "compatibility/fixtures/phoenix-live-view/1.2.18/navigation.history.popstate.json#after-forward-to-detail",
+          "compatibility/fixtures/liveviewjs/1.2.18/navigation.history.popstate.json#after-forward-to-detail"
         ],
         "runtimes": [
           "compatibility/liveviewjs/src/server.ts#LiveViewJS compatibility target listening",
@@ -442,13 +467,11 @@
       "id": "client.hooks",
       "area": "Client",
       "title": "Client hooks and DOM patch interoperability",
-      "status": "partial",
+      "status": "supported",
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/js-interop.html",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/187",
-      "summary": "Client hook lifecycle callbacks (mounted, updated, disconnected, reconnected, destroyed), bidirectional this.pushEvent + socket.reply (r), server socket.pushEvent (e) -> this.handleEvent, phx-update=ignore DOM preservation, and typed defineHooks are verified differentially against Phoenix 1.2.18 across Node, Bun, and workerd.",
-      "gaps": [
-        "Add differential browser fixture for pushEventTo targeting a stateful LiveComponent and beforeUpdate timing"
-      ],
+      "summary": "Client hook lifecycle callbacks (mounted, beforeUpdate, updated, disconnected, reconnected, destroyed), bidirectional this.pushEvent and component-targeted this.pushEventTo + socket.reply (r), server socket.pushEvent (e) -> this.handleEvent, phx-update=ignore DOM preservation, and typed defineHooks are verified differentially against Phoenix 1.2.18 across Node, Bun, and workerd.",
+      "gaps": [],
       "evidence": {
         "types": [
           "packages/liveviewjs/src/server/hooks.ts#defineHooks",
@@ -456,16 +479,22 @@
         ],
         "conformance": [
           "compatibility/fixtures/phoenix-live-view/1.2.18/client.hooks.lifecycle.json#client.hooks.lifecycle",
-          "compatibility/fixtures/liveviewjs/1.2.18/client.hooks.lifecycle.json#client.hooks.lifecycle"
+          "compatibility/fixtures/liveviewjs/1.2.18/client.hooks.lifecycle.json#client.hooks.lifecycle",
+          "compatibility/fixtures/phoenix-live-view/1.2.18/client.hooks.push_event_to.json#client.hooks.push_event_to",
+          "compatibility/fixtures/liveviewjs/1.2.18/client.hooks.push_event_to.json#client.hooks.push_event_to"
         ],
         "integration": [
           "compatibility/phoenix/test/liveview_oracle_web/live/client_hooks_live_test.exs#supports hook-ping reply",
           "compatibility/liveviewjs/src/clientHooksLive.tsx#clientHooksLiveView",
+          "compatibility/phoenix/test/liveview_oracle_web/live/client_hooks_push_event_to_live_test.exs#routes component-ping hook events",
+          "compatibility/liveviewjs/src/clientHooksPushEventToLive.tsx#clientHooksPushEventToLiveView",
           "packages/liveviewjs/src/server/hooks.test.ts#emits Phoenix 1.2.18 `r` reply payload"
         ],
         "browser": [
           "compatibility/fixtures/phoenix-live-view/1.2.18/client.hooks.lifecycle.json#after-hook-destroyed",
           "compatibility/fixtures/liveviewjs/1.2.18/client.hooks.lifecycle.json#after-hook-destroyed",
+          "compatibility/fixtures/phoenix-live-view/1.2.18/client.hooks.push_event_to.json#after-parent-update-component",
+          "compatibility/fixtures/liveviewjs/1.2.18/client.hooks.push_event_to.json#after-parent-update-component",
           "apps/examples/scripts/smoke-browser.mjs#Server event delivered"
         ],
         "runtimes": [
@@ -488,13 +517,11 @@
       "id": "client.js-commands",
       "area": "Client",
       "title": "Phoenix LiveView JS command parity",
-      "status": "partial",
+      "status": "supported",
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.JS.html",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/166",
-      "summary": "Complete Phoenix LiveView 1.2.18 JS command surface (static + chainable camelCase and snake_case APIs, scoped { inner } / { closest } / { document } selectors, 1.2.18 omitted-null JSON serialization, native TSX phx-* typing, and DOM-patch persistence) is verified differentially across Node, Bun, and workerd.",
-      "gaps": [
-        "Add differential browser scenarios for JS.navigate, JS.patch, JS.exec, JS.ignoreAttributes, and blocking JS.dispatch transitions"
-      ],
+      "summary": "Complete Phoenix LiveView 1.2.18 JS command surface (static + chainable camelCase and snake_case APIs, scoped { inner } / { closest } / { document } selectors, 1.2.18 omitted-null JSON serialization, JS.exec, JS.ignoreAttributes, blocking JS.dispatch, JS.patch, JS.navigate, native TSX phx-* typing, and DOM-patch persistence) is verified differentially across Node, Bun, and workerd.",
+      "gaps": [],
       "evidence": {
         "types": [
           "packages/liveviewjs/src/server/templates/jsCommands.ts#export class JS",
@@ -502,16 +529,22 @@
         ],
         "conformance": [
           "compatibility/fixtures/phoenix-live-view/1.2.18/client.js.commands.json#client.js.commands",
-          "compatibility/fixtures/liveviewjs/1.2.18/client.js.commands.json#client.js.commands"
+          "compatibility/fixtures/liveviewjs/1.2.18/client.js.commands.json#client.js.commands",
+          "compatibility/fixtures/phoenix-live-view/1.2.18/client.js.navigation.json#client.js.navigation",
+          "compatibility/fixtures/liveviewjs/1.2.18/client.js.navigation.json#client.js.navigation"
         ],
         "integration": [
           "compatibility/phoenix/test/liveview_oracle_web/live/client_js_commands_live_test.exs#renders JS command bindings",
           "compatibility/liveviewjs/src/jsCommandsLive.tsx#jsCommandsLiveView",
+          "compatibility/phoenix/test/liveview_oracle_web/live/client_js_navigation_live_test.exs#renders JS.exec",
+          "compatibility/liveviewjs/src/clientJsNavigationLive.tsx#clientJsNavigationLiveView",
           "packages/liveviewjs/src/server/templates/jsCommands.test.ts#Phoenix LiveView 1.2.18 JS commands"
         ],
         "browser": [
           "compatibility/fixtures/phoenix-live-view/1.2.18/client.js.commands.json#after-composed-push-and-class",
           "compatibility/fixtures/liveviewjs/1.2.18/client.js.commands.json#after-composed-push-and-class",
+          "compatibility/fixtures/phoenix-live-view/1.2.18/client.js.navigation.json#after-js-navigate",
+          "compatibility/fixtures/liveviewjs/1.2.18/client.js.navigation.json#after-js-navigate",
           "apps/examples/scripts/smoke-browser.mjs#saved:instant"
         ],
         "runtimes": [
@@ -627,7 +660,7 @@
       "status": "supported",
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveView.Socket.html",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/160",
-      "summary": "Production-hardened subpath adapters (liveviewjs/web, liveviewjs/node, liveviewjs/bun, liveviewjs/workerd) with WebSocket Origin 403 enforcement, Secure cookie auto-detection, WS payload size guards, and Cloudflare Durable Object helpers pass all 14 differential scenarios across Node 24, Bun 1.3.11, and Cloudflare workerd.",
+      "summary": "Production-hardened subpath adapters (liveviewjs/web, liveviewjs/node, liveviewjs/bun, liveviewjs/workerd) with WebSocket Origin 403 enforcement, Secure cookie auto-detection, WS payload size guards, and Cloudflare Durable Object helpers pass all 20 differential scenarios across Node 24, Bun 1.3.11, and Cloudflare workerd.",
       "gaps": [],
       "evidence": {
         "types": [
@@ -725,7 +758,7 @@
       "status": "partial",
       "upstream": "https://hexdocs.pm/phoenix_live_view/1.2.18/Phoenix.LiveViewTest.html",
       "ownerIssue": "https://github.com/floodfx/liveviewjs/issues/184",
-      "summary": "Hermetic Playwright differential recording verifies all 14 scenarios against Phoenix 1.2.18 across Node 24, Bun 1.3.11, and Cloudflare workerd on Chromium with strict runtime hygiene, complemented by the apps/examples Playwright smoke suite; Firefox and WebKit browser coverage remain.",
+      "summary": "Hermetic Playwright differential recording verifies all 20 scenarios against Phoenix 1.2.18 across Node 24, Bun 1.3.11, and Cloudflare workerd on Chromium with strict runtime hygiene, complemented by the apps/examples Playwright smoke suite; Firefox and WebKit browser coverage remain.",
       "gaps": [
         "Expand browser matrix to Firefox and WebKit beyond Chromium"
       ],

@@ -1328,17 +1328,6 @@
         "direction": "server-to-client",
         "encoding": "text",
         "payload": [
-          "JOIN_2",
-          "REF_8",
-          "lvu:1",
-          "phx_close",
-          {}
-        ]
-      },
-      {
-        "direction": "server-to-client",
-        "encoding": "text",
-        "payload": [
           "JOIN_1",
           "REF_15",
           "lv:VIEW_1",

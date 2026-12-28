@@ -455,7 +455,7 @@ expect(Array.isArray(scenarios.scenarios) && scenarios.scenarios.length > 0, "sc
 const scenarioIds = new Set();
 for (const scenario of scenarios.scenarios ?? []) {
   const prefix = scenario.id ? `scenario ${scenario.id}` : "scenario <missing-id>";
-  expect(typeof scenario.id === "string" && /^[a-z0-9]+(?:[.-][a-z0-9]+)*$/.test(scenario.id), `${prefix} has an invalid id`);
+  expect(typeof scenario.id === "string" && /^[a-z0-9]+(?:[._-][a-z0-9]+)*$/.test(scenario.id), `${prefix} has an invalid id`);
   expect(!scenarioIds.has(scenario.id), `${prefix} has a duplicate id`);
   scenarioIds.add(scenario.id);
   expect(capabilityIds.has(scenario.capabilityId), `${prefix} references an unknown capability`);

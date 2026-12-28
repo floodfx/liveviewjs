@@ -1,0 +1,1202 @@
+{
+  "capabilityId": "uploads.lifecycle",
+  "domCheckpoints": [
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_2\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body>\n    <div id=\"VIEW_4\" data-phx-main=\"\" data-phx-session=\"SESSION_2\" data-phx-static=\"STATIC_2\"><main id=\"oracle-root\" data-capability-id=\"uploads.lifecycle\">\n  <h1>Component scoped uploads</h1>\n  <p id=\"connection-state\">disconnected</p>\n  <p id=\"parent-upload-summary\" data-oracle-state=\"parentSummary\">none</p>\n  <div id=\"uploader-slot\">\n    <section id=\"component-uploader\" class=\"uploader-card\">\n  <h2>Component Uploader</h2>\n  <p id=\"comp-errors\" data-oracle-state=\"componentErrors\"></p>\n  <p id=\"comp-preflighted\" data-oracle-state=\"componentPreflighted\"></p>\n  <p id=\"comp-progress\" data-oracle-state=\"componentProgress\"></p>\n  <p id=\"comp-consumed\" data-oracle-state=\"componentConsumed\">none</p>\n  <div id=\"component-drop-zone\" phx-drop-target=\"VIEW_5\" data-oracle-inspect=\"dropZone\">Drop avatar here</div>\n  <form id=\"component-upload-form\" phx-change=\"validate\" phx-submit=\"save\" phx-target=\"1\">\n    <input id=\"VIEW_5\" type=\"file\" name=\"avatar\" accept=\".txt\" data-phx-hook=\"Phoenix.LiveFileUpload\" data-phx-upload-ref=\"VIEW_5\" data-phx-active-refs=\"\" data-phx-done-refs=\"\" data-phx-preflighted-refs=\"\" data-phx-auto-upload=\"\">\n    <button id=\"save-component-upload\" type=\"submit\">Save Component Upload</button>\n  </form>\n  <ul id=\"component-entries\" data-oracle-list=\"componentEntries\">\n    \n  </ul>\n</section>\n  </div>\n</main></div>\n  \n</body></html>",
+      "name": "before-connection",
+      "outcome": {
+        "activeElement": "body",
+        "connectionState": "disconnected",
+        "controls": [
+          {
+            "click": null,
+            "id": "save-component-upload",
+            "tagName": "button",
+            "text": "Save Component Upload",
+            "type": "submit"
+          }
+        ],
+        "count": null,
+        "forms": [
+          {
+            "fields": [
+              [
+                "avatar",
+                {
+                  "name": "",
+                  "size": 0,
+                  "type": "application/octet-stream"
+                }
+              ]
+            ],
+            "id": "component-upload-form"
+          }
+        ],
+        "hooks": [],
+        "inspect": {
+          "dropZone": {
+            "ariaExpanded": null,
+            "className": "",
+            "dataState": null,
+            "hidden": false
+          }
+        },
+        "lists": {
+          "componentEntries": []
+        },
+        "location": "/scenarios/uploads.component.scoped",
+        "root": {
+          "capabilityId": "uploads.lifecycle",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "componentConsumed": "none",
+          "componentErrors": "",
+          "componentPreflighted": "",
+          "componentProgress": "",
+          "parentSummary": "none"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div id=\"VIEW_1\" data-phx-main=\"\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"uploads.lifecycle\">\n  <h1>Component scoped uploads</h1>\n  <p id=\"connection-state\">connected</p>\n  <p id=\"parent-upload-summary\" data-oracle-state=\"parentSummary\">none</p>\n  <div id=\"uploader-slot\">\n    <section id=\"component-uploader\" class=\"uploader-card\" data-phx-view=\"VIEW_1\" data-phx-component=\"1\" data-phx-id=\"c1-VIEW_1\">\n  <h2>Component Uploader</h2>\n  <p id=\"comp-errors\" data-oracle-state=\"componentErrors\"></p>\n  <p id=\"comp-preflighted\" data-oracle-state=\"componentPreflighted\"></p>\n  <p id=\"comp-progress\" data-oracle-state=\"componentProgress\"></p>\n  <p id=\"comp-consumed\" data-oracle-state=\"componentConsumed\">none</p>\n  <div id=\"component-drop-zone\" phx-drop-target=\"VIEW_3\" data-oracle-inspect=\"dropZone\">Drop avatar here</div>\n  <form id=\"component-upload-form\" phx-change=\"validate\" phx-submit=\"save\" phx-target=\"1\">\n    <input data-phx-id=\"m1-VIEW_1\" id=\"VIEW_3\" type=\"file\" name=\"avatar\" accept=\".txt\" data-phx-hook=\"Phoenix.LiveFileUpload\" data-phx-upload-ref=\"VIEW_3\" data-phx-active-refs=\"\" data-phx-done-refs=\"\" data-phx-preflighted-refs=\"\" data-phx-auto-upload=\"\">\n    <button id=\"save-component-upload\" type=\"submit\">Save Component Upload</button>\n  </form>\n  <ul id=\"component-entries\" data-oracle-list=\"componentEntries\">\n    \n  </ul>\n</section>\n  </div>\n</main></div>\n  \n</body></html>",
+      "name": "after-connected-mount",
+      "outcome": {
+        "activeElement": "body",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": null,
+            "id": "save-component-upload",
+            "tagName": "button",
+            "text": "Save Component Upload",
+            "type": "submit"
+          }
+        ],
+        "count": null,
+        "forms": [
+          {
+            "fields": [
+              [
+                "avatar",
+                {
+                  "name": "",
+                  "size": 0,
+                  "type": "application/octet-stream"
+                }
+              ]
+            ],
+            "id": "component-upload-form"
+          }
+        ],
+        "hooks": [],
+        "inspect": {
+          "dropZone": {
+            "ariaExpanded": null,
+            "className": "",
+            "dataState": null,
+            "hidden": false
+          }
+        },
+        "lists": {
+          "componentEntries": []
+        },
+        "location": "/scenarios/uploads.component.scoped",
+        "root": {
+          "capabilityId": "uploads.lifecycle",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "componentConsumed": "none",
+          "componentErrors": "",
+          "componentPreflighted": "",
+          "componentProgress": "",
+          "parentSummary": "none"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div id=\"VIEW_1\" data-phx-main=\"\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"uploads.lifecycle\">\n  <h1>Component scoped uploads</h1>\n  <p id=\"connection-state\">connected</p>\n  <p id=\"parent-upload-summary\" data-oracle-state=\"parentSummary\">none</p>\n  <div id=\"uploader-slot\">\n    <section id=\"component-uploader\" class=\"uploader-card\" data-phx-view=\"VIEW_1\" data-phx-component=\"1\" data-phx-id=\"c1-VIEW_1\">\n  <h2>Component Uploader</h2>\n  <p id=\"comp-errors\" data-oracle-state=\"componentErrors\">not_accepted</p>\n  <p id=\"comp-preflighted\" data-oracle-state=\"componentPreflighted\">0</p>\n  <p id=\"comp-progress\" data-oracle-state=\"componentProgress\">bad.exe:0</p>\n  <p id=\"comp-consumed\" data-oracle-state=\"componentConsumed\">none</p>\n  <div id=\"component-drop-zone\" phx-drop-target=\"VIEW_3\" data-oracle-inspect=\"dropZone\">Drop avatar here</div>\n  <form id=\"component-upload-form\" phx-change=\"validate\" phx-submit=\"save\" phx-target=\"1\">\n    <input data-phx-id=\"m1-VIEW_1\" id=\"VIEW_3\" type=\"file\" name=\"avatar\" accept=\".txt\" data-phx-hook=\"Phoenix.LiveFileUpload\" data-phx-upload-ref=\"VIEW_3\" data-phx-active-refs=\"0\" data-phx-done-refs=\"\" data-phx-preflighted-refs=\"0\" data-phx-auto-upload=\"\" data-phx-error-refs=\"0\">\n    <button id=\"save-component-upload\" type=\"submit\">Save Component Upload</button>\n  </form>\n  <ul id=\"component-entries\" data-oracle-list=\"componentEntries\">\n    \n      <li id=\"comp-entry-0\"><span>bad.exe:0%</span><button id=\"cancel-comp-0\" type=\"button\" phx-click=\"cancel-entry\" phx-value-ref=\"0\" phx-target=\"1\">Cancel</button></li>\n    \n  </ul>\n</section>\n  </div>\n</main></div>\n  \n</body></html>",
+      "name": "after-component-invalid-file",
+      "outcome": {
+        "activeElement": "body",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": null,
+            "id": "save-component-upload",
+            "tagName": "button",
+            "text": "Save Component Upload",
+            "type": "submit"
+          },
+          {
+            "click": "cancel-entry",
+            "id": "cancel-comp-0",
+            "tagName": "button",
+            "text": "Cancel",
+            "type": "button"
+          }
+        ],
+        "count": null,
+        "forms": [
+          {
+            "fields": [
+              [
+                "avatar",
+                {
+                  "name": "",
+                  "size": 0,
+                  "type": "application/octet-stream"
+                }
+              ]
+            ],
+            "id": "component-upload-form"
+          }
+        ],
+        "hooks": [],
+        "inspect": {
+          "dropZone": {
+            "ariaExpanded": null,
+            "className": "",
+            "dataState": null,
+            "hidden": false
+          }
+        },
+        "lists": {
+          "componentEntries": [
+            {
+              "id": "comp-entry-0",
+              "text": "bad.exe:0%Cancel"
+            }
+          ]
+        },
+        "location": "/scenarios/uploads.component.scoped",
+        "root": {
+          "capabilityId": "uploads.lifecycle",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "componentConsumed": "none",
+          "componentErrors": "not_accepted",
+          "componentPreflighted": "0",
+          "componentProgress": "bad.exe:0",
+          "parentSummary": "none"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div id=\"VIEW_1\" data-phx-main=\"\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"uploads.lifecycle\">\n  <h1>Component scoped uploads</h1>\n  <p id=\"connection-state\">connected</p>\n  <p id=\"parent-upload-summary\" data-oracle-state=\"parentSummary\">none</p>\n  <div id=\"uploader-slot\">\n    <section id=\"component-uploader\" class=\"uploader-card\" data-phx-view=\"VIEW_1\" data-phx-component=\"1\" data-phx-id=\"c1-VIEW_1\">\n  <h2>Component Uploader</h2>\n  <p id=\"comp-errors\" data-oracle-state=\"componentErrors\"></p>\n  <p id=\"comp-preflighted\" data-oracle-state=\"componentPreflighted\"></p>\n  <p id=\"comp-progress\" data-oracle-state=\"componentProgress\"></p>\n  <p id=\"comp-consumed\" data-oracle-state=\"componentConsumed\">none</p>\n  <div id=\"component-drop-zone\" phx-drop-target=\"VIEW_3\" data-oracle-inspect=\"dropZone\">Drop avatar here</div>\n  <form id=\"component-upload-form\" phx-change=\"validate\" phx-submit=\"save\" phx-target=\"1\">\n    <input data-phx-id=\"m1-VIEW_1\" id=\"VIEW_3\" type=\"file\" name=\"avatar\" accept=\".txt\" data-phx-hook=\"Phoenix.LiveFileUpload\" data-phx-upload-ref=\"VIEW_3\" data-phx-active-refs=\"\" data-phx-done-refs=\"\" data-phx-preflighted-refs=\"\" data-phx-auto-upload=\"\">\n    <button id=\"save-component-upload\" type=\"submit\">Save Component Upload</button>\n  </form>\n  <ul id=\"component-entries\" data-oracle-list=\"componentEntries\">\n    \n  </ul>\n</section>\n  </div>\n</main></div>\n  \n</body></html>",
+      "name": "after-component-cancel-entry",
+      "outcome": {
+        "activeElement": "body",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": null,
+            "id": "save-component-upload",
+            "tagName": "button",
+            "text": "Save Component Upload",
+            "type": "submit"
+          }
+        ],
+        "count": null,
+        "forms": [
+          {
+            "fields": [
+              [
+                "avatar",
+                {
+                  "name": "",
+                  "size": 0,
+                  "type": "application/octet-stream"
+                }
+              ]
+            ],
+            "id": "component-upload-form"
+          }
+        ],
+        "hooks": [],
+        "inspect": {
+          "dropZone": {
+            "ariaExpanded": null,
+            "className": "",
+            "dataState": null,
+            "hidden": false
+          }
+        },
+        "lists": {
+          "componentEntries": []
+        },
+        "location": "/scenarios/uploads.component.scoped",
+        "root": {
+          "capabilityId": "uploads.lifecycle",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "componentConsumed": "none",
+          "componentErrors": "",
+          "componentPreflighted": "",
+          "componentProgress": "",
+          "parentSummary": "none"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div id=\"VIEW_1\" data-phx-main=\"\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"uploads.lifecycle\">\n  <h1>Component scoped uploads</h1>\n  <p id=\"connection-state\">connected</p>\n  <p id=\"parent-upload-summary\" data-oracle-state=\"parentSummary\">none</p>\n  <div id=\"uploader-slot\">\n    <section id=\"component-uploader\" class=\"uploader-card\" data-phx-view=\"VIEW_1\" data-phx-component=\"1\" data-phx-id=\"c1-VIEW_1\">\n  <h2>Component Uploader</h2>\n  <p id=\"comp-errors\" data-oracle-state=\"componentErrors\"></p>\n  <p id=\"comp-preflighted\" data-oracle-state=\"componentPreflighted\">1</p>\n  <p id=\"comp-progress\" data-oracle-state=\"componentProgress\">avatar.txt:100</p>\n  <p id=\"comp-consumed\" data-oracle-state=\"componentConsumed\">none</p>\n  <div id=\"component-drop-zone\" phx-drop-target=\"VIEW_3\" data-oracle-inspect=\"dropZone\">Drop avatar here</div>\n  <form id=\"component-upload-form\" phx-change=\"validate\" phx-submit=\"save\" phx-target=\"1\">\n    <input data-phx-id=\"m1-VIEW_1\" id=\"VIEW_3\" type=\"file\" name=\"avatar\" accept=\".txt\" data-phx-hook=\"Phoenix.LiveFileUpload\" data-phx-upload-ref=\"VIEW_3\" data-phx-active-refs=\"1\" data-phx-done-refs=\"1\" data-phx-preflighted-refs=\"1\" data-phx-auto-upload=\"\">\n    <button id=\"save-component-upload\" type=\"submit\">Save Component Upload</button>\n  </form>\n  <ul id=\"component-entries\" data-oracle-list=\"componentEntries\">\n    \n      <li id=\"comp-entry-1\"><span>avatar.txt:100%</span><button id=\"cancel-comp-1\" type=\"button\" phx-click=\"cancel-entry\" phx-value-ref=\"1\" phx-target=\"1\">Cancel</button></li>\n    \n  </ul>\n</section>\n  </div>\n</main></div>\n  \n</body></html>",
+      "name": "after-component-auto-upload",
+      "outcome": {
+        "activeElement": "body",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": null,
+            "id": "save-component-upload",
+            "tagName": "button",
+            "text": "Save Component Upload",
+            "type": "submit"
+          },
+          {
+            "click": "cancel-entry",
+            "id": "cancel-comp-1",
+            "tagName": "button",
+            "text": "Cancel",
+            "type": "button"
+          }
+        ],
+        "count": null,
+        "forms": [
+          {
+            "fields": [
+              [
+                "avatar",
+                {
+                  "name": "",
+                  "size": 0,
+                  "type": "application/octet-stream"
+                }
+              ]
+            ],
+            "id": "component-upload-form"
+          }
+        ],
+        "hooks": [],
+        "inspect": {
+          "dropZone": {
+            "ariaExpanded": null,
+            "className": "",
+            "dataState": null,
+            "hidden": false
+          }
+        },
+        "lists": {
+          "componentEntries": [
+            {
+              "id": "comp-entry-1",
+              "text": "avatar.txt:100%Cancel"
+            }
+          ]
+        },
+        "location": "/scenarios/uploads.component.scoped",
+        "root": {
+          "capabilityId": "uploads.lifecycle",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "componentConsumed": "none",
+          "componentErrors": "",
+          "componentPreflighted": "1",
+          "componentProgress": "avatar.txt:100",
+          "parentSummary": "none"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    },
+    {
+      "dom": "<html lang=\"en\"><head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer=\"\" phx-track-static=\"\" type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body data-phx-root-id=\"\">\n    <div id=\"VIEW_1\" data-phx-main=\"\" data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\" data-phx-root-id=\"VIEW_1\" class=\"phx-connected\"><main id=\"oracle-root\" data-capability-id=\"uploads.lifecycle\">\n  <h1>Component scoped uploads</h1>\n  <p id=\"connection-state\">connected</p>\n  <p id=\"parent-upload-summary\" data-oracle-state=\"parentSummary\">received:avatar.txt:28</p>\n  <div id=\"uploader-slot\">\n    <section id=\"component-uploader\" class=\"uploader-card\" data-phx-view=\"VIEW_1\" data-phx-component=\"1\" data-phx-id=\"c1-VIEW_1\">\n  <h2>Component Uploader</h2>\n  <p id=\"comp-errors\" data-oracle-state=\"componentErrors\"></p>\n  <p id=\"comp-preflighted\" data-oracle-state=\"componentPreflighted\"></p>\n  <p id=\"comp-progress\" data-oracle-state=\"componentProgress\"></p>\n  <p id=\"comp-consumed\" data-oracle-state=\"componentConsumed\">avatar.txt:28:Component upload payload ok!</p>\n  <div id=\"component-drop-zone\" phx-drop-target=\"VIEW_3\" data-oracle-inspect=\"dropZone\">Drop avatar here</div>\n  <form id=\"component-upload-form\" phx-change=\"validate\" phx-submit=\"save\" phx-target=\"1\">\n    <input data-phx-id=\"m1-VIEW_1\" id=\"VIEW_3\" type=\"file\" name=\"avatar\" accept=\".txt\" data-phx-hook=\"Phoenix.LiveFileUpload\" data-phx-upload-ref=\"VIEW_3\" data-phx-active-refs=\"\" data-phx-done-refs=\"\" data-phx-preflighted-refs=\"\" data-phx-auto-upload=\"\">\n    <button id=\"save-component-upload\" type=\"submit\">Save Component Upload</button>\n  </form>\n  <ul id=\"component-entries\" data-oracle-list=\"componentEntries\">\n    \n  </ul>\n</section>\n  </div>\n</main></div>\n  \n</body></html>",
+      "name": "after-component-consume-and-notify",
+      "outcome": {
+        "activeElement": "#save-component-upload",
+        "connectionState": "connected",
+        "controls": [
+          {
+            "click": null,
+            "id": "save-component-upload",
+            "tagName": "button",
+            "text": "Save Component Upload",
+            "type": "submit"
+          }
+        ],
+        "count": null,
+        "forms": [
+          {
+            "fields": [
+              [
+                "avatar",
+                {
+                  "name": "",
+                  "size": 0,
+                  "type": "application/octet-stream"
+                }
+              ]
+            ],
+            "id": "component-upload-form"
+          }
+        ],
+        "hooks": [],
+        "inspect": {
+          "dropZone": {
+            "ariaExpanded": null,
+            "className": "",
+            "dataState": null,
+            "hidden": false
+          }
+        },
+        "lists": {
+          "componentEntries": []
+        },
+        "location": "/scenarios/uploads.component.scoped",
+        "root": {
+          "capabilityId": "uploads.lifecycle",
+          "id": "oracle-root",
+          "tagName": "main"
+        },
+        "state": {
+          "componentConsumed": "avatar.txt:28:Component upload payload ok!",
+          "componentErrors": "",
+          "componentPreflighted": "",
+          "componentProgress": "",
+          "parentSummary": "received:avatar.txt:28"
+        },
+        "title": "LiveViewOracle · Phoenix Framework"
+      }
+    }
+  ],
+  "http": {
+    "cookies": [
+      {
+        "cookieValue": "COOKIE_1",
+        "domain": "localhost",
+        "httpOnly": true,
+        "name": "_liveview_oracle_key",
+        "path": "/",
+        "sameSite": "Lax",
+        "secure": false
+      }
+    ],
+    "redirects": [],
+    "request": {
+      "headers": {
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "user-agent": "BROWSER_USER_AGENT_1"
+      },
+      "method": "GET",
+      "url": "http://HOST:PORT/scenarios/uploads.component.scoped"
+    },
+    "response": {
+      "headers": {
+        "cache-control": "max-age=0, private, must-revalidate",
+        "content-type": "text/html; charset=utf-8",
+        "date": "TIMESTAMP_1",
+        "set-cookie": "_liveview_oracle_key=COOKIE_1; path=/; HttpOnly; SameSite=Lax"
+      },
+      "html": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"csrf-token\" content=\"CSRF_1\">\n    <title data-default=\"LiveViewOracle\" data-suffix=\" · Phoenix Framework\">LiveViewOracle · Phoenix Framework</title>\n    <script defer phx-track-static type=\"text/javascript\" src=\"/assets/js/app.js\">\n    </script>\n  </head>\n  <body>\n    <div id=\"VIEW_1\" data-phx-main data-phx-session=\"SESSION_1\" data-phx-static=\"STATIC_1\"><main id=\"oracle-root\" data-capability-id=\"uploads.lifecycle\">\n  <h1>Component scoped uploads</h1>\n  <p id=\"connection-state\">disconnected</p>\n  <p id=\"parent-upload-summary\" data-oracle-state=\"parentSummary\">none</p>\n  <div id=\"uploader-slot\">\n    <section id=\"component-uploader\" class=\"uploader-card\">\n  <h2>Component Uploader</h2>\n  <p id=\"comp-errors\" data-oracle-state=\"componentErrors\"></p>\n  <p id=\"comp-preflighted\" data-oracle-state=\"componentPreflighted\"></p>\n  <p id=\"comp-progress\" data-oracle-state=\"componentProgress\"></p>\n  <p id=\"comp-consumed\" data-oracle-state=\"componentConsumed\">none</p>\n  <div id=\"component-drop-zone\" phx-drop-target=\"VIEW_2\" data-oracle-inspect=\"dropZone\">Drop avatar here</div>\n  <form id=\"component-upload-form\" phx-change=\"validate\" phx-submit=\"save\" phx-target=\"1\">\n    <input id=\"VIEW_2\" type=\"file\" name=\"avatar\" accept=\".txt\" data-phx-hook=\"Phoenix.LiveFileUpload\" data-phx-upload-ref=\"VIEW_2\" data-phx-active-refs=\"\" data-phx-done-refs=\"\" data-phx-preflighted-refs=\"\" data-phx-auto-upload>\n    <button id=\"save-component-upload\" type=\"submit\">Save Component Upload</button>\n  </form>\n  <ul id=\"component-entries\" data-oracle-list=\"componentEntries\">\n    \n  </ul>\n</section>\n  </div>\n</main></div>\n  </body>\n</html>",
+      "status": 200
+    }
+  },
+  "metadata": {
+    "browser": "chromium",
+    "browserVersion": "156.0.8078.4",
+    "phoenixClientVersion": "1.2.18",
+    "phoenixLiveViewSourceChecksum": "c9f00643b82eb62ffb5c97f2c95ddfb79a1114aebc89d811e04672d2a78a1cbf",
+    "phoenixLiveViewVersion": "1.2.18",
+    "phoenixSourceChecksum": "7b83ed6b3d544f24a29277eab7f051be38b76f390bb511bb6ddb7ec6e8e05b95",
+    "phoenixVersion": "1.8.15",
+    "playwrightVersion": "1.64.0",
+    "recorderVersion": "1.0.0",
+    "seed": 182
+  },
+  "scenarioId": "uploads.component.scoped",
+  "schemaVersion": 1,
+  "webSocket": {
+    "events": [
+      {
+        "type": "open"
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_1",
+          "lv:VIEW_1",
+          "phx_join",
+          {
+            "params": {
+              "_csrf_token": "CSRF_1",
+              "_mount_attempts": 0,
+              "_mounts": 0,
+              "_track_static": [
+                "http://HOST:PORT/assets/js/app.js"
+              ]
+            },
+            "session": "SESSION_1",
+            "static": "STATIC_1",
+            "sticky": false,
+            "url": "http://HOST:PORT/scenarios/uploads.component.scoped"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          null,
+          "REF_2",
+          "phoenix",
+          "heartbeat",
+          {}
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_1",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "liveview_version": "1.2.18",
+              "rendered": {
+                "0": "connected",
+                "1": "none",
+                "2": 1,
+                "c": {
+                  "1": {
+                    "0": "",
+                    "1": "",
+                    "2": "",
+                    "3": "none",
+                    "4": " phx-drop-target=\"VIEW_3\"",
+                    "5": " phx-target=\"1\"",
+                    "6": {
+                      "0": " id=\"VIEW_3\"",
+                      "1": " name=\"avatar\"",
+                      "2": " accept=\".txt\"",
+                      "3": " data-phx-upload-ref=\"VIEW_3\"",
+                      "4": " data-phx-active-refs=\"\"",
+                      "5": " data-phx-done-refs=\"\"",
+                      "6": " data-phx-preflighted-refs=\"\"",
+                      "7": "",
+                      "8": " data-phx-auto-upload",
+                      "9": "",
+                      "r": 1,
+                      "s": [
+                        "<input",
+                        " type=\"file\"",
+                        "",
+                        " data-phx-hook=\"Phoenix.LiveFileUpload\"",
+                        "",
+                        "",
+                        "",
+                        "",
+                        "",
+                        "",
+                        ">"
+                      ]
+                    },
+                    "7": "",
+                    "r": 1,
+                    "s": [
+                      "<section id=\"component-uploader\" class=\"uploader-card\">\n  <h2>Component Uploader</h2>\n  <p id=\"comp-errors\" data-oracle-state=\"componentErrors\">",
+                      "</p>\n  <p id=\"comp-preflighted\" data-oracle-state=\"componentPreflighted\">",
+                      "</p>\n  <p id=\"comp-progress\" data-oracle-state=\"componentProgress\">",
+                      "</p>\n  <p id=\"comp-consumed\" data-oracle-state=\"componentConsumed\">",
+                      "</p>\n  <div id=\"component-drop-zone\"",
+                      " data-oracle-inspect=\"dropZone\">Drop avatar here</div>\n  <form id=\"component-upload-form\" phx-change=\"validate\" phx-submit=\"save\"",
+                      ">\n    ",
+                      "\n    <button id=\"save-component-upload\" type=\"submit\">Save Component Upload</button>\n  </form>\n  <ul id=\"component-entries\" data-oracle-list=\"componentEntries\">\n    ",
+                      "\n  </ul>\n</section>"
+                    ]
+                  }
+                },
+                "p": {
+                  "0": [
+                    "<main id=\"oracle-root\" data-capability-id=\"uploads.lifecycle\">\n  <h1>Component scoped uploads</h1>\n  <p id=\"connection-state\">",
+                    "</p>\n  <p id=\"parent-upload-summary\" data-oracle-state=\"parentSummary\">",
+                    "</p>\n  <div id=\"uploader-slot\">\n    ",
+                    "\n  </div>\n</main>"
+                  ]
+                },
+                "r": 1,
+                "s": 0
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          null,
+          "REF_2",
+          "phoenix",
+          "phx_reply",
+          {
+            "response": {},
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_3",
+          "lv:VIEW_1",
+          "event",
+          {
+            "cid": 1,
+            "event": "validate",
+            "meta": {
+              "_target": "avatar"
+            },
+            "type": "form",
+            "uploads": {
+              "VIEW_3": [
+                {
+                  "last_modified": 0,
+                  "name": "bad.exe",
+                  "path": "avatar",
+                  "ref": "0",
+                  "relative_path": "",
+                  "size": 4,
+                  "type": "application/octet-stream"
+                }
+              ]
+            },
+            "value": ""
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_3",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "diff": {
+                "c": {
+                  "1": {
+                    "0": "not_accepted",
+                    "1": "",
+                    "2": "bad.exe:0",
+                    "6": {
+                      "2": " accept=\".txt\"",
+                      "4": " data-phx-active-refs=\"0\"",
+                      "5": " data-phx-done-refs=\"\"",
+                      "6": " data-phx-preflighted-refs=\"\"",
+                      "7": " data-phx-error-refs=\"0\""
+                    },
+                    "7": {
+                      "k": {
+                        "0": {
+                          "0": "0",
+                          "1": "bad.exe:0%",
+                          "2": "0",
+                          "3": " phx-value-ref=\"0\"",
+                          "4": " phx-target=\"1\""
+                        },
+                        "kc": 1
+                      },
+                      "s": [
+                        "\n      <li id=\"comp-entry-",
+                        "\"><span>",
+                        "</span><button id=\"cancel-comp-",
+                        "\" type=\"button\" phx-click=\"cancel-entry\"",
+                        "",
+                        ">Cancel</button></li>\n    "
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_4",
+          "lv:VIEW_1",
+          "allow_upload",
+          {
+            "cid": 1,
+            "entries": [
+              {
+                "last_modified": 0,
+                "name": "bad.exe",
+                "ref": "0",
+                "relative_path": "",
+                "size": 4,
+                "type": "application/octet-stream"
+              }
+            ],
+            "ref": "VIEW_3"
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_4",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "config": {
+                "chunk_size": 16,
+                "chunk_timeout": 10000,
+                "max_entries": 1,
+                "max_file_size": 100
+              },
+              "diff": {
+                "c": {
+                  "1": {
+                    "0": "not_accepted",
+                    "1": "0",
+                    "2": "bad.exe:0",
+                    "6": {
+                      "2": " accept=\".txt\"",
+                      "4": " data-phx-active-refs=\"0\"",
+                      "5": " data-phx-done-refs=\"\"",
+                      "6": " data-phx-preflighted-refs=\"0\""
+                    }
+                  }
+                }
+              },
+              "entries": {},
+              "errors": {
+                "0": [
+                  "not_accepted"
+                ]
+              },
+              "ref": "VIEW_3"
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_5",
+          "lv:VIEW_1",
+          "event",
+          {
+            "cid": 1,
+            "event": "cancel-entry",
+            "type": "click",
+            "value": {
+              "ref": "0",
+              "value": ""
+            }
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_5",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "diff": {
+                "c": {
+                  "1": {
+                    "0": "",
+                    "1": "",
+                    "2": "",
+                    "6": {
+                      "2": " accept=\".txt\"",
+                      "4": " data-phx-active-refs=\"\"",
+                      "5": " data-phx-done-refs=\"\"",
+                      "6": " data-phx-preflighted-refs=\"\"",
+                      "7": ""
+                    },
+                    "7": {
+                      "k": {
+                        "kc": 0
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_6",
+          "lv:VIEW_1",
+          "event",
+          {
+            "cid": 1,
+            "event": "validate",
+            "meta": {
+              "_target": "avatar"
+            },
+            "type": "form",
+            "uploads": {
+              "VIEW_3": [
+                {
+                  "last_modified": 0,
+                  "name": "avatar.txt",
+                  "path": "avatar",
+                  "ref": "1",
+                  "relative_path": "",
+                  "size": 28,
+                  "type": "text/plain"
+                }
+              ]
+            },
+            "value": ""
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_6",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "diff": {
+                "c": {
+                  "1": {
+                    "0": "",
+                    "1": "",
+                    "2": "avatar.txt:0",
+                    "6": {
+                      "2": " accept=\".txt\"",
+                      "4": " data-phx-active-refs=\"1\"",
+                      "5": " data-phx-done-refs=\"\"",
+                      "6": " data-phx-preflighted-refs=\"\""
+                    },
+                    "7": {
+                      "k": {
+                        "0": {
+                          "0": "1",
+                          "1": "avatar.txt:0%",
+                          "2": "1",
+                          "3": " phx-value-ref=\"1\"",
+                          "4": " phx-target=\"1\""
+                        },
+                        "kc": 1
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_7",
+          "lv:VIEW_1",
+          "allow_upload",
+          {
+            "cid": 1,
+            "entries": [
+              {
+                "last_modified": 0,
+                "name": "avatar.txt",
+                "ref": "1",
+                "relative_path": "",
+                "size": 28,
+                "type": "text/plain"
+              }
+            ],
+            "ref": "VIEW_3"
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_7",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "config": {
+                "chunk_size": 16,
+                "chunk_timeout": 10000,
+                "max_entries": 1,
+                "max_file_size": 100
+              },
+              "diff": {
+                "c": {
+                  "1": {
+                    "0": "",
+                    "1": "1",
+                    "2": "avatar.txt:0",
+                    "6": {
+                      "2": " accept=\".txt\"",
+                      "4": " data-phx-active-refs=\"1\"",
+                      "5": " data-phx-done-refs=\"\"",
+                      "6": " data-phx-preflighted-refs=\"1\""
+                    }
+                  }
+                }
+              },
+              "entries": {
+                "1": "UPLOAD_TOKEN_1"
+              },
+              "errors": {},
+              "ref": "VIEW_3"
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_2",
+          "REF_8",
+          "lvu:1",
+          "phx_join",
+          {
+            "token": "UPLOAD_TOKEN_1"
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_2",
+          "REF_8",
+          "lvu:1",
+          "phx_reply",
+          {
+            "response": {},
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          null,
+          "lv:VIEW_1",
+          "diff",
+          {
+            "c": {
+              "1": {
+                "0": "",
+                "1": "1",
+                "2": "avatar.txt:0",
+                "6": {
+                  "2": " accept=\".txt\""
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "binary",
+        "event": "chunk",
+        "joinRef": "JOIN_2",
+        "msgRef": "REF_9",
+        "payloadLength": 16,
+        "payloadSha256": "c33f894c73eeced31bee7a5892b35044a61fe63b34cb5a140ef518a139426c8c",
+        "topic": "lvu:1"
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_2",
+          "REF_9",
+          "lvu:1",
+          "phx_reply",
+          {
+            "response": {},
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_10",
+          "lv:VIEW_1",
+          "progress",
+          {
+            "cid": 1,
+            "entry_ref": "1",
+            "event": null,
+            "progress": 57,
+            "ref": "VIEW_3"
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_10",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "diff": {
+                "c": {
+                  "1": {
+                    "0": "",
+                    "1": "1",
+                    "2": "avatar.txt:57",
+                    "6": {
+                      "2": " accept=\".txt\"",
+                      "4": " data-phx-active-refs=\"1\"",
+                      "5": " data-phx-done-refs=\"\"",
+                      "6": " data-phx-preflighted-refs=\"1\""
+                    },
+                    "7": {
+                      "k": {
+                        "0": {
+                          "1": "avatar.txt:57%"
+                        },
+                        "kc": 1
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "binary",
+        "event": "chunk",
+        "joinRef": "JOIN_2",
+        "msgRef": "REF_11",
+        "payloadLength": 12,
+        "payloadSha256": "b79147b50111949f6285bc0c9578e393c47e0a38640f58a3837a76c1840b4ea4",
+        "topic": "lvu:1"
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_2",
+          "REF_11",
+          "lvu:1",
+          "phx_reply",
+          {
+            "response": {},
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_12",
+          "lv:VIEW_1",
+          "progress",
+          {
+            "cid": 1,
+            "entry_ref": "1",
+            "event": null,
+            "progress": 100,
+            "ref": "VIEW_3"
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_12",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "diff": {
+                "c": {
+                  "1": {
+                    "0": "",
+                    "1": "1",
+                    "2": "avatar.txt:100",
+                    "6": {
+                      "2": " accept=\".txt\"",
+                      "4": " data-phx-active-refs=\"1\"",
+                      "5": " data-phx-done-refs=\"1\"",
+                      "6": " data-phx-preflighted-refs=\"1\""
+                    },
+                    "7": {
+                      "k": {
+                        "0": {
+                          "1": "avatar.txt:100%"
+                        },
+                        "kc": 1
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_13",
+          "lv:VIEW_1",
+          "event",
+          {
+            "cid": 1,
+            "event": "save",
+            "meta": {},
+            "type": "form",
+            "value": ""
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_13",
+          "lv:VIEW_1",
+          "phx_reply",
+          {
+            "response": {
+              "diff": {
+                "c": {
+                  "1": {
+                    "3": "avatar.txt:28:Component upload payload ok!"
+                  }
+                }
+              }
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          null,
+          "lv:VIEW_1",
+          "diff",
+          {
+            "c": {
+              "1": {
+                "0": "",
+                "1": "",
+                "2": "",
+                "6": {
+                  "2": " accept=\".txt\"",
+                  "4": " data-phx-active-refs=\"\"",
+                  "5": " data-phx-done-refs=\"\"",
+                  "6": " data-phx-preflighted-refs=\"\""
+                },
+                "7": {
+                  "k": {
+                    "kc": 0
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "direction": "server-to-client",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          null,
+          "lv:VIEW_1",
+          "diff",
+          {
+            "1": "received:avatar.txt:28"
+          }
+        ]
+      },
+      {
+        "type": "close"
+      }
+    ],
+    "url": "ws://HOST:PORT/live/websocket?_csrf_token=CSRF_1&_track_static%5B0%5D=http%3A%2F%2FHOST%3APORT%2Fassets%2Fjs%2Fapp.js&_mounts=0&_mount_attempts=0&_live_referer=undefined&vsn=2.0.0"
+  }
+}
