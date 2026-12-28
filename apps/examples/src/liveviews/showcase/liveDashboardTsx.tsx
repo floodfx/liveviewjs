@@ -1066,7 +1066,7 @@ export function createLiveDashboardLiveView(_basePath: string = "") {
                     Server-rendered SVG distribution across Wikimedia projects.
                   </p>
                 </div>
-                <span class="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-medium text-slate-600">
+                <span class="shrink-0 whitespace-nowrap rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-medium text-slate-600">
                   Top {TOP_WIKIS_LIMIT}
                 </span>
               </div>
