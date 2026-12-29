@@ -1,0 +1,356 @@
+{
+  "version": "1.2.0",
+  "installCommand": "npx liveviewjs add <name...>",
+  "components": [
+    {
+      "name": "cn",
+      "file": "cn.ts",
+      "description": "Zero-dependency class-name joiner helper",
+      "dependencies": [],
+      "exports": [
+        "cn"
+      ],
+      "usage": "import { cn } from \"./cn\";\n\nconst classes = cn(\"rounded-md border\", isActive && \"border-primary\");",
+      "exportBarrel": true
+    },
+    {
+      "name": "theme",
+      "file": "theme.css",
+      "description": "Tailwind v4 light/dark CSS custom properties",
+      "dependencies": [],
+      "exports": [],
+      "usage": "/* In your main Tailwind v4 stylesheet */\n@import \"tailwindcss\";\n@import \"./components/ui/theme.css\";",
+      "exportBarrel": false
+    },
+    {
+      "name": "button",
+      "file": "button.tsx",
+      "description": "Button with variants, sizes, and loading spinner",
+      "dependencies": [
+        "cn"
+      ],
+      "exports": [
+        "buttonVariants",
+        "Button"
+      ],
+      "usage": "import { Button } from \"../components/ui\";\n\n<Button phx-click=\"save\">Save</Button>\n<Button variant=\"outline\" size=\"sm\">Cancel</Button>\n<Button variant=\"destructive\" loading>Deleting</Button>",
+      "exportBarrel": true
+    },
+    {
+      "name": "badge",
+      "file": "badge.tsx",
+      "description": "Status and tag pill badges",
+      "dependencies": [
+        "cn"
+      ],
+      "exports": [
+        "badgeVariants",
+        "Badge"
+      ],
+      "usage": "import { Badge } from \"../components/ui\";\n\n<Badge>Default</Badge>\n<Badge variant=\"secondary\">Secondary</Badge>\n<Badge variant=\"outline\">Outline</Badge>\n<Badge variant=\"destructive\">Error</Badge>",
+      "exportBarrel": true
+    },
+    {
+      "name": "card",
+      "file": "card.tsx",
+      "description": "Card container with Header, Title, Description, Action, Content, and Footer",
+      "dependencies": [
+        "cn"
+      ],
+      "exports": [
+        "Card",
+        "CardHeader",
+        "CardTitle",
+        "CardDescription",
+        "CardAction",
+        "CardContent",
+        "CardFooter"
+      ],
+      "usage": "import {\n  Button,\n  Card,\n  CardContent,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardTitle,\n} from \"../components/ui\";\n\n<Card>\n  <CardHeader>\n    <CardTitle>Deployments</CardTitle>\n    <CardDescription>Production status for your active app.</CardDescription>\n  </CardHeader>\n  <CardContent>All regions healthy.</CardContent>\n  <CardFooter class=\"justify-end gap-2 border-t\">\n    <Button size=\"sm\" variant=\"outline\">Logs</Button>\n    <Button size=\"sm\">Deploy</Button>\n  </CardFooter>\n</Card>",
+      "exportBarrel": true
+    },
+    {
+      "name": "alert",
+      "file": "alert.tsx",
+      "description": "Alert banners and FlashGroup with instant JS.hide dismiss",
+      "dependencies": [
+        "cn"
+      ],
+      "exports": [
+        "alertVariants",
+        "Alert",
+        "AlertTitle",
+        "AlertDescription",
+        "FlashGroup"
+      ],
+      "usage": "import { Alert, AlertDescription, AlertTitle, FlashGroup } from \"../components/ui\";\n\n<Alert>\n  <AlertTitle>Heads up</AlertTitle>\n  <AlertDescription><p>Tokens live in theme.css.</p></AlertDescription>\n</Alert>\n<FlashGroup flash={ctx.flash} />",
+      "exportBarrel": true
+    },
+    {
+      "name": "label",
+      "file": "label.tsx",
+      "description": "Accessible form Label",
+      "dependencies": [
+        "cn"
+      ],
+      "exports": [
+        "Label"
+      ],
+      "usage": "import { Label } from \"../components/ui\";\n\n<Label for=\"email\" required>Email</Label>",
+      "exportBarrel": true
+    },
+    {
+      "name": "input",
+      "file": "input.tsx",
+      "description": "Text Input plus FieldDescription, FieldError, and TextField helpers",
+      "dependencies": [
+        "cn",
+        "label"
+      ],
+      "exports": [
+        "Input",
+        "FieldDescription",
+        "FieldError",
+        "TextField"
+      ],
+      "usage": "import { Button, TextField } from \"../components/ui\";\n\n<form novalidate phx-change=\"validate\" phx-submit=\"submit\" class=\"grid gap-3\">\n  <TextField\n    id=\"invite-email\"\n    name=\"email\"\n    type=\"email\"\n    label=\"Invite teammate\"\n    placeholder=\"ada@liveviewjs.com\"\n    value={ctx.email}\n    error={ctx.emailError}\n  />\n  <Button type=\"submit\" size=\"sm\">Send Invite</Button>\n</form>",
+      "exportBarrel": true
+    },
+    {
+      "name": "checkbox",
+      "file": "checkbox.tsx",
+      "description": "Accessible Checkbox backed by native input[type='checkbox']",
+      "dependencies": [
+        "cn",
+        "label"
+      ],
+      "exports": [
+        "Checkbox"
+      ],
+      "usage": "import { Checkbox } from \"../components/ui\";\n\n<Checkbox\n  id=\"terms\"\n  name=\"terms\"\n  checked={ctx.acceptedTerms}\n  label=\"Accept terms of service\"\n  description=\"Required to create a workspace.\"\n  phx-click=\"toggle-terms\"\n/>",
+      "exportBarrel": true
+    },
+    {
+      "name": "radio-group",
+      "file": "radio-group.tsx",
+      "description": "RadioGroup and RadioGroupItem (alias: radio) for single-choice forms",
+      "aliases": [
+        "radio"
+      ],
+      "dependencies": [
+        "cn",
+        "label"
+      ],
+      "exports": [
+        "RadioGroup",
+        "RadioGroupItem"
+      ],
+      "usage": "import { RadioGroup, RadioGroupItem } from \"../components/ui\";\n\n<form phx-change=\"select-runtime\">\n  <RadioGroup aria-label=\"Deployment runtime\">\n    <RadioGroupItem id=\"rt-node\" name=\"runtime\" value=\"node\" checked={ctx.runtime === \"node\"} label=\"Node.js\" />\n    <RadioGroupItem id=\"rt-bun\" name=\"runtime\" value=\"bun\" checked={ctx.runtime === \"bun\"} label=\"Bun\" />\n  </RadioGroup>\n</form>",
+      "exportBarrel": true
+    },
+    {
+      "name": "textarea",
+      "file": "textarea.tsx",
+      "description": "Multi-line Textarea and TextareaField with optional character count",
+      "dependencies": [
+        "cn",
+        "label",
+        "input"
+      ],
+      "exports": [
+        "Textarea",
+        "TextareaField"
+      ],
+      "usage": "import { TextareaField } from \"../components/ui\";\n\n<form novalidate phx-change=\"update-notes\">\n  <TextareaField\n    id=\"release-notes\"\n    name=\"notes\"\n    label=\"Release notes\"\n    value={ctx.notes}\n    maxLength={140}\n    showCount\n    error={ctx.notesError}\n  />\n</form>",
+      "exportBarrel": true
+    },
+    {
+      "name": "select",
+      "file": "select.tsx",
+      "description": "Styled native Select and SelectField with options and optgroup support",
+      "dependencies": [
+        "cn",
+        "label",
+        "input"
+      ],
+      "exports": [
+        "Select",
+        "SelectField"
+      ],
+      "usage": "import { SelectField } from \"../components/ui\";\n\n<form phx-change=\"select-region\">\n  <SelectField\n    id=\"deploy-region\"\n    name=\"region\"\n    label=\"Primary region\"\n    value={ctx.region}\n    options={[\n      { value: \"us-west-2\", label: \"US West (Oregon)\" },\n      { value: \"eu-central-1\", label: \"EU Central (Frankfurt)\" },\n    ]}\n  />\n</form>",
+      "exportBarrel": true
+    },
+    {
+      "name": "dialog",
+      "file": "dialog.tsx",
+      "description": "Accessible Dialog (alias: modal) with JS transitions, focus restore, and Escape",
+      "aliases": [
+        "modal"
+      ],
+      "dependencies": [
+        "cn"
+      ],
+      "exports": [
+        "showDialog",
+        "hideDialog",
+        "DialogHeader",
+        "DialogFooter",
+        "DialogTitle",
+        "DialogDescription",
+        "Dialog",
+        "Modal",
+        "showModal",
+        "hideModal"
+      ],
+      "usage": "import { JS } from \"liveviewjs\";\nimport { Button, Dialog, hideDialog, showDialog } from \"../components/ui\";\n\n<Button phx-click={showDialog(\"confirm-dialog\")}>Open Dialog</Button>\n<Dialog\n  id=\"confirm-dialog\"\n  title=\"Delete snapshot?\"\n  description=\"This action cannot be undone.\"\n  footer={\n    <>\n      <Button variant=\"outline\" phx-click={hideDialog(\"confirm-dialog\")}>Cancel</Button>\n      <Button variant=\"destructive\" phx-click={hideDialog(\"confirm-dialog\", new JS().push(\"delete\"))}>\n        Delete\n      </Button>\n    </>\n  }\n>\n  <p>Snapshot data will be removed permanently.</p>\n</Dialog>",
+      "exportBarrel": true
+    },
+    {
+      "name": "sheet",
+      "file": "sheet.tsx",
+      "description": "Slide-over Sheet (alias: drawer) supporting top, right, bottom, and left sides",
+      "aliases": [
+        "drawer"
+      ],
+      "dependencies": [
+        "cn"
+      ],
+      "exports": [
+        "showSheet",
+        "hideSheet",
+        "SheetHeader",
+        "SheetFooter",
+        "SheetTitle",
+        "SheetDescription",
+        "Sheet",
+        "Drawer",
+        "showDrawer",
+        "hideDrawer"
+      ],
+      "usage": "import { Button, Sheet, hideSheet, showSheet } from \"../components/ui\";\n\n<Button phx-click={showSheet(\"nav-sheet\", \"left\")}>Open Left</Button>\n<Sheet\n  id=\"nav-sheet\"\n  side=\"left\"\n  title=\"Navigation\"\n  footer={<Button variant=\"outline\" phx-click={hideSheet(\"nav-sheet\", \"left\")}>Close</Button>}\n>\n  <p>Supports top, right, bottom, and left sides.</p>\n</Sheet>",
+      "exportBarrel": true
+    },
+    {
+      "name": "tabs",
+      "file": "tabs.tsx",
+      "description": "Responsive Tabs, TabsList, TabsTrigger, and TabsContent",
+      "dependencies": [
+        "cn"
+      ],
+      "exports": [
+        "Tabs",
+        "TabsList",
+        "TabsTrigger",
+        "TabsContent",
+        "TabList",
+        "TabTrigger",
+        "TabPanel"
+      ],
+      "usage": "import { Tabs, TabsContent, TabsList, TabsTrigger } from \"../components/ui\";\n\n<Tabs id=\"settings-tabs\">\n  <TabsList>\n    <TabsTrigger active={ctx.tab === \"account\"} phx-click=\"set-tab\" phx-value-tab=\"account\">Account</TabsTrigger>\n    <TabsTrigger active={ctx.tab === \"security\"} phx-click=\"set-tab\" phx-value-tab=\"security\">Security</TabsTrigger>\n  </TabsList>\n  <TabsContent active={ctx.tab === \"account\"}>Account settings</TabsContent>\n  <TabsContent active={ctx.tab === \"security\"}>Security settings</TabsContent>\n</Tabs>",
+      "exportBarrel": true
+    },
+    {
+      "name": "accordion",
+      "file": "accordion.tsx",
+      "description": "Zero-roundtrip collapsible Accordion powered by JS.toggle",
+      "dependencies": [
+        "cn"
+      ],
+      "exports": [
+        "Accordion",
+        "AccordionItem"
+      ],
+      "usage": "import { Accordion, AccordionItem } from \"../components/ui\";\n\n<Accordion id=\"faq\">\n  <AccordionItem id=\"faq-1\" title=\"Why copy components?\" defaultOpen>\n    You own the TSX and Tailwind classes directly in your app.\n  </AccordionItem>\n  <AccordionItem id=\"faq-2\" title=\"Zero client state needed?\">\n    Yes — powered by LiveViewJS JS commands.\n  </AccordionItem>\n</Accordion>",
+      "exportBarrel": true
+    },
+    {
+      "name": "dropdown-menu",
+      "file": "dropdown-menu.tsx",
+      "description": "DropdownMenu (alias: dropdown) with JS.toggle, phx-click-away, and Escape",
+      "aliases": [
+        "dropdown"
+      ],
+      "dependencies": [
+        "cn",
+        "button"
+      ],
+      "exports": [
+        "toggleDropdownMenu",
+        "hideDropdownMenu",
+        "DropdownMenu",
+        "DropdownMenuLabel",
+        "DropdownMenuItem",
+        "DropdownMenuSeparator",
+        "Dropdown",
+        "DropdownItem",
+        "DropdownSeparator",
+        "toggleDropdown",
+        "hideDropdown"
+      ],
+      "usage": "import {\n  DropdownMenu,\n  DropdownMenuItem,\n  DropdownMenuLabel,\n  DropdownMenuSeparator,\n} from \"../components/ui\";\n\n<DropdownMenu id=\"actions-menu\" label=\"Actions\">\n  <DropdownMenuLabel>Workspace</DropdownMenuLabel>\n  <DropdownMenuSeparator />\n  <DropdownMenuItem dropdownId=\"actions-menu\" phx-click=\"duplicate\">Duplicate</DropdownMenuItem>\n  <DropdownMenuItem dropdownId=\"actions-menu\" variant=\"destructive\" phx-click=\"archive\">Archive</DropdownMenuItem>\n</DropdownMenu>",
+      "exportBarrel": true
+    },
+    {
+      "name": "switch",
+      "file": "switch.tsx",
+      "description": "Accessible Switch toggle with data-state and size variants",
+      "dependencies": [
+        "cn",
+        "label"
+      ],
+      "exports": [
+        "Switch"
+      ],
+      "usage": "import { Switch } from \"../components/ui\";\n\n<Switch\n  id=\"notifications\"\n  checked={ctx.notifications}\n  label=\"Deploy notifications\"\n  description=\"Broadcast release alerts to connected tabs\"\n  phx-click=\"toggle-notifications\"\n/>",
+      "exportBarrel": true
+    },
+    {
+      "name": "table",
+      "file": "table.tsx",
+      "description": "Responsive Table primitives compatible with keyed diffs",
+      "dependencies": [
+        "cn"
+      ],
+      "exports": [
+        "Table",
+        "TableHeader",
+        "TableBody",
+        "TableFooter",
+        "TableRow",
+        "TableHead",
+        "TableCell",
+        "TableCaption"
+      ],
+      "usage": "import { Badge, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from \"../components/ui\";\n\n<Table>\n  <TableHeader>\n    <TableRow>\n      <TableHead>Member</TableHead>\n      <TableHead>Status</TableHead>\n    </TableRow>\n  </TableHeader>\n  <TableBody>\n    {ctx.members.map((m) => (\n      <TableRow key={m.id}>\n        <TableCell>{m.name}</TableCell>\n        <TableCell><Badge>{m.status}</Badge></TableCell>\n      </TableRow>\n    ))}\n  </TableBody>\n</Table>",
+      "exportBarrel": true
+    },
+    {
+      "name": "avatar",
+      "file": "avatar.tsx",
+      "description": "Avatar with AvatarImage, AvatarFallback, and size variants",
+      "dependencies": [
+        "cn"
+      ],
+      "exports": [
+        "AvatarImage",
+        "AvatarFallback",
+        "Avatar"
+      ],
+      "usage": "import { Avatar } from \"../components/ui\";\n\n<Avatar src=\"/avatars/ada.jpg\" alt=\"Ada Lovelace\" size=\"default\" />\n<Avatar alt=\"Barbara Liskov\" size=\"default\" />\n<Avatar alt=\"Donnie Flood\" fallback=\"DF\" size=\"lg\" />",
+      "exportBarrel": true
+    },
+    {
+      "name": "skeleton",
+      "file": "skeleton.tsx",
+      "description": "Animated pulse loading placeholder",
+      "dependencies": [
+        "cn"
+      ],
+      "exports": [
+        "Skeleton"
+      ],
+      "usage": "import { Skeleton } from \"../components/ui\";\n\n<div class=\"flex items-center gap-3\">\n  <Skeleton class=\"size-10 rounded-full\" />\n  <Skeleton class=\"h-4 w-40\" />\n</div>",
+      "exportBarrel": true
+    }
+  ]
+}
