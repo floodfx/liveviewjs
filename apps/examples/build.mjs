@@ -46,6 +46,7 @@ export const TSX_ROUTE_SOURCE_FILES = {
   "/dynamic-form": "tsx/dynamicForm.tsx",
   "/map": "tsx/mapHook.tsx",
   "/components": "tsx/components.tsx",
+  "/ui-components": "tsx/uiComponents.tsx",
   "/forms": "tsx/formValidation.tsx",
   "/navigation": "tsx/navigation.tsx",
   "/streams": "tsx/streams.tsx",
@@ -77,7 +78,20 @@ export async function loadTsxSourcesMap(rootDir = pkgRoot) {
         return [route, { filename, source, highlightedHtml }];
       })
     );
-    return Object.fromEntries(entries);
+    const uiSnippetsRaw = await readFile(
+      resolve(rootDir, "src/liveviews/tsx/uiComponentSnippets.json"),
+      "utf8"
+    );
+    const uiSnippets = JSON.parse(uiSnippetsRaw);
+    const uiSnippetEntries = Object.entries(uiSnippets).map(([key, snippet]) => {
+      const source = String(snippet);
+      const highlightedHtml = highlighter.codeToHtml(source.trimEnd(), {
+        lang: "tsx",
+        theme: SHIKI_THEME,
+      });
+      return [`__ui_snippet__:${key}`, { filename: `${key}.tsx`, source, highlightedHtml }];
+    });
+    return Object.fromEntries([...entries, ...uiSnippetEntries]);
   } finally {
     highlighter.dispose();
   }

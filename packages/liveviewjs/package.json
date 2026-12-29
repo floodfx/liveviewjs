@@ -5,6 +5,9 @@
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
   "types": "./dist/types/index.d.ts",
+  "bin": {
+    "liveviewjs": "./dist/cli.mjs"
+  },
   "exports": {
     ".": {
       "types": "./dist/types/index.d.ts",

@@ -433,6 +433,84 @@ try {
     console.log(`[CLI] verified packed create-liveviewjs --runtime ${runtime} --no-install`);
   }
 
+  // Verify packed `liveviewjs` UI component CLI (`list` + `add --all` + strict consumer typecheck)
+  const lvCliBin = join(consumerDir, "node_modules", ".bin", "liveviewjs");
+  assert.ok(existsSync(lvCliBin), `Expected packed liveviewjs CLI binary at ${lvCliBin}`);
+
+  const listOutput = execFileSync(lvCliBin, ["list"], { cwd: consumerDir, encoding: "utf8" });
+  for (const name of ["button", "dialog", "checkbox", "select"]) {
+    assert.ok(
+      listOutput.includes(name),
+      `[liveviewjs list] expected output to include "${name}"`,
+    );
+  }
+
+  const listJson = JSON.parse(execFileSync(lvCliBin, ["list", "--json"], { cwd: consumerDir, encoding: "utf8" }));
+  assert.ok(
+    Array.isArray(listJson.components) && listJson.components.length >= 21,
+    `[liveviewjs list --json] expected >= 21 components`,
+  );
+
+  const infoJson = JSON.parse(
+    execFileSync(lvCliBin, ["info", "dialog", "--json"], { cwd: consumerDir, encoding: "utf8" }),
+  );
+  assert.equal(infoJson.name, "dialog");
+  assert.ok(infoJson.exports.includes("showDialog"));
+
+  const dryRunDir = join(consumerDir, "ui-dry-run");
+  const dryRunJson = JSON.parse(
+    execFileSync(lvCliBin, ["add", "button", "--dir", "ui-dry-run", "--dry-run", "--json"], {
+      cwd: consumerDir,
+      encoding: "utf8",
+    }),
+  );
+  assert.equal(dryRunJson.dryRun, true);
+  assert.ok(!existsSync(dryRunDir), "[liveviewjs add --dry-run] must not create target directory");
+
+  const uiOutDir = join(consumerDir, "ui-smoke");
+  execFileSync(lvCliBin, ["add", "--all", "--dir", "ui-smoke"], {
+    cwd: consumerDir,
+    stdio: "inherit",
+  });
+  for (const rel of [
+    "button.tsx",
+    "dialog.tsx",
+    "checkbox.tsx",
+    "select.tsx",
+    "theme.css",
+    "index.ts",
+  ]) {
+    assert.ok(
+      existsSync(join(uiOutDir, rel)),
+      `[liveviewjs add --all] expected copied file ui-smoke/${rel}`,
+    );
+  }
+
+  const uiTsconfigPath = join(consumerDir, "tsconfig.ui.json");
+  writeFileSync(
+    uiTsconfigPath,
+    `${JSON.stringify(
+      {
+        compilerOptions: {
+          target: "ES2023",
+          module: "esnext",
+          moduleResolution: "bundler",
+          strict: true,
+          skipLibCheck: true,
+          noEmit: true,
+          jsx: "react-jsx",
+          jsxImportSource: "liveviewjs",
+        },
+        include: ["ui-smoke/**/*.ts", "ui-smoke/**/*.tsx"],
+      },
+      null,
+      2,
+    )}\n`,
+    "utf8",
+  );
+  execFileSync(tscBin, ["-p", uiTsconfigPath, "--noEmit"], { cwd: consumerDir, stdio: "inherit" });
+  console.log("[CLI] verified packed liveviewjs list, add --all, and strict tsc check on copied UI templates");
+
   console.log("Packed tarball verification passed.");
 } finally {
   rmSync(tempRoot, { recursive: true, force: true });
