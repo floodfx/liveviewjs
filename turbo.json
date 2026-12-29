@@ -5,12 +5,12 @@
     "dist": {
       "dependsOn": ["^dist"],
       "outputs": ["dist/**", "build/**"],
-      "inputs": ["src/**/*.ts", "src/**/*.tsx", "build.mjs", "package.json", "tsconfig*.json"]
+      "inputs": ["src/**/*.ts", "src/**/*.tsx", "templates/**", "build.mjs", "package.json", "tsconfig*.json"]
     },
     "test": {
       "dependsOn": ["^dist"],
       "outputs": ["coverage/**"],
-      "inputs": ["src/**/*.ts", "src/**/*.tsx", "jest.config.js", "package.json", "tsconfig*.json"]
+      "inputs": ["src/**/*.ts", "src/**/*.tsx", "templates/**", "jest.config.js", "package.json", "tsconfig*.json"]
     },
     "publish": {
       "dependsOn": ["test", "dist"],

@@ -115,13 +115,15 @@ await socket.allowUpload("docs", { accept: [".pdf", "image/*"], max_entries: 3, 
 // <LiveFileInput upload={meta.uploads.docs} />
 ```
 
-## Core UI Components (`npx liveviewjs add`)
+## Core & AI Agent UI Components (`npx liveviewjs add`)
 
-LiveViewJS ships 19 copy-into-project TSX UI components styled with Tailwind v4 CSS tokens (`theme.css`):
+LiveViewJS ships **19 Core UI components** (`--core`) and **16 AI & Agent components** (`--ai`: `conversation`, `message`, `prompt-input`, `suggestion`, `trace`, `code-block`, `reasoning`, `tool`, `confirmation`, `plan`, `queue`, `sources`, `context`, `checkpoint`, `artifact`, `shimmer`) styled with Tailwind v4 CSS tokens (`theme.css`):
 
 ```bash
-npx liveviewjs list --json                        # Discover all components, exports, aliases, usage
+npx liveviewjs list --json                        # Discover all components, categories, exports, usage
 npx liveviewjs info dialog --json                 # Inspect exports & usage snippet before installing
+npx liveviewjs add --core                         # Install 19 Core UI components
+npx liveviewjs add --ai                           # Install 16 AI & Agent components
 npx liveviewjs add button input dialog --dry-run  # Preview files (auto-includes cn.ts, theme.css, index.ts)
 npx liveviewjs add --all --dir src/components/ui  # Copy all components and sync barrel index.ts
 ```

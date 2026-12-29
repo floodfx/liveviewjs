@@ -47,6 +47,7 @@ export const TSX_ROUTE_SOURCE_FILES = {
   "/map": "tsx/mapHook.tsx",
   "/components": "tsx/components.tsx",
   "/ui-components": "tsx/uiComponents.tsx",
+  "/ai-components": "tsx/aiComponents.tsx",
   "/forms": "tsx/formValidation.tsx",
   "/navigation": "tsx/navigation.tsx",
   "/streams": "tsx/streams.tsx",
@@ -91,7 +92,20 @@ export async function loadTsxSourcesMap(rootDir = pkgRoot) {
       });
       return [`__ui_snippet__:${key}`, { filename: `${key}.tsx`, source, highlightedHtml }];
     });
-    return Object.fromEntries([...entries, ...uiSnippetEntries]);
+    const aiSnippetsRaw = await readFile(
+      resolve(rootDir, "src/liveviews/tsx/aiComponentSnippets.json"),
+      "utf8"
+    );
+    const aiSnippets = JSON.parse(aiSnippetsRaw);
+    const aiSnippetEntries = Object.entries(aiSnippets).map(([key, snippet]) => {
+      const source = String(snippet);
+      const highlightedHtml = highlighter.codeToHtml(source.trimEnd(), {
+        lang: "tsx",
+        theme: SHIKI_THEME,
+      });
+      return [`__ai_snippet__:${key}`, { filename: `${key}.tsx`, source, highlightedHtml }];
+    });
+    return Object.fromEntries([...entries, ...uiSnippetEntries, ...aiSnippetEntries]);
   } finally {
     highlighter.dispose();
   }

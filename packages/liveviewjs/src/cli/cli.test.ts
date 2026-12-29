@@ -228,6 +228,73 @@ describe("liveviewjs CLI (`npx liveviewjs add`)", () => {
     }
   });
 
+  it("supports AI Elements components, aliases, and transitive dependencies", () => {
+    const infoOut: string[] = [];
+    expect(
+      runCli(["info", "approval", "--json"], {
+        cwd: tempDir,
+        io: { stdout: (m) => infoOut.push(m), stderr: () => {} },
+      })
+    ).toBe(0);
+    const info = JSON.parse(infoOut.join("\n")) as { name: string; exports: string[] };
+    expect(info.name).toBe("confirmation");
+    expect(info.exports).toContain("Confirmation");
+
+    expect(
+      runCli(["add", "tool", "confirmation"], {
+        cwd: tempDir,
+        io: { stdout: () => {}, stderr: () => {} },
+      })
+    ).toBe(0);
+    const uiDir = join(tempDir, "app/components/ui");
+    for (const file of [
+      "theme.css",
+      "cn.ts",
+      "button.tsx",
+      "trace.tsx",
+      "code-block.tsx",
+      "tool.tsx",
+      "confirmation.tsx",
+      "index.ts",
+    ]) {
+      expect(existsSync(join(uiDir, file))).toBe(true);
+    }
+    const barrel = readFileSync(join(uiDir, "index.ts"), "utf8");
+    expect(barrel).toContain('export * from "./trace";');
+    expect(barrel).toContain('export * from "./code-block";');
+    expect(barrel).toContain('export * from "./tool";');
+    expect(barrel).toContain('export * from "./confirmation";');
+  });
+
+  it("groups list output and installs all 16 AI components via add --ai", () => {
+    const listOut: string[] = [];
+    expect(
+      runCli(["list"], {
+        cwd: tempDir,
+        io: { stdout: (m) => listOut.push(m), stderr: () => {} },
+      })
+    ).toBe(0);
+    const listText = listOut.join("\n");
+    expect(listText).toContain("Core UI Components");
+    expect(listText).toContain("AI & Agent Components");
+
+    expect(
+      runCli(["add", "--ai", "--dir", "ai-ui"], {
+        cwd: tempDir,
+        io: { stdout: () => {}, stderr: () => {} },
+      })
+    ).toBe(0);
+    const aiItems = UI_REGISTRY.filter((item) => item.category === "ai");
+    expect(aiItems.length).toBe(16);
+    const aiDir = join(tempDir, "ai-ui");
+    for (const item of aiItems) {
+      expect(existsSync(join(aiDir, item.file))).toBe(true);
+    }
+    expect(existsSync(join(aiDir, "button.tsx"))).toBe(true);
+    expect(existsSync(join(aiDir, "theme.css"))).toBe(true);
+    expect(existsSync(join(aiDir, "index.ts"))).toBe(true);
+  });
+
   it("copies all components, theme.css, and barrel index.ts with --all", () => {
     const out: string[] = [];
     const code = runCli(["add", "--all", "--dir", "ui"], {
