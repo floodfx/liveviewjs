@@ -1,8 +1,10 @@
 # UI Components
 
-LiveViewJS includes a copy-into-project kit of **19 accessible TSX UI components** built on native HTML elements, `JS` commands, and Tailwind v4 semantic CSS tokens (`theme.css`). You own the copied source files inside your project—there is no runtime UI library dependency or client-side React layer.
+LiveViewJS includes a copy-into-project kit of **19 Core UI components** and **16 AI & Agent components** built on native HTML elements, `JS` commands, and Tailwind v4 semantic CSS tokens (`theme.css`). You own the copied source files inside your project—there is no runtime UI library dependency or client-side React layer.
 
-Browse the interactive catalog at [Open /examples/ui-components/](https://www.liveviewjs.com/examples/ui-components/).
+Browse the interactive catalogs separately:
+- **Core UI Components**: [Open /examples/ui-components/](https://www.liveviewjs.com/examples/ui-components/)
+- **AI Agent Components**: [Open /examples/ai-components/](https://www.liveviewjs.com/examples/ai-components/)
 
 ## Quick Start
 
@@ -19,11 +21,15 @@ npx liveviewjs add button input dialog
 # Preview what would be written without touching disk
 npx liveviewjs add tabs sheet --dry-run --json
 
+# Install only the 19 Core UI components or the 16 AI & Agent components
+npx liveviewjs add --core
+npx liveviewjs add --ai
+
 # Copy every component into a custom directory
 npx liveviewjs add --all --dir src/components/ui
 ```
 
-Common aliases are supported in both `info` and `add`: `modal` → `dialog`, `drawer` → `sheet`, `dropdown` → `dropdown-menu`, and `radio` → `radio-group`.
+Common aliases are supported in both `info` and `add`: `modal` → `dialog`, `drawer` → `sheet`, `dropdown` → `dropdown-menu`, `radio` → `radio-group`, `code` → `code-block`, `thinking` → `reasoning`, `approval` → `confirmation`, `prompt` → `prompt-input`, `suggestions` → `suggestion`, and `citations` → `sources`.
 
 ### Theme Setup
 
@@ -63,6 +69,25 @@ Every `add` command for a TSX component automatically includes `theme.css` (ligh
 - **`avatar`** (`Avatar`, `AvatarImage`, `AvatarFallback`) — circular image avatar with automatic or explicit initials fallback.
 - **`skeleton`** (`Skeleton`) — pulse loading placeholder.
 - **`table`** (`Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`) — horizontally scrollable table primitives compatible with keyed diffs.
+
+### AI & Agent Elements (`npx liveviewjs add --ai`)
+
+- **`conversation`** (`Conversation`, `ConversationContent`, `ConversationEmptyState`, `ConversationScrollButton`) — scrollable multi-turn thread shell.
+- **`message`** (`Message`, `MessageContent`, `MessageActions`, `MessageAction`) — role-aware turn wrapper (`user` / `assistant` / `system`) with action toolbar.
+- **`prompt-input`** (`PromptInput`, `PromptInputTextarea`, `PromptInputToolbar`, `PromptInputSubmit`, alias: `prompt`) — multi-line composer with Send / Stop button.
+- **`suggestion`** (`Suggestions`, `Suggestion`, alias: `suggestions`) — clickable quick-reply and follow-up prompt pills.
+- **`trace`** (`Trace`, `TraceLine`, `TraceIcon`, `TraceTitle`, `TraceDescription`, `TraceStatus`, `TraceCollapsible`, `TraceCollapsibleTrigger`, `TraceCollapsibleContent`) — quiet vertical timeline rows for agent execution steps.
+- **`code-block`** (`CodeBlock`, `CodeBlockHeader`, `CodeBlockContent`, alias: `code`) — mobile-safe scrollable or wrapped code/output container.
+- **`reasoning`** (`Reasoning`, alias: `thinking`) — collapsible chain-of-thought row (`"Thinking..."` while streaming, `"Thought (N steps)"` when done).
+- **`tool`** (`Tool`, `ToolInput`, `ToolOutput`) — collapsible tool-call trace row collapsed by default once finished.
+- **`confirmation`** (`Confirmation`, `ConfirmationTitle`, `ConfirmationDescription`, `ConfirmationActions`, alias: `approval`) — inline human-in-the-loop approval prompt that collapses into a quiet `TraceLine` once approved or denied.
+- **`plan`** (`Plan`, `PlanHeader`, `PlanTitle`, `PlanDescription`, `PlanStep`) — structured multi-step agent plan card.
+- **`queue`** (`Queue`, `QueueSection`, `QueueItem`) — collapsible pending and completed background task queue.
+- **`sources`** (`Sources`, `SourceItem`, alias: `citations`) — collapsible grounding/citation link list.
+- **`context`** (`Context`) — context-window token usage meter with collapsible breakdown.
+- **`checkpoint`** (`Checkpoint`) — timeline snapshot divider with optional restore button.
+- **`artifact`** (`Artifact`, `ArtifactHeader`, `ArtifactTitle`, `ArtifactDescription`, `ArtifactActions`, `ArtifactContent`) — framed output card for generated code, SQL, or documents.
+- **`shimmer`** (`Shimmer`) — zero-JS animated shimmer text for active generation states.
 
 ### Utilities
 

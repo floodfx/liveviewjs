@@ -5,6 +5,7 @@
     {
       "name": "cn",
       "file": "cn.ts",
+      "category": "utility",
       "description": "Zero-dependency class-name joiner helper",
       "dependencies": [],
       "exports": [
@@ -16,6 +17,7 @@
     {
       "name": "theme",
       "file": "theme.css",
+      "category": "utility",
       "description": "Tailwind v4 light/dark CSS custom properties",
       "dependencies": [],
       "exports": [],
@@ -25,6 +27,7 @@
     {
       "name": "button",
       "file": "button.tsx",
+      "category": "core",
       "description": "Button with variants, sizes, and loading spinner",
       "dependencies": [
         "cn"
@@ -39,6 +42,7 @@
     {
       "name": "badge",
       "file": "badge.tsx",
+      "category": "core",
       "description": "Status and tag pill badges",
       "dependencies": [
         "cn"
@@ -53,6 +57,7 @@
     {
       "name": "card",
       "file": "card.tsx",
+      "category": "core",
       "description": "Card container with Header, Title, Description, Action, Content, and Footer",
       "dependencies": [
         "cn"
@@ -72,6 +77,7 @@
     {
       "name": "alert",
       "file": "alert.tsx",
+      "category": "core",
       "description": "Alert banners and FlashGroup with instant JS.hide dismiss",
       "dependencies": [
         "cn"
@@ -89,6 +95,7 @@
     {
       "name": "label",
       "file": "label.tsx",
+      "category": "core",
       "description": "Accessible form Label",
       "dependencies": [
         "cn"
@@ -102,6 +109,7 @@
     {
       "name": "input",
       "file": "input.tsx",
+      "category": "core",
       "description": "Text Input plus FieldDescription, FieldError, and TextField helpers",
       "dependencies": [
         "cn",
@@ -119,6 +127,7 @@
     {
       "name": "checkbox",
       "file": "checkbox.tsx",
+      "category": "core",
       "description": "Accessible Checkbox backed by native input[type='checkbox']",
       "dependencies": [
         "cn",
@@ -133,6 +142,7 @@
     {
       "name": "radio-group",
       "file": "radio-group.tsx",
+      "category": "core",
       "description": "RadioGroup and RadioGroupItem (alias: radio) for single-choice forms",
       "aliases": [
         "radio"
@@ -151,6 +161,7 @@
     {
       "name": "textarea",
       "file": "textarea.tsx",
+      "category": "core",
       "description": "Multi-line Textarea and TextareaField with optional character count",
       "dependencies": [
         "cn",
@@ -167,6 +178,7 @@
     {
       "name": "select",
       "file": "select.tsx",
+      "category": "core",
       "description": "Styled native Select and SelectField with options and optgroup support",
       "dependencies": [
         "cn",
@@ -183,6 +195,7 @@
     {
       "name": "dialog",
       "file": "dialog.tsx",
+      "category": "core",
       "description": "Accessible Dialog (alias: modal) with JS transitions, focus restore, and Escape",
       "aliases": [
         "modal"
@@ -208,6 +221,7 @@
     {
       "name": "sheet",
       "file": "sheet.tsx",
+      "category": "core",
       "description": "Slide-over Sheet (alias: drawer) supporting top, right, bottom, and left sides",
       "aliases": [
         "drawer"
@@ -233,6 +247,7 @@
     {
       "name": "tabs",
       "file": "tabs.tsx",
+      "category": "core",
       "description": "Responsive Tabs, TabsList, TabsTrigger, and TabsContent",
       "dependencies": [
         "cn"
@@ -252,6 +267,7 @@
     {
       "name": "accordion",
       "file": "accordion.tsx",
+      "category": "core",
       "description": "Zero-roundtrip collapsible Accordion powered by JS.toggle",
       "dependencies": [
         "cn"
@@ -266,6 +282,7 @@
     {
       "name": "dropdown-menu",
       "file": "dropdown-menu.tsx",
+      "category": "core",
       "description": "DropdownMenu (alias: dropdown) with JS.toggle, phx-click-away, and Escape",
       "aliases": [
         "dropdown"
@@ -293,6 +310,7 @@
     {
       "name": "switch",
       "file": "switch.tsx",
+      "category": "core",
       "description": "Accessible Switch toggle with data-state and size variants",
       "dependencies": [
         "cn",
@@ -307,6 +325,7 @@
     {
       "name": "table",
       "file": "table.tsx",
+      "category": "core",
       "description": "Responsive Table primitives compatible with keyed diffs",
       "dependencies": [
         "cn"
@@ -327,6 +346,7 @@
     {
       "name": "avatar",
       "file": "avatar.tsx",
+      "category": "core",
       "description": "Avatar with AvatarImage, AvatarFallback, and size variants",
       "dependencies": [
         "cn"
@@ -342,6 +362,7 @@
     {
       "name": "skeleton",
       "file": "skeleton.tsx",
+      "category": "core",
       "description": "Animated pulse loading placeholder",
       "dependencies": [
         "cn"
@@ -350,6 +371,293 @@
         "Skeleton"
       ],
       "usage": "import { Skeleton } from \"../components/ui\";\n\n<div class=\"flex items-center gap-3\">\n  <Skeleton class=\"size-10 rounded-full\" />\n  <Skeleton class=\"h-4 w-40\" />\n</div>",
+      "exportBarrel": true
+    },
+    {
+      "name": "conversation",
+      "file": "conversation.tsx",
+      "category": "ai",
+      "description": "Scrollable conversation shell with empty state and scroll button",
+      "dependencies": [
+        "cn"
+      ],
+      "exports": [
+        "Conversation",
+        "ConversationContent",
+        "ConversationEmptyState",
+        "ConversationScrollButton"
+      ],
+      "usage": "import { Conversation, ConversationContent, Message, MessageContent } from \"../components/ui\";\n\n<Conversation>\n  <ConversationContent>\n    <Message role=\"user\"><MessageContent>Hello!</MessageContent></Message>\n    <Message role=\"assistant\"><MessageContent>How can I help?</MessageContent></Message>\n  </ConversationContent>\n</Conversation>",
+      "exportBarrel": true
+    },
+    {
+      "name": "message",
+      "file": "message.tsx",
+      "category": "ai",
+      "description": "User, assistant, and system turn wrappers with action toolbar",
+      "dependencies": [
+        "cn"
+      ],
+      "exports": [
+        "Message",
+        "MessageContent",
+        "MessageActions",
+        "MessageAction"
+      ],
+      "usage": "import { Message, MessageAction, MessageActions, MessageContent } from \"../components/ui\";\n\n<Message role=\"assistant\">\n  <MessageContent>APAC revenue dipped 6.8% QoQ.</MessageContent>\n  <MessageActions>\n    <MessageAction phx-click=\"retry\">Retry</MessageAction>\n  </MessageActions>\n</Message>",
+      "exportBarrel": true
+    },
+    {
+      "name": "prompt-input",
+      "file": "prompt-input.tsx",
+      "category": "ai",
+      "description": "Multi-line prompt composer with toolbar and send/stop button (alias: prompt)",
+      "aliases": [
+        "prompt"
+      ],
+      "dependencies": [
+        "cn",
+        "button"
+      ],
+      "exports": [
+        "PromptInput",
+        "PromptInputTextarea",
+        "PromptInputToolbar",
+        "PromptInputSubmit"
+      ],
+      "usage": "import { PromptInput, PromptInputSubmit, PromptInputTextarea, PromptInputToolbar } from \"../components/ui\";\n\n<PromptInput phx-change=\"draft\" phx-submit=\"send\">\n  <PromptInputTextarea name=\"prompt\" value={ctx.draft} placeholder=\"Ask anything...\" />\n  <PromptInputToolbar>\n    <span class=\"text-xs text-muted-foreground\">Ready</span>\n    <PromptInputSubmit status={ctx.streaming ? \"streaming\" : \"ready\"} stopEvent=\"stop\" />\n  </PromptInputToolbar>\n</PromptInput>",
+      "exportBarrel": true
+    },
+    {
+      "name": "suggestion",
+      "file": "suggestion.tsx",
+      "category": "ai",
+      "description": "Quick-reply and follow-up prompt suggestion pills (alias: suggestions)",
+      "aliases": [
+        "suggestions"
+      ],
+      "dependencies": [
+        "cn"
+      ],
+      "exports": [
+        "Suggestions",
+        "Suggestion"
+      ],
+      "usage": "import { Suggestion, Suggestions } from \"../components/ui\";\n\n<Suggestions>\n  <Suggestion prompt=\"Summarize errors\" phx-click=\"quick-prompt\">Summarize errors</Suggestion>\n  <Suggestion prompt=\"Audit slow queries\" phx-click=\"quick-prompt\">Audit slow queries</Suggestion>\n</Suggestions>",
+      "exportBarrel": true
+    },
+    {
+      "name": "trace",
+      "file": "trace.tsx",
+      "category": "ai",
+      "description": "Quiet collapsible timeline rows for agent steps and tool activity",
+      "dependencies": [
+        "cn"
+      ],
+      "exports": [
+        "Trace",
+        "TraceLine",
+        "TraceIcon",
+        "TraceTitle",
+        "TraceDescription",
+        "TraceStatus",
+        "TraceCollapsibleTrigger",
+        "TraceCollapsibleContent",
+        "TraceCollapsible"
+      ],
+      "usage": "import { Trace, TraceDescription, TraceLine, TraceStatus, TraceTitle } from \"../components/ui\";\n\n<Trace>\n  <TraceLine>\n    <TraceStatus status=\"completed\" />\n    <TraceTitle>Loaded context</TraceTitle>\n    <TraceDescription>3 files</TraceDescription>\n  </TraceLine>\n</Trace>",
+      "exportBarrel": true
+    },
+    {
+      "name": "code-block",
+      "file": "code-block.tsx",
+      "category": "ai",
+      "description": "Mobile-safe scrollable code and tool output container (alias: code)",
+      "aliases": [
+        "code"
+      ],
+      "dependencies": [
+        "cn"
+      ],
+      "exports": [
+        "CodeBlockHeader",
+        "CodeBlockContent",
+        "CodeBlock"
+      ],
+      "usage": "import { CodeBlock } from \"../components/ui\";\n\n<CodeBlock language=\"sql\" size=\"sm\" variant=\"dark\" wrap>\n  {\"SELECT region, COUNT(*) FROM orders GROUP BY region;\"}\n</CodeBlock>",
+      "exportBarrel": true
+    },
+    {
+      "name": "reasoning",
+      "file": "reasoning.tsx",
+      "category": "ai",
+      "description": "Collapsible chain-of-thought trace row (alias: thinking)",
+      "aliases": [
+        "thinking"
+      ],
+      "dependencies": [
+        "cn",
+        "trace"
+      ],
+      "exports": [
+        "Reasoning"
+      ],
+      "usage": "import { Reasoning } from \"../components/ui\";\n\n<Reasoning id=\"think-1\" steps={msg.thinkingSteps} streaming={msg.status === \"streaming\"} />",
+      "exportBarrel": true
+    },
+    {
+      "name": "tool",
+      "file": "tool.tsx",
+      "category": "ai",
+      "description": "Collapsible tool-call trace row with status icon, input, and output",
+      "dependencies": [
+        "cn",
+        "trace",
+        "code-block"
+      ],
+      "exports": [
+        "Tool",
+        "ToolInput",
+        "ToolOutput"
+      ],
+      "usage": "import { CodeBlock, Tool, ToolInput, ToolOutput } from \"../components/ui\";\n\n<Tool id=\"tool-1\" name=\"sqlite_query\" status=\"completed\" summary=\"4 rows · 1.8 ms\">\n  <ToolInput>\n    <CodeBlock language=\"sql\" size=\"sm\" variant=\"dark\" wrap>{\"SELECT * FROM orders LIMIT 4;\"}</CodeBlock>\n  </ToolInput>\n  <ToolOutput><p class=\"text-xs text-muted-foreground\">4 rows returned.</p></ToolOutput>\n</Tool>",
+      "exportBarrel": true
+    },
+    {
+      "name": "confirmation",
+      "file": "confirmation.tsx",
+      "category": "ai",
+      "description": "Inline human-in-the-loop approval prompt (alias: approval)",
+      "aliases": [
+        "approval"
+      ],
+      "dependencies": [
+        "cn",
+        "button",
+        "trace"
+      ],
+      "exports": [
+        "ConfirmationTitle",
+        "ConfirmationDescription",
+        "ConfirmationActions",
+        "Confirmation"
+      ],
+      "usage": "import { CodeBlock, Confirmation } from \"../components/ui\";\n\n<Confirmation\n  id=\"confirm-sql\"\n  title=\"Run sqlite_query?\"\n  description=\"Read-only query awaiting approval.\"\n  state=\"approval-requested\"\n  approveEvent=\"approve-tool\"\n  denyEvent=\"deny-tool\"\n>\n  <CodeBlock language=\"sql\" size=\"sm\" variant=\"dark\" wrap>{\"SELECT * FROM orders LIMIT 5;\"}</CodeBlock>\n</Confirmation>",
+      "exportBarrel": true
+    },
+    {
+      "name": "plan",
+      "file": "plan.tsx",
+      "category": "ai",
+      "description": "Multi-step agent plan card with pending/active/completed/failed steps",
+      "dependencies": [
+        "cn"
+      ],
+      "exports": [
+        "Plan",
+        "PlanHeader",
+        "PlanTitle",
+        "PlanDescription",
+        "PlanStep"
+      ],
+      "usage": "import { Plan, PlanDescription, PlanHeader, PlanStep, PlanTitle } from \"../components/ui\";\n\n<Plan>\n  <PlanHeader>\n    <PlanTitle>Deploy checklist</PlanTitle>\n    <PlanDescription>1 / 3 complete</PlanDescription>\n  </PlanHeader>\n  <PlanStep status=\"completed\" title=\"Run typecheck\" />\n  <PlanStep status=\"in_progress\" title=\"Apply migration\" />\n  <PlanStep status=\"pending\" title=\"Verify health\" />\n</Plan>",
+      "exportBarrel": true
+    },
+    {
+      "name": "queue",
+      "file": "queue.tsx",
+      "category": "ai",
+      "description": "Collapsible pending and completed background task queue",
+      "dependencies": [
+        "cn"
+      ],
+      "exports": [
+        "Queue",
+        "QueueSection",
+        "QueueItem"
+      ],
+      "usage": "import { Queue, QueueItem, QueueSection } from \"../components/ui\";\n\n<Queue>\n  <QueueSection id=\"q-active\" title=\"Active\" count={2} defaultOpen>\n    <QueueItem status=\"running\" title=\"Indexing docs\" />\n    <QueueItem status=\"pending\" title=\"Running checks\" />\n  </QueueSection>\n</Queue>",
+      "exportBarrel": true
+    },
+    {
+      "name": "sources",
+      "file": "sources.tsx",
+      "category": "ai",
+      "description": "Collapsible citation and grounding source links (alias: citations)",
+      "aliases": [
+        "citations"
+      ],
+      "dependencies": [
+        "cn",
+        "trace"
+      ],
+      "exports": [
+        "SourceItem",
+        "Sources"
+      ],
+      "usage": "import { SourceItem, Sources } from \"../components/ui\";\n\n<Sources id=\"sources-1\" count={2}>\n  <SourceItem title=\"LiveViewJS Routing\" href=\"/docs/routing\" domain=\"liveviewjs.com\" />\n  <SourceItem title=\"JS Commands\" href=\"/docs/js-commands\" domain=\"liveviewjs.com\" />\n</Sources>",
+      "exportBarrel": true
+    },
+    {
+      "name": "context",
+      "file": "context.tsx",
+      "category": "ai",
+      "description": "Compact context-window token usage meter with collapsible breakdown",
+      "dependencies": [
+        "cn"
+      ],
+      "exports": [
+        "Context"
+      ],
+      "usage": "import { Context } from \"../components/ui\";\n\n<Context id=\"ctx-meter\" usedTokens={82000} maxTokens={128000} inputTokens={68000} outputTokens={14000} />",
+      "exportBarrel": true
+    },
+    {
+      "name": "checkpoint",
+      "file": "checkpoint.tsx",
+      "category": "ai",
+      "description": "Timeline divider marking a saved state snapshot with optional restore",
+      "dependencies": [
+        "cn",
+        "button"
+      ],
+      "exports": [
+        "Checkpoint"
+      ],
+      "usage": "import { Checkpoint } from \"../components/ui\";\n\n<Checkpoint label=\"Before schema migration\" timestamp=\"14:02\" restoreEvent=\"restore\" />",
+      "exportBarrel": true
+    },
+    {
+      "name": "artifact",
+      "file": "artifact.tsx",
+      "category": "ai",
+      "description": "Framed output card for generated code, SQL, documents, or previews",
+      "dependencies": [
+        "cn"
+      ],
+      "exports": [
+        "Artifact",
+        "ArtifactHeader",
+        "ArtifactTitle",
+        "ArtifactDescription",
+        "ArtifactActions",
+        "ArtifactContent"
+      ],
+      "usage": "import { Artifact, ArtifactActions, ArtifactContent, ArtifactDescription, ArtifactHeader, ArtifactTitle, Button, CodeBlock } from \"../components/ui\";\n\n<Artifact>\n  <ArtifactHeader>\n    <div>\n      <ArtifactTitle>revenue_q4.sql</ArtifactTitle>\n      <ArtifactDescription>Read-only aggregation query</ArtifactDescription>\n    </div>\n    <ArtifactActions><Button size=\"xs\" variant=\"outline\">Run</Button></ArtifactActions>\n  </ArtifactHeader>\n  <ArtifactContent>\n    <CodeBlock language=\"sql\" size=\"sm\" variant=\"dark\" wrap>{\"SELECT * FROM orders;\"}</CodeBlock>\n  </ArtifactContent>\n</Artifact>",
+      "exportBarrel": true
+    },
+    {
+      "name": "shimmer",
+      "file": "shimmer.tsx",
+      "category": "ai",
+      "description": "Zero-JS animated shimmer text for active generation states",
+      "dependencies": [
+        "cn"
+      ],
+      "exports": [
+        "Shimmer"
+      ],
+      "usage": "import { Shimmer } from \"../components/ui\";\n\n<Shimmer>Searching documentation...</Shimmer>",
       "exportBarrel": true
     }
   ]

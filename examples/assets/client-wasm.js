@@ -21203,6 +21203,14 @@ var showcaseDemoHooks = {
         });
       }
       const loadEngine = async () => {
+        if (typeof window !== "undefined" && window.isSecureContext === false) {
+          this.pushEvent("webgpu-status", {
+            status: "unsupported",
+            progress: 0,
+            message: "WebGPU requires HTTPS or localhost"
+          });
+          return;
+        }
         const nav = typeof navigator !== "undefined" ? navigator : void 0;
         if (!nav?.gpu || typeof nav.gpu.requestAdapter !== "function") {
           this.pushEvent("webgpu-status", {
