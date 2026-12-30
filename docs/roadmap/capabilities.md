@@ -6,7 +6,7 @@ Target Phoenix LiveView: **1.2.18**
 
 Compatibility status: **target**
 
-Last reviewed: **2026-12-27**
+Last reviewed: **2026-12-30**
 
 Status meanings:
 

@@ -94,7 +94,7 @@ try {
 
     const pkg = JSON.parse(readFileSync(join(appDir, "package.json"), "utf8"));
     assert.equal(pkg.dependencies.phoenix_live_view, "1.2.18");
-    assert.equal(pkg.dependencies.phoenix, "1.8.15");
+    assert.equal(pkg.dependencies.phoenix, "1.8.19");
     assert.equal(pkg.dependencies.phoenix_html, "4.4.0");
 
     const agentsMd = readFileSync(join(appDir, "AGENTS.md"), "utf8");

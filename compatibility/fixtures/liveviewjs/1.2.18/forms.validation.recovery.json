@@ -382,8 +382,19 @@
         "direction": "client-to-server",
         "encoding": "text",
         "payload": [
-          "JOIN_1",
+          null,
           "REF_1",
+          "phoenix",
+          "heartbeat",
+          {}
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_2",
           "lv:VIEW_1",
           "phx_join",
           {
@@ -403,14 +414,17 @@
         ]
       },
       {
-        "direction": "client-to-server",
+        "direction": "server-to-client",
         "encoding": "text",
         "payload": [
           null,
-          "REF_2",
+          "REF_1",
           "phoenix",
-          "heartbeat",
-          {}
+          "phx_reply",
+          {
+            "response": {},
+            "status": "ok"
+          }
         ]
       },
       {
@@ -418,7 +432,7 @@
         "encoding": "text",
         "payload": [
           "JOIN_1",
-          "REF_1",
+          "REF_2",
           "lv:VIEW_1",
           "phx_reply",
           {
@@ -448,20 +462,6 @@
                 "s": 0
               }
             },
-            "status": "ok"
-          }
-        ]
-      },
-      {
-        "direction": "server-to-client",
-        "encoding": "text",
-        "payload": [
-          null,
-          "REF_2",
-          "phoenix",
-          "phx_reply",
-          {
-            "response": {},
             "status": "ok"
           }
         ]
@@ -514,8 +514,19 @@
         "direction": "client-to-server",
         "encoding": "text",
         "payload": [
-          "JOIN_2",
+          null,
           "REF_4",
+          "phoenix",
+          "heartbeat",
+          {}
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_2",
+          "REF_5",
           "lv:VIEW_1",
           "phx_join",
           {
@@ -535,14 +546,17 @@
         ]
       },
       {
-        "direction": "client-to-server",
+        "direction": "server-to-client",
         "encoding": "text",
         "payload": [
           null,
-          "REF_5",
+          "REF_4",
           "phoenix",
-          "heartbeat",
-          {}
+          "phx_reply",
+          {
+            "response": {},
+            "status": "ok"
+          }
         ]
       },
       {
@@ -550,7 +564,7 @@
         "encoding": "text",
         "payload": [
           "JOIN_2",
-          "REF_4",
+          "REF_5",
           "lv:VIEW_1",
           "phx_reply",
           {
@@ -600,20 +614,6 @@
             "type": "form",
             "uploads": {},
             "value": "profile%5Bname%5D=Alice&profile%5B_unused_email%5D=&profile%5Bemail%5D="
-          }
-        ]
-      },
-      {
-        "direction": "server-to-client",
-        "encoding": "text",
-        "payload": [
-          null,
-          "REF_5",
-          "phoenix",
-          "phx_reply",
-          {
-            "response": {},
-            "status": "ok"
           }
         ]
       },
