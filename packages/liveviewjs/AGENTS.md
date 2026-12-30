@@ -131,7 +131,7 @@ Serve `handler` with `serveNode(handler)` (`liveviewjs/node`), `serveBun(handler
 
 ## UI Components (`npx liveviewjs add`)
 
-LiveViewJS ships **19 Core UI components** (`npx liveviewjs add --core`) and **16 AI & Agent components** (`npx liveviewjs add --ai`) styled with Tailwind v4 semantic CSS tokens (`theme.css`) and zero client-side React dependencies.
+LiveViewJS ships **19 Core UI components** (`npx liveviewjs add --core`) and **16 AI & Agent components** (`npx liveviewjs add --ai`) styled with Tailwind v4 semantic CSS tokens (`theme.css`) and zero client-side React dependencies. Requires `liveviewjs >= 1.3.0` and Tailwind CSS v4.
 
 ```bash
 npx liveviewjs list --json                        # Discover all components, categories, exports, usage
@@ -139,10 +139,12 @@ npx liveviewjs info dialog --json                 # Inspect one component before
 npx liveviewjs add --core                         # Install 19 Core UI components
 npx liveviewjs add --ai                           # Install 16 AI & Agent UI components
 npx liveviewjs add button input dialog --dry-run  # Preview files (auto-includes cn.ts, theme.css, index.ts)
-npx liveviewjs add --all --dir src/components/ui  # Install all components into your project
+npx liveviewjs add --all --dir src/components/ui  # Install all components into a custom directory (-d, --all/-a)
+npx liveviewjs add button --overwrite             # Replace existing local files (-f)
 ```
 
-- **Owned files**: `add` copies TSX source files into `app/components/ui/` (or `src/components/ui/`), auto-includes `cn.ts` and `theme.css`, and keeps `index.ts` synced across incremental `add` calls. Import `theme.css` in your stylesheet or HTML template.
+- **Owned files**: `add` copies TSX source files into `app/components/ui/` (or `src/components/ui/`), auto-includes `cn.ts` and `theme.css`, and keeps `index.ts` synced across incremental `add` calls. Import `theme.css` inside your Tailwind v4 stylesheet (`@import "tailwindcss"; @import "./components/ui/theme.css";`) — it uses Tailwind v4 directives and must not be linked as raw CSS.
+- **Docs & registry**: `https://www.liveviewjs.com/docs/components` (per-component props & CLI reference) and `https://www.liveviewjs.com/ui-registry.json`.
 - **UI Anti-Hallucination Guardrails**:
   - **NEVER install React/Radix UI libraries** (`@radix-ui/*`, `lucide-react`, `shadcn`). Use `npx liveviewjs add <names...>`.
   - Use `showDialog(id)` / `hideDialog(id)` and `showSheet(id, side)` / `hideSheet(id, side)` (`"top" | "right" | "bottom" | "left"`) for zero-roundtrip overlays instead of client boolean state.

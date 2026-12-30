@@ -270,8 +270,31 @@ const registryOutput = JSON.parse(
 );
 const uiRegistryPayload = {
   version: liveviewjsPkg.version,
+  minVersion: "1.3.0",
+  tailwindVersion: "4",
+  docsUrl: `${siteUrl}/docs/components`,
+  cliDocsUrl: `${siteUrl}/docs/components/cli`,
+  themingDocsUrl: `${siteUrl}/docs/components/theming`,
   installCommand: "npx liveviewjs add <name...>",
-  components: registryOutput.components,
+  installCommands: {
+    core: "npx liveviewjs add --core",
+    ai: "npx liveviewjs add --ai",
+    all: "npx liveviewjs add --all",
+    single: "npx liveviewjs add <name...>",
+  },
+  components: registryOutput.components.map((entry) => {
+    const docSlug =
+      entry.category === "core"
+        ? `components/core/${entry.name}`
+        : entry.category === "ai"
+          ? `components/ai/${entry.name}`
+          : "components/theming";
+    return {
+      ...entry,
+      docsUrl: `${siteUrl}/docs/${docSlug}`,
+      llmsUrl: `${siteUrl}/llms/${docSlug}.md`,
+    };
+  }),
 };
 writeFileSync(
   resolve(staticDir, "ui-registry.json"),

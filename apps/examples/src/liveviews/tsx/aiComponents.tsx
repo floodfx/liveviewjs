@@ -77,6 +77,8 @@ interface AiSpecimenProps {
 
 function AiSpecimen(props: AiSpecimenProps) {
   const codePanelId = `${props.id}-code`;
+  const componentSlug = props.command.replace(/^npx liveviewjs add\s+/, "").trim();
+  const docsUrl = `https://www.liveviewjs.com/docs/components/ai/${componentSlug}`;
   const rawCode = AI_COMPONENT_SNIPPETS[props.snippetKey];
   const highlightedHtml =
     getBundledTsxSources()[`__ai_snippet__:${props.snippetKey}`]?.highlightedHtml;
@@ -99,6 +101,14 @@ function AiSpecimen(props: AiSpecimenProps) {
           <code class="max-w-full break-all rounded-md border border-border bg-background px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
             {props.command}
           </code>
+          <a
+            href={docsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex h-6 items-center rounded-md border border-border bg-background px-2 text-xs font-medium text-foreground no-underline transition hover:bg-accent"
+          >
+            Docs ↗
+          </a>
           <Button
             size="xs"
             variant="outline"
@@ -271,11 +281,7 @@ export const tsxAiComponentsLiveView = createLiveView<AiComponentsContext, AiCom
             </h1>
             <p class="m-0 max-w-2xl text-sm text-muted-foreground">
               16 copy-into-your-app TSX primitives for chat threads, tool traces, approvals, plans,
-              and artifacts. Install all at once with{" "}
-              <code class="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
-                npx liveviewjs add --ai
-              </code>
-              . Looking for buttons, forms, or dialogs? See{" "}
+              and artifacts. Looking for buttons, forms, or dialogs? See{" "}
               <Link navigate="/ui-components" class="text-primary underline underline-offset-4">
                 Core UI Components
               </Link>{" "}
@@ -289,6 +295,57 @@ export const tsxAiComponentsLiveView = createLiveView<AiComponentsContext, AiCom
           <Button size="sm" variant="outline" phx-click="toggle-theme" class="w-fit shrink-0">
             {ctx.darkPreview ? "Light theme" : "Dark theme"}
           </Button>
+        </div>
+
+        <div
+          id="ai-components-install"
+          class="flex flex-col gap-3 rounded-xl border border-border bg-muted/40 p-4 text-sm"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="m-0 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+              Install
+            </h2>
+            <div class="flex flex-wrap items-center gap-3">
+              <a
+                href="https://www.liveviewjs.com/docs/components/cli"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-xs font-medium text-primary underline underline-offset-4"
+              >
+                CLI Reference ↗
+              </a>
+              <a
+                href="https://www.liveviewjs.com/docs/components"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-xs font-medium text-primary underline underline-offset-4"
+              >
+                Full component docs ↗
+              </a>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div class="flex flex-col gap-1">
+              <span class="text-xs text-muted-foreground">All 16 AI &amp; Agent components</span>
+              <code class="overflow-x-auto rounded-md border border-border bg-background px-2.5 py-1.5 font-mono text-xs text-foreground">
+                npx liveviewjs add --ai
+              </code>
+            </div>
+            <div class="flex flex-col gap-1">
+              <span class="text-xs text-muted-foreground">Specific components (resolves deps + theme.css)</span>
+              <code class="overflow-x-auto rounded-md border border-border bg-background px-2.5 py-1.5 font-mono text-xs text-foreground">
+                npx liveviewjs add tool confirmation
+              </code>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-muted-foreground">
+              Import the copied <code class="font-mono text-[11px] text-foreground">theme.css</code> in your Tailwind v4 stylesheet (requires <code class="font-mono text-[11px] text-foreground">liveviewjs &gt;= 1.3.0</code> &amp; Tailwind v4):
+            </span>
+            <code class="overflow-x-auto rounded-md border border-border bg-background px-2.5 py-1.5 font-mono text-xs text-foreground">
+              @import "tailwindcss"; @import "./components/ui/theme.css";
+            </code>
+          </div>
         </div>
 
         <nav aria-label="AI component categories" class="flex flex-wrap items-center gap-1.5">

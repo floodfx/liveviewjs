@@ -117,7 +117,7 @@ await socket.allowUpload("docs", { accept: [".pdf", "image/*"], max_entries: 3, 
 
 ## Core & AI Agent UI Components (`npx liveviewjs add`)
 
-LiveViewJS ships **19 Core UI components** (`--core`) and **16 AI & Agent components** (`--ai`: `conversation`, `message`, `prompt-input`, `suggestion`, `trace`, `code-block`, `reasoning`, `tool`, `confirmation`, `plan`, `queue`, `sources`, `context`, `checkpoint`, `artifact`, `shimmer`) styled with Tailwind v4 CSS tokens (`theme.css`):
+LiveViewJS ships **19 Core UI components** (`--core`) and **16 AI & Agent components** (`--ai`: `conversation`, `message`, `prompt-input`, `suggestion`, `trace`, `code-block`, `reasoning`, `tool`, `confirmation`, `plan`, `queue`, `sources`, `context`, `checkpoint`, `artifact`, `shimmer`) styled with Tailwind v4 CSS tokens (`theme.css`). Requires `liveviewjs >= 1.3.0` and Tailwind CSS v4.
 
 ```bash
 npx liveviewjs list --json                        # Discover all components, categories, exports, usage
@@ -125,10 +125,12 @@ npx liveviewjs info dialog --json                 # Inspect exports & usage snip
 npx liveviewjs add --core                         # Install 19 Core UI components
 npx liveviewjs add --ai                           # Install 16 AI & Agent components
 npx liveviewjs add button input dialog --dry-run  # Preview files (auto-includes cn.ts, theme.css, index.ts)
-npx liveviewjs add --all --dir src/components/ui  # Copy all components and sync barrel index.ts
+npx liveviewjs add --all --dir src/components/ui  # Copy all components (-a, -d) and sync barrel index.ts
+npx liveviewjs add button --overwrite             # Replace existing local files (-f)
 ```
 
-- **Never install React/Radix UI packages** (`@radix-ui/*`, `lucide-react`, `shadcn`). Use `npx liveviewjs add` and import the copied TSX files from `app/components/ui` (or `src/components/ui`), and import `theme.css` in your stylesheet/HTML template.
+- **Never install React/Radix UI packages** (`@radix-ui/*`, `lucide-react`, `shadcn`). Use `npx liveviewjs add` and import the copied TSX files from `app/components/ui` (or `src/components/ui`). Import `theme.css` inside your Tailwind v4 stylesheet (`@import "tailwindcss"; @import "./components/ui/theme.css";`) — do not link it as raw CSS.
+- **Docs & registry**: `https://www.liveviewjs.com/docs/components`, `https://www.liveviewjs.com/docs/components/cli`, and `https://www.liveviewjs.com/ui-registry.json`.
 - **Overlays**: Use `showDialog(id)` / `hideDialog(id)` and `showSheet(id, side)` / `hideSheet(id, side)` (`"top" | "right" | "bottom" | "left"`).
 - **Forms**: Pair `TextField`, `TextareaField`, and `SelectField` with `<form novalidate phx-change="validate" phx-submit="save">`.
 - **Menus**: Pass `dropdownId={id}` to `DropdownMenuItem` so selecting an item closes the menu.

@@ -1,4 +1,4 @@
-import { createLiveView, JS, safe } from "liveviewjs";
+import { createLiveView, JS, Link, safe } from "liveviewjs";
 import type { JSXChild } from "liveviewjs";
 import { getBundledTsxSources } from "../../galleryBasePath";
 import UI_COMPONENT_SNIPPETS from "./uiComponentSnippets.json";
@@ -145,6 +145,8 @@ interface ComponentSpecimenProps {
  */
 function ComponentSpecimen(props: ComponentSpecimenProps) {
   const codePanelId = `${props.id}-code`;
+  const componentSlug = props.command.replace(/^npx liveviewjs add\s+/, "").trim();
+  const docsUrl = `https://www.liveviewjs.com/docs/components/core/${componentSlug}`;
   const rawCode = UI_COMPONENT_SNIPPETS[props.snippetKey];
   const highlightedHtml =
     getBundledTsxSources()[`__ui_snippet__:${props.snippetKey}`]?.highlightedHtml;
@@ -166,6 +168,14 @@ function ComponentSpecimen(props: ComponentSpecimenProps) {
           <code class="max-w-full break-all rounded-md border border-border bg-background px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
             {props.command}
           </code>
+          <a
+            href={docsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex h-6 items-center rounded-md border border-border bg-background px-2 text-xs font-medium text-foreground no-underline transition hover:bg-accent"
+          >
+            Docs ↗
+          </a>
           <Button
             size="xs"
             variant="outline"
@@ -407,16 +417,68 @@ export const tsxUiComponentsLiveView = createLiveView<UiComponentsContext, UiCom
               Core UI Components
             </h1>
             <p class="m-0 text-sm text-muted-foreground">
-              Copy-into-your-app TSX components installed via{" "}
-              <code class="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
-                npx liveviewjs add
-              </code>
-              . Each card previews one component — click <strong>Code</strong> to inspect usage.
+              19 copy-into-your-app TSX components. Each card previews one component — click{" "}
+              <strong>Code</strong> to inspect usage, or switch to{" "}
+              <Link navigate="/ai-components" class="text-primary underline underline-offset-4">
+                AI Agent Components
+              </Link>
+              .
             </p>
           </div>
           <Button size="sm" variant="outline" phx-click="toggle-theme" class="w-fit shrink-0">
             {ctx.darkPreview ? "Light theme" : "Dark theme"}
           </Button>
+        </div>
+
+        <div
+          id="ui-components-install"
+          class="flex flex-col gap-3 rounded-xl border border-border bg-muted/40 p-4 text-sm"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="m-0 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+              Install
+            </h2>
+            <div class="flex flex-wrap items-center gap-3">
+              <a
+                href="https://www.liveviewjs.com/docs/components/cli"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-xs font-medium text-primary underline underline-offset-4"
+              >
+                CLI Reference ↗
+              </a>
+              <a
+                href="https://www.liveviewjs.com/docs/components"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-xs font-medium text-primary underline underline-offset-4"
+              >
+                Full component docs ↗
+              </a>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div class="flex flex-col gap-1">
+              <span class="text-xs text-muted-foreground">All 19 Core UI components</span>
+              <code class="overflow-x-auto rounded-md border border-border bg-background px-2.5 py-1.5 font-mono text-xs text-foreground">
+                npx liveviewjs add --core
+              </code>
+            </div>
+            <div class="flex flex-col gap-1">
+              <span class="text-xs text-muted-foreground">Single component (auto-adds deps + theme.css)</span>
+              <code class="overflow-x-auto rounded-md border border-border bg-background px-2.5 py-1.5 font-mono text-xs text-foreground">
+                npx liveviewjs add button
+              </code>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-muted-foreground">
+              Import the copied <code class="font-mono text-[11px] text-foreground">theme.css</code> in your Tailwind v4 stylesheet (requires <code class="font-mono text-[11px] text-foreground">liveviewjs &gt;= 1.3.0</code> &amp; Tailwind v4):
+            </span>
+            <code class="overflow-x-auto rounded-md border border-border bg-background px-2.5 py-1.5 font-mono text-xs text-foreground">
+              @import "tailwindcss"; @import "./components/ui/theme.css";
+            </code>
+          </div>
         </div>
 
         <nav aria-label="Component categories" class="flex flex-wrap gap-1.5">

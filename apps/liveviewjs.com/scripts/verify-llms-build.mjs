@@ -26,6 +26,10 @@ assert.ok(llmsTxt.includes("ui-components.md"), "build/llms.txt must link ui-com
 assert.ok(llmsTxt.includes("ui-registry.json"), "build/llms.txt must link ui-registry.json");
 
 const uiRegistry = JSON.parse(readFileSync(uiRegistryPath, "utf8"));
+assert.equal(uiRegistry.minVersion, "1.3.0", "ui-registry.json must specify minVersion");
+assert.equal(uiRegistry.tailwindVersion, "4", "ui-registry.json must specify tailwindVersion");
+assert.equal(uiRegistry.installCommands?.core, "npx liveviewjs add --core");
+assert.equal(uiRegistry.installCommands?.ai, "npx liveviewjs add --ai");
 assert.ok(
   Array.isArray(uiRegistry.components) && uiRegistry.components.length >= 37,
   "build/ui-registry.json must contain >= 37 components"
@@ -33,6 +37,26 @@ assert.ok(
 const dialogEntry = uiRegistry.components.find((c) => c.name === "dialog");
 assert.ok(dialogEntry?.exports?.includes("showDialog"), "ui-registry.json dialog entry must list exports");
 assert.ok(dialogEntry?.usage?.includes("showDialog("), "ui-registry.json dialog entry must include usage");
+assert.equal(dialogEntry?.docsUrl, "https://www.liveviewjs.com/docs/components/core/dialog");
+assert.equal(dialogEntry?.llmsUrl, "https://www.liveviewjs.com/llms/components/core/dialog.md");
+for (const docHtml of [
+  "docs/components.html",
+  "docs/components/cli.html",
+  "docs/components/theming.html",
+  "docs/components/core/button.html",
+  "docs/components/ai/tool.html",
+]) {
+  assert.ok(existsSync(resolve(buildDir, docHtml)), `build/${docHtml} must exist`);
+}
+for (const docMirror of [
+  "components/index.md",
+  "components/cli.md",
+  "components/theming.md",
+  "components/core/button.md",
+  "components/ai/tool.md",
+]) {
+  assert.ok(existsSync(resolve(llmsMirrorDir, docMirror)), `build/llms/${docMirror} must exist`);
+}
 for (const aiName of [
   "conversation",
   "message",

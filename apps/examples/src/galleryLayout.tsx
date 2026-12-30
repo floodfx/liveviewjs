@@ -150,20 +150,33 @@ export function createGalleryLayout(options: CreateGalleryLayoutOptions = {}): L
                   <span class="font-semibold">LiveView</span>
                   <span class="font-thin">JS</span>
                 </span>
-                <span class="hidden border-l border-slate-700 pl-3 text-xs font-medium tracking-wide text-slate-400 sm:inline">
+                <span
+                  class={
+                    relativePath !== "/ui-components" && relativePath !== "/ai-components"
+                      ? "hidden border-l border-slate-700 pl-3 text-xs font-semibold tracking-wide text-brand sm:inline"
+                      : "hidden border-l border-slate-700 pl-3 text-xs font-medium tracking-wide text-slate-400 sm:inline"
+                  }>
                   Examples
                 </span>
               </Link>
               <Link
                 id="gallery-components-nav"
                 navigate={withBasePath(normalizedBase, "/ui-components")}
-                class="border-l border-slate-700 pl-3 text-xs font-medium text-slate-300 no-underline transition hover:text-white sm:pl-4">
+                class={
+                  relativePath === "/ui-components"
+                    ? "border-l border-slate-700 pl-3 text-xs font-semibold text-brand no-underline transition hover:text-brand sm:pl-4"
+                    : "border-l border-slate-700 pl-3 text-xs font-medium text-slate-300 no-underline transition hover:text-white sm:pl-4"
+                }>
                 Components
               </Link>
               <Link
                 id="gallery-ai-components-nav"
                 navigate={withBasePath(normalizedBase, "/ai-components")}
-                class="border-l border-slate-700 pl-3 text-xs font-medium text-slate-300 no-underline transition hover:text-white sm:pl-4">
+                class={
+                  relativePath === "/ai-components"
+                    ? "border-l border-slate-700 pl-3 text-xs font-semibold text-brand no-underline transition hover:text-brand sm:pl-4"
+                    : "border-l border-slate-700 pl-3 text-xs font-medium text-slate-300 no-underline transition hover:text-white sm:pl-4"
+                }>
                 AI Elements
               </Link>
             </div>
@@ -260,58 +273,6 @@ export function createGalleryIndexLiveView(basePath: string = "") {
           <div class="flex items-baseline justify-between gap-4">
             <h1 class="m-0 text-3xl font-bold tracking-tight text-slate-900">Examples</h1>
           </div>
-
-          <section id="gallery-components-section" class="space-y-3">
-            <h2 class="m-0 text-xs font-semibold tracking-wider text-slate-400 uppercase">
-              UI Components
-            </h2>
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <article
-                id="gallery-components-card"
-                class="gallery-components-card group rounded-xl border border-slate-200/90 bg-white transition hover:border-brand hover:shadow-sm">
-                <Link
-                  navigate={withBasePath(normalizedBase, "/ui-components")}
-                  class="flex h-full flex-col justify-between gap-3 px-5 py-4 text-slate-900 no-underline">
-                  <div class="min-w-0 space-y-1">
-                    <div class="text-base font-semibold text-slate-900 transition group-hover:text-brand-dark">
-                      Core UI Components
-                    </div>
-                    <p class="m-0 text-sm text-slate-500">
-                      Buttons, forms, dialogs, tabs &amp; tables ·{" "}
-                      <code class="whitespace-nowrap rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-700">
-                        npx liveviewjs add --core
-                      </code>
-                    </p>
-                  </div>
-                  <span class="inline-flex w-fit shrink-0 whitespace-nowrap rounded-full bg-teal-50 px-3 py-1 text-xs font-medium text-brand-dark transition group-hover:bg-teal-100">
-                    19 components →
-                  </span>
-                </Link>
-              </article>
-              <article
-                id="gallery-ai-components-card"
-                class="gallery-components-card group rounded-xl border border-slate-200/90 bg-white transition hover:border-brand hover:shadow-sm">
-                <Link
-                  navigate={withBasePath(normalizedBase, "/ai-components")}
-                  class="flex h-full flex-col justify-between gap-3 px-5 py-4 text-slate-900 no-underline">
-                  <div class="min-w-0 space-y-1">
-                    <div class="text-base font-semibold text-slate-900 transition group-hover:text-brand-dark">
-                      AI Agent Components
-                    </div>
-                    <p class="m-0 text-sm text-slate-500">
-                      Chat, traces, tool calls, approvals &amp; plans ·{" "}
-                      <code class="whitespace-nowrap rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-700">
-                        npx liveviewjs add --ai
-                      </code>
-                    </p>
-                  </div>
-                  <span class="inline-flex w-fit shrink-0 whitespace-nowrap rounded-full bg-teal-50 px-3 py-1 text-xs font-medium text-brand-dark transition group-hover:bg-teal-100">
-                    16 components →
-                  </span>
-                </Link>
-              </article>
-            </div>
-          </section>
 
           {SHOWCASE_APPS.length > 0 ? (
             <section id="gallery-showcase-section" class="space-y-3">

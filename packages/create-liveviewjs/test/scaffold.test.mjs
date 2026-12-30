@@ -96,6 +96,15 @@ try {
     assert.equal(pkg.dependencies.phoenix_live_view, "1.2.18");
     assert.equal(pkg.dependencies.phoenix, "1.8.15");
     assert.equal(pkg.dependencies.phoenix_html, "4.4.0");
+    assert.ok(pkg.devDependencies["@types/phoenix"], `[${rt.name}] expected @types/phoenix in devDependencies`);
+
+    if (rt.name === "node") {
+      const buildScript = readFileSync(join(appDir, "build.mjs"), "utf8");
+      assert.ok(
+        buildScript.includes('"redis"'),
+        "[node] build.mjs must mark optional peer dep redis as external"
+      );
+    }
 
     const agentsMd = readFileSync(join(appDir, "AGENTS.md"), "utf8");
     assert.ok(agentsMd.includes("./node_modules/liveviewjs/AGENTS.md"), "AGENTS.md points to package AGENTS.md");
@@ -104,8 +113,14 @@ try {
     const entrySource = readFileSync(join(appDir, rt.entry), "utf8");
     assert.ok(entrySource.includes(rt.expectedImport), `[${rt.name}] entry imports ${rt.expectedImport}`);
 
-    // Wire workspace node_modules and verify tsc --noEmit + node build.mjs
+    // Wire workspace node_modules, add all UI components via CLI, and verify tsc --noEmit + node build.mjs
     wireWorkspaceNodeModules(appDir);
+    const lvCliPath = join(repoRoot, "packages", "liveviewjs", "dist", "cli.mjs");
+    assert.ok(existsSync(lvCliPath), "Expected built packages/liveviewjs/dist/cli.mjs");
+    execFileSync(process.execPath, [lvCliPath, "add", "--all"], { cwd: appDir, stdio: "pipe" });
+    assert.ok(existsSync(join(appDir, "app/components/ui/button.tsx")), `[${rt.name}] expected copied button.tsx`);
+    assert.ok(existsSync(join(appDir, "app/components/ui/theme.css")), `[${rt.name}] expected copied theme.css`);
+    assert.ok(existsSync(join(appDir, "app/components/ui/index.ts")), `[${rt.name}] expected copied index.ts`);
     execFileSync(tscBin, ["--noEmit"], { cwd: appDir, stdio: "pipe" });
     execFileSync(process.execPath, ["build.mjs"], { cwd: appDir, stdio: "pipe" });
 

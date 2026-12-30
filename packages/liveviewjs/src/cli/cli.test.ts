@@ -334,4 +334,92 @@ describe("liveviewjs CLI (`npx liveviewjs add`)", () => {
       expect(existsSync(join(templatesDir, item.file))).toBe(true);
     }
   });
+
+  it("installs all 19 core components via add --core without AI components", () => {
+    const code = runCli(["add", "--core", "--dir", "core-ui/"], {
+      cwd: tempDir,
+      io: { stdout: () => {}, stderr: () => {} },
+    });
+    expect(code).toBe(0);
+    const coreDir = join(tempDir, "core-ui");
+    const coreItems = UI_REGISTRY.filter((item) => item.category === "core");
+    expect(coreItems.length).toBe(19);
+    for (const item of coreItems) {
+      expect(existsSync(join(coreDir, item.file))).toBe(true);
+    }
+    expect(existsSync(join(coreDir, "cn.ts"))).toBe(true);
+    expect(existsSync(join(coreDir, "theme.css"))).toBe(true);
+    expect(existsSync(join(coreDir, "index.ts"))).toBe(true);
+    expect(existsSync(join(coreDir, "conversation.tsx"))).toBe(false);
+    expect(existsSync(join(coreDir, "tool.tsx"))).toBe(false);
+  });
+
+  it("copies only theme.css when requested alone and points nextSteps to Tailwind v4", () => {
+    const out: string[] = [];
+    const code = runCli(["add", "theme", "--dir", "styles/tokens", "--json"], {
+      cwd: tempDir,
+      io: { stdout: (m) => out.push(m), stderr: () => {} },
+    });
+    expect(code).toBe(0);
+    const parsed = JSON.parse(out.join("\n")) as {
+      created: string[];
+      targetDir: string;
+      nextSteps: string[];
+    };
+    expect(parsed.targetDir).toBe("styles/tokens");
+    expect(parsed.created).toEqual(["theme.css"]);
+    expect(existsSync(join(tempDir, "styles/tokens/theme.css"))).toBe(true);
+    expect(existsSync(join(tempDir, "styles/tokens/index.ts"))).toBe(false);
+    expect(parsed.nextSteps[0]).toContain("./styles/tokens/theme.css");
+    expect(parsed.nextSteps[0]).toContain("Tailwind v4");
+  });
+
+  it("deduplicates repeated component names and supports nested target dirs", () => {
+    const res = addUiComponents({
+      names: ["button", "button", "modal", "dialog"],
+      cwd: tempDir,
+      dir: "app/ui/nested/",
+    });
+    expect(res.created).toEqual(["theme.css", "cn.ts", "button.tsx", "dialog.tsx", "index.ts"]);
+    expect(res.targetDir).toBe(join(tempDir, "app/ui/nested"));
+    expect(existsSync(join(tempDir, "app/ui/nested/button.tsx"))).toBe(true);
+    expect(existsSync(join(tempDir, "app/ui/nested/dialog.tsx"))).toBe(true);
+  });
+
+  it("handles invalid CLI flags, missing arguments, and JSON errors cleanly", () => {
+    const runErr = (args: string[]) => {
+      const err: string[] = [];
+      const code = runCli(args, {
+        cwd: tempDir,
+        io: { stdout: () => {}, stderr: (m) => err.push(m) },
+      });
+      return { code, err: err.join("\n") };
+    };
+
+    expect(runErr(["add"]).code).toBe(1);
+    expect(runErr(["add", "--dir"]).err).toContain("--dir requires a path argument");
+    expect(runErr(["add", "--bogus", "--json"]).code).toBe(1);
+    expect(JSON.parse(runErr(["add", "--bogus", "--json"]).err)).toHaveProperty("error");
+    expect(JSON.parse(runErr(["add", "nope", "--json"]).err).error).toContain(
+      "Unknown component(s): nope"
+    );
+    expect(runErr(["unknown-cmd"]).err).toContain('Unknown command "unknown-cmd"');
+
+    const helpOut: string[] = [];
+    const versionOut: string[] = [];
+    expect(
+      runCli(["--help"], {
+        cwd: tempDir,
+        io: { stdout: (m) => helpOut.push(m), stderr: () => {} },
+      })
+    ).toBe(0);
+    expect(helpOut.join("\n")).toContain("Usage: liveviewjs <command>");
+    expect(
+      runCli(["--version"], {
+        cwd: tempDir,
+        io: { stdout: (m) => versionOut.push(m), stderr: () => {} },
+      })
+    ).toBe(0);
+    expect(versionOut[0]).toMatch(/^\d+\.\d+\.\d+/);
+  });
 });

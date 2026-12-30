@@ -142,6 +142,27 @@ html[data-theme="dark"] {
   color: #5eead4;
 }
 
+[data-theme="dark"] .dropdown__menu {
+  background-color: #0d131d;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 4px;
+  box-shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
+  padding: 0.35rem;
+}
+
+[data-theme="dark"] .dropdown__link {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  border-radius: 3px;
+}
+
+[data-theme="dark"] .dropdown__link:hover,
+[data-theme="dark"] .dropdown__link--active {
+  background-color: rgba(12, 175, 186, 0.12);
+  color: #5eead4;
+}
+
 /* Footer */
 [data-theme="dark"] .footer,
 .footer--dark {
