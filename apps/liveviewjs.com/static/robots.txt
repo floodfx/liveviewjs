@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# AI & LLM documentation reference: https://www.liveviewjs.com/llms.txt
+Sitemap: https://www.liveviewjs.com/sitemap.xml

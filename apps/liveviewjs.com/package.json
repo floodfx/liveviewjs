@@ -5,7 +5,7 @@
   "scripts": {
     "docusaurus": "docusaurus",
     "start": "node scripts/build-wasm-examples.mjs && node scripts/build-playground-assets.mjs && node scripts/generate-component-docs.mjs && node scripts/generate-llms-docs.mjs && docusaurus start",
-    "build": "node scripts/build-wasm-examples.mjs && node scripts/build-playground-assets.mjs && node scripts/generate-component-docs.mjs && node scripts/generate-llms-docs.mjs && docusaurus build && node scripts/verify-llms-build.mjs",
+    "build": "node scripts/build-wasm-examples.mjs && node scripts/build-playground-assets.mjs && node scripts/generate-component-docs.mjs && node scripts/generate-llms-docs.mjs && docusaurus build && node scripts/inject-examples-sitemap.mjs && node scripts/verify-llms-build.mjs",
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",
     "clear": "docusaurus clear",

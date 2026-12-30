@@ -1,5 +1,6 @@
 ---
 sidebar_position: 1
+description: "Listen and respond to click, form, keyboard, and focus events in LiveViewJS using phx-* bindings."
 ---
 
 # User Events / Bindings

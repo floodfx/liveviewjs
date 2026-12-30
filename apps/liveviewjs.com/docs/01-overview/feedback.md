@@ -1,5 +1,6 @@
 ---
 sidebar_position: 4
+description: "Share feedback, contribute code or documentation, and support LiveViewJS on GitHub."
 ---
 
 # Getting Involved

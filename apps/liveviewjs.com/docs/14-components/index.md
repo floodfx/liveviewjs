@@ -1,6 +1,8 @@
 ---
 sidebar_position: 1
 sidebar_label: "Overview & Install"
+title: "UI Components"
+description: "Install and use 19 Core UI and 16 AI & Agent copy-into-project TSX components for LiveViewJS with Tailwind CSS v4 tokens."
 slug: /components
 ---
 

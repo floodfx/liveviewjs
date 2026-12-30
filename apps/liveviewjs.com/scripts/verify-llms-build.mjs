@@ -22,7 +22,7 @@ assert.ok(llmsTxtBytes < 4096, `build/llms.txt must be < 4096 bytes (got ${llmsT
 assert.ok(llmsTxt.includes("liveviewjs/web"), "build/llms.txt must list subpath exports");
 assert.ok(llmsTxt.includes("liveviewjs/wasm"), "build/llms.txt must list liveviewjs/wasm subpath export");
 assert.ok(llmsTxt.includes("useState"), "build/llms.txt must include anti-hallucination guardrail");
-assert.ok(llmsTxt.includes("ui-components.md"), "build/llms.txt must link ui-components.md");
+assert.ok(llmsTxt.includes("components/index.md"), "build/llms.txt must link components/index.md");
 assert.ok(llmsTxt.includes("ui-registry.json"), "build/llms.txt must link ui-registry.json");
 
 const uiRegistry = JSON.parse(readFileSync(uiRegistryPath, "utf8"));
@@ -130,3 +130,73 @@ assert.ok(mirrorCount >= 20, `Expected >= 20 raw .md mirrors in build/llms/, fou
 console.log(
   `Verified Docusaurus build agent & WASM gallery artifacts: build/llms.txt (${llmsTxtBytes} bytes), build/llms-full.txt (${Buffer.byteLength(llmsFull, "utf8")} bytes), ${mirrorCount} raw .md mirrors, and ${requiredExampleAssets.length} static WASM gallery assets.`
 );
+
+// Verify SEO, OpenGraph, Twitter Card, robots.txt, sitemap.xml, and JSON-LD
+const robotsPath = resolve(buildDir, "robots.txt");
+const ogCardPath = resolve(buildDir, "img/og-card.png");
+const sitemapPath = resolve(buildDir, "sitemap.xml");
+assert.ok(existsSync(robotsPath), "build/robots.txt must exist");
+assert.ok(
+  readFileSync(robotsPath, "utf8").includes("Sitemap: https://www.liveviewjs.com/sitemap.xml"),
+  "build/robots.txt must declare Sitemap URL"
+);
+assert.ok(existsSync(ogCardPath), "build/img/og-card.png must exist");
+
+const sitemap = readFileSync(sitemapPath, "utf8");
+assert.ok(!sitemap.includes("/blog"), "build/sitemap.xml must not include disabled sample /blog URLs");
+for (const expectedLoc of [
+  "https://www.liveviewjs.com/docs/components",
+  "https://www.liveviewjs.com/examples/",
+  "https://www.liveviewjs.com/examples/ui-components/",
+  "https://www.liveviewjs.com/examples/ai-components/",
+]) {
+  assert.ok(sitemap.includes(`<loc>${expectedLoc}</loc>`), `build/sitemap.xml must include ${expectedLoc}`);
+}
+
+const homeHtml = readFileSync(resolve(buildDir, "index.html"), "utf8");
+assert.ok(
+  homeHtml.includes('application/ld+json') &&
+    homeHtml.includes('"SoftwareApplication"') &&
+    homeHtml.includes('"WebSite"'),
+  "build/index.html must include WebSite and SoftwareApplication JSON-LD"
+);
+
+for (const pagePath of [
+  "index.html",
+  "playground.html",
+  "docs/components.html",
+  "docs/components/cli.html",
+  "docs/components/theming.html",
+  "docs/misc/protocol-and-compatibility.html",
+  "examples/index.html",
+  "examples/ui-components/index.html",
+  "examples/ai-components/index.html",
+]) {
+  const html = readFileSync(resolve(buildDir, pagePath), "utf8");
+  const descMatch = /<meta[^>]*name="description"[^>]*content="([^"]*)"/i.exec(html);
+  assert.ok(descMatch && descMatch[1].trim().length >= 20, `${pagePath} must have a meaningful meta description`);
+  assert.ok(!descMatch[1].includes("{/"), `${pagePath} meta description must not leak JSX comments`);
+  assert.ok(
+    html.includes("https://www.liveviewjs.com/img/og-card.png"),
+    `${pagePath} must reference og-card.png`
+  );
+  assert.ok(/rel="canonical"/i.test(html), `${pagePath} must include canonical link`);
+  assert.ok(/href="\/llms\.txt"/i.test(html), `${pagePath} must link /llms.txt`);
+}
+
+assert.ok(
+  /<title[^>]*>[\s\S]*Core UI Components[\s\S]*<\/title>/i.test(
+    readFileSync(resolve(buildDir, "examples/ui-components/index.html"), "utf8")
+  ),
+  "build/examples/ui-components/index.html must have Core UI Components in <title>"
+);
+assert.ok(
+  !/^(?:index|cli|theming|protocol-and-compatibility)\s*\|/.test(
+    (/<title[^>]*>([^<]*)<\/title>/i.exec(
+      readFileSync(resolve(buildDir, "docs/components.html"), "utf8")
+    )?.[1] ?? "").trim()
+  ),
+  "build/docs/components.html must have a proper title, not raw filename"
+);
+
+console.log("Verified SEO, OpenGraph, robots.txt, sitemap.xml, JSON-LD, and /examples/* meta tags.");
