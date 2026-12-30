@@ -41,6 +41,6 @@
 - [LiveView Streams](https://www.liveviewjs.com/llms/misc/streams.md)
 - [Async Operations & `AsyncResult`](https://www.liveviewjs.com/llms/misc/async-operations.md)
 - [Static Change Tracking (`staticChanged` & `connectParams`)](https://www.liveviewjs.com/llms/misc/static-change-tracking.md)
-- [UI Components](https://www.liveviewjs.com/llms/misc/ui-components.md)
+- [UI Components](https://www.liveviewjs.com/llms/components/index.md)
 - [Migrating from v0.10 to Single-Package LiveViewJS](https://www.liveviewjs.com/llms/misc/migration-v0.10-to-v1.md)
 - [Protocol & Compatibility Reference](https://www.liveviewjs.com/llms/misc/protocol-and-compatibility.md)
