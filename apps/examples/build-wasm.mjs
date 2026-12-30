@@ -23,8 +23,70 @@ function withBasePath(basePath, route) {
   return route.startsWith("/") ? `${basePath}${route}` : `${basePath}/${route}`;
 }
 
+const ROUTE_DESCRIPTIONS = {
+  "/": "Interactive LiveViewJS examples gallery running 100% in your browser via Web Workers & WASM — 7 flagship showcase apps and 20 pattern demos.",
+  "/ui-components":
+    "Interactive catalog of 19 copy-into-project LiveViewJS Core UI TSX components styled with Tailwind CSS v4 tokens. Install with npx liveviewjs add --core.",
+  "/ai-components":
+    "Interactive catalog of 16 copy-into-project LiveViewJS AI & Agent TSX components for chat, tool traces, approvals, plans, and artifacts. Install with npx liveviewjs add --ai.",
+  "/showcase/agent-chat":
+    "Live streaming AI Agent Chat showcase built with LiveViewJS TSX, tool traces, approvals, and zero client React.",
+  "/showcase/presence-room":
+    "Multiplayer Presence Arena showcase demonstrating real-time LiveViewJS PubSub and BroadcastChannel synchronization.",
+  "/showcase/hacker-news":
+    "Live HackerNews feed reader built with LiveViewJS TSX and server-rendered incremental DOM diffs.",
+  "/showcase/live-dashboard":
+    "Real-time Wikipedia Firehose stream dashboard demonstrating O(1) memory LiveViewJS streams.",
+  "/showcase/shop":
+    "Interactive Storefront showcase with server-managed shopping cart state in LiveViewJS TSX.",
+  "/showcase/sqlite-studio":
+    "In-browser SQLite Studio notebook built with LiveViewJS and SQLite WASM.",
+  "/showcase/todos":
+    "Real-time TodoMVC showcase persisted locally with SQLite WASM and OPFS in LiveViewJS.",
+};
+
+function escapeHtmlAttr(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function injectSeoMeta(html, { siteUrl, basePath, route }) {
+  if (!siteUrl) return html;
+  const fullPath = withBasePath(basePath, route);
+  const canonicalUrl = `${siteUrl.replace(/\/+$/, "")}${fullPath}`;
+  const ogImageUrl = `${siteUrl.replace(/\/+$/, "")}/img/og-card.png`;
+  const titleMatch = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html);
+  const pageTitle = (titleMatch?.[1] ?? "LiveViewJS Examples").replace(/\s+/g, " ").trim();
+  const description =
+    ROUTE_DESCRIPTIONS[route] ??
+    `Interactive LiveViewJS ${pageTitle.replace(/\s*·\s*LiveViewJS$/, "")} demo running in your browser via Web Workers & WASM.`;
+
+  const metaTags = [
+    `<meta name="description" content="${escapeHtmlAttr(description)}" />`,
+    `<meta property="og:site_name" content="LiveViewJS" />`,
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:title" content="${escapeHtmlAttr(pageTitle)}" />`,
+    `<meta property="og:description" content="${escapeHtmlAttr(description)}" />`,
+    `<meta property="og:url" content="${escapeHtmlAttr(canonicalUrl)}" />`,
+    `<meta property="og:image" content="${escapeHtmlAttr(ogImageUrl)}" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:site" content="@liveviewjs" />`,
+    `<meta name="twitter:title" content="${escapeHtmlAttr(pageTitle)}" />`,
+    `<meta name="twitter:description" content="${escapeHtmlAttr(description)}" />`,
+    `<meta name="twitter:image" content="${escapeHtmlAttr(ogImageUrl)}" />`,
+    `<link rel="canonical" href="${escapeHtmlAttr(canonicalUrl)}" />`,
+    `<link rel="alternate" type="text/plain" href="/llms.txt" />`,
+  ].join("\n        ");
+
+  return html.replace(/<\/title>/i, `</title>\n        ${metaTags}`);
+}
+
 export async function buildWasmGallery(options = {}) {
   const basePath = normalizeBasePath(options.basePath ?? process.env.EXAMPLES_BASE_PATH ?? "");
+  const siteUrl = options.siteUrl ?? process.env.EXAMPLES_SITE_URL ?? "https://www.liveviewjs.com";
   const outDir = resolve(
     pkgRoot,
     options.outDir ?? process.env.EXAMPLES_WASM_OUT_DIR ?? "dist-wasm"
@@ -103,9 +165,17 @@ export async function buildWasmGallery(options = {}) {
       if (basePrefixToStrip && relPath.startsWith(basePrefixToStrip)) {
         relPath = relPath.slice(basePrefixToStrip.length);
       }
+      const route =
+        relPath === "index.html"
+          ? "/"
+          : `/${relPath.replace(/\/index\.html$/, "").replace(/\.html$/, "")}`;
       const targetPath = resolve(outDir, relPath);
       await mkdir(dirname(targetPath), { recursive: true });
-      await writeFile(targetPath, page.html, "utf8");
+      const htmlWithSeo =
+        basePath === "/examples"
+          ? injectSeoMeta(page.html, { siteUrl, basePath, route })
+          : page.html;
+      await writeFile(targetPath, htmlWithSeo, "utf8");
     }
 
     return { outDir, basePath, pageCount: pages.length };

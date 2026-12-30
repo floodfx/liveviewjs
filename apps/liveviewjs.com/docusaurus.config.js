@@ -26,6 +26,43 @@ const config = {
         href: "/llms.txt",
       },
     },
+    {
+      tagName: "script",
+      attributes: {
+        type: "application/ld+json",
+      },
+      innerHTML: JSON.stringify({
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            name: "LiveViewJS",
+            url: "https://www.liveviewjs.com",
+            description:
+              "Real-time LiveView apps in TypeScript and TSX for Node.js, Bun, Cloudflare Workers, and WASM.",
+          },
+          {
+            "@type": "SoftwareApplication",
+            name: "LiveViewJS",
+            applicationCategory: "DeveloperApplication",
+            operatingSystem: "Cross-platform (Node.js, Bun, Cloudflare Workers, Browser WASM)",
+            url: "https://www.liveviewjs.com",
+            downloadUrl: "https://www.npmjs.com/package/liveviewjs",
+            license: "https://opensource.org/licenses/MIT",
+            codeRepository: "https://github.com/floodfx/liveviewjs",
+            author: {
+              "@type": "Person",
+              name: "Donnie Flood",
+            },
+            offers: {
+              "@type": "Offer",
+              price: "0",
+              priceCurrency: "USD",
+            },
+          },
+        ],
+      }),
+    },
   ],
 
   // GitHub pages deployment config.
@@ -49,10 +86,7 @@ const config = {
         docs: {
           sidebarPath: require.resolve("./sidebars.js"),
         },
-        blog: {
-          showReadingTime: true,
-          onUntruncatedBlogPosts: "ignore",
-        },
+        blog: false,
         theme: {
           customCss: require.resolve("./src/css/custom.css"),
         },
@@ -67,6 +101,18 @@ const config = {
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
+      image: "img/og-card.png",
+      metadata: [
+        { property: "og:site_name", content: "LiveViewJS" },
+        { property: "og:type", content: "website" },
+        { name: "twitter:site", content: "@liveviewjs" },
+        { name: "twitter:creator", content: "@liveviewjs" },
+        {
+          name: "keywords",
+          content:
+            "LiveViewJS, TypeScript LiveView, TSX, Phoenix LiveView, real-time web framework, Node.js, Bun, Cloudflare Workers, WASM, UI components",
+        },
+      ],
       colorMode: {
         defaultMode: "dark",
         disableSwitch: true,

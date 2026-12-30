@@ -263,6 +263,7 @@ function validateEmail(raw: string): string | null {
 
 export const tsxUiComponentsLiveView = createLiveView<UiComponentsContext, UiComponentsEvents>({
   mount(socket) {
+    socket.pageTitle("Core UI Components");
     socket.assign({
       category: "all",
       darkPreview: false,
