@@ -1,6 +1,6 @@
 import { hmac } from "@noble/hashes/hmac";
 import { sha256 } from "@noble/hashes/sha2";
-import { parse as parseCookieHeader, serialize as serializeCookie } from "cookie";
+import { parseCookie, stringifySetCookie } from "cookie";
 import { CompactSign, compactVerify, jwtVerify, SignJWT } from "jose";
 import { nanoid } from "nanoid";
 import {
@@ -298,7 +298,7 @@ export class WebHmacSerDe implements SerDe {
 
 export function parseCookies(cookieHeader: string | null): Record<string, string> {
   if (!cookieHeader) return {};
-  const parsed = parseCookieHeader(cookieHeader);
+  const parsed = parseCookie(cookieHeader);
   const result: Record<string, string> = {};
   for (const [k, v] of Object.entries(parsed)) {
     if (v !== undefined) result[k] = v;
@@ -503,7 +503,9 @@ export class WebLiveViewHandler {
 
     return {
       sessionData,
-      setCookieHeader: serializeCookie(this.#cookieName, `s:${signedSid}`, {
+      setCookieHeader: stringifySetCookie({
+        name: this.#cookieName,
+        value: `s:${signedSid}`,
         path: this.#cookieOptions?.path ?? "/",
         httpOnly: true,
         sameSite: this.#cookieOptions?.sameSite ?? "lax",
