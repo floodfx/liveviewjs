@@ -12,22 +12,36 @@
     "referenceDocumentation": "https://hexdocs.pm/phoenix_live_view/1.2.18/"
   },
   "release": {
-    "liveViewJsVersion": "1.3.0",
+    "liveViewJsVersion": "1.3.1",
     "verifiedPhoenixLiveViewVersions": []
   },
   "clientPolicy": {
     "targetVersion": "1.2.18",
-    "testedAgainstPhoenixOracle": ["1.2.18"],
-    "testedAgainstLiveViewJs": ["1.2.18"],
+    "testedAgainstPhoenixOracle": [
+      "1.2.18"
+    ],
+    "testedAgainstLiveViewJs": [
+      "1.2.18"
+    ],
     "verifiedAgainstLiveViewJs": [],
     "olderVersions": "not-tested",
     "unlistedVersions": "rejected"
   },
   "runtimePolicy": {
-    "node": ["24"],
-    "bun": ["1.3.11"],
-    "workerd": ["1.20261223.1"],
-    "browsers": ["chromium", "firefox", "webkit"]
+    "node": [
+      "24"
+    ],
+    "bun": [
+      "1.3.11"
+    ],
+    "workerd": [
+      "1.20261223.1"
+    ],
+    "browsers": [
+      "chromium",
+      "firefox",
+      "webkit"
+    ]
   },
   "implementation": {
     "status": "pinned-client-aligned",
