@@ -2283,8 +2283,8 @@ This page is the single source of truth on liveviewjs.com for the pinned Phoenix
 
 - **LiveViewJS release**: `1.3.0`
 - **Target Phoenix LiveView**: `1.2.18` (pinned browser client `phoenix_live_view@1.2.18`)
-- **Target Phoenix**: `1.8.15`
-- **Last reviewed**: `2026-12-27`
+- **Target Phoenix**: `1.8.19`
+- **Last reviewed**: `2026-12-30`
 - **Capability ledger summary**: **12 supported**, **5 partial** (17 total)
 
 ## Verified Runtime Matrix
