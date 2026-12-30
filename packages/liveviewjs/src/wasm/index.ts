@@ -499,7 +499,7 @@ function invokeListener<E extends WasmSocketEvent>(
 /**
  * Creates a WebSocket-compatible transport class backed by a dedicated `MessageChannel` to a
  * LiveViewJS Web Worker (or in-process `connectPort` bridge), ready to pass as
- * `new LiveSocket("/live", Socket, { transport })` in `phoenix_live_view@1.2.18` / `phoenix@1.8.15`.
+ * `new LiveSocket("/live", Socket, { transport })` in `phoenix_live_view@1.2.18` / `phoenix@1.8.19`.
  *
  * @example
  * ```ts

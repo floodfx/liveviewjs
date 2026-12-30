@@ -371,8 +371,19 @@
         "direction": "client-to-server",
         "encoding": "text",
         "payload": [
-          "JOIN_1",
+          null,
           "REF_1",
+          "phoenix",
+          "heartbeat",
+          {}
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_1",
+          "REF_2",
           "lv:VIEW_1",
           "phx_join",
           {
@@ -392,14 +403,17 @@
         ]
       },
       {
-        "direction": "client-to-server",
+        "direction": "server-to-client",
         "encoding": "text",
         "payload": [
           null,
-          "REF_2",
+          "REF_1",
           "phoenix",
-          "heartbeat",
-          {}
+          "phx_reply",
+          {
+            "response": {},
+            "status": "ok"
+          }
         ]
       },
       {
@@ -407,7 +421,7 @@
         "encoding": "text",
         "payload": [
           "JOIN_1",
-          "REF_1",
+          "REF_2",
           "lv:VIEW_1",
           "phx_reply",
           {
@@ -436,20 +450,6 @@
                 "s": 1
               }
             },
-            "status": "ok"
-          }
-        ]
-      },
-      {
-        "direction": "server-to-client",
-        "encoding": "text",
-        "payload": [
-          null,
-          "REF_2",
-          "phoenix",
-          "phx_reply",
-          {
-            "response": {},
             "status": "ok"
           }
         ]
@@ -546,8 +546,19 @@
         "direction": "client-to-server",
         "encoding": "text",
         "payload": [
-          "JOIN_2",
+          null,
           "REF_5",
+          "phoenix",
+          "heartbeat",
+          {}
+        ]
+      },
+      {
+        "direction": "client-to-server",
+        "encoding": "text",
+        "payload": [
+          "JOIN_2",
+          "REF_6",
           "lv:VIEW_1",
           "phx_join",
           {
@@ -567,14 +578,17 @@
         ]
       },
       {
-        "direction": "client-to-server",
+        "direction": "server-to-client",
         "encoding": "text",
         "payload": [
           null,
-          "REF_6",
+          "REF_5",
           "phoenix",
-          "heartbeat",
-          {}
+          "phx_reply",
+          {
+            "response": {},
+            "status": "ok"
+          }
         ]
       },
       {
@@ -582,7 +596,7 @@
         "encoding": "text",
         "payload": [
           "JOIN_2",
-          "REF_5",
+          "REF_6",
           "lv:VIEW_1",
           "phx_reply",
           {
@@ -611,20 +625,6 @@
                 "s": 1
               }
             },
-            "status": "ok"
-          }
-        ]
-      },
-      {
-        "direction": "server-to-client",
-        "encoding": "text",
-        "payload": [
-          null,
-          "REF_6",
-          "phoenix",
-          "phx_reply",
-          {
-            "response": {},
             "status": "ok"
           }
         ]

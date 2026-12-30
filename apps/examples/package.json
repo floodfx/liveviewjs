@@ -43,7 +43,7 @@
     "@types/phoenix": "^1.5.4",
     "esbuild": "^0.25.0",
     "nprogress": "^0.2.0",
-    "phoenix": "1.8.15",
+    "phoenix": "1.8.19",
     "phoenix_html": "4.4.0",
     "phoenix_live_view": "1.2.18",
     "shiki": "^4.8.2",

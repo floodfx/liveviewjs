@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "liveviewjs": "^1.0.0",
-    "phoenix": "1.8.15",
+    "phoenix": "1.8.19",
     "phoenix_html": "4.4.0",
     "phoenix_live_view": "1.2.18",
     "ws": "^8.23.0"
