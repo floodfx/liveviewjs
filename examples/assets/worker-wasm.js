@@ -12836,14 +12836,14 @@ var require_dist = __commonJS({
     "use strict";
     init_define_TSX_SOURCES();
     Object.defineProperty(exports, "__esModule", { value: true });
-    exports.parseCookie = parseCookie;
-    exports.parse = parseCookie;
+    exports.parseCookie = parseCookie2;
+    exports.parse = parseCookie2;
     exports.stringifyCookie = stringifyCookie;
-    exports.stringifySetCookie = stringifySetCookie;
-    exports.serialize = stringifySetCookie;
+    exports.stringifySetCookie = stringifySetCookie2;
+    exports.serialize = stringifySetCookie2;
     exports.parseSetCookie = parseSetCookie;
-    exports.stringifySetCookie = stringifySetCookie;
-    exports.serialize = stringifySetCookie;
+    exports.stringifySetCookie = stringifySetCookie2;
+    exports.serialize = stringifySetCookie2;
     var cookieNameRegExp = /^[\u0021-\u003A\u003C\u003E-\u007E]+$/;
     var cookieValueRegExp = /^[\u0021-\u003A\u003C-\u007E]*$/;
     var domainValueRegExp = /^([.]?[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)([.][a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$/i;
@@ -12856,7 +12856,7 @@ var require_dist = __commonJS({
       C.prototype = /* @__PURE__ */ Object.create(null);
       return C;
     })();
-    function parseCookie(str, options) {
+    function parseCookie2(str, options) {
       const obj = new NullObject();
       const len = str.length;
       if (len < 2)
@@ -12898,7 +12898,7 @@ var require_dist = __commonJS({
       }
       return cookieStrings.join("; ");
     }
-    function stringifySetCookie(_name, _val, _opts) {
+    function stringifySetCookie2(_name, _val, _opts) {
       const cookie = typeof _name === "object" ? _name : { ..._opts, name: _name, value: String(_val) };
       const options = typeof _val === "object" ? _val : _opts;
       const enc = options?.encode || encodeURIComponent;
@@ -21501,7 +21501,7 @@ var WebHmacSerDe = class {
 };
 function parseCookies(cookieHeader) {
   if (!cookieHeader) return {};
-  const parsed = (0, import_cookie.parse)(cookieHeader);
+  const parsed = (0, import_cookie.parseCookie)(cookieHeader);
   const result = {};
   for (const [k2, v2] of Object.entries(parsed)) {
     if (v2 !== void 0) result[k2] = v2;
@@ -21630,7 +21630,9 @@ var WebLiveViewHandler = class {
     const isSecure = secureSetting === "auto" ? url.protocol === "https:" || forwardedProto === "https" : Boolean(secureSetting);
     return {
       sessionData,
-      setCookieHeader: (0, import_cookie.serialize)(this.#cookieName, `s:${signedSid}`, {
+      setCookieHeader: (0, import_cookie.stringifySetCookie)({
+        name: this.#cookieName,
+        value: `s:${signedSid}`,
         path: this.#cookieOptions?.path ?? "/",
         httpOnly: true,
         sameSite: this.#cookieOptions?.sameSite ?? "lax",
