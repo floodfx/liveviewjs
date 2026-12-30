@@ -4,7 +4,7 @@ This page is the single source of truth on liveviewjs.com for the pinned Phoenix
 
 ## Pinned Baseline
 
-- **LiveViewJS release**: `1.2.0`
+- **LiveViewJS release**: `1.3.0`
 - **Target Phoenix LiveView**: `1.2.18` (pinned browser client `phoenix_live_view@1.2.18`)
 - **Target Phoenix**: `1.8.15`
 - **Last reviewed**: `2026-12-27`
