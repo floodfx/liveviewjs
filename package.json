@@ -33,7 +33,7 @@
     "compatibility:check": "npm --prefix compatibility/recorder test && npm --prefix compatibility/recorder run check",
     "compatibility:check:runtimes": "npm --prefix compatibility/recorder test && npm --prefix compatibility/recorder run check:runtimes",
     "cs": "changeset",
-    "cs:version": "changeset version",
+    "cs:version": "changeset version && node scripts/sync-release-version.mjs",
     "cs:publish": "changeset publish"
   },
   "devDependencies": {
