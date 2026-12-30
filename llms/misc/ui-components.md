@@ -1,10 +1,39 @@
 # UI Components
 
+> **Full Reference**: Browse per-component props and usage docs under [**Components Docs**](/docs/components), all CLI flags & aliases in the [**CLI Reference**](/docs/components/cli), and Tailwind v4 tokens in [**Theme Tokens & Utilities**](/docs/components/theming).
+
 LiveViewJS includes a copy-into-project kit of **19 Core UI components** and **16 AI & Agent components** built on native HTML elements, `JS` commands, and Tailwind v4 semantic CSS tokens (`theme.css`). You own the copied source files inside your project—there is no runtime UI library dependency or client-side React layer.
 
-Browse the interactive catalogs separately:
+## Installation
+
+Install components into your project with the `liveviewjs` CLI (auto-includes `cn.ts`, `theme.css`, and keeps `index.ts` synced):
+
+```bash
+# Install all 19 Core UI components
+npx liveviewjs add --core
+
+# Install all 16 AI & Agent components
+npx liveviewjs add --ai
+
+# Or pick individual components
+npx liveviewjs add button input dialog
+```
+
+Then import the copied `theme.css` inside your Tailwind v4 stylesheet:
+
+```css
+@import "tailwindcss";
+@import "./components/ui/theme.css";
+```
+
+Browse the interactive catalogs:
 - **Core UI Components**: [Open /examples/ui-components/](https://www.liveviewjs.com/examples/ui-components/)
 - **AI Agent Components**: [Open /examples/ai-components/](https://www.liveviewjs.com/examples/ai-components/)
+
+### Prerequisites
+
+- **`liveviewjs >= 1.3.0`** — ships the `liveviewjs` CLI binary (`npx liveviewjs list | info | add`). Earlier releases (including `1.2.0`) have no `bin` entry in `package.json`, so `npx liveviewjs add ...` fails with `npm error could not determine executable to run`. Check your installed version with `npm ls liveviewjs` and upgrade to `liveviewjs@latest` once `1.3.0` is published.
+- **Tailwind CSS v4** — the copied `theme.css` uses `@custom-variant`, `@theme inline`, and `@apply` directives, so it must be processed by Tailwind v4 rather than linked as raw CSS. (Fresh `create-liveviewjs` projects do not include Tailwind by default—see [Theme Setup](#theme-setup) below.)
 
 ## Quick Start
 
@@ -33,12 +62,39 @@ Common aliases are supported in both `info` and `add`: `modal` → `dialog`, `dr
 
 ### Theme Setup
 
-Every `add` command for a TSX component automatically includes `theme.css` (light and dark OKLCH CSS custom properties). Import it alongside Tailwind v4:
+Every `add` command for a TSX component automatically copies `theme.css` (light and dark OKLCH CSS custom properties) into your component directory (default `app/components/ui/theme.css`).
+
+1. Install Tailwind CSS v4 and create `app/styles.css`:
+
+```bash
+npm install -D tailwindcss @tailwindcss/cli
+```
 
 ```css
+/* app/styles.css */
 @import "tailwindcss";
 @import "./components/ui/theme.css";
 ```
+
+2. Compile `app/styles.css` during your build:
+
+```bash
+# Static WASM project (served directly from dist/assets/ by serve.mjs)
+npx @tailwindcss/cli -i app/styles.css -o dist/assets/app.css --minify
+
+# Node.js / Bun / Workerd project (emit to public/assets/)
+npx @tailwindcss/cli -i app/styles.css -o public/assets/app.css --minify
+```
+
+3. Link `/assets/app.css` in `htmlPageTemplate` inside `app/handler.ts`:
+
+```html
+<link rel="stylesheet" phx-track-static href="/assets/app.css" />
+```
+
+On Node.js, Bun, and Cloudflare Workers, also add an `/assets/app.css` route to `handleStaticAssets` in `app/handler.ts` (for example, inlining `public/assets/app.css` with esbuild `define` alongside `__CLIENT_JS__`, or serving it from disk). On WASM projects, `serve.mjs` already serves everything under `dist/`.
+
+> **Zero-build prototyping:** For quick demos without a CSS build step, you can load `@tailwindcss/browser` and paste the contents of `theme.css` inside a `<style type="text/tailwindcss">` block in `htmlPageTemplate` (this is how the LiveViewJS examples gallery runs).
 
 ## Available Components
 

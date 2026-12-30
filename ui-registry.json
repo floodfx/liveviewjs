@@ -1,6 +1,17 @@
 {
   "version": "1.2.0",
+  "minVersion": "1.3.0",
+  "tailwindVersion": "4",
+  "docsUrl": "https://www.liveviewjs.com/docs/components",
+  "cliDocsUrl": "https://www.liveviewjs.com/docs/components/cli",
+  "themingDocsUrl": "https://www.liveviewjs.com/docs/components/theming",
   "installCommand": "npx liveviewjs add <name...>",
+  "installCommands": {
+    "core": "npx liveviewjs add --core",
+    "ai": "npx liveviewjs add --ai",
+    "all": "npx liveviewjs add --all",
+    "single": "npx liveviewjs add <name...>"
+  },
   "components": [
     {
       "name": "cn",
@@ -12,7 +23,9 @@
         "cn"
       ],
       "usage": "import { cn } from \"./cn\";\n\nconst classes = cn(\"rounded-md border\", isActive && \"border-primary\");",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/theming",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/theming.md"
     },
     {
       "name": "theme",
@@ -22,7 +35,9 @@
       "dependencies": [],
       "exports": [],
       "usage": "/* In your main Tailwind v4 stylesheet */\n@import \"tailwindcss\";\n@import \"./components/ui/theme.css\";",
-      "exportBarrel": false
+      "exportBarrel": false,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/theming",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/theming.md"
     },
     {
       "name": "button",
@@ -37,7 +52,9 @@
         "Button"
       ],
       "usage": "import { Button } from \"../components/ui\";\n\n<Button phx-click=\"save\">Save</Button>\n<Button variant=\"outline\" size=\"sm\">Cancel</Button>\n<Button variant=\"destructive\" loading>Deleting</Button>",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/core/button",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/core/button.md"
     },
     {
       "name": "badge",
@@ -52,7 +69,9 @@
         "Badge"
       ],
       "usage": "import { Badge } from \"../components/ui\";\n\n<Badge>Default</Badge>\n<Badge variant=\"secondary\">Secondary</Badge>\n<Badge variant=\"outline\">Outline</Badge>\n<Badge variant=\"destructive\">Error</Badge>",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/core/badge",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/core/badge.md"
     },
     {
       "name": "card",
@@ -72,7 +91,9 @@
         "CardFooter"
       ],
       "usage": "import {\n  Button,\n  Card,\n  CardContent,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardTitle,\n} from \"../components/ui\";\n\n<Card>\n  <CardHeader>\n    <CardTitle>Deployments</CardTitle>\n    <CardDescription>Production status for your active app.</CardDescription>\n  </CardHeader>\n  <CardContent>All regions healthy.</CardContent>\n  <CardFooter class=\"justify-end gap-2 border-t\">\n    <Button size=\"sm\" variant=\"outline\">Logs</Button>\n    <Button size=\"sm\">Deploy</Button>\n  </CardFooter>\n</Card>",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/core/card",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/core/card.md"
     },
     {
       "name": "alert",
@@ -90,7 +111,9 @@
         "FlashGroup"
       ],
       "usage": "import { Alert, AlertDescription, AlertTitle, FlashGroup } from \"../components/ui\";\n\n<Alert>\n  <AlertTitle>Heads up</AlertTitle>\n  <AlertDescription><p>Tokens live in theme.css.</p></AlertDescription>\n</Alert>\n<FlashGroup flash={ctx.flash} />",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/core/alert",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/core/alert.md"
     },
     {
       "name": "label",
@@ -104,7 +127,9 @@
         "Label"
       ],
       "usage": "import { Label } from \"../components/ui\";\n\n<Label for=\"email\" required>Email</Label>",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/core/label",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/core/label.md"
     },
     {
       "name": "input",
@@ -122,7 +147,9 @@
         "TextField"
       ],
       "usage": "import { Button, TextField } from \"../components/ui\";\n\n<form novalidate phx-change=\"validate\" phx-submit=\"submit\" class=\"grid gap-3\">\n  <TextField\n    id=\"invite-email\"\n    name=\"email\"\n    type=\"email\"\n    label=\"Invite teammate\"\n    placeholder=\"ada@liveviewjs.com\"\n    value={ctx.email}\n    error={ctx.emailError}\n  />\n  <Button type=\"submit\" size=\"sm\">Send Invite</Button>\n</form>",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/core/input",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/core/input.md"
     },
     {
       "name": "checkbox",
@@ -137,7 +164,9 @@
         "Checkbox"
       ],
       "usage": "import { Checkbox } from \"../components/ui\";\n\n<Checkbox\n  id=\"terms\"\n  name=\"terms\"\n  checked={ctx.acceptedTerms}\n  label=\"Accept terms of service\"\n  description=\"Required to create a workspace.\"\n  phx-click=\"toggle-terms\"\n/>",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/core/checkbox",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/core/checkbox.md"
     },
     {
       "name": "radio-group",
@@ -156,7 +185,9 @@
         "RadioGroupItem"
       ],
       "usage": "import { RadioGroup, RadioGroupItem } from \"../components/ui\";\n\n<form phx-change=\"select-runtime\">\n  <RadioGroup aria-label=\"Deployment runtime\">\n    <RadioGroupItem id=\"rt-node\" name=\"runtime\" value=\"node\" checked={ctx.runtime === \"node\"} label=\"Node.js\" />\n    <RadioGroupItem id=\"rt-bun\" name=\"runtime\" value=\"bun\" checked={ctx.runtime === \"bun\"} label=\"Bun\" />\n  </RadioGroup>\n</form>",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/core/radio-group",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/core/radio-group.md"
     },
     {
       "name": "textarea",
@@ -173,7 +204,9 @@
         "TextareaField"
       ],
       "usage": "import { TextareaField } from \"../components/ui\";\n\n<form novalidate phx-change=\"update-notes\">\n  <TextareaField\n    id=\"release-notes\"\n    name=\"notes\"\n    label=\"Release notes\"\n    value={ctx.notes}\n    maxLength={140}\n    showCount\n    error={ctx.notesError}\n  />\n</form>",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/core/textarea",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/core/textarea.md"
     },
     {
       "name": "select",
@@ -190,7 +223,9 @@
         "SelectField"
       ],
       "usage": "import { SelectField } from \"../components/ui\";\n\n<form phx-change=\"select-region\">\n  <SelectField\n    id=\"deploy-region\"\n    name=\"region\"\n    label=\"Primary region\"\n    value={ctx.region}\n    options={[\n      { value: \"us-west-2\", label: \"US West (Oregon)\" },\n      { value: \"eu-central-1\", label: \"EU Central (Frankfurt)\" },\n    ]}\n  />\n</form>",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/core/select",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/core/select.md"
     },
     {
       "name": "dialog",
@@ -216,7 +251,9 @@
         "hideModal"
       ],
       "usage": "import { JS } from \"liveviewjs\";\nimport { Button, Dialog, hideDialog, showDialog } from \"../components/ui\";\n\n<Button phx-click={showDialog(\"confirm-dialog\")}>Open Dialog</Button>\n<Dialog\n  id=\"confirm-dialog\"\n  title=\"Delete snapshot?\"\n  description=\"This action cannot be undone.\"\n  footer={\n    <>\n      <Button variant=\"outline\" phx-click={hideDialog(\"confirm-dialog\")}>Cancel</Button>\n      <Button variant=\"destructive\" phx-click={hideDialog(\"confirm-dialog\", new JS().push(\"delete\"))}>\n        Delete\n      </Button>\n    </>\n  }\n>\n  <p>Snapshot data will be removed permanently.</p>\n</Dialog>",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/core/dialog",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/core/dialog.md"
     },
     {
       "name": "sheet",
@@ -242,7 +279,9 @@
         "hideDrawer"
       ],
       "usage": "import { Button, Sheet, hideSheet, showSheet } from \"../components/ui\";\n\n<Button phx-click={showSheet(\"nav-sheet\", \"left\")}>Open Left</Button>\n<Sheet\n  id=\"nav-sheet\"\n  side=\"left\"\n  title=\"Navigation\"\n  footer={<Button variant=\"outline\" phx-click={hideSheet(\"nav-sheet\", \"left\")}>Close</Button>}\n>\n  <p>Supports top, right, bottom, and left sides.</p>\n</Sheet>",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/core/sheet",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/core/sheet.md"
     },
     {
       "name": "tabs",
@@ -262,7 +301,9 @@
         "TabPanel"
       ],
       "usage": "import { Tabs, TabsContent, TabsList, TabsTrigger } from \"../components/ui\";\n\n<Tabs id=\"settings-tabs\">\n  <TabsList>\n    <TabsTrigger active={ctx.tab === \"account\"} phx-click=\"set-tab\" phx-value-tab=\"account\">Account</TabsTrigger>\n    <TabsTrigger active={ctx.tab === \"security\"} phx-click=\"set-tab\" phx-value-tab=\"security\">Security</TabsTrigger>\n  </TabsList>\n  <TabsContent active={ctx.tab === \"account\"}>Account settings</TabsContent>\n  <TabsContent active={ctx.tab === \"security\"}>Security settings</TabsContent>\n</Tabs>",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/core/tabs",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/core/tabs.md"
     },
     {
       "name": "accordion",
@@ -277,7 +318,9 @@
         "AccordionItem"
       ],
       "usage": "import { Accordion, AccordionItem } from \"../components/ui\";\n\n<Accordion id=\"faq\">\n  <AccordionItem id=\"faq-1\" title=\"Why copy components?\" defaultOpen>\n    You own the TSX and Tailwind classes directly in your app.\n  </AccordionItem>\n  <AccordionItem id=\"faq-2\" title=\"Zero client state needed?\">\n    Yes — powered by LiveViewJS JS commands.\n  </AccordionItem>\n</Accordion>",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/core/accordion",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/core/accordion.md"
     },
     {
       "name": "dropdown-menu",
@@ -305,7 +348,9 @@
         "hideDropdown"
       ],
       "usage": "import {\n  DropdownMenu,\n  DropdownMenuItem,\n  DropdownMenuLabel,\n  DropdownMenuSeparator,\n} from \"../components/ui\";\n\n<DropdownMenu id=\"actions-menu\" label=\"Actions\">\n  <DropdownMenuLabel>Workspace</DropdownMenuLabel>\n  <DropdownMenuSeparator />\n  <DropdownMenuItem dropdownId=\"actions-menu\" phx-click=\"duplicate\">Duplicate</DropdownMenuItem>\n  <DropdownMenuItem dropdownId=\"actions-menu\" variant=\"destructive\" phx-click=\"archive\">Archive</DropdownMenuItem>\n</DropdownMenu>",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/core/dropdown-menu",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/core/dropdown-menu.md"
     },
     {
       "name": "switch",
@@ -320,7 +365,9 @@
         "Switch"
       ],
       "usage": "import { Switch } from \"../components/ui\";\n\n<Switch\n  id=\"notifications\"\n  checked={ctx.notifications}\n  label=\"Deploy notifications\"\n  description=\"Broadcast release alerts to connected tabs\"\n  phx-click=\"toggle-notifications\"\n/>",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/core/switch",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/core/switch.md"
     },
     {
       "name": "table",
@@ -341,7 +388,9 @@
         "TableCaption"
       ],
       "usage": "import { Badge, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from \"../components/ui\";\n\n<Table>\n  <TableHeader>\n    <TableRow>\n      <TableHead>Member</TableHead>\n      <TableHead>Status</TableHead>\n    </TableRow>\n  </TableHeader>\n  <TableBody>\n    {ctx.members.map((m) => (\n      <TableRow key={m.id}>\n        <TableCell>{m.name}</TableCell>\n        <TableCell><Badge>{m.status}</Badge></TableCell>\n      </TableRow>\n    ))}\n  </TableBody>\n</Table>",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/core/table",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/core/table.md"
     },
     {
       "name": "avatar",
@@ -357,7 +406,9 @@
         "Avatar"
       ],
       "usage": "import { Avatar } from \"../components/ui\";\n\n<Avatar src=\"/avatars/ada.jpg\" alt=\"Ada Lovelace\" size=\"default\" />\n<Avatar alt=\"Barbara Liskov\" size=\"default\" />\n<Avatar alt=\"Donnie Flood\" fallback=\"DF\" size=\"lg\" />",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/core/avatar",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/core/avatar.md"
     },
     {
       "name": "skeleton",
@@ -371,7 +422,9 @@
         "Skeleton"
       ],
       "usage": "import { Skeleton } from \"../components/ui\";\n\n<div class=\"flex items-center gap-3\">\n  <Skeleton class=\"size-10 rounded-full\" />\n  <Skeleton class=\"h-4 w-40\" />\n</div>",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/core/skeleton",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/core/skeleton.md"
     },
     {
       "name": "conversation",
@@ -388,7 +441,9 @@
         "ConversationScrollButton"
       ],
       "usage": "import { Conversation, ConversationContent, Message, MessageContent } from \"../components/ui\";\n\n<Conversation>\n  <ConversationContent>\n    <Message role=\"user\"><MessageContent>Hello!</MessageContent></Message>\n    <Message role=\"assistant\"><MessageContent>How can I help?</MessageContent></Message>\n  </ConversationContent>\n</Conversation>",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/ai/conversation",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/ai/conversation.md"
     },
     {
       "name": "message",
@@ -405,7 +460,9 @@
         "MessageAction"
       ],
       "usage": "import { Message, MessageAction, MessageActions, MessageContent } from \"../components/ui\";\n\n<Message role=\"assistant\">\n  <MessageContent>APAC revenue dipped 6.8% QoQ.</MessageContent>\n  <MessageActions>\n    <MessageAction phx-click=\"retry\">Retry</MessageAction>\n  </MessageActions>\n</Message>",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/ai/message",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/ai/message.md"
     },
     {
       "name": "prompt-input",
@@ -426,7 +483,9 @@
         "PromptInputSubmit"
       ],
       "usage": "import { PromptInput, PromptInputSubmit, PromptInputTextarea, PromptInputToolbar } from \"../components/ui\";\n\n<PromptInput phx-change=\"draft\" phx-submit=\"send\">\n  <PromptInputTextarea name=\"prompt\" value={ctx.draft} placeholder=\"Ask anything...\" />\n  <PromptInputToolbar>\n    <span class=\"text-xs text-muted-foreground\">Ready</span>\n    <PromptInputSubmit status={ctx.streaming ? \"streaming\" : \"ready\"} stopEvent=\"stop\" />\n  </PromptInputToolbar>\n</PromptInput>",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/ai/prompt-input",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/ai/prompt-input.md"
     },
     {
       "name": "suggestion",
@@ -444,7 +503,9 @@
         "Suggestion"
       ],
       "usage": "import { Suggestion, Suggestions } from \"../components/ui\";\n\n<Suggestions>\n  <Suggestion prompt=\"Summarize errors\" phx-click=\"quick-prompt\">Summarize errors</Suggestion>\n  <Suggestion prompt=\"Audit slow queries\" phx-click=\"quick-prompt\">Audit slow queries</Suggestion>\n</Suggestions>",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/ai/suggestion",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/ai/suggestion.md"
     },
     {
       "name": "trace",
@@ -466,7 +527,9 @@
         "TraceCollapsible"
       ],
       "usage": "import { Trace, TraceDescription, TraceLine, TraceStatus, TraceTitle } from \"../components/ui\";\n\n<Trace>\n  <TraceLine>\n    <TraceStatus status=\"completed\" />\n    <TraceTitle>Loaded context</TraceTitle>\n    <TraceDescription>3 files</TraceDescription>\n  </TraceLine>\n</Trace>",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/ai/trace",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/ai/trace.md"
     },
     {
       "name": "code-block",
@@ -485,7 +548,9 @@
         "CodeBlock"
       ],
       "usage": "import { CodeBlock } from \"../components/ui\";\n\n<CodeBlock language=\"sql\" size=\"sm\" variant=\"dark\" wrap>\n  {\"SELECT region, COUNT(*) FROM orders GROUP BY region;\"}\n</CodeBlock>",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/ai/code-block",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/ai/code-block.md"
     },
     {
       "name": "reasoning",
@@ -503,7 +568,9 @@
         "Reasoning"
       ],
       "usage": "import { Reasoning } from \"../components/ui\";\n\n<Reasoning id=\"think-1\" steps={msg.thinkingSteps} streaming={msg.status === \"streaming\"} />",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/ai/reasoning",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/ai/reasoning.md"
     },
     {
       "name": "tool",
@@ -521,7 +588,9 @@
         "ToolOutput"
       ],
       "usage": "import { CodeBlock, Tool, ToolInput, ToolOutput } from \"../components/ui\";\n\n<Tool id=\"tool-1\" name=\"sqlite_query\" status=\"completed\" summary=\"4 rows · 1.8 ms\">\n  <ToolInput>\n    <CodeBlock language=\"sql\" size=\"sm\" variant=\"dark\" wrap>{\"SELECT * FROM orders LIMIT 4;\"}</CodeBlock>\n  </ToolInput>\n  <ToolOutput><p class=\"text-xs text-muted-foreground\">4 rows returned.</p></ToolOutput>\n</Tool>",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/ai/tool",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/ai/tool.md"
     },
     {
       "name": "confirmation",
@@ -543,7 +612,9 @@
         "Confirmation"
       ],
       "usage": "import { CodeBlock, Confirmation } from \"../components/ui\";\n\n<Confirmation\n  id=\"confirm-sql\"\n  title=\"Run sqlite_query?\"\n  description=\"Read-only query awaiting approval.\"\n  state=\"approval-requested\"\n  approveEvent=\"approve-tool\"\n  denyEvent=\"deny-tool\"\n>\n  <CodeBlock language=\"sql\" size=\"sm\" variant=\"dark\" wrap>{\"SELECT * FROM orders LIMIT 5;\"}</CodeBlock>\n</Confirmation>",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/ai/confirmation",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/ai/confirmation.md"
     },
     {
       "name": "plan",
@@ -561,7 +632,9 @@
         "PlanStep"
       ],
       "usage": "import { Plan, PlanDescription, PlanHeader, PlanStep, PlanTitle } from \"../components/ui\";\n\n<Plan>\n  <PlanHeader>\n    <PlanTitle>Deploy checklist</PlanTitle>\n    <PlanDescription>1 / 3 complete</PlanDescription>\n  </PlanHeader>\n  <PlanStep status=\"completed\" title=\"Run typecheck\" />\n  <PlanStep status=\"in_progress\" title=\"Apply migration\" />\n  <PlanStep status=\"pending\" title=\"Verify health\" />\n</Plan>",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/ai/plan",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/ai/plan.md"
     },
     {
       "name": "queue",
@@ -577,7 +650,9 @@
         "QueueItem"
       ],
       "usage": "import { Queue, QueueItem, QueueSection } from \"../components/ui\";\n\n<Queue>\n  <QueueSection id=\"q-active\" title=\"Active\" count={2} defaultOpen>\n    <QueueItem status=\"running\" title=\"Indexing docs\" />\n    <QueueItem status=\"pending\" title=\"Running checks\" />\n  </QueueSection>\n</Queue>",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/ai/queue",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/ai/queue.md"
     },
     {
       "name": "sources",
@@ -596,7 +671,9 @@
         "Sources"
       ],
       "usage": "import { SourceItem, Sources } from \"../components/ui\";\n\n<Sources id=\"sources-1\" count={2}>\n  <SourceItem title=\"LiveViewJS Routing\" href=\"/docs/routing\" domain=\"liveviewjs.com\" />\n  <SourceItem title=\"JS Commands\" href=\"/docs/js-commands\" domain=\"liveviewjs.com\" />\n</Sources>",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/ai/sources",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/ai/sources.md"
     },
     {
       "name": "context",
@@ -610,7 +687,9 @@
         "Context"
       ],
       "usage": "import { Context } from \"../components/ui\";\n\n<Context id=\"ctx-meter\" usedTokens={82000} maxTokens={128000} inputTokens={68000} outputTokens={14000} />",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/ai/context",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/ai/context.md"
     },
     {
       "name": "checkpoint",
@@ -625,7 +704,9 @@
         "Checkpoint"
       ],
       "usage": "import { Checkpoint } from \"../components/ui\";\n\n<Checkpoint label=\"Before schema migration\" timestamp=\"14:02\" restoreEvent=\"restore\" />",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/ai/checkpoint",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/ai/checkpoint.md"
     },
     {
       "name": "artifact",
@@ -644,7 +725,9 @@
         "ArtifactContent"
       ],
       "usage": "import { Artifact, ArtifactActions, ArtifactContent, ArtifactDescription, ArtifactHeader, ArtifactTitle, Button, CodeBlock } from \"../components/ui\";\n\n<Artifact>\n  <ArtifactHeader>\n    <div>\n      <ArtifactTitle>revenue_q4.sql</ArtifactTitle>\n      <ArtifactDescription>Read-only aggregation query</ArtifactDescription>\n    </div>\n    <ArtifactActions><Button size=\"xs\" variant=\"outline\">Run</Button></ArtifactActions>\n  </ArtifactHeader>\n  <ArtifactContent>\n    <CodeBlock language=\"sql\" size=\"sm\" variant=\"dark\" wrap>{\"SELECT * FROM orders;\"}</CodeBlock>\n  </ArtifactContent>\n</Artifact>",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/ai/artifact",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/ai/artifact.md"
     },
     {
       "name": "shimmer",
@@ -658,7 +741,9 @@
         "Shimmer"
       ],
       "usage": "import { Shimmer } from \"../components/ui\";\n\n<Shimmer>Searching documentation...</Shimmer>",
-      "exportBarrel": true
+      "exportBarrel": true,
+      "docsUrl": "https://www.liveviewjs.com/docs/components/ai/shimmer",
+      "llmsUrl": "https://www.liveviewjs.com/llms/components/ai/shimmer.md"
     }
   ]
 }
