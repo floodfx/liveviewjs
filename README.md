@@ -13,7 +13,8 @@ Write rich, reactive web apps entirely in TypeScript and TSX without building a 
 - **Single unified package (`liveviewjs`)** with zero-config subpath exports for `liveviewjs/web`, `liveviewjs/node`, `liveviewjs/bun`, `liveviewjs/workerd`, `liveviewjs/wasm`, `liveviewjs/vite`, and `liveviewjs/jsx-runtime`.
 - **Server-rendered TSX templates** with compile-time static hoisting, incremental DOM diffs, typed `phx-*` bindings, and full SSR first paint—plus zero-server browser execution inside a Web Worker via `liveviewjs/wasm`.
 - **Full-stack primitives built in**: stateful `LiveComponent`s, Zod form validation & recovery, typed routing & cascading `_layout.tsx`, O(1) memory streams, `AbortSignal`-driven async assigns (`<AsyncResult>`), client `JS` commands, typed `defineHooks()`, chunked & external file uploads, and cross-runtime PubSub (in-process, `BroadcastChannel`, Redis, or Cloudflare Durable Objects).
-- **Agent-ready out of the box**: ships `node_modules/liveviewjs/AGENTS.md`, inline `.d.ts` `@example` JSDoc blocks, `llms.txt` / `llms-full.txt` on liveviewjs.com, and an installable skill at [skills/liveviewjs/SKILL.md](skills/liveviewjs/SKILL.md).
+- **Agent-ready out of the box**: ships `node_modules/liveviewjs/AGENTS.md`, inline `.d.ts` `@example` JSDoc blocks, `llms.txt` / `llms-full.txt` / `ui-registry.json` on liveviewjs.com, and an installable skill at [skills/liveviewjs/SKILL.md](skills/liveviewjs/SKILL.md).
+- **Copy-in UI & AI Components (`liveviewjs >= 1.3.0`)**: 19 Core UI components (`npx liveviewjs add --core`) and 16 AI & Agent components (`npx liveviewjs add --ai`), styled with Tailwind CSS v4 tokens (`theme.css`). Browse docs at [liveviewjs.com/docs/components](https://www.liveviewjs.com/docs/components).
 
 ## Quick Start
 

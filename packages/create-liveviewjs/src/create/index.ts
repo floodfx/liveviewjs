@@ -234,7 +234,7 @@ try {
 
   const entryPoint = runtime === "workerd" ? "app/worker.ts" : "app/server.ts";
   const outfile = runtime === "workerd" ? "dist/worker.mjs" : "dist/server.mjs";
-  const externals = runtime === "node" ? '["ws", "node:*"]' : '["node:*"]';
+  const externals = runtime === "node" ? '["ws", "redis", "node:*"]' : '["node:*"]';
 
   return `import { mkdir, readFile } from "node:fs/promises";
 import { build } from "esbuild";

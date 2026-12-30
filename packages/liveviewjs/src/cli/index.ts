@@ -183,10 +183,17 @@ export function addUiComponents(options: {
   }
 
   const relDir = relative(cwd, targetDir) || ".";
+  const normalizedRelDir = relDir.replace(/\\/g, "/");
+  const cssImportPath =
+    normalizedRelDir === "."
+      ? "./theme.css"
+      : normalizedRelDir.startsWith(".")
+        ? `${normalizedRelDir}/theme.css`
+        : `./${normalizedRelDir}/theme.css`;
   const nextSteps: string[] = [];
   if (plannedFiles.has("theme.css") || existsSync(join(targetDir, "theme.css"))) {
     nextSteps.push(
-      `Import "${relDir}/theme.css" in your app stylesheet or HTML template for Tailwind v4 theme tokens.`
+      `Import "${cssImportPath}" in your Tailwind v4 stylesheet (after @import "tailwindcss";). It uses Tailwind v4 directives and must not be linked as raw CSS.`
     );
   }
   if (barrelItems.length > 0) {
@@ -253,10 +260,10 @@ export function runCli(argv: string[], options?: { cwd?: string; io?: CliIo }): 
   }
 
   if (command === "list") {
-    let json = false;
+    const json = rest.includes("--json");
     for (const arg of rest) {
       if (arg === "--json") {
-        json = true;
+        continue;
       } else if (arg === "-h" || arg === "--help") {
         printHelp(io);
         return 0;
@@ -292,11 +299,11 @@ export function runCli(argv: string[], options?: { cwd?: string; io?: CliIo }): 
   }
 
   if (command === "info") {
-    let json = false;
+    const json = rest.includes("--json");
     const names: string[] = [];
     for (const arg of rest) {
       if (arg === "--json") {
-        json = true;
+        continue;
       } else if (arg === "-h" || arg === "--help") {
         printHelp(io);
         return 0;
@@ -349,7 +356,7 @@ export function runCli(argv: string[], options?: { cwd?: string; io?: CliIo }): 
     let ai = false;
     let overwrite = false;
     let dryRun = false;
-    let json = false;
+    const json = rest.includes("--json");
     let dir: string | undefined;
     const names: string[] = [];
 
@@ -366,7 +373,7 @@ export function runCli(argv: string[], options?: { cwd?: string; io?: CliIo }): 
       } else if (arg === "--dry-run") {
         dryRun = true;
       } else if (arg === "--json") {
-        json = true;
+        continue;
       } else if (arg === "--dir" || arg === "-d") {
         dir = rest[++i];
         if (!dir) {
@@ -431,13 +438,16 @@ export function runCli(argv: string[], options?: { cwd?: string; io?: CliIo }): 
 }
 
 // Run when invoked directly as a CLI binary
+const normalizedArgv1 =
+  typeof process !== "undefined" && Array.isArray(process.argv) && process.argv[1] !== undefined
+    ? process.argv[1].replace(/\\/g, "/")
+    : undefined;
+
 const isDirectExecution =
-  typeof process !== "undefined" &&
-  Array.isArray(process.argv) &&
-  process.argv[1] !== undefined &&
-  (process.argv[1].endsWith("cli.mjs") ||
-    process.argv[1].endsWith("cli/index.ts") ||
-    process.argv[1].endsWith("/liveviewjs"));
+  normalizedArgv1 !== undefined &&
+  (normalizedArgv1.endsWith("cli.mjs") ||
+    normalizedArgv1.endsWith("cli/index.ts") ||
+    normalizedArgv1.endsWith("/liveviewjs"));
 
 if (isDirectExecution) {
   const exitCode = runCli(process.argv.slice(2));

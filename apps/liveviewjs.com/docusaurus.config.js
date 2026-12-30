@@ -86,6 +86,31 @@ const config = {
             label: "Documentation",
           },
           {
+            type: "dropdown",
+            label: "Components",
+            position: "left",
+            items: [
+              {
+                label: "Docs & Install",
+                to: "/docs/components",
+              },
+              {
+                label: "CLI Reference",
+                to: "/docs/components/cli",
+              },
+              {
+                label: "Core UI Catalog",
+                to: "pathname:///examples/ui-components/",
+                target: "_self",
+              },
+              {
+                label: "AI Agent Catalog",
+                to: "pathname:///examples/ai-components/",
+                target: "_self",
+              },
+            ],
+          },
+          {
             to: "/playground",
             label: "Playground",
             position: "left",
@@ -117,6 +142,10 @@ const config = {
               {
                 label: "Quick Starts",
                 to: "/docs/quick-starts/project-setup",
+              },
+              {
+                label: "Components",
+                to: "/docs/components",
               },
               {
                 label: "Playground",

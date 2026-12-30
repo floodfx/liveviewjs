@@ -433,9 +433,33 @@ try {
     console.log(`[CLI] verified packed create-liveviewjs --runtime ${runtime} --no-install`);
   }
 
-  // Verify packed `liveviewjs` UI component CLI (`list` + `add --all` + strict consumer typecheck)
+  // Verify packed `liveviewjs` UI component CLI (`bin` field + `list` + `add --core`/`--ai`/`--all` + strict consumer typecheck)
+  const installedLvPkg = JSON.parse(
+    readFileSync(join(consumerDir, "node_modules", "liveviewjs", "package.json"), "utf8"),
+  );
+  assert.equal(
+    installedLvPkg.bin?.liveviewjs,
+    "./dist/cli.mjs",
+    `[liveviewjs] expected package.json bin.liveviewjs to be "./dist/cli.mjs"`,
+  );
   const lvCliBin = join(consumerDir, "node_modules", ".bin", "liveviewjs");
   assert.ok(existsSync(lvCliBin), `Expected packed liveviewjs CLI binary at ${lvCliBin}`);
+
+  const coreOnlyDir = join(consumerDir, "ui-core-only");
+  execFileSync(lvCliBin, ["add", "--core", "--dir", "ui-core-only"], {
+    cwd: consumerDir,
+    stdio: "inherit",
+  });
+  for (const rel of ["button.tsx", "dialog.tsx", "checkbox.tsx", "select.tsx", "cn.ts", "theme.css", "index.ts"]) {
+    assert.ok(
+      existsSync(join(coreOnlyDir, rel)),
+      `[liveviewjs add --core] expected copied file ui-core-only/${rel}`,
+    );
+  }
+  assert.ok(
+    !existsSync(join(coreOnlyDir, "conversation.tsx")),
+    "[liveviewjs add --core] must not copy AI components",
+  );
 
   const listOutput = execFileSync(lvCliBin, ["list"], { cwd: consumerDir, encoding: "utf8" });
   for (const name of ["button", "dialog", "checkbox", "select"]) {
