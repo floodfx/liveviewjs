@@ -740,4 +740,189 @@ describe("liveviewjs/wasm runtime", () => {
     const verifiedByJose = await serDe.deserialize<{ userId: string }>(fallbackJwt);
     expect(verifiedByJose.userId).toBe("grace");
   });
+
+  it("disables wall-clock heartbeat timeout by default in createWasmWorkerHost (prevents backgrounding false positives)", async () => {
+    const counterView = createLiveView<{ count: number }, { type: "inc" }>({
+      mount(socket) {
+        socket.assign({ count: 0 });
+      },
+      handleEvent(event, socket) {
+        if (event.type === "inc") {
+          socket.assign({ count: socket.context.count + 1 });
+        }
+      },
+      render(ctx) {
+        return <button phx-click="inc">{ctx.count}</button>;
+      },
+    });
+    const handler = createLiveViewHandler({
+      router: { "/": counterView },
+      htmlPageTemplate,
+      signingSecret: "wasm-hb-default-secret-0123456789",
+    });
+    const [ssrPage] = await renderStaticRoutes({ handler, routes: ["/"] });
+    const meta = extractSsrMetadata(ssrPage.html);
+    const host = createWasmWorkerHost({ handler, workerScope: null });
+    const Transport = createWasmSocketTransport({
+      connectPort: (port, url) => host.connectPort(port, url),
+    });
+
+    const setIntervalSpy = jest.spyOn(global, "setInterval");
+    const dateNowSpy = jest.spyOn(Date, "now");
+    const baseNow = Date.now();
+    dateNowSpy.mockReturnValue(baseNow);
+
+    const socket = new Transport("ws://liveview.wasm/live/websocket");
+    try {
+      await waitForOpen(socket);
+      const topic = `lv:${meta.phxId}`;
+      const joinPromise = waitForReply(socket, (m) => m[1] === "1" && m[3] === "phx_reply");
+      socket.send(
+        JSON.stringify([
+          "1",
+          "1",
+          topic,
+          "phx_join",
+          {
+            url: "http://liveview.wasm/",
+            params: { _csrf_token: meta.csrfToken, _mounts: 0 },
+            session: meta.session,
+            static: meta.staticToken,
+          },
+        ])
+      );
+      const joinReply = await joinPromise;
+      expect(joinReply[4].status).toBe("ok");
+      // No heartbeat timeout interval should be started in default WASM mode
+      expect(setIntervalSpy).not.toHaveBeenCalled();
+
+      // Simulate returning after 5 minutes in background (iOS Safari / tab sleep)
+      dateNowSpy.mockReturnValue(baseNow + 300_000);
+      const incPromise = waitForReply(socket, (m) => m[1] === "2" && m[3] === "phx_reply");
+      socket.send(
+        JSON.stringify(["1", "2", topic, "event", { type: "click", event: "inc", value: {} }])
+      );
+      const incReply = await incPromise;
+      expect(incReply[4].status).toBe("ok");
+      expect(JSON.stringify(incReply[4].response.diff)).toContain("1");
+      expect(socket.readyState).toBe(Transport.OPEN);
+      expect(host.activeConnections()).toBe(1);
+    } finally {
+      dateNowSpy.mockRestore();
+      setIntervalSpy.mockRestore();
+      socket.close();
+      host.close();
+    }
+  });
+
+  it("when heartbeatTimeoutMs is explicitly configured in WASM mode, closes with code 4000 (not 1000) and supports clean rejoin", async () => {
+    let shutdownCalls = 0;
+    const counterView = createLiveView<{ count: number }, { type: "inc" }>({
+      mount(socket) {
+        socket.assign({ count: 0 });
+      },
+      handleEvent(event, socket) {
+        if (event.type === "inc") {
+          socket.assign({ count: socket.context.count + 1 });
+        }
+      },
+      shutdown() {
+        shutdownCalls += 1;
+      },
+      render(ctx) {
+        return <button phx-click="inc">{ctx.count}</button>;
+      },
+    });
+    const handler = createLiveViewHandler({
+      router: { "/": counterView },
+      htmlPageTemplate,
+      signingSecret: "wasm-hb-optin-secret-0123456789",
+      heartbeatTimeoutMs: 80,
+    });
+    const [ssrPage] = await renderStaticRoutes({ handler, routes: ["/"] });
+    const meta = extractSsrMetadata(ssrPage.html);
+    const host = createWasmWorkerHost({ handler, workerScope: null });
+    const Transport = createWasmSocketTransport({
+      connectPort: (port, url) => host.connectPort(port, url),
+    });
+
+    const socket = new Transport("ws://liveview.wasm/live/websocket");
+    let reconnectSocket: WasmSocketTransportInstance | undefined;
+    try {
+      await waitForOpen(socket);
+      const topic = `lv:${meta.phxId}`;
+      const framesAfterJoin: any[] = [];
+      const closePromise = new Promise<{ code: number; reason: string; wasClean: boolean }>((res, rej) => {
+        const timer = setTimeout(() => rej(new Error("Timed out waiting for WASM heartbeat close")), 3000);
+        socket.addEventListener("close", (ev) => {
+          clearTimeout(timer);
+          res({ code: ev.code, reason: ev.reason, wasClean: ev.wasClean });
+        });
+      });
+
+      const joinPromise = waitForReply(socket, (m) => m[1] === "1" && m[3] === "phx_reply");
+      socket.send(
+        JSON.stringify([
+          "1",
+          "1",
+          topic,
+          "phx_join",
+          {
+            url: "http://liveview.wasm/",
+            params: { _csrf_token: meta.csrfToken, _mounts: 0 },
+            session: meta.session,
+            static: meta.staticToken,
+          },
+        ])
+      );
+      const joinReply = await joinPromise;
+      expect(joinReply[4].status).toBe("ok");
+
+      socket.addEventListener("message", (ev) => {
+        if (typeof ev.data === "string") {
+          framesAfterJoin.push(JSON.parse(ev.data));
+        }
+      });
+
+      const closeEvent = await closePromise;
+      expect(closeEvent).toEqual({ code: 4000, reason: "heartbeat timeout", wasClean: false });
+      expect(socket.readyState).toBe(Transport.CLOSED);
+      expect(host.activeConnections()).toBe(0);
+      await new Promise((r) => setTimeout(r, 25));
+      expect(shutdownCalls).toBe(1);
+      expect(JSON.stringify(framesAfterJoin)).not.toContain("unjoined");
+
+      // Reconnecting on a fresh transport restores full interactivity immediately
+      reconnectSocket = new Transport("ws://liveview.wasm/live/websocket");
+      await waitForOpen(reconnectSocket);
+      const rejoinPromise = waitForReply(reconnectSocket, (m) => m[1] === "2" && m[3] === "phx_reply");
+      reconnectSocket.send(
+        JSON.stringify([
+          "2",
+          "2",
+          topic,
+          "phx_join",
+          {
+            url: "http://liveview.wasm/",
+            params: { _csrf_token: meta.csrfToken, _mounts: 1 },
+            session: meta.session,
+            static: meta.staticToken,
+          },
+        ])
+      );
+      expect((await rejoinPromise)[4].status).toBe("ok");
+
+      const incPromise = waitForReply(reconnectSocket, (m) => m[1] === "3" && m[3] === "phx_reply");
+      reconnectSocket.send(
+        JSON.stringify(["2", "3", topic, "event", { type: "click", event: "inc", value: {} }])
+      );
+      const incReply = await incPromise;
+      expect(incReply[4].status).toBe("ok");
+      expect(JSON.stringify(incReply[4].response.diff)).toContain("1");
+    } finally {
+      socket.close();
+      reconnectSocket?.close();
+      host.close();
+    }
+  });
 });

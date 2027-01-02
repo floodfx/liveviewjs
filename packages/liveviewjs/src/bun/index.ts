@@ -4,6 +4,7 @@ import type { WebLiveViewHandler } from "../web";
 
 export interface BunServerWebSocket {
   send(message: string | Uint8Array): void;
+  close?(code?: number, reason?: string): void;
   readyState: number;
 }
 
@@ -35,6 +36,11 @@ export class BunWebSocketAdaptor implements WsAdaptor {
 
   isClosed(): boolean {
     return this.#closed || this.#ws.readyState !== 1;
+  }
+
+  close(code?: number, reason?: string): void {
+    this.#closed = true;
+    this.#ws.close?.(code, reason);
   }
 
   dispatchMessage(message: string | Buffer | Uint8Array): void {

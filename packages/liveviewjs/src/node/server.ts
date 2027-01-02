@@ -47,6 +47,8 @@ export interface NodeExpressLiveViewServerOptions {
   maxWsMessageBytes?: number;
   /** Maximum byte size for incoming binary WebSocket frames. */
   maxWsBinaryMessageBytes?: number;
+  /** Inactivity timeout (ms) after last heartbeat before closing with code 4000 (`false` to disable). */
+  heartbeatTimeoutMs?: number | false;
   onError?: (err: any) => void;
   debug?: (msg: string) => void;
 }
@@ -94,6 +96,7 @@ export class NodeExpressLiveViewServer implements LiveViewServerAdaptor<RequestH
       staticManifest: options?.staticManifest,
       maxWsMessageBytes: options?.maxWsMessageBytes,
       maxWsBinaryMessageBytes: options?.maxWsBinaryMessageBytes,
+      heartbeatTimeoutMs: options?.heartbeatTimeoutMs,
       onError: options?.onError,
       debug: options?.debug,
     };

@@ -90,6 +90,9 @@ try {
       assert.ok(existsSync(join(appDir, "serve.mjs")), "[wasm] expected serve.mjs");
       const clientSource = readFileSync(join(appDir, "app/client.ts"), "utf8");
       assert.ok(clientSource.includes("createWasmSocketTransport"), "[wasm] client uses createWasmSocketTransport");
+      assert.ok(clientSource.includes("pagehide"), "[wasm] client tracks pagehide for iOS Safari resume");
+      assert.ok(clientSource.includes("pageshow"), "[wasm] client clears pagehide state on pageshow");
+      assert.ok(clientSource.includes("visibilitychange"), "[wasm] client reconnects on visibilitychange after pagehide");
     }
 
     const pkg = JSON.parse(readFileSync(join(appDir, "package.json"), "utf8"));

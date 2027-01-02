@@ -5,6 +5,7 @@ import type { WebLiveViewHandler } from "../web";
 export interface WorkerdWebSocket {
   accept(): void;
   send(message: string | ArrayBuffer | ArrayBufferView): void;
+  close?(code?: number, reason?: string): void;
   addEventListener(type: "message", listener: (event: { data: string | ArrayBuffer | ArrayBufferView | Blob }) => void): void;
   addEventListener(type: "close" | "error", listener: () => void): void;
 }
@@ -59,6 +60,11 @@ export class WorkerdWebSocketAdaptor implements WsAdaptor {
 
   isClosed(): boolean {
     return this.#closed;
+  }
+
+  close(code?: number, reason?: string): void {
+    this.#closed = true;
+    this.#socket.close?.(code, reason);
   }
 }
 

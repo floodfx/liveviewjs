@@ -1445,6 +1445,199 @@ describe("WsHandler concurrency, error boundaries, and handle-leak verification"
       }
     });
 
+    it("closes the transport with code 4000 on heartbeat timeout and never replies to heartbeats or events with unjoined", async () => {
+      jest.useFakeTimers();
+      try {
+        let terminateCalls = 0;
+        const lv = createLiveView<{ count: number }, { type: "inc" }>({
+          async mount(socket) {
+            await socket.subscribe("room:hb-close");
+            socket.assign({ count: 0 });
+          },
+          handleEvent(event, socket) {
+            if (event.type === "inc") {
+              socket.assign({ count: socket.context.count + 1 });
+            }
+          },
+          terminate() {
+            terminateCalls += 1;
+          },
+          render(ctx) {
+            return <div>{ctx.count}</div>;
+          },
+        });
+
+        const closeCalls: Array<{ code?: number; reason?: string }> = [];
+        class ClosableTrackingWsAdaptor extends TrackingWsAdaptor {
+          // Simulate NodeWsAdaptor where close() enters CLOSING asynchronously so isClosed() stays false briefly
+          close(code?: number, reason?: string): void {
+            closeCalls.push({ code, reason });
+          }
+        }
+
+        const pubSub = new TrackingPubSub();
+        const ws = new ClosableTrackingWsAdaptor();
+        new WsHandler(ws, {
+          router: { "/hb-close": lv },
+          fileSysAdaptor: new MemoryFileSystemAdaptor(),
+          serDe,
+          flashAdaptor: new SessionFlashAdaptor(),
+          pubSub,
+        });
+
+        const topic = "lv:phx-hb-close";
+        await ws.sendIncoming(await buildJoinMsg(topic, "http://localhost:4000/hb-close", "1", "1"));
+        expect(ws.parsed()).toHaveLength(1);
+
+        // Normal client-initiated phx_leave keeps the transport open (supports live_redirect)
+        await ws.sendIncoming(["1", "leave-1", topic, "phx_leave", {}]);
+        expect(closeCalls).toHaveLength(0);
+        expect(ws.parsed().at(-1)).toEqual(["1", "leave-1", topic, "phx_reply", { status: "ok", response: {} }]);
+        await ws.sendIncoming([null, "hb-between", "phoenix", "heartbeat", {}]);
+        expect(ws.parsed().at(-1)).toEqual([null, "hb-between", "phoenix", "phx_reply", { status: "ok", response: {} }]);
+
+        // Re-join and let heartbeat time out (> 60s)
+        await ws.sendIncoming(await buildJoinMsg(topic, "http://localhost:4000/hb-close", "2", "2"));
+        const sentCountBeforeTimeout = ws.sentMessages.length;
+        jest.advanceTimersByTime(90_000);
+        for (let i = 0; i < 10; i++) await Promise.resolve();
+
+        expect(terminateCalls).toBe(2);
+        expect(pubSub.activeSubscriptionCount).toBe(0);
+        expect(closeCalls).toEqual([{ code: 4000, reason: "heartbeat timeout" }]);
+        expect(closeCalls[0].code).not.toBe(1000);
+
+        // While the closing handshake is still in progress (isClosed() === false), do NOT reply ok to
+        // heartbeats, do NOT return reason:"unjoined", and do NOT accept a new phx_join on the dying socket.
+        await ws.sendIncoming([null, "hb-zombie", "phoenix", "heartbeat", {}]);
+        await ws.sendIncoming(["2", "ev-zombie", topic, "event", { type: "click", event: "inc", value: {} }]);
+        await ws.sendIncoming(await buildJoinMsg(topic, "http://localhost:4000/hb-close", "3", "3"));
+        expect(ws.sentMessages.length).toBe(sentCountBeforeTimeout);
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it("falls back to phx_error and blocks zombie replies on heartbeat timeout when adaptor lacks close(), while allowing channel rejoin", async () => {
+      jest.useFakeTimers();
+      try {
+        let terminateCalls = 0;
+        const lv = createLiveView<{ count: number }, { type: "inc" }>({
+          async mount(socket) {
+            await socket.subscribe("room:hb-fallback");
+            socket.assign({ count: 0 });
+          },
+          handleEvent(event, socket) {
+            if (event.type === "inc") {
+              socket.assign({ count: socket.context.count + 1 });
+            }
+          },
+          terminate() {
+            terminateCalls += 1;
+          },
+          render(ctx) {
+            return <div>{ctx.count}</div>;
+          },
+        });
+
+        const pubSub = new TrackingPubSub();
+        const ws = new TrackingWsAdaptor();
+        new WsHandler(ws, {
+          router: { "/hb-fallback": lv },
+          fileSysAdaptor: new MemoryFileSystemAdaptor(),
+          serDe,
+          flashAdaptor: new SessionFlashAdaptor(),
+          pubSub,
+        });
+
+        const topic = "lv:phx-hb-fallback";
+        await ws.sendIncoming(await buildJoinMsg(topic, "http://localhost:4000/hb-fallback", "1", "1"));
+        const sentBeforeTimeout = ws.sentMessages.length;
+
+        jest.advanceTimersByTime(90_000);
+        for (let i = 0; i < 10; i++) await Promise.resolve();
+
+        expect(terminateCalls).toBe(1);
+        expect(pubSub.activeSubscriptionCount).toBe(0);
+        expect(ws.parsed().slice(sentBeforeTimeout)).toEqual([["1", null, topic, "phx_error", {}]]);
+
+        // Before rejoin: heartbeat and event must be suppressed (no zombie ok, no unjoined error)
+        const sentAfterError = ws.sentMessages.length;
+        await ws.sendIncoming([null, "hb-dead", "phoenix", "heartbeat", {}]);
+        await ws.sendIncoming(["1", "ev-dead", topic, "event", { type: "click", event: "inc", value: {} }]);
+        expect(ws.sentMessages.length).toBe(sentAfterError);
+
+        // Channel rejoin on the still-open adaptor resets closing state and resumes normal operation
+        await ws.sendIncoming(await buildJoinMsg(topic, "http://localhost:4000/hb-fallback", "2", "2"));
+        expect(ws.parsed().at(-1)?.[4]?.status).toBe("ok");
+        await ws.sendIncoming(["2", "ev-live", topic, "event", { type: "click", event: "inc", value: {} }]);
+        expect(ws.parsed().at(-1)?.[4]?.status).toBe("ok");
+        expect(JSON.stringify(ws.parsed().at(-1)?.[4]?.response?.diff)).toContain("1");
+        await ws.sendIncoming([null, "hb-live", "phoenix", "heartbeat", {}]);
+        expect(ws.parsed().at(-1)).toEqual([null, "hb-live", "phoenix", "phx_reply", { status: "ok", response: {} }]);
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it("respects heartbeatTimeoutMs: false (no interval) and custom numeric timeouts", async () => {
+      jest.useFakeTimers();
+      const setIntervalSpy = jest.spyOn(global, "setInterval");
+      try {
+        const lv = createLiveView({
+          render() {
+            return <div>hb-opt</div>;
+          },
+        });
+        const wsDisabled = new TrackingWsAdaptor();
+        new WsHandler(wsDisabled, {
+          router: { "/hb-opt": lv },
+          fileSysAdaptor: new MemoryFileSystemAdaptor(),
+          serDe,
+          flashAdaptor: new SessionFlashAdaptor(),
+          pubSub: new TrackingPubSub(),
+          heartbeatTimeoutMs: false,
+        });
+        await wsDisabled.sendIncoming(await buildJoinMsg("lv:hb-off", "http://localhost:4000/hb-opt", "1", "1"));
+        expect(setIntervalSpy).not.toHaveBeenCalled();
+        jest.advanceTimersByTime(300_000);
+        for (let i = 0; i < 10; i++) await Promise.resolve();
+        await wsDisabled.sendIncoming([null, "hb-still-ok", "phoenix", "heartbeat", {}]);
+        expect(wsDisabled.parsed().at(-1)).toEqual([
+          null,
+          "hb-still-ok",
+          "phoenix",
+          "phx_reply",
+          { status: "ok", response: {} },
+        ]);
+
+        const closeCalls: Array<{ code?: number; reason?: string }> = [];
+        class ClosableAdaptor extends TrackingWsAdaptor {
+          close(code?: number, reason?: string): void {
+            closeCalls.push({ code, reason });
+            this.abruptDisconnect();
+          }
+        }
+        const wsCustom = new ClosableAdaptor();
+        new WsHandler(wsCustom, {
+          router: { "/hb-opt": lv },
+          fileSysAdaptor: new MemoryFileSystemAdaptor(),
+          serDe,
+          flashAdaptor: new SessionFlashAdaptor(),
+          pubSub: new TrackingPubSub(),
+          heartbeatTimeoutMs: 1_000,
+        });
+        await wsCustom.sendIncoming(await buildJoinMsg("lv:hb-1s", "http://localhost:4000/hb-opt", "1", "1"));
+        expect(setIntervalSpy).toHaveBeenCalledTimes(1);
+        jest.advanceTimersByTime(2_000);
+        for (let i = 0; i < 10; i++) await Promise.resolve();
+        expect(closeCalls).toEqual([{ code: 4000, reason: "heartbeat timeout" }]);
+      } finally {
+        setIntervalSpy.mockRestore();
+        jest.useRealTimers();
+      }
+    });
+
     it("cleans real disk temp files on NodeFileSystemAdaptor across lvu:* leave, lv:* leave, abrupt disconnect, and chunk append failure", async () => {
       const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
       const baseFs = new NodeFileSystemAdaptor();

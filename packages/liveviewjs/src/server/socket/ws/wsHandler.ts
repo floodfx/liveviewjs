@@ -13,9 +13,11 @@ import {
   WsSocketHost,
 } from "../liveSocket";
 import {
+  DEFAULT_HEARTBEAT_TIMEOUT_MS,
   DEFAULT_MAX_WS_BINARY_MESSAGE_BYTES,
   DEFAULT_MAX_WS_MESSAGE_BYTES,
   PendingNavigation,
+  WS_CLOSE_HEARTBEAT_TIMEOUT,
   WsHandlerConfig,
   WsHandlerContext,
 } from "./wsContext";
@@ -31,8 +33,10 @@ import { cleanupPostReply, componentDiffToWire, viewToDiff } from "./wsRenderPip
 import { onAllowUpload, onJoinUpload, onProgressUpload, onUploadBinary } from "./wsUploadHandler";
 
 export {
+  DEFAULT_HEARTBEAT_TIMEOUT_MS,
   DEFAULT_MAX_WS_BINARY_MESSAGE_BYTES,
   DEFAULT_MAX_WS_MESSAGE_BYTES,
+  WS_CLOSE_HEARTBEAT_TIMEOUT,
   WsHandlerContext,
 };
 export type { PendingNavigation, WsHandlerConfig };
@@ -45,6 +49,7 @@ export class WsHandler {
   #ctx?: WsHandlerContext;
   #activeMsg: boolean = false;
   #closing: boolean = false;
+  #transportClosing: boolean = false;
   #msgQueue: Phx.Msg<unknown>[] = [];
   #subscriptionIds: { [key: string]: string } = {};
   #hbInterval?: ReturnType<typeof setInterval>;
@@ -96,14 +101,22 @@ export class WsHandler {
     try {
       const event = msg[Phx.MsgIdx.event];
       const topic = msg[Phx.MsgIdx.topic];
-      if (this.#ws.isClosed() && event !== "phx_leave") {
-        return;
+      if (event !== "phx_leave") {
+        if (this.#ws.isClosed() || this.#transportClosing) {
+          return;
+        }
+        if (this.#closing && event !== "phx_join") {
+          return;
+        }
       }
       switch (event) {
         case "phx_join":
           if (topic.startsWith("lv:")) {
             if (this.#ctx) {
               await this.teardownActiveContext(true);
+            }
+            if (this.#ws.isClosed() || this.#transportClosing) {
+              break;
             }
             this.#closing = false;
             try {
@@ -157,7 +170,7 @@ export class WsHandler {
             const ctx = this.#ctx;
             const payload = msg[Phx.MsgIdx.payload] as Phx.EventPayload;
             const result = await handleEvent(ctx, payload);
-            if (!this.#ctx || this.#ctx !== ctx || this.#ws.isClosed()) {
+            if (!this.#ctx || this.#ctx !== ctx || this.#ws.isClosed() || this.#closing) {
               break;
             }
             if (ctx.pendingNav) {
@@ -193,7 +206,7 @@ export class WsHandler {
             const ctx = this.#ctx;
             const payload = msg[Phx.MsgIdx.payload] as AnyLiveInfo;
             await ctx.liveView.handleInfo(payload, ctx.socket);
-            if (!this.#ctx || this.#ctx !== ctx || this.#ws.isClosed()) {
+            if (!this.#ctx || this.#ctx !== ctx || this.#ws.isClosed() || this.#closing) {
               break;
             }
             if (ctx.pendingNav) {
@@ -201,7 +214,7 @@ export class WsHandler {
               break;
             }
             const view = await ctx.liveView.render(ctx.socket.context, ctx.newMeta());
-            if (!this.#ctx || this.#ctx !== ctx || this.#ws.isClosed()) {
+            if (!this.#ctx || this.#ctx !== ctx || this.#ws.isClosed() || this.#closing) {
               break;
             }
             const diff = await viewToDiff(ctx, this.#config, view);
@@ -240,13 +253,13 @@ export class WsHandler {
                 console.warn(`handleAsync not implemented in LiveView for async task "${completion.name}"`);
               }
             }
-            if (!this.#ctx || this.#ctx !== ctx || this.#ws.isClosed()) break;
+            if (!this.#ctx || this.#ctx !== ctx || this.#ws.isClosed() || this.#closing) break;
             if (ctx.pendingNav) {
               await finalizePendingNav(ctx, this.#config, null, send);
               break;
             }
             const view = await ctx.liveView.render(ctx.socket.context, ctx.newMeta());
-            if (!this.#ctx || this.#ctx !== ctx || this.#ws.isClosed()) break;
+            if (!this.#ctx || this.#ctx !== ctx || this.#ws.isClosed() || this.#closing) break;
             const diff = await viewToDiff(ctx, this.#config, view);
             if (Object.keys(diff).length > 0) {
               this.send(PhxReply.diff(ctx.joinRef, ctx.joinId, diff));
@@ -269,7 +282,7 @@ export class WsHandler {
               completion: AsyncTaskCompletion;
             };
             const result = await ctx.components.handleAsyncCompletion(cid, completion);
-            if (!this.#ctx || this.#ctx !== ctx || this.#ws.isClosed()) break;
+            if (!this.#ctx || this.#ctx !== ctx || this.#ws.isClosed() || this.#closing) break;
             const diff = componentDiffToWire(ctx, result);
             if (Object.keys(diff).length > 0) {
               this.send(PhxReply.diff(ctx.joinRef, ctx.joinId, diff));
@@ -337,7 +350,7 @@ export class WsHandler {
               this.#config.serDe,
               this.cleanupUploadEntries.bind(this)
             );
-            if (!this.#ctx || this.#ctx !== ctx || this.#ws.isClosed()) {
+            if (!this.#ctx || this.#ctx !== ctx || this.#ws.isClosed() || this.#closing) {
               break;
             }
             const diff =
@@ -372,7 +385,7 @@ export class WsHandler {
             const ctx = this.#ctx;
             const payload = msg[Phx.MsgIdx.payload] as Phx.ProgressUploadPayload;
             const view = await onProgressUpload(ctx, payload);
-            if (!this.#ctx || this.#ctx !== ctx || this.#ws.isClosed()) {
+            if (!this.#ctx || this.#ctx !== ctx || this.#ws.isClosed() || this.#closing) {
               break;
             }
             const diff =
@@ -427,6 +440,9 @@ export class WsHandler {
           break;
         }
         case "heartbeat":
+          if (this.#closing || this.#transportClosing) {
+            break;
+          }
           this.#lastHB = Date.now();
           this.send(PhxReply.heartbeat(msg));
           break;
@@ -464,7 +480,7 @@ export class WsHandler {
   }
 
   handleSendInfo(info: Info<AnyLiveInfo>) {
-    if (!this.#ctx || this.#ws.isClosed()) {
+    if (!this.#ctx || this.#ws.isClosed() || this.#closing) {
       return;
     }
     const normalized = typeof info === "string" ? { type: info } : info;
@@ -472,12 +488,12 @@ export class WsHandler {
   }
 
   handleAsyncComplete(completion: AsyncTaskCompletion) {
-    if (!this.#ctx || this.#ws.isClosed()) return;
+    if (!this.#ctx || this.#ws.isClosed() || this.#closing) return;
     void this.handleMsg([this.#ctx.joinRef, null, this.#ctx.joinId, "async_result", completion] as Phx.Msg);
   }
 
   handleComponentAsyncComplete(cid: number, completion: AsyncTaskCompletion) {
-    if (!this.#ctx || this.#ws.isClosed()) return;
+    if (!this.#ctx || this.#ws.isClosed() || this.#closing) return;
     void this.handleMsg([
       this.#ctx.joinRef,
       null,
@@ -524,14 +540,26 @@ export class WsHandler {
 
   private startHeartbeatMonitor(): void {
     this.stopHeartbeatMonitor();
+    const timeoutMs = this.#config.heartbeatTimeoutMs ?? DEFAULT_HEARTBEAT_TIMEOUT_MS;
+    if (timeoutMs === false || !Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+      return;
+    }
+    const checkIntervalMs = Math.min(30_000, Math.max(10, Math.floor(timeoutMs / 2)));
     this.#lastHB = Date.now();
     this.#hbInterval = setInterval(() => {
-      // shutdown if we haven't received a heartbeat in 60 seconds
-      if (this.#lastHB && Date.now() - this.#lastHB > 60000) {
+      if (!this.#ctx || this.#closing || this.#ws.isClosed()) {
         this.stopHeartbeatMonitor();
-        this.close();
+        return;
       }
-    }, 30000);
+      // shutdown and close the transport if we haven't received a heartbeat within timeoutMs
+      if (this.#lastHB !== undefined && Date.now() - this.#lastHB > timeoutMs) {
+        this.stopHeartbeatMonitor();
+        void this.close({
+          code: WS_CLOSE_HEARTBEAT_TIMEOUT,
+          reason: "heartbeat timeout",
+        });
+      }
+    }, checkIntervalMs);
     if (typeof this.#hbInterval === "object" && this.#hbInterval !== null && "unref" in this.#hbInterval) {
       (this.#hbInterval as { unref?: () => void }).unref?.();
     }
@@ -628,13 +656,13 @@ export class WsHandler {
 
     await this.teardownActiveContext(true);
 
-    if (msg[Phx.MsgIdx.msgRef] !== null) {
+    if (msg[Phx.MsgIdx.msgRef] !== null && !this.#closing && !this.#transportClosing) {
       this.send(PhxReply.okReply(msg, {}));
     }
     this.maybeShutdown();
   }
 
-  private async close() {
+  private async close(closeTransport?: { code: number; reason: string }) {
     this.stopHeartbeatMonitor();
     // abort in-flight async tasks immediately upon socket close
     if (this.#ctx) {
@@ -644,8 +672,28 @@ export class WsHandler {
     if (this.#closing) {
       return;
     }
+    const ctx = this.#ctx;
+    const joinId = ctx?.joinId ?? "unknown";
+    const shouldNotifyClient = Boolean(closeTransport) && !this.#ws.isClosed();
+    const canCloseTransport =
+      shouldNotifyClient && typeof this.#ws.close === "function";
+
+    if (shouldNotifyClient && !canCloseTransport && ctx) {
+      // Custom WsAdaptor lacks close(): signal phx_error before marking #closing so
+      // Phoenix channels transition to errored and rejoin instead of hitting a zombie socket.
+      this.sendPhxError(ctx.joinRef, ctx.joinId);
+    }
+
     this.#closing = true;
-    const joinId = this.#ctx?.joinId ?? "unknown";
+    if (canCloseTransport) {
+      this.#transportClosing = true;
+      try {
+        this.#ws.close!(closeTransport!.code, closeTransport!.reason);
+      } catch (e) {
+        this.maybeHandleError(e);
+      }
+    }
+
     void this.handleMsg([null, null, joinId, "phx_leave", null]);
   }
 
