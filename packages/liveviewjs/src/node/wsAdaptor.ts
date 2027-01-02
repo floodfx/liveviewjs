@@ -22,4 +22,7 @@ export class NodeWsAdaptor implements WsAdaptor {
   isClosed(): boolean {
     return this.#ws.readyState === WebSocket.CLOSED;
   }
+  close(code?: number, reason?: string): void {
+    this.#ws.close(code, reason);
+  }
 }

@@ -81,8 +81,10 @@ export type {
 
 // WebSocket Handler & Protocol
 export {
+  DEFAULT_HEARTBEAT_TIMEOUT_MS,
   DEFAULT_MAX_WS_BINARY_MESSAGE_BYTES,
   DEFAULT_MAX_WS_MESSAGE_BYTES,
+  WS_CLOSE_HEARTBEAT_TIMEOUT,
   WsHandler,
   WsHandlerContext,
 } from "./server/socket/ws/wsHandler";

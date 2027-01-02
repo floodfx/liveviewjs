@@ -395,6 +395,7 @@ export interface WebLiveViewHandlerOptions {
   requireOrigin?: boolean;
   maxWsMessageBytes?: number;
   maxWsBinaryMessageBytes?: number;
+  heartbeatTimeoutMs?: number | false;
   wsPath?: string;
   liveViewVersion?: string;
   staticManifest?: StaticAssetManifest;
@@ -442,6 +443,7 @@ export class WebLiveViewHandler {
       staticManifest: options.staticManifest,
       maxWsMessageBytes: options.maxWsMessageBytes,
       maxWsBinaryMessageBytes: options.maxWsBinaryMessageBytes,
+      heartbeatTimeoutMs: options.heartbeatTimeoutMs,
       onError: options.onError,
       debug: options.debug,
     };
@@ -572,8 +574,11 @@ export class WebLiveViewHandler {
     });
   }
 
-  createWsHandler(adaptor: WsAdaptor): WsHandler {
-    return new WsHandler(adaptor, this.wsConfig);
+  createWsHandler(
+    adaptor: WsAdaptor,
+    overrides?: Partial<Pick<WsHandlerConfig, "heartbeatTimeoutMs">>
+  ): WsHandler {
+    return new WsHandler(adaptor, overrides ? { ...this.wsConfig, ...overrides } : this.wsConfig);
   }
 }
 

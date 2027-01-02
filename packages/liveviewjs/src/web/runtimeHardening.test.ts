@@ -236,6 +236,150 @@ describe("Wave 5 runtime hardening", () => {
       }
     });
 
+    it("closes real Node WebSocket connections with code 4000 on heartbeat timeout and supports clean reconnect", async () => {
+      const counterView = createLiveView<{ count: number }, { type: "inc" }>({
+        mount(socket) {
+          socket.assign({ count: 0 });
+        },
+        handleEvent(event, socket) {
+          if (event.type === "inc") {
+            socket.assign({ count: socket.context.count + 1 });
+          }
+        },
+        render(ctx) {
+          return html`<button phx-click="inc">${ctx.count}</button>`;
+        },
+      });
+      const handler = createLiveViewHandler({
+        router: { "/counter": counterView },
+        htmlPageTemplate: pageTemplate,
+        signingSecret: "node-hb-secret",
+        heartbeatTimeoutMs: 80,
+      });
+      const handle = serveNode(handler, { port: 0, hostname: "127.0.0.1" });
+      await new Promise<void>((resolve) => {
+        if (handle.server.listening) resolve();
+        else handle.server.once("listening", () => resolve());
+      });
+
+      const extractMeta = (doc: string) => ({
+        csrf: /<meta name="csrf-token" content="([^"]+)"/.exec(doc)![1],
+        id: /id="(phx-[^"]+)"/.exec(doc)![1],
+        session: /data-phx-session="([^"]+)"/.exec(doc)![1],
+        staticToken: /data-phx-static="([^"]*)"/.exec(doc)?.[1] ?? "",
+      });
+
+      try {
+        const { port } = handle.server.address() as AddressInfo;
+        const pageRes = await fetch(`http://127.0.0.1:${port}/counter`);
+        const meta = extractMeta(await pageRes.text());
+        const topic = `lv:${meta.id}`;
+
+        const closeInfo = await new Promise<{ code: number; reason: string }>((resolve, reject) => {
+          const timer = setTimeout(() => reject(new Error("Timed out waiting for WS close")), 3000);
+          const ws = new WebSocket(`ws://127.0.0.1:${port}/live/websocket`, {
+            headers: { Origin: `http://127.0.0.1:${port}` },
+          });
+          ws.on("open", () => {
+            ws.send(
+              JSON.stringify([
+                "1",
+                "1",
+                topic,
+                "phx_join",
+                {
+                  url: `http://127.0.0.1:${port}/counter`,
+                  params: { _csrf_token: meta.csrf, _mounts: 0 },
+                  session: meta.session,
+                  static: meta.staticToken,
+                },
+              ])
+            );
+          });
+          ws.on("close", (code, reason) => {
+            clearTimeout(timer);
+            resolve({ code, reason: reason.toString("utf8") });
+          });
+          ws.on("error", (err) => {
+            clearTimeout(timer);
+            reject(err);
+          });
+        });
+        expect(closeInfo).toEqual({ code: 4000, reason: "heartbeat timeout" });
+
+        // Reconnecting and rejoining works immediately without hitting an unjoined socket
+        const incReply = await new Promise<any[]>((resolve, reject) => {
+          const timer = setTimeout(() => reject(new Error("Timed out waiting for reconnect reply")), 3000);
+          const ws = new WebSocket(`ws://127.0.0.1:${port}/live/websocket`, {
+            headers: { Origin: `http://127.0.0.1:${port}` },
+          });
+          ws.on("open", () => {
+            ws.send(
+              JSON.stringify([
+                "2",
+                "2",
+                topic,
+                "phx_join",
+                {
+                  url: `http://127.0.0.1:${port}/counter`,
+                  params: { _csrf_token: meta.csrf, _mounts: 1 },
+                  session: meta.session,
+                  static: meta.staticToken,
+                },
+              ])
+            );
+          });
+          ws.on("message", (data) => {
+            const parsed = JSON.parse(data.toString("utf8")) as any[];
+            if (parsed[1] === "2") {
+              ws.send(
+                JSON.stringify(["2", "3", topic, "event", { type: "click", event: "inc", value: {} }])
+              );
+            } else if (parsed[1] === "3") {
+              clearTimeout(timer);
+              ws.close();
+              resolve(parsed);
+            }
+          });
+          ws.on("error", (err) => {
+            clearTimeout(timer);
+            reject(err);
+          });
+        });
+        expect(incReply[4].status).toBe("ok");
+        expect(JSON.stringify(incReply[4].response.diff)).toContain("1");
+      } finally {
+        await handle.close();
+      }
+    });
+
+    it("forwards close(code, reason) in BunWebSocketAdaptor and WorkerdWebSocketAdaptor", () => {
+      const bunCloses: Array<[number | undefined, string | undefined]> = [];
+      const bunAdaptor = new BunWebSocketAdaptor({
+        readyState: 1,
+        send() {},
+        close(code, reason) {
+          bunCloses.push([code, reason]);
+        },
+      });
+      bunAdaptor.close(4000, "heartbeat timeout");
+      expect(bunAdaptor.isClosed()).toBe(true);
+      expect(bunCloses).toEqual([[4000, "heartbeat timeout"]]);
+
+      const workerdCloses: Array<[number | undefined, string | undefined]> = [];
+      const workerdAdaptor = new WorkerdWebSocketAdaptor({
+        accept() {},
+        send() {},
+        close(code, reason) {
+          workerdCloses.push([code, reason]);
+        },
+        addEventListener() {},
+      });
+      workerdAdaptor.close(4000, "heartbeat timeout");
+      expect(workerdAdaptor.isClosed()).toBe(true);
+      expect(workerdCloses).toEqual([[4000, "heartbeat timeout"]]);
+    });
+
     it("NodeExpressLiveViewServer.verifyUpgrade validates IncomingMessage origins", () => {
       const server = new NodeExpressLiveViewServer(
         { "/home": sampleView },

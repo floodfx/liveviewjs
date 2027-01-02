@@ -8,4 +8,5 @@ export interface WsAdaptor {
   subscribeToMessages(msgListener: WsMsgListener): Promise<void> | void;
   subscribeToClose(closeListener: WsCloseListener): Promise<void> | void;
   isClosed(): boolean;
+  close?(code?: number, reason?: string): void;
 }

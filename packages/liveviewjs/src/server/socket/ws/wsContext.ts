@@ -24,6 +24,12 @@ import { UploadChannelState } from "./wsUploadHandler";
 
 export const DEFAULT_MAX_WS_MESSAGE_BYTES = 256 * 1024;
 export const DEFAULT_MAX_WS_BINARY_MESSAGE_BYTES = 10 * 1024 * 1024;
+export const DEFAULT_HEARTBEAT_TIMEOUT_MS = 60_000;
+/**
+ * Non-1000 application close code used on server heartbeat timeout so `phoenix.Socket`
+ * auto-reconnects and `phoenix_live_view` rejoins without triggering a hard page reload.
+ */
+export const WS_CLOSE_HEARTBEAT_TIMEOUT = 4000;
 
 export interface WsHandlerConfig {
   serDe: SerDe;
@@ -36,6 +42,12 @@ export interface WsHandlerConfig {
   staticManifest?: StaticAssetManifest;
   maxWsMessageBytes?: number;
   maxWsBinaryMessageBytes?: number;
+  /**
+   * Inactivity timeout (ms) after the last client heartbeat before tearing down the session
+   * and closing the socket with code `4000`. Set to `false` (or `<= 0`) to disable.
+   * Defaults to `60_000` (disabled by default in `createWasmWorkerHost`).
+   */
+  heartbeatTimeoutMs?: number | false;
   onError?: (err: any) => void;
   debug?(msg: string): void;
 }

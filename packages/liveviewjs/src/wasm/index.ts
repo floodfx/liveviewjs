@@ -298,7 +298,12 @@ export function createWasmWorkerHost(options: CreateWasmWorkerHostOptions): Wasm
     const adaptor = new WasmMessagePortAdaptor(port, () => {
       connections.delete(connection);
     });
-    const wsHandler = handler.createWsHandler(adaptor);
+    // Disable wall-clock heartbeat timeouts by default in WASM worker sessions because browser
+    // backgrounding pauses client and worker timers together; respect explicit handler overrides.
+    const wsHandler =
+      handler.wsConfig.heartbeatTimeoutMs === undefined
+        ? handler.createWsHandler(adaptor, { heartbeatTimeoutMs: false })
+        : handler.createWsHandler(adaptor);
     connection = {
       adaptor,
       wsHandler,

@@ -120,6 +120,27 @@ const liveSocket = new LiveSocket("/live", Socket, {
 });
 
 liveSocket.connect();
+
+// iOS Safari may emit pagehide (causing phoenix.Socket to set closeWasClean = true)
+// and later resume with visibilitychange without emitting pageshow.
+let hiddenByPageHide = false;
+window.addEventListener(
+  "pagehide",
+  () => {
+    hiddenByPageHide = liveSocket.isConnected();
+  },
+  true
+);
+window.addEventListener("pageshow", () => {
+  hiddenByPageHide = false;
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && hiddenByPageHide && !liveSocket.isConnected()) {
+    hiddenByPageHide = false;
+    liveSocket.connect();
+  }
+});
+
 (window as unknown as { liveSocket?: LiveSocket }).liveSocket = liveSocket;
 `;
 }
